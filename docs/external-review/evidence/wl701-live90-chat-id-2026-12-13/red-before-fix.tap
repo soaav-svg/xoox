@@ -1,0 +1,101 @@
+TAP version 13
+# Subtest: FC-1 (‏م1/م2، inference): المزوِّدُ المعلَنُ في `config/inference-providers.yaml` بلا مفتاحٍ في البيئة ⇒ `INFERENCE_ADAPTER_KEY_ABSENT`، ولا قيدَ خروج
+ok 1 - FC-1 (‏م1/م2، inference): المزوِّدُ المعلَنُ في `config/inference-providers.yaml` بلا مفتاحٍ في البيئة ⇒ `INFERENCE_ADAPTER_KEY_ABSENT`، ولا قيدَ خروج
+  ---
+  duration_ms: 671.431712
+  ...
+# Subtest: FC-2 (‏inference): مُوائمُ المزوِّدِ المعلَنِ بلا بوابةِ خروجٍ حقيقيّة ⇒ `INFERENCE_ADAPTER_EGRESS_GATE_REQUIRED` عندَ البناء
+ok 2 - FC-2 (‏inference): مُوائمُ المزوِّدِ المعلَنِ بلا بوابةِ خروجٍ حقيقيّة ⇒ `INFERENCE_ADAPTER_EGRESS_GATE_REQUIRED` عندَ البناء
+  ---
+  duration_ms: 204.453188
+  ...
+# Subtest: FC-3 (‏م7، egress): سجلُّ الجهاتِ غائب ⇒ `EGRESS_DESTINATION_UNKNOWN` قبلَ النقل، ولا اتّصال
+ok 3 - FC-3 (‏م7، egress): سجلُّ الجهاتِ غائب ⇒ `EGRESS_DESTINATION_UNKNOWN` قبلَ النقل، ولا اتّصال
+  ---
+  duration_ms: 170.344404
+  ...
+# Subtest: FC-4 (‏م7، egress): جهةٌ مسجَّلةٌ في البوابةِ غيرُ معتمدةٍ في `config/policies.yaml` (‏قرارُ المالك) ⇒ رفضٌ قبلَ النقل، ولا اتّصال
+ok 4 - FC-4 (‏م7، egress): جهةٌ مسجَّلةٌ في البوابةِ غيرُ معتمدةٍ في `config/policies.yaml` (‏قرارُ المالك) ⇒ رفضٌ قبلَ النقل، ولا اتّصال
+  ---
+  duration_ms: 237.0116
+  ...
+# Subtest: FC-5 (‏egress): بوابةٌ في الإنتاجِ بلا مُصنِّف ⇒ `EGRESS_CLASSIFIER_REQUIRED_IN_PRODUCTION` عندَ البناء
+ok 5 - FC-5 (‏egress): بوابةٌ في الإنتاجِ بلا مُصنِّف ⇒ `EGRESS_CLASSIFIER_REQUIRED_IN_PRODUCTION` عندَ البناء
+  ---
+  duration_ms: 0.281436
+  ...
+# Subtest: FC-6 (‏م5، notifications): رمزُ البوتِ غائب ⇒ `not_configured` ولا نداءَ للبوابة
+ok 6 - FC-6 (‏م5، notifications): رمزُ البوتِ غائب ⇒ `not_configured` ولا نداءَ للبوابة
+  ---
+  duration_ms: 0.440101
+  ...
+# Subtest: FC-7 (‏م6، LIVE-90): معرِّفُ المحادثةِ غائبٌ أو فاسد ⇒ `not_configured` برمزِ `TELEGRAM_CHAT_ID_INVALID` قبلَ قراءةِ الرمزِ والبوابة
+not ok 7 - FC-7 (‏م6، LIVE-90): معرِّفُ المحادثةِ غائبٌ أو فاسد ⇒ `not_configured` برمزِ `TELEGRAM_CHAT_ID_INVALID` قبلَ قراءةِ الرمزِ والبوابة
+  ---
+  duration_ms: 1.510604
+  location: '/home/user/workspace/integ705/tests/notifications/live81-owner-inputs-fail-closed.test.mjs:242:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ""
+    + actual - expected
+    
+    + 'failed'
+    - 'not_configured'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'not_configured'
+  actual: 'failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/integ705/tests/notifications/live81-owner-inputs-fail-closed.test.mjs:254:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: FC-7b (‏ع-١٠): صيغةُ القناةِ تطابقُ `owner-identity` — كلُّ قيمةٍ تقبلُها الهويّةُ بعدَ تطبيعِها تقبلُها القناة، وما ترفضُه الهويّةُ ترفضُه القناة
+not ok 8 - FC-7b (‏ع-١٠): صيغةُ القناةِ تطابقُ `owner-identity` — كلُّ قيمةٍ تقبلُها الهويّةُ بعدَ تطبيعِها تقبلُها القناة، وما ترفضُه الهويّةُ ترفضُه القناة
+  ---
+  duration_ms: 0.609554
+  location: '/home/user/workspace/integ705/tests/notifications/live81-owner-inputs-fail-closed.test.mjs:267:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ""
+    + actual - expected
+    
+    + 'failed'
+    - 'not_configured'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'not_configured'
+  actual: 'failed'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/integ705/tests/notifications/live81-owner-inputs-fail-closed.test.mjs:287:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: FC-8 (‏م4، notifications): إعدادُ SMTP غائب ⇒ `not_configured` ولا نداءَ للبوابة؛ وقناةٌ غيرُ مسجَّلةٍ في المُرسِل ⇒ `not_configured`
+ok 9 - FC-8 (‏م4، notifications): إعدادُ SMTP غائب ⇒ `not_configured` ولا نداءَ للبوابة؛ وقناةٌ غيرُ مسجَّلةٍ في المُرسِل ⇒ `not_configured`
+  ---
+  duration_ms: 13.776996
+  ...
+# Subtest: FC-8b (‏م6، owner-identity): هويّةٌ بلا قيمةٍ تُرفَضُ عندَ الإنشاء، وهويّةٌ بلا موافقةٍ أو ملغاةٌ غيرُ قابلةٍ للتسليم
+ok 10 - FC-8b (‏م6، owner-identity): هويّةٌ بلا قيمةٍ تُرفَضُ عندَ الإنشاء، وهويّةٌ بلا موافقةٍ أو ملغاةٌ غيرُ قابلةٍ للتسليم
+  ---
+  duration_ms: 0.361722
+  ...
+# Subtest: FC-9 (‏حدٌّ مقيس، LIVE-91): المُرسِلُ يُبنى بلا سجلٍّ ويُرسِلُ بلا أثر — يتغيّرُ هذا الاختبارُ حينَ يُغلَقُ الصفّ
+ok 11 - FC-9 (‏حدٌّ مقيس، LIVE-91): المُرسِلُ يُبنى بلا سجلٍّ ويُرسِلُ بلا أثر — يتغيّرُ هذا الاختبارُ حينَ يُغلَقُ الصفّ
+  ---
+  duration_ms: 0.378021
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 9
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1896.401546

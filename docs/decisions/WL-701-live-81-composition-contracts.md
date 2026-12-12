@@ -25,6 +25,20 @@
 | `notifications` | لا أحد خارجَها | لا أحد | المقصودُ `incident-response` — **لكنّ عقدَه غيرُ عقدِها** (‏ع-٩) |
 | `owner-identity` | لا أحد خارجَها | لا أحد | `notifications` وحدَها — ولا تستوردُها: الوجهةُ نصٌّ يُمرَّرُ إلى `dispatch` |
 
+**العدُّ المقيسُ (‏2026-12-13، بعدَ دمجِ رأسِ التكامل `eff6b8b1`)** —
+`node scripts/measure-runtime-reach.mjs scripts/production-entry.mjs src/production/entrypoint.mjs src/production/sovereign-console.mjs scripts/serve-state.mjs`
+(‏إغلاقُ الاستيرادِ المتعدّي من نقاطِ الدخولِ الإنتاجيّةِ وخادمِ التطوير):
+
+| الفئة | موصولٌ من الإنتاج / الإجمالي | من أدواتِ `scripts/` كلِّها | مسارُ الاستدعاءِ إن وُجد |
+| --- | --- | --- | --- |
+| `egress` | 0/3 | 1/3 | `scripts/guard-inference.mjs` ⇒ `src/inference/providers.mjs` ⇒ `src/inference/adapters/https.mjs` ⇒ `src/egress/egress-gate.mjs` — حاجزُ فحصٍ لا مسارُ إنتاج |
+| `inference` | 0/8 | 5/8 | الحاجزُ نفسُه وحدَه |
+| `notifications` | 0/5 | 0/5 | لا أحد |
+| `owner-identity` | 0/4 | 0/4 | لا أحد |
+
+ولا `import()` ديناميكيٌّ في `src/production/**` ولا `scripts/serve-state.mjs` يبلغُ أيّاً منها (‏ما فيهما من `import(…)`
+تعليقاتُ أنواع JSDoc). فـ`LIVE-81` قائمٌ بحالِه: **0 من 20** ملفّاً في الفئاتِ الأربعِ موصولٌ في مسارِ الإنتاج.
+
 والرابطُ الوحيدُ المبنيُّ بينها اليوم: `inference` ⇒ `egress` (‏`WL-686`). أمّا `notifications` ⇒ `egress` فحقنٌ
 بشكلٍ بنيويٍّ (‏`{ send }`)، وكلُّ اختباراتِه السابقةِ بوابةٌ مزيَّفةٌ تُرجِعُ ما تتوقّعُه القناة.
 
@@ -85,6 +99,17 @@
   و`secretRef` اسمُ متغيّرٍ لا قيمة. القيمُ نفسُها م6.
 - **ع-١١ الاستدلال.** مربوطٌ بالبوابةِ منذُ `WL-686`؛ ويلزمُه م1 وم2 وم3، وجهةُ المزوِّدِ في سجلِّ م7.
 
+- **ع-١٢ الغيابُ رفضٌ (‏عقدٌ عامّ).** كلُّ مدخلِ مالكٍ غائبٍ يُرفَضُ برمزٍ مسمّى قبلَ أيِّ بايتٍ يخرج — لا قيمةٌ
+  افتراضيّةٌ ولا وجهةٌ فارغة. **الحالة: مقيسٌ لكلِّ فئةٍ** في `tests/notifications/live81-owner-inputs-fail-closed.test.mjs`
+  (‏11/11) على الوحداتِ والإعدادِ الحقيقيَّين، وخادمٌ محلّيٌّ يعدُّ الاتّصالات: م1/م2 مفتاحُ المزوِّدِ ⇒ `INFERENCE_ADAPTER_KEY_ABSENT`
+  (‏`FC-1`)، والبوابةُ غائبةٌ ⇒ `INFERENCE_ADAPTER_EGRESS_GATE_REQUIRED` (‏`FC-2`)؛ م7 سجلُّ الجهاتِ ⇒ `EGRESS_DESTINATION_UNKNOWN`
+  و0 اتّصال (‏`FC-3`)، وجهةٌ بلا إذنٍ في `config/policies.yaml` ⇒ رفضٌ و0 اتّصال (‏`FC-4`)؛ والإنتاجُ بلا مُصنِّفٍ ⇒
+  `EGRESS_CLASSIFIER_REQUIRED_IN_PRODUCTION` (‏`FC-5`)؛ م5 رمزُ البوت ⇒ `not_configured` (‏`FC-6`)؛ م6 معرِّفُ المحادثة ⇒
+  `TELEGRAM_CHAT_ID_INVALID` (‏`FC-7`، **كانَ يخرجُ بوجهةٍ فارغة — `LIVE-90`، أُصلِح**) وصيغتُه تطابقُ `owner-identity`
+  (‏`FC-7b`)؛ م4 إعدادُ SMTP ⇒ `not_configured` (‏`FC-8`)؛ وهويّةٌ بلا قيمةٍ أو موافقةٍ لا تُسلَّم (‏`FC-8b`). **وحدٌّ
+  مقيس:** `NotificationDispatcher` يُبنى بلا سجلٍّ ويُرسِلُ بلا أثر (‏`FC-9` — `LIVE-91`، مفتوح، مع ط-٣). وم8 (‏المناوبون)
+  مقيسٌ قبلاً: `person: null` ⇒ رمزُ الخروجِ 78 في منفِّذِ التمرين (‏`WL-687`/`WL-696`).
+
 ## 4 — المدخلاتُ التي يملكُها المالكُ وحدَه
 
 لا جديدَ يُختلَق؛ هي م1–م9 من `docs/decisions/WL-673-live-81-vision-and-inputs.md` §3 بنصِّها، ويُضافُ إليها
@@ -102,6 +127,7 @@
 | ط-٣ | قيدُ المُرسِلِ بـ`appendSealed` منتظَراً أو صريحِ الحدّ (‏ع-٨) | `src/notifications/dispatcher.mjs` | مفتوح |
 | ط-٤ | مُوائمُ `Notifier` ⇒ `NotificationDispatcher` باختبارِ تركيبٍ وبدائلَ صريحة (‏ع-٩) | `src/incident-response/` أو `src/notifications/` | مفتوح |
 | ط-٥ | جزءُ مسارٍ سرّيٌّ في الناقل (‏ع-٤)، وناقلُ SMTP إن قُرِّر (‏ع-٦) | `src/egress/` — **بالتنسيقِ مع `WL-697`** | مفتوح، تصميم |
+| ط-٦ | الغيابُ رفضٌ لكلِّ مدخلِ مالك (‏ع-١٢)، وفحصُ معرِّفِ المحادثة (‏`LIVE-90`) | `src/notifications/channels/telegram-bot.mjs`، `tests/notifications/live81-owner-inputs-fail-closed*.test.mjs` | **هذا الطلب** (‏`WL-701`) |
 
 ولا شيءَ منها يُركِّبُ وحدةً في مسارٍ يُشغَّل: التركيبُ في جذرٍ محميٍّ بإذنِ المالكِ وبمدخلاتِه.
 
@@ -111,3 +137,6 @@
   `EgressGate` الحقيقيّة ⇒ `createHttpsEgressTransport` المختوم ⇒ خادمُ `https` محلّيٌّ بديلٌ لـBot API، والسجلُّ
   `PersistentEventLog` بـ`sealedAudit`. على `5715c8fe`: ‏1/5 (‏`TG-1`…`TG-4` حمراء، و`TG-5` حدٌّ مقيس). بعدَ الإصلاح ‏6/6.
 - `tests/notifications/live81-telegram-composition-mutations.test.mjs` — ضابطٌ وخمسُ طفراتٍ في القناةِ تسقطُ كلُّها.
+- `tests/notifications/live81-owner-inputs-fail-closed.test.mjs` — ع-١٢ لكلِّ فئة؛ قبلَ إصلاحِ `LIVE-90` ‏9/11 (‏`FC-7`/`FC-7b` حمراء،
+  `docs/external-review/evidence/wl701-live90-chat-id-2026-12-13/red-before-fix.tap`)، وبعدَه 11/11.
+- `tests/notifications/live81-owner-inputs-fail-closed-mutations.test.mjs` — ضابطٌ وأربعُ طفراتٍ في فحصِ المعرِّفِ تسقطُ كلُّها.

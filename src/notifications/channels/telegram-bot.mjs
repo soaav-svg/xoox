@@ -16,6 +16,12 @@
 import { createNotificationResult } from '../dispatcher.mjs';
 
 /**
+ * صيغةُ معرِّفِ محادثةِ Telegram — مطابقةٌ لـ`TELEGRAM_CHAT_RE` في `src/owner-identity/owner-identity.mjs`
+ * (‏يقيسُ التطابقَ `tests/notifications/live81-owner-inputs-fail-closed.test.mjs`).
+ */
+const TELEGRAM_CHAT_ID_RE = /^-?\d+$/;
+
+/**
  * موصلُ Telegram Bot — يُرسِلُ رسالةً عبرَ Telegram Bot API.
  *
  * @param {{
@@ -35,6 +41,19 @@ export function TelegramBotChannel(deps) {
      * @returns {Promise<import('../dispatcher.mjs').NotificationResult>}
      */
     async send(message, destination) {
+      // ‏`LIVE-90` (‏`WL-701`): معرِّفُ المحادثةِ مدخلُ مالكٍ (‏م6)، وغيابُه أو فسادُه رفضٌ صريحٌ قبلَ قراءةِ
+      // الرمزِ وقبلَ البوابة — لا خروجَ بوجهةٍ فارغة. والصيغةُ صيغةُ `owner-identity` نفسُها (‏`TELEGRAM_CHAT_RE`).
+      if (typeof destination !== 'string' || !TELEGRAM_CHAT_ID_RE.test(destination)) {
+        return createNotificationResult({
+          channel: 'telegram_bot',
+          ownerId: message.ownerId,
+          maskedDestination: maskChatId(typeof destination === 'string' ? destination : ''),
+          state: 'not_configured',
+          attemptedAtMs: message.sentAtMs,
+          failureReason:
+            'TELEGRAM_CHAT_ID_INVALID: معرِّفُ المحادثةِ غائبٌ أو ليس بصيغةِ أرقام — مرفوضٌ قبلَ البوابة (LIVE-90)',
+        });
+      }
       const token = deps.getToken();
       if (!token) {
         return createNotificationResult({
