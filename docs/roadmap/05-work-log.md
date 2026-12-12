@@ -25,6 +25,7 @@
   - `docs/external-review/evidence/wl695-drill-log-close-2026-12-12/red-before-fix.tap`
   - `docs/ROOT_OF_TRUST.md`
   - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md` (‏مولَّدٌ بـ`node scripts/gen-unified-register.mjs --write`)
   - `docs/roadmap/05-work-log.md`
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
