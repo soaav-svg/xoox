@@ -419,7 +419,21 @@ export async function runIncidentDrill({ contract, policies, eventLogFile }) {
       `السجلُّ الدائمُ للتمرينِ لا يُفتَح (${errorCode(error) || 'بلا رمز'}): ${errorText(error)}`,
     );
   }
+  // `WL-695` (‏O-4): السجلُّ يُغلَقُ في `finally` فيُفلَتُ قفلُه `events.log.lock` بعدَ كلِّ حكمٍ وبعدَ كلِّ رمي.
+  try {
+    return await runDrillOnLog({ contract, policies, eventLogFile, log });
+  } finally {
+    log.close();
+  }
+}
 
+/**
+ * جسمُ التمرينِ على سجلٍّ مفتوح — يُناديه `runIncidentDrill` وحدَه، وهو يُغلِقُ السجلّ.
+ *
+ * @param {{ contract: IncidentDrillContract, policies: DrillPolicies, eventLogFile: string, log: PersistentEventLog }} input
+ * @returns {ReturnType<typeof runIncidentDrill>}
+ */
+async function runDrillOnLog({ contract, policies, eventLogFile, log }) {
   const incident = policies.incident;
   const cycleMs = incident.rotation.cycleMs;
   const ladder = incident.escalation.ladder;
