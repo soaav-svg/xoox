@@ -58,7 +58,7 @@ function makeConfig(edits) {
 /** @param {any} doc */
 function staffWithFixtures(doc) {
   for (const entry of doc.staffing.onCall) {
-    entry.person = `test-fixture:not-a-person:${String(entry.contact).replace('contact:', '')}`;
+    entry.person = `person:test-fixture-not-a-person-${String(entry.contact).replace('contact:', '')}`;
   }
   return doc;
 }
@@ -322,4 +322,59 @@ test('المخرجُ المقروءُ يقولُ الحكمَ والحدَّ ا�
   assert.equal(status, 78);
   assert.match(stdout, /incident:precondition-missing/u);
   assert.match(stdout, /قناةٌ خارجيّة: none/u);
+});
+
+test('O-6: هويّةُ الشخصِ ذاتُ شكلٍ معلَن — «x» وبادئةُ test-fixture: في العقدِ ⇒ 78 لا 0', () => {
+  /** @param {any} doc */
+  const staffAll = (doc) => {
+    for (const entry of doc.staffing.onCall) {
+      entry.person = `person:test-fixture-not-a-person-${String(entry.contact).replace('contact:', '')}`;
+    }
+    return doc;
+  };
+  for (const person of ['x', 'test-fixture:not-a-person:audit-desk']) {
+    const config = makeConfig({
+      'incident-drill.yaml': (doc) => {
+        staffAll(doc);
+        doc.staffing.onCall[0].person = person;
+        return doc;
+      },
+    });
+    const { status, stderr } = runDrill(['--root', makeRoot(), '--config', config, '--json']);
+    assert.equal(status, 78, `${person}: ${stderr}`);
+    assert.match(stderr, /INCIDENT_DRILL_CONFIG_INVALID/u, person);
+  }
+});
+
+test('O-3: خطأٌ غيرُ IncidentDrillError ⇒ 79 وقيدُ incident:failed برمزٍ مميَّز ومن مسارِ العقد', () => {
+  const root = makeRoot();
+  const stateDir = path.join(root, '.state/incident-drill');
+  fs.mkdirSync(stateDir, { recursive: true });
+  // مجلَّدُ التشغيلِ ملفٌّ لا مجلَّد ⇒ الفشلُ بعدَ تحميلِ العقدِ وقبلَ أيِّ حكمٍ من العقد.
+  fs.writeFileSync(path.join(stateDir, 'runs'), 'ليس مجلَّداً', 'utf8');
+  const config = makeConfig({
+    'incident-drill.yaml': (doc) => {
+      doc.ledger.path = '.state/custom-ledger/ledger.jsonl';
+      doc.ledger.lastDrillPath = '.state/custom-ledger/last-drill.json';
+      return doc;
+    },
+  });
+  const { status, stderr } = runDrill(['--root', root, '--config', config, '--json']);
+  assert.equal(status, 79, stderr);
+  assert.match(stderr, /INCIDENT_DRILL_INTERNAL/u);
+  assert.equal(
+    fs.existsSync(path.join(root, '.state/incident-drill/ledger.jsonl')),
+    false,
+    'كُتِبَ في المسارِ المكتوبِ حرفياً لا في مسارِ العقد',
+  );
+  const events = fs
+    .readFileSync(path.join(root, '.state/custom-ledger/ledger.jsonl'), 'utf8')
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  assert.equal(events.length, 1);
+  assert.equal(events[0].type, 'incident.drill.refused');
+  assert.equal(events[0].detail.code, 'INCIDENT_DRILL_INTERNAL');
+  assert.equal(events[0].detail.verdict, 'incident:failed');
+  assert.equal(events[0].detail.exitCode, 79);
 });
