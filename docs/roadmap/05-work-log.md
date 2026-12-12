@@ -27,6 +27,7 @@
   - `docs/INCIDENT_RESPONSE.md`
   - `docs/ROOT_OF_TRUST.md`
   - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md` (‏مولَّدٌ بـ`node scripts/gen-unified-register.mjs --write`)
   - `docs/roadmap/05-work-log.md`
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
