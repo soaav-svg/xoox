@@ -1,3 +1,42 @@
+### [2026-12-12] — WL-694 — **`DRILL-O3`/`DRILL-O6` (‏O-3 وO-6 من مراجعةِ `#696`): حكمُ رفضِ التمرينِ يُشتَقُّ من رمزِ الخروجِ ويُقيَّدُ من مسارِ العقد، وهويّةُ المناوبِ بصيغةٍ معلَنةٍ ترفضُ النصَّ العابثَ وبادئةَ `test-fixture:` — منفَّذٌ مختبَرٌ غيرُ مدموج، والصفّانِ `B` غيرُ مغلقَين**
+
+- **المنفِّذ:** Perplexity Computer، ضمنَ أمرِ استلامِ مشروعِ XUUX ومتابعاتِ `#696`؛ الصفّانِ مفوَّضانِ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-694-o3-o6-drill-hardening` من رأسِ التكامل `5715c8fe`. مصدرُ الملاحظتَينِ حرفاً: الصفّانِ O-3 وO-6 في «جدول الملاحظات» من `docs/reviews/WL-687/ops-818d6200.md`.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ غيرُ مدموج؛ لا مراجعةَ مستقلّةَ على هذا الرأسِ بعد، ولا CI على GitHub له بعد؛ فالصفّانِ `DRILL-O3` و`DRILL-O6` **مفتوحانِ** ولم يُغلَقا.
+- **العيبُ قبلَ الإصلاح (‏مُعاد الإنتاج):** `scripts/incident-drill.mjs` كانَ يقيِّدُ كلَّ خطأٍ ليس `IncidentDrillError` برمزِ `INCIDENT_DRILL_CONFIG_INVALID` وحكمِ `incident:precondition-missing` (‏78) في مسارِ الدفترِ الحرفيِّ `.state/incident-drill/ledger.jsonl`، فيكذبُ الحكمُ على عطبٍ داخليٍّ ويُقيَّدُ في غيرِ دفترِ العقد. ومخطَّطُ `person` كانَ نصّاً حرّاً بـ`minLength: 1`، فيمرُّ `x` وبادئةُ `test-fixture:` في عقدٍ مُلتزَم. **الاختبارانِ الجديدانِ سقطا على الشفرةِ قبلَ الإصلاح** (‏11 ناجحاً/2 راسبة، ورسالةُ `O-3` تحملُ `❌ [INCIDENT_DRILL_CONFIG_INVALID] ENOTDIR …`).
+- **ما تمَّ فعلاً:**
+  1. `scripts/lib/incident-drill-facts.mjs`: رمزٌ جديدٌ `INCIDENT_DRILL_INTERNAL` (‏ليس رمزَ شرطٍ مسبق).
+  2. `scripts/incident-drill.mjs`: `refusalFor(error, ledgerPath)` يشتقُّ الحكمَ من رمزِ الخروجِ (`78` ⇒ `incident:precondition-missing`، و`79` ⇒ `incident:failed`)، و`INCIDENT_DRILL_INTERNAL` للخطأِ غيرِ المسمّى؛ و`ledgerPath` يُلتقَطُ من `paths.ledger` بعدَ تحميلِ العقدِ وقبلَ `mkdir`؛ والخطأُ داخلَ `main()` يُقيَّدُ بـ`incident.drill.refused` (‏بحقولِ `code`/`message`/`verdict`/`exitCode`) ويُعادَ برمزِه؛ ومسارُ الرفضِ الخارجيِّ حزامُ أمانٍ لا يُغيِّرُ الحكم، ويُصدَّرُ `refusalFor` للاختبار.
+  3. `config/schemas/incident-drill.schema.json`: `person` صارَ `anyOf` بين `null` ونصٍّ بصيغةِ `^person:[^\s:]+$` مع وصفٍ يعلنُ الصيغةَ وتثبيتَ الاختبارِ `person:test-fixture-not-a-person-<role>`.
+  4. `config/incident-drill.yaml`: تعليقُ المناوبينَ يعلنُ الصيغةَ؛ والقيمُ باقيةٌ `null` بلا اختلاقِ مناوبين.
+  5. `tests/incident-response/incident-drill.test.mjs`: تثبيتُ الاختبارِ صارَ `person:test-fixture-not-a-person-<role>`، واختبارا `O-6` و`O-3` (‏مسبارُ `ENOTDIR` وعقدٌ بـ`ledger.path` مُبدَّل).
+  6. `docs/roadmap/06-debt-register.md`: دخلَ `DRILL-O3` و`DRILL-O6` في §4.6 وفي مصفوفةِ §8 بصنفِ `B` (‏الإصلاحُ في طلبٍ مفتوح، سابقةُ `LIVE-77`)؛ §8 = 75 صفّاً و`B = 5`، و`tests/tooling/guard-doc-counts.test.mjs` كُيِّفَ معهما.
+- **الدليل:**
+  - `node --test tests/incident-response/incident-drill.test.mjs` ⇐ **13/13** بعدَ الإصلاح (‏وكانَ 11/2 قبلَه على الشفرةِ نفسِها بعدَ `npm run build`).
+  - **الطفرتانِ:** إعادةُ الرمزِ والحكمِ الثابتَينِ في `refusalFor` ⇒ `O-3` تسقط (‏`mutation1 exit=1`)؛ وإعادةُ `person` إلى نصٍّ حرٍّ في المخطَّط ⇒ `O-6` تسقط (‏`not ok 12`، `mutation2 exit=1`)، ثمّ استُعِيدَ الإصلاحُ فعادَ 13/13.
+  - `node scripts/guard-doc-counts.mjs` ⇐ 0 (‏51 حاجزاً، 324 ملفَ اختبارٍ)، و`node scripts/guard-incident-response.mjs` ⇐ 0، و`node --test --test-name-pattern="R12" tests/tooling/guard-doc-counts.test.mjs` ⇐ 13/13.
+  - `eslint` و`prettier --check` على الملفّاتِ المعدَّلةِ نظيفان.
+- **ما لم يتمَّ ولماذا:** المراجعةُ المستقلّةُ على هذا الرأسِ، وCI على GitHub، والدمجُ إلى فرعِ التكامل — شروطُ إغلاقِ الصفّينِ، ولا يُدَّعى شيءٌ منها هنا. ولم تُمَسّ `main` ولا حمايةُ الفروعِ ولا الفحوصُ المطلوبة.
+- **الأثرُ على المساراتِ الأخرى:** عقدُ الخروجِ 0/78/79 لم يتغيّر؛ الذي تغيّرَ أنّ `79` صارَ يحملُ رمزاً وحكماً يقابلانِه، وأنّ القيدَ يتبعُ العقد. ومخطَّطُ `person` أضيقُ: أيُّ عقدٍ أو تثبيتٍ يضعُ نصّاً بلا `person:` يُرفَضُ `78` (‏كذلك بادئةُ `test-fixture:` وحدَها).
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا تتغيّرُ حالةُ مرحلةٍ ولا بوابةٍ ولا قدرةٍ تشغيليّة؛ تشديدُ عقدٍ ومسارِ رفض.
+- **الترقيم:** `WL-694` (‏كانت `WL-693` في `#702` غيرِ المدموجِ، و`WL-694`…`WL-696` محجوزةٌ هناك لـO-3/O-4/O-6). هذه الدفعةُ تغطّي O-3 وO-6 معاً تحتَ `WL-694`، و`WL-696` لم يُستعمَلْ.
+- **الديون:** دخولُ `DRILL-O3` و`DRILL-O6` (‏`B`)؛ **ولا صفَّ يُغلَقُ هنا.** `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-694-o3-o6-drill-hardening`.
+- **الملفات المتأثرة:**
+  - `PROJECT_STATUS.md`
+  - `config/incident-drill.yaml`
+  - `config/schemas/incident-drill.schema.json`
+  - `config/work-log-ids.yaml`
+  - `docs/HANDOFF.md`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md` (‏مولَّدٌ بـ`node scripts/gen-unified-register.mjs --write`)
+  - `scripts/incident-drill.mjs`
+  - `scripts/lib/incident-drill-facts.mjs`
+  - `tests/incident-response/incident-drill.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+
 ### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.

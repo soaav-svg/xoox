@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   INCIDENT_DRILL_ERRORS,
+  INCIDENT_DRILL_INTERNAL,
   IncidentDrillError,
   VERDICT_DRILLED,
   VERDICT_FAILED,
@@ -35,6 +36,7 @@ import {
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PRECONDITION_EXIT = 78;
+const FAILED_EXIT = 79;
 
 const USAGE = `الاستعمال:
   node scripts/incident-drill.mjs [--root <مسار>] [--config <مجلَّد>] [--json]`;
@@ -108,8 +110,80 @@ function printHuman(report) {
   process.stdout.write(`${lines.join('\n')}\n`);
 }
 
+/** مسارُ الدفترِ الافتراضيُّ حينَ لا عقدَ محمَّلاً بعد — لا يُستعملُ إذا حُمِّلَ العقد. */
+function fallbackLedgerPath() {
+  const rootIndex = process.argv.indexOf('--root');
+  const rootValue = rootIndex === -1 ? undefined : process.argv[rootIndex + 1];
+  const root =
+    rootValue === undefined || rootValue.startsWith('--') ? process.cwd() : path.resolve(rootValue);
+  return path.resolve(root, '.state/incident-drill/ledger.jsonl');
+}
+
+/**
+ * حكمُ الرفضِ يُشتَقُّ من رمزِ الخروجِ ولا يُختارُ قبلَه: 79 ⇒ `incident:failed`، و78 ⇒
+ * `incident:precondition-missing`. والخطأُ غيرُ المسمّى رمزُه `INCIDENT_DRILL_INTERNAL` لا
+ * `INCIDENT_DRILL_CONFIG_INVALID` — فالقيدُ لا يقولُ «عقدٌ فاسد» عن عطبٍ ليس في العقد (‏O-3).
+ *
+ * @param {unknown} error
+ * @param {string} ledgerPath
+ * @returns {{ code: string, verdict: string, exitCode: number, message: string, ledgerPath: string }}
+ */
+export function refusalFor(error, ledgerPath) {
+  const named = error instanceof IncidentDrillError;
+  const exitCode = named ? PRECONDITION_EXIT : FAILED_EXIT;
+  return {
+    code: named ? error.code : INCIDENT_DRILL_INTERNAL,
+    verdict: exitCode === FAILED_EXIT ? VERDICT_FAILED : VERDICT_PRECONDITION_MISSING,
+    exitCode,
+    message: error instanceof Error ? error.message : String(error),
+    ledgerPath,
+  };
+}
+
+/**
+ * @param {ReturnType<typeof refusalFor>} refusal
+ * @returns {void}
+ */
+function recordRefusal(refusal) {
+  try {
+    appendDrillEvent(
+      { ledger: refusal.ledgerPath },
+      {
+        type: 'incident.drill.refused',
+        at: Date.now(),
+        detail: {
+          code: refusal.code,
+          message: refusal.message,
+          verdict: refusal.verdict,
+          exitCode: refusal.exitCode,
+        },
+      },
+    );
+  } catch {
+    // التقييدُ تعذّر؛ والحكمُ لا يُبدَّلُ من أجلِه.
+  }
+  process.stderr.write(`❌ [${refusal.code}] ${refusal.message}\n`);
+}
+
 /** @returns {Promise<number>} */
 async function main() {
+  let ledgerPath = fallbackLedgerPath();
+  try {
+    return await drill((path_) => {
+      ledgerPath = path_;
+    });
+  } catch (error) {
+    const refusal = refusalFor(error, ledgerPath);
+    recordRefusal(refusal);
+    return refusal.exitCode;
+  }
+}
+
+/**
+ * @param {(path: string) => void} onLedgerPath
+ * @returns {Promise<number>}
+ */
+async function drill(onLedgerPath) {
   const options = parseArgs(process.argv.slice(2));
   const policies = loadDrillPolicies(options.configDir);
   const contract = loadIncidentDrillContract({
@@ -119,6 +193,8 @@ async function main() {
   const startedAt = Date.now();
   const runId = `${new Date(startedAt).toISOString().replace(/[:.]/gu, '-')}-${crypto.randomBytes(3).toString('hex')}`;
   const paths = drillPaths(options.root, contract, runId);
+  // مسارُ العقدِ قبلَ أيِّ عملٍ على القرص: فما يُقيَّدُ بعدَه يُقيَّدُ حيثُ يقولُ العقدُ لا حيثُ كُتِبَ حرفياً.
+  onLedgerPath(paths.ledger);
   fs.mkdirSync(paths.runDir, { recursive: true });
 
   const outcome = await runIncidentDrill({ contract, policies, eventLogFile: paths.eventLog });
@@ -179,30 +255,9 @@ main().then(
     process.exitCode = code;
   },
   (error) => {
-    // الرفضُ يُقيَّدُ في الدفترِ إن أمكن — تمرينٌ رُفِضَ واقعةٌ تُقرأ لا صمتٌ يُنسى.
-    const code =
-      error instanceof IncidentDrillError ? error.code : INCIDENT_DRILL_ERRORS.CONFIG_INVALID;
-    const message = error instanceof Error ? error.message : String(error);
-    const rootIndex = process.argv.indexOf('--root');
-    const rootValue = rootIndex === -1 ? undefined : process.argv[rootIndex + 1];
-    const root =
-      rootValue === undefined || rootValue.startsWith('--')
-        ? process.cwd()
-        : path.resolve(rootValue);
-    try {
-      const ledger = path.resolve(root, '.state/incident-drill/ledger.jsonl');
-      appendDrillEvent(
-        { ledger },
-        {
-          type: 'incident.drill.refused',
-          at: Date.now(),
-          detail: { code, message, verdict: VERDICT_PRECONDITION_MISSING },
-        },
-      );
-    } catch {
-      // التقييدُ تعذّر؛ والحكمُ لا يُبدَّلُ من أجلِه.
-    }
-    process.stderr.write(`❌ [${code}] ${message}\n`);
-    process.exitCode = error instanceof IncidentDrillError ? PRECONDITION_EXIT : 79;
+    // حزامُ أمانٍ لا يُغيِّرُ الحكم: `main` يمسكُ كلَّ خطأٍ ويقيِّدُه من مسارِ العقد.
+    const refusal = refusalFor(error, fallbackLedgerPath());
+    recordRefusal(refusal);
+    process.exitCode = refusal.exitCode;
   },
 );

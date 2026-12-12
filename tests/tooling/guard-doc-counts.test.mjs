@@ -1279,7 +1279,7 @@ test('R12 — المصفوفةُ الحاضرةُ تطابقُ الصفوفَ ا
     const text = readFileSync(path.join(tmp, REG), 'utf8');
     const sec = text.slice(text.indexOf('## 8 — '));
     const ids = sec.split('\n').filter((l) => /^\| `[A-Z]/u.test(l));
-    assert.equal(ids.length, 73);
+    assert.equal(ids.length, 75);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1353,10 +1353,10 @@ test('R12/COUNT — الحادثةُ: «73 صفّاً» تبقى على جدول
   const tmp = cloneRepo();
   try {
     // ‏`WL-618`: الجدولُ 75 صفّاً، فالحادثةُ نفسُها بفرقِها الأصليّ (‏صفٌّ زائدٌ في النثر)؛ و76 منذُ `WL-620`، و75 منذُ `WL-647` (‏خروجُ `DOC-26`)، و72 منذُ `WL-657` (‏خروجُ `DOC-21` و`LIVE-54` و`OPS-1/R7-COST`)، و66 منذُ `WL-663` (‏خروجُ ستّةِ صفوفِ الإيقاف)، و65 منذُ `WL-665` (‏خروجُ `LIVE-26`).
-    mutateText(tmp, REG, '**73 صفّاً،', '**74 صفّاً،');
+    mutateText(tmp, REG, '**75 صفّاً،', '**76 صفّاً،');
     const { code, stderr } = runGuardWithOutput(tmp);
     assert.equal(code, 1, stderr);
-    assert.match(stderr, /R12\/COUNT: §8 يقولُ 74 صفّاً والجدولُ 73/u);
+    assert.match(stderr, /R12\/COUNT: §8 يقولُ 76 صفّاً والجدولُ 75/u);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
