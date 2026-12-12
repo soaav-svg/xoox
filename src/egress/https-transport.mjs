@@ -27,14 +27,27 @@
  * في `docs/decisions/WL-673-live-81-vision-and-inputs.md`).
  */
 
-import { request as httpsRequest } from 'node:https';
-import { isIP } from 'node:net';
 import process from 'node:process';
 import { checkServerIdentity } from 'node:tls';
 
 import { secureClientOptions } from '../transport/tls.mjs';
 
-import { EgressError, sealEgressTransport } from './egress-gate.mjs';
+import { EGRESS_ERRORS, EgressError, sealEgressTransport } from './egress-gate.mjs';
+
+/**
+ * دالّةُ الطلبِ بشكلِ `request` من `node:https` — **يحقنُها جذرُ التركيبِ ولا تستوردُها هذه الوحدة**.
+ * @typedef {typeof import('node:https').request} HttpsRequestFn
+ */
+
+/**
+ * هل المضيفُ عنوانُ IP حرفيّ؟ (‏بديلُ `isIP` من `node:net`، `WL-697`: الوحدةُ لا تستوردُ وحدةَ شبكة.) المُحلِّلُ
+ * `URL` يُطبِّعُ IPv4 إلى أربعِ خاناتٍ عشريّة، وIPv6 بينَ قوسَين (‏تُنزَعُ قبلَ النداء) فيه `:` دائماً.
+ * @param {string} hostname
+ * @returns {boolean}
+ */
+function isIpLiteral(hostname) {
+  return hostname.includes(':') || /^\d{1,3}(?:\.\d{1,3}){3}$/u.test(hostname);
+}
 
 /** سقفُ الردِّ الصلبُ للناقل؛ والمُنادي يُخفِّضُه ولا يرفعُه. */
 export const EGRESS_HTTPS_MAX_RESPONSE_BYTES = 1_048_576;
@@ -116,11 +129,16 @@ function refuse(code, message, detail = {}) {
  * `EgressGate.send` بعدَ التفويضِ وقيدِ المحاولة. ودالّةُ النقلِ أدناه لا تُرَدُّ ولا تُصدَّرُ ولا تُعلَّقُ
  * على المقبض. والحاجزُ `scripts/guard-inference.mjs` (‏`I13`/`I14`) يبقى طبقةً ساكنةً فوقَ هذا.
  *
- * @param {{ requestFn?: typeof httpsRequest, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number }} [options]
+ * **`requestFn` إلزاميٌّ (‏`EGRESS-R8`، `WL-697`):** كانَ افتراضيّاً إلى `node:https` المستورَدِ هنا، فكلُّ
+ * مستوردٍ للمصنعِ ملكَ سلطةَ شبكةٍ حقيقيّةً دونَ أن يستوردَ بدائيّةَ شبكة (‏مقيسٌ: `RA-1`). والآنَ لا سلطةَ
+ * شبكةٍ في هذه الوحدة: المقبضُ يملكُ ما تملكُه `requestFn` المحقونةُ لا أكثر (‏لا تضخيم)، فمَن لا يملكُ بدائيّةَ
+ * الشبكةِ لا يُصدِرُ مقبضاً يبلغُها. وبدائيّةُ الشبكةِ يستوردُها جذرُ التركيبِ وحدَه ويحقنُها مرّة.
+ *
+ * @param {{ requestFn?: HttpsRequestFn, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number }} [options]
  * @returns {Readonly<{ label: string }>}
  */
 export function createHttpsEgressTransport(options = {}) {
-  const requestFn = options.requestFn ?? httpsRequest;
+  const requestFn = options.requestFn;
   const env = options.env ?? process.env;
   const hardCap = Math.min(
     options.maxResponseBytes ?? EGRESS_HTTPS_MAX_RESPONSE_BYTES,
@@ -131,6 +149,12 @@ export function createHttpsEgressTransport(options = {}) {
     refuse(
       EGRESS_HTTPS_ERRORS.ENVELOPE_INVALID,
       `مُهلةُ الناقلِ «${String(timeoutMs)}» ليست عدداً صحيحاً موجباً؛ ونقلٌ بلا مُهلةٍ نقلٌ قد يعلقُ أبداً.`,
+    );
+  }
+  if (typeof requestFn !== 'function') {
+    throw new EgressError(
+      EGRESS_ERRORS.DEPENDENCY_MISSING,
+      'ناقلُ `https` يحتاجُ `requestFn` يحقنُه جذرُ التركيب: هذه الوحدةُ لا تملكُ بدائيّةَ شبكة، ولا يُصدِرُ مقبضاً يبلغُ الشبكةَ مَن لا يملكُها (‏`EGRESS-R8`).',
     );
   }
 
@@ -256,7 +280,7 @@ export function createHttpsEgressTransport(options = {}) {
           ...tls,
           method: 'POST',
           hostname: target.hostname,
-          ...(isIP(hostname) === 0 ? { servername: hostname } : {}),
+          ...(isIpLiteral(hostname) ? {} : { servername: hostname }),
           checkServerIdentity: verifyIdentity,
           ...(target.port === '' ? {} : { port: Number(target.port) }),
           path: `${target.pathname}${target.search}`,

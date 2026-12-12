@@ -37,6 +37,7 @@ import { randomUUID } from 'node:crypto';
 import { loadClassificationLattice } from '../data/classification.mjs';
 import { isProductionRuntime } from '../root-of-trust/production-boot.mjs';
 import { reportAwaitingSeal } from '../governance/quarantine.mjs';
+import { EnforcementPoint } from '../policy/enforcement-point.mjs';
 
 const DEFAULT_WINDOW_MS = 60_000;
 const DEFAULT_CALLS_PER_WINDOW = 30;
@@ -59,6 +60,8 @@ export const EGRESS_ERRORS = Object.freeze({
   CLASSIFICATION_SEALED: 'EGRESS_CLASSIFICATION_SEALED',
   REQUEST_INVALID: 'EGRESS_REQUEST_INVALID',
   TRANSPORT_ALREADY_BOUND: 'EGRESS_TRANSPORT_ALREADY_BOUND',
+  ENFORCEMENT_POINT_NOT_GENUINE: 'EGRESS_ENFORCEMENT_POINT_NOT_GENUINE',
+  TRANSPORT_UNSEALED_IN_PRODUCTION: 'EGRESS_TRANSPORT_UNSEALED_IN_PRODUCTION',
 });
 
 /**
@@ -203,10 +206,10 @@ function snapshotOutgoing(payload, envelope) {
 // `bound` إلى `false`). والحقلُ الخاصُّ وفحصُ `#impl in c` لا يمرّانِ بنموذجٍ عامٍّ يُبدَّل.
 //
 // **حدٌّ معلَن (‏لا يُخفى):** الختمُ يضمنُ أنّ مِقبسَ هذا الناقلِ لا يُفتَحُ إلا عبرَ `EgressGate.send`.
-// ولا يضمنُ أنّ البوابةَ نفسَها صادقة: البوابةُ تثقُ بنقطةِ التفويضِ وبالسجلِّ المحقونَين، ومن استوردَ
-// المصنعَ والبوابةَ بنى بوابةً بنقطةِ تفويضٍ مزيَّفةٍ فخرجَ (‏مسبارُ المراجعةِ p04). فصدقُ نقطةِ التفويضِ
-// وحصرُ إصدارِ المقبضِ في جذرِ التركيبِ دَينٌ مستقلٌّ مسجَّل (‏`LIVE-83`) ومعهما `LIVE-81`؛ ومَن يستوردُ
-// `node:https` نفسَه فخارجَ هذه القدرة ويحرسُه الفحصُ الساكن (‏`I13`/`I14`/`R13`).
+// و`WL-697` يضيفُ: البوابةُ لا تقبلُ مقبضاً مختوماً إلا بنقطةِ تفويضٍ أصيلة (‏مسبارُ p04)، والإنتاجُ لا يقبلُ
+// ناقلاً خامّاً، والمصنعُ لا يملكُ سلطةَ شبكة (‏`requestFn` إلزاميّ) فلا يُصدِرُ مقبضاً يبلغُ الشبكةَ إلا مَن
+// يملكُ البدائيّةَ أصلاً — جذرُ التركيب. والباقي (‏`LIVE-81`: أنّ جذرَ الإنتاجِ يُركِّبُ ذلك فعلاً؛ ومَن يستوردُ
+// `node:https` فحدٌّ ساكنٌ `I13`/`I14`/`R13`) في `docs/decisions/WL-697-egress-r8-root-authority.md` §6.
 
 /** نموذجُ المقبضِ: بلا سلوكٍ ولا نداءٍ، ووسمُه للقارئِ وحدَه. */
 const SEALED_TRANSPORT_PROTOTYPE = Object.freeze(
@@ -345,6 +348,15 @@ export class EgressGate {
         'بوابة الخروج تحتاج نقطة تفويض وسجلاً وناقلاً: بوابةٌ بلا أحدها تسمح بالخروج بلا قرار أو بلا أثر.',
       );
     }
+    // `EGRESS-R8` (‏`WL-697`): المقبضُ المختومُ لا يُربَطُ إلا ببوابةٍ نقطةُ تفويضِها **أصيلة** (‏علامةٌ خاصّةٌ في
+    // `EnforcementPoint`، لا شكلٌ ولا `instanceof`)؛ وقبلَ الربطِ فلا يستهلكُ الرفضُ المقبض. كانَ كائنٌ
+    // `{ authorize, verify }` يأذنُ لكلِّ شيءٍ فيُفتَحُ المِقبس (‏مسبارُ المراجعةِ p04).
+    if (sealed && !EnforcementPoint.isGenuine(enforcementPoint)) {
+      throw new EgressError(
+        EGRESS_ERRORS.ENFORCEMENT_POINT_NOT_GENUINE,
+        'الناقلُ المختومُ لا يُربَطُ إلا ببوابةٍ نقطةُ تفويضِها `EnforcementPoint` أصيلة: كائنٌ يُشبِهُها تفويضٌ يكتبُه المُنادي لنفسِه (‏`EGRESS-R8`).',
+      );
+    }
     if (sealed && isBoundHandle(transport)) {
       throw new EgressError(
         EGRESS_ERRORS.TRANSPORT_ALREADY_BOUND,
@@ -353,13 +365,21 @@ export class EgressGate {
     }
     // R5-B-05: بلا مُصنِّفٍ يَصيرُ التصنيفُ قولَ المُنادي، فلا يُبنى ذلك في الإنتاج.
     // والإنتاجُ من البيئةِ المحقونةِ ومن العمليّةِ معاً — الحقنُ لا يُطفِئُ حدّاً.
-    if (
-      classifier === null &&
-      (isProductionRuntime(env) || (env !== process.env && isProductionRuntime(process.env)))
-    ) {
+    const production =
+      isProductionRuntime(env) || (env !== process.env && isProductionRuntime(process.env));
+    if (classifier === null && production) {
       throw new EgressError(
         EGRESS_ERRORS.CLASSIFIER_REQUIRED_IN_PRODUCTION,
         'بوابة الخروج في الإنتاج تحتاج مُصنِّفاً يقرأ التصنيف المسجَّل للمورد؛ بغيره يُخرَجُ الحسّاسُ بإعلانه عامّاً.',
+      );
+    }
+    // `EGRESS-R8`/N-b (‏`WL-697`): في الإنتاجِ لا ناقلَ خامٌّ — المقبضُ المختومُ وحدَه (‏ومعه نقطةُ تفويضٍ أصيلةٌ
+    // أعلاه). الدالّةُ الخامُّ لا تمرُّ بالختمِ ولا بالأصالة، فهي مخرجُ اختبارٍ لا تركيبُ إنتاج. **وهذا انضباطُ
+    // تركيبٍ لا حدُّ سلطة:** سلطةُ الشبكةِ نفسُها في بدائيّتِها التي لا يملكُها إلا الجذر.
+    if (!sealed && production) {
+      throw new EgressError(
+        EGRESS_ERRORS.TRANSPORT_UNSEALED_IN_PRODUCTION,
+        'بوابةُ الخروجِ في الإنتاجِ لا تقبلُ دالّةَ نقلٍ خامّة: الناقلُ مقبضٌ مختومٌ من `createHttpsEgressTransport` يحقنُه جذرُ التركيب (‏`EGRESS-R8`).',
       );
     }
     this.#classifier = classifier;

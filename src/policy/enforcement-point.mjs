@@ -106,6 +106,24 @@ function productionIn(env) {
 
 export class EnforcementPoint {
   /**
+   * علامةٌ خاصّةٌ لا تُزوَّر (‏`EGRESS-R8`، `WL-697`): لا يحملُها إلا ما مرَّ بهذا المُنشئ. فلا يعبرُها كائنٌ
+   * `{ authorize, verify }` بالشكل، ولا `Object.create(EnforcementPoint.prototype)`، ولا وكيلٌ (‏Proxy) لنقطةٍ
+   * أصيلة، ولا وراثةٌ منها؛ والفحصُ `#genuine in c` لا يمرُّ بأداةٍ عامّةٍ تُبدَّلُ قبلَ التحميل.
+   */
+  #genuine = true;
+
+  /**
+   * هل المُرشَّحُ نقطةُ تفويضٍ بنتْها هذه الوحدةُ فعلاً؟ تشترطُه `EgressGate` لمقبضِ نقلٍ مختوم.
+   * **حدٌّ معلَن:** الأصالةُ تقولُ «هذا الصنفُ» لا «بهذه الاعتماديّات»: نقطةٌ أصيلةٌ بمحرّكِ قرارٍ متساهلٍ
+   * أصيلة. فالضامنُ أنّ مَن يبنيها لا يملكُ بدائيّةَ شبكةٍ إلا جذرُ التركيب (‏`WL-697`).
+   * @param {unknown} candidate
+   * @returns {candidate is EnforcementPoint}
+   */
+  static isGenuine(candidate) {
+    return typeof candidate === 'object' && candidate !== null && #genuine in candidate;
+  }
+
+  /**
    * @param {{ decisionPoint?: PolicyDecisionPoint, log?: { append: (type: string, actor: string, payload: object) => unknown }, haltSwitch?: { assertOperational: () => void } | null, quotaLedger?: QuotaLedgerLike | null, decisionSink?: DecisionSink | null, identityGate?: IdentityGateLike | null, legislationGate?: LegislationGateLike | null, quarantine?: { isQuarantined: (subject: string) => boolean } | null, royalCommandVerifier?: ((command: { id: string, digest?: string, action: string, resource?: string }) => boolean) | null, requireIdentityGate?: boolean, env?: NodeJS.ProcessEnv, secret?: Buffer, now?: () => Date }} [deps]
    */
   constructor({
@@ -682,6 +700,12 @@ export class EnforcementPoint {
     return { policyId: typeof payload.policyId === 'string' ? payload.policyId : null };
   }
 }
+
+// `EGRESS-R8` (‏`WL-697`): لا يُستبدَلُ `authorize` ولا `verify` ولا `isGenuine` على النموذجِ أو الصنفِ بعدَ
+// التحميل. كانَ نموذجٌ غيرُ مجمَّدٍ يُبدَّلُ من أيِّ وحدةٍ تستوردُ الصنفَ فتأذنُ لدخيلٍ عبرَ **بوابةِ الجذرِ نفسِها**
+// ويُفتَحُ مِقبسٌ حقيقيّ (‏مقيسٌ: `RA-4`). سابقةُ `EgressGate` (‏`WL-686`/S-1).
+Object.freeze(EnforcementPoint.prototype);
+Object.freeze(EnforcementPoint);
 
 /**
  * ينشئ نقطة التفويض.

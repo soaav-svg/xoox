@@ -1,3 +1,58 @@
+### [2026-12-12] — WL-697 — **`EGRESS-R8` (‏الباقي): المصنعُ بلا سلطةِ شبكة، ونقطةُ تفويضٍ أصيلةٌ بعلامةٍ خاصّة، والإنتاجُ يرفضُ الناقلَ الخامّ — حصرُ الإصدارِ مقيسٌ بجذرِ اختبار، والصفُّ غيرُ مغلق (‏`LIVE-81`)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-697-egress-r8-root-authority` من رأسِ التكامل `5715c8fe` (‏دمجُ #701). المعرِّفاتُ `WL-693`…`WL-696` محجوزةٌ لحِزَمٍ غيرِ مدموجةٍ ومُعلَنةٌ في `config/work-log-ids.yaml`.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَر، غيرُ مدموجٍ ولا مراجَعٍ بعد. `EGRESS-R8` **لا يُغلَق** ويبقى `B`: «القدرةُ لا يملكُها إلا جذرُ التركيب» مقيسٌ على جذرِ تركيبٍ للاختبار، وجذرُ الإنتاجِ لا يُركِّبُ الخروجَ بعدُ (‏`LIVE-81`).
+- **العيبُ قبلَ الإصلاح (‏مقيسٌ على `5715c8fe`):** (١) `https-transport.mjs` يستوردُ `node:https` ويجعلُه `requestFn` افتراضيّاً، فمستوردٌ عاديٌّ بلا بدائيّةِ شبكةٍ فتحَ 3 اتّصالاتٍ حقيقيّةً بخادمٍ محلّيّ (‏`RA-1`، ومسبارُ p04b)؛ (٢) البوابةُ تقبلُ أيَّ `{ authorize, verify }` (‏p04، ومعه تبديلُ الأدواتِ العامّةِ قبلَ التحميل: `RA-5`)؛ (٣) **جديد:** نموذجُ `EnforcementPoint` غيرُ مجمَّد، فوحدةٌ عاديّةٌ تُبدِّلُ `authorize` فيخرجُ دخيلٌ عبرَ بوابةِ **الجذرِ** نفسِها (‏`RA-4`: `tamperApplied: true, sockets: 1`)؛ (٤) الإنتاجُ يقبلُ دالّةً خامّةً ناقلاً (‏N-b). اختباراتُ `RA-1`…`RA-7` السبعةُ رسبَت كلُّها على الشفرةِ غيرِ المعدَّلة.
+- **ما تمَّ فعلاً:**
+  1. `src/egress/https-transport.mjs`: لا يستوردُ `node:https` ولا `node:net` (‏`isIpLiteral` محلّيّ)؛ `requestFn` إلزاميٌّ وغيابُه `EGRESS_DEPENDENCY_MISSING` قبلَ أيِّ مقبض.
+  2. `src/policy/enforcement-point.mjs`: علامةٌ خاصّةٌ `#genuine` و`EnforcementPoint.isGenuine` (‏`#genuine in c`)؛ وتجميدُ النموذجِ والصنف.
+  3. `src/egress/egress-gate.mjs`: المقبضُ المختومُ لا يُربَطُ إلا بنقطةٍ أصيلة (‏`EGRESS_ENFORCEMENT_POINT_NOT_GENUINE`، والرفضُ قبلَ الربطِ فلا يُستهلَكُ المقبض)؛ والإنتاجُ يرفضُ الناقلَ الخامّ (‏`EGRESS_TRANSPORT_UNSEALED_IN_PRODUCTION`)؛ وتعليقُ الحدِّ المعلَنِ محدَّث.
+  4. جذرُ تركيبٍ **للاختبارِ** موسوم (‏`tests/egress/fixtures/r8-test-composition-root.mjs`) يحملُ البدائيّةَ ويحقنُها مرّةً ولا يُصدِّرُ إلا `send`.
+  5. `docs/decisions/WL-697-egress-r8-root-authority.md`: دورةُ حياةِ القدرةِ من الجذرِ إلى الناقل، والبدائلُ (‏المِزلاجُ لمرّةٍ واحدةٍ مرفوضٌ: ما يُقيَّمُ قبلَ جسمِ الجذرِ يطالبُ به ويُرسِلُ فوراً، والإقلاعُ المغلقُ يكشفُ بعدَ الخروج؛ وفحصُ المكدّسِ يُزوَّرُ بـ`Error.prepareStackTrace`؛ والسرُّ والبيئةُ والوسمُ ممنوعةٌ بنصِّ المالك) واختيارُ قدرةِ الكائن، وجدولُ p00–p08 قبلُ وبعد، وما ثبتَ وما لم يثبت؛ ومتغيِّراتُ المسابيرِ أدلّةً `.mjs.txt`.
+  6. `tests/egress/egress-gate.test.mjs` ‏`R5-B-05`: الإنتاجُ بدالّةٍ خامّةٍ يتوقّعُ الرمزَ الجديد، والنجاحُ بمقبضٍ مختومٍ ونقطةٍ أصيلة؛ و`minimalDeps` في `egress-r8-sealed-transport` و`r8-global-tamper.mjs` صارت نقطتُهما أصيلةً (‏المقيسُ هناك الالتقاطُ لا التفويض؛ لا حذفَ لتوكيدٍ ولا تخطٍّ ولا مهلة).
+- **الدليل:**
+  - `tests/egress/egress-r8-root-authority.test.mjs` ⇐ 7/7 بعدُ، 0/7 قبلُ.
+  - `tests/egress/egress-r8-root-authority-mutations.test.mjs` ⇐ ضابطٌ نظيفٌ وعشرُ طفراتٍ يرسبُ على كلٍّ منها اختبارُها المسمّى وينجحُ غيرُه.
+  - ختمُ `WL-692` باقٍ: `egress-r8-sealed-transport` و`egress-r8-mutations` خضراء؛ ومسابيرُ p00–p08 أُعيدَ تشغيلُها: p00/p01/p03/p06/p07 كما هي، وp02/p04/p05/p05b/p08 تُرفَضُ عندَ البناءِ `NOT_GENUINE`، ومتغيِّرُ p04b بلا `requestFn`: من اتّصالٍ حقيقيٍّ إلى `DEPENDENCY_MISSING` و0 اتّصالات.
+  - `tests/egress` و`tests/inference` و`tests/policy` و`tests/fence` و`tests/notifications` خضراء بلا رسوب؛ `npm run guard:inference` نظيف.
+- **ما لم يتمَّ ولماذا:** (١) `LIVE-81` — جذرُ الإنتاجِ (‏`scripts/production-entry.mjs`، `src/production/**`) منطقةٌ محميّةٌ مبصومةٌ لم تُمَسّ، ولا يُركِّبُ الخروجَ بعد؛ (٢) «الجذرُ وحدَه يستوردُ بدائيّةَ الشبكة» حدٌّ ساكنٌ (‏`I14`، و`R13` في حزمةِ `WL-693`)، والسلطةُ المحيطةُ في Node (‏`fetch`، `import()` الديناميكيّ، `process.binding`) لا تُنزَعُ بلا عزل؛ (٣) حقولُ نسخةِ `EnforcementPoint` يُبدِّلُها حاملُها — تجميدُها كسرَ `R5-B-10` واختبارَ الحصّة، فلم يُفعَل وسُجِّلَ حدّاً؛ (٤) نقطةٌ أصيلةٌ بمحرّكِ قرارٍ متساهلٍ يبنيها مَن يملكُ البدائيّةَ أصلاً لا تضخيمَ فيها.
+- **الأثر:** الإصدارُ صارَ مرهوناً بحيازةِ البدائيّة لا بعلامة؛ ولا تزويرَ لتفويضِ بوابةِ الجذرِ بتبديلِ النموذج. غيرُ متأثِّرٍ: `docs/CURRENT_STATE.md` — لم يُمَسَّ `src/production/**` ولا `src/root-of-trust/**` ولا `scripts/production-entry.mjs` ولا سيرُ عمل.
+- **الترقيم:** `WL-697` التالي؛ `WL-693`…`WL-696` محجوزةٌ مُعلَنة، و`WL-689`/`WL-683` باقيتانِ محجوزتَين.
+- **الديون:** `EGRESS-R8` يبقى `B` بقوسٍ مؤرَّخٍ في الجدولَين، و`LIVE-81` بقوسٍ يُسمّي ما يتوقّفُ عليه منه؛ لا إغلاقَ ولا دخول. `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-697-egress-r8-root-authority`.
+- **الملفات المتأثرة:**
+  - `src/egress/egress-gate.mjs`
+  - `src/egress/https-transport.mjs`
+  - `src/policy/enforcement-point.mjs`
+  - `tests/egress/egress-gate.test.mjs`
+  - `tests/egress/egress-r8-sealed-transport.test.mjs`
+  - `tests/egress/egress-r8-root-authority.test.mjs`
+  - `tests/egress/egress-r8-root-authority-mutations.test.mjs`
+  - `tests/egress/fixtures/r8-global-tamper.mjs`
+  - `tests/egress/fixtures/r8-test-composition-root.mjs`
+  - `tests/egress/fixtures/r8-count-server.mjs`
+  - `tests/egress/fixtures/r8-ep-tamper.mjs`
+  - `tests/egress/fixtures/r8-intrinsics-preload.mjs`
+  - `tests/egress/fixtures/r8-resolve-hook.mjs`
+  - `tests/egress/fixtures/r8-resolve-register.mjs`
+  - `docs/decisions/WL-697-egress-r8-root-authority.md`
+  - `docs/decisions/WL-697-probes/genuine-ep.mjs.txt`
+  - `docs/decisions/WL-697-probes/p02-weakmap-get-genuine-ep.mjs.txt`
+  - `docs/decisions/WL-697-probes/p04-fake-ep-gate-genuine-ep.mjs.txt`
+  - `docs/decisions/WL-697-probes/p04b-no-requestfn.mjs.txt`
+  - `docs/decisions/WL-697-probes/p05-misc-genuine-ep.mjs.txt`
+  - `docs/decisions/WL-697-probes/p05b-send-hooks-genuine-ep.mjs.txt`
+  - `docs/decisions/WL-697-probes/p08-private-field-attacks-genuine-ep.mjs.txt`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `docs/HANDOFF.md`
+  - `config/work-log-ids.yaml`
+  - `PROJECT_STATUS.md`
+
 ### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.
