@@ -58,13 +58,64 @@ const MUTANTS = [
     ],
   },
   {
-    name: 'وحدةُ الشبكةِ في الإغلاقِ بالبادئةِ وحدَها (‏شكلُ القائمةِ القديمة)',
-    expect: ['R13-M17'],
-    edits: [['/^(?:node:)?(?:https?|http2', '/^(?:node:)(?:https?|http2']],
+    // بعدَ F-1 تلتقطُ قائمةُ السماحِ `'http'` أيضاً، فالطفرةُ تنزعُ الطبقتَين معاً (‏وإلا نجت بالأخرى).
+    name: 'وحدةُ الشبكةِ في الإغلاقِ بالبادئةِ وحدَها وبلا قائمةِ سماح (‏شكلُ القائمةِ القديمة)',
+    expect: ['R13-M17', 'R13-M18'],
+    edits: [
+      ['/^(?:node:)?(?:https?|http2', '/^(?:node:)(?:https?|http2'],
+      ['} else if (!DRILL_CLOSURE_BARE_ALLOW.has(spec)) {', '} else if (false) {'],
+    ],
+  },
+  {
+    name: 'F-1: المُعيِّناتُ غيرُ النسبيّةِ في الإغلاقِ بلا قائمةِ سماح (‏شكلُ `9059d3af`)',
+    expect: ['R13-M18', 'R13-M19'],
+    edits: [['} else if (!DRILL_CLOSURE_BARE_ALLOW.has(spec)) {', '} else if (false) {']],
+  },
+  {
+    name: 'F-2: `process` بلا قائمةِ وصولٍ مباشر',
+    expect: ['R13-M26'],
+    edits: [["if (name === 'process' && !ts.isImportClause(node.parent)) {", 'if (false) {']],
+  },
+  {
+    name: 'F-2: الأسماءُ الجديدةُ (‏`Reflect`/`constructor`/`binding`…) خارجَ قائمةِ الملفَّين',
+    expect: ['R13-M23', 'R13-M25', 'R13-M27'],
+    edits: [
+      [
+        "  'Reflect',\n  'Proxy',\n  'constructor',\n  'binding',\n  '_linkedBinding',\n  'dlopen',\n",
+        '',
+      ],
+    ],
+  },
+  {
+    name: 'F-2: الفهرسةُ بمفتاحٍ محسوبٍ مقبولةٌ في كلِّ موضع',
+    expect: ['R13-M24'],
+    edits: [['!DRILL_COMPUTED_INDEX_ALLOW.has(node.expression.getText(source))', 'false']],
+  },
+  {
+    name: 'F-2: الفهرسةُ بالاسمِ الحرفيِّ لا تُقابَلُ بالقائمة',
+    expect: ['R13-M28'],
+    edits: [
+      [
+        '(DRILL_GLOBAL_IDENTIFIERS.has(node.argumentExpression.text) ||\n        DRILL_ESCAPE_IDENTIFIERS.has(node.argumentExpression.text))',
+        'false',
+      ],
+    ],
   },
   {
     name: 'R13 لا يُنادي الفحصَ الجديدَ (‏الشكلُ قبلَ الإصلاح)',
-    expect: ['R13-M1', 'R13-M4', 'R13-M5', 'R13-M6', 'R13-M7', 'R13-M14', 'R13-M15'],
+    expect: [
+      'R13-M1',
+      'R13-M4',
+      'R13-M5',
+      'R13-M6',
+      'R13-M7',
+      'R13-M14',
+      'R13-M15',
+      'R13-M18',
+      'R13-M20',
+      'R13-M22',
+      'R13-M23',
+    ],
     edits: [
       [
         '  for (const violation of drillImportViolations()) violations.push(violation);\n',

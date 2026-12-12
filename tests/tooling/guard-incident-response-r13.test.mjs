@@ -176,6 +176,80 @@ const MUTATIONS = [
     NOTIFIER,
     "import 'http';",
   ],
+  // مراجعةُ `#702` (‏`docs/reviews/WL-693/review-9059d3af.md`) F-1: الإغلاقُ قائمةُ سماحٍ للمُعيِّناتِ غيرِ النسبيّة.
+  [
+    'R13-M18',
+    'CLOSURE',
+    "F-1: `import pg from 'pg'` (‏عميلُ TCP مُثبَّت) في وحدةٍ مستورَدة",
+    NOTIFIER,
+    "import pg from 'pg';\nexport const m18 = pg;",
+  ],
+  [
+    'R13-M19',
+    'CLOSURE',
+    'F-1: إضافةٌ أصليّةٌ `pkcs11js` في وحدةٍ مستورَدة',
+    NOTIFIER,
+    "import 'pkcs11js';",
+  ],
+  // F-2: طرقٌ تعملُ وقتَ التشغيلِ في الملفَّين المحروسَين أنفسِهما (‏مسابيرُ المراجعةِ حرفاً).
+  [
+    'R13-M20',
+    'ESCAPE',
+    'F-2: `const { binding } = process`',
+    FACTS,
+    "const { binding } = process;\nexport const m20 = () => binding('tcp_wrap');",
+  ],
+  [
+    'R13-M21',
+    'ESCAPE',
+    'F-2: `const { dlopen } = process`',
+    FACTS,
+    'const { dlopen } = process;\nexport const m21 = dlopen;',
+  ],
+  [
+    'R13-M22',
+    'ESCAPE',
+    "F-2: `Reflect.get(process, 'getBuilt' + 'inModule')`",
+    FACTS,
+    "export const m22 = () => Reflect.get(process, 'getBuilt' + 'inModule')('node:' + 'net');",
+  ],
+  [
+    'R13-M23',
+    'ESCAPE',
+    "F-2: `''.constructor.constructor(…)()` بانٍ بلا المعرِّفِ `Function`",
+    FACTS,
+    "export const m23 = () => ''.constructor.constructor('return imp' + 'ort(\"node:\" + \"net\")')();",
+  ],
+  // وما يعزلُ كلَّ شطرٍ من إصلاحِ F-2 وحدَه (‏لكلٍّ طفرةٌ في ملفِّ الطفرات).
+  [
+    'R13-M24',
+    'ESCAPE',
+    'فهرسةٌ بمفتاحٍ محسوبٍ على غيرِ الوسائط',
+    DRILL,
+    "export const m24 = (k) => ''[k];",
+  ],
+  [
+    'R13-M25',
+    'ESCAPE',
+    'استيرادٌ مسمّى `binding` من `node:process`',
+    DRILL,
+    "import { binding as m25 } from 'node:process';\nexport { m25 };",
+  ],
+  [
+    'R13-M26',
+    'ESCAPE',
+    '`process` قيمةً لا وصولاً مباشراً',
+    DRILL,
+    'const m26 = process;\nexport { m26 };',
+  ],
+  ['R13-M27', 'ESCAPE', '`Reflect` وحدَه', FACTS, 'export const m27 = Reflect.ownKeys;'],
+  [
+    'R13-M28',
+    'ESCAPE',
+    "فهرسةٌ بالاسمِ الحرفيِّ `'constructor'`",
+    FACTS,
+    "export const m28 = ({})['constructor'];",
+  ],
 ];
 
 test('R13-M0: الشجرةُ غيرُ المطفَّرةِ تمرُّ في النسخة (‏ومنها تعليقاتُ JSDoc بـ`import(…)` ونوعٌ مستورَد)', () => {

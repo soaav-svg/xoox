@@ -58,17 +58,23 @@
  *        `incident:drill`، واختبارُه يُناديه عمليّةً ابنةً ويقرأُ قيدَ `incident.drill.completed`.
  *        (‏`WL-693`، `DRILL-O2`) **والاستيراداتُ قائمةٌ بيضاءُ لا سوداء:** كلُّ استيرادٍ ساكنٍ في الملفَّين مُسمّى
  *        حرفاً في `DRILL_IMPORT_ALLOW` (‏تُقرأُ بشجرةِ تحليلِ `typescript` لا نصّاً)، ولا استيرادَ ديناميكيَّ فيهما،
- *        ولا `require`/`createRequire`/`eval`/`Function`/`fetch`/`WebSocket` ولا بلوغَ للكائنِ العامِّ ولا
- *        `process.binding`/`getBuiltinModule`؛ ثمّ يُمشى **إغلاقُ استيراداتِهما النسبيّةِ** (‏المصدرُ `.mts` يغلبُ
- *        أثرَ بنائِه) فلا وحدةَ شبكةٍ أو عمليّةٍ أو خيطٍ فيه (‏`http`/`https`/`net`/`tls`/`dgram`/`dns`/`http2`/
+ *        ولا `require`/`createRequire`/`eval`/`Function`/`fetch`/`WebSocket`/`Reflect`/`Proxy`/`constructor` ولا
+ *        بلوغَ للكائنِ العامِّ؛ و`process` فيهما وصولٌ مباشرٌ `process.X` بـX من قائمةٍ (‏`DRILL_PROCESS_ALLOW`) لا
+ *        تفكيكٌ ولا قيمةٌ تُمرَّر، ولا اسمَ `binding`/`_linkedBinding`/`dlopen` ولو استيراداً مسمّى، ولا فهرسةَ بمفتاحٍ
+ *        محسوبٍ إلا على `argv` (‏مراجعةُ `#702` F-2)؛ ثمّ يُمشى **إغلاقُ استيراداتِهما النسبيّةِ** (‏المصدرُ `.mts`
+ *        يغلبُ أثرَ بنائِه) فمُعيِّناتُه غيرُ النسبيّةِ **قائمةُ سماحٍ** (‏`DRILL_CLOSURE_BARE_ALLOW`، الثمانيةُ المقيسة؛
+ *        F-1) ووحداتُ الشبكةِ أو العمليّةِ أو الخيطِ (‏`http`/`https`/`net`/`tls`/`dgram`/`dns`/`http2`/
  *        `child_process`/`worker_threads`/`cluster`/`module`/`vm`/`inspector`/`wasi`/`undici` بالبادئةِ وبدونِها)
- *        ولا استيرادَ ديناميكيَّ بغيرِ نصٍّ حرفيٍّ ولا معرِّفَ هروب. مقيسٌ بـ`tests/tooling/guard-incident-response-r13.test.mjs`
+ *        مرفوضةٌ باسمِها، ولا استيرادَ ديناميكيَّ بغيرِ نصٍّ حرفيٍّ ولا معرِّفَ هروب. مقيسٌ بـ`tests/tooling/guard-incident-response-r13.test.mjs`
  *        وطفراتِه في `tests/tooling/guard-incident-response-r13-mutations.test.mjs`.
  *        **حدُّ R13 المعلَن (‏كـ`EGRESS-R8`/`I13`): فحصٌ ساكنٌ بأفضلِ جهدٍ لا عزل.** لا يرى: (١) ما يُحقَنُ وقتَ
  *        التشغيلِ كائناً (‏مُرسِلٌ أو سجلٌّ يحملُ قدرةَ شبكة)؛ (٢) شفرةَ الحزمِ الخارجيّةِ المأذونةِ (‏`ajv`، `yaml`)
  *        فهي مأذونةٌ باسمِها ولا يُمشى داخلُها؛ (٣) ما يُحمَّلُ قبلَ الوحدةِ خارجَها (‏`--import`/`--require`/
- *        `NODE_OPTIONS`، وتبديلُ النماذجِ العامّة)؛ (٤) طرقاً داخلَ وحداتِ الإغلاقِ لا تُسمّيها قوائمُه (‏مثلاً فهرسةٌ
- *        لكائنٍ مستورَدٍ بنصٍّ مركَّب). والضمانُ الوقتيُّ أنّ المُبلِّغَ يُركَّبُ بلا نقطةِ تسليمٍ والمُرسِلَ المحقونَ
+ *        `NODE_OPTIONS`، وتبديلُ النماذجِ العامّة)؛ (٤) طرقاً لا تُسمّيها قوائمُه: في وحداتِ الإغلاقِ (‏لا في الملفَّين)
+ *        لا يُفحَصُ الكائنُ العامُّ ولا `Function` ولا `Reflect` ولا `constructor` ولا الفهرسةُ المحسوبة، فيمرُّ فيها مثلاً
+ *        `globalThis.process.binding(…)` و`new Function(…)` وفهرسةٌ لكائنٍ مستورَدٍ بنصٍّ مركَّب (‏مراجعةُ `#702` F-4)؛
+ *        وفي الملفَّين ما لا تبلغُه القوائمُ من قيمةٍ مستورَدةٍ مأذونة؛ (٥) الأثرَ المبنيَّ `.mjs`: يُقرأُ مصدرُه `.mts`
+ *        ويُفترَضُ الأثرُ مطابقاً له (‏`tsc` في CI)، والمنفَّذُ وقتَ التشغيلِ هو المبنيّ (‏F-5). والضمانُ الوقتيُّ أنّ المُبلِّغَ يُركَّبُ بلا نقطةِ تسليمٍ والمُرسِلَ المحقونَ
  *        يرفضُ ويُعَدُّ (‏`senderCalls` في اختبارِ المنفِّذ).
  *
  * **حدٌّ معلَن أول:** الحاجزُ يقرأ النصَّ والوثيقةَ ولا يرفع تنبيهاً ولا يقيس
@@ -157,9 +163,46 @@ const DRILL_ESCAPE_IDENTIFIERS = new Set([
   'XMLHttpRequest',
   'EventSource',
 ]);
-/** وفي الملفَّين المحروسَين وحدَهما: لا بلوغَ للكائنِ العامِّ ولا بانيَ دوالَّ من نصّ. */
-const DRILL_GLOBAL_IDENTIFIERS = new Set(['globalThis', 'global', 'self', 'window', 'Function']);
+/**
+ * وفي الملفَّين المحروسَين وحدَهما: لا بلوغَ للكائنِ العامِّ ولا بانيَ دوالَّ من نصّ — ولا `Reflect` ولا
+ * `constructor` (‏`''.constructor.constructor(…)` بانٍ بلا المعرِّفِ `Function`) ولا اسمَ مخرجٍ أصليٍّ من `process`
+ * ولو تفكيكاً أو استيراداً مسمّى (‏`WL-693` مراجعة F-2).
+ */
+const DRILL_GLOBAL_IDENTIFIERS = new Set([
+  'globalThis',
+  'global',
+  'self',
+  'window',
+  'Function',
+  'Reflect',
+  'Proxy',
+  'constructor',
+  'binding',
+  '_linkedBinding',
+  'dlopen',
+]);
 const DRILL_PROCESS_ESCAPES = new Set(['binding', '_linkedBinding', 'dlopen', 'getBuiltinModule']);
+/**
+ * وفي الملفَّين: `process` لا يُستعمَلُ إلا وصولاً مباشراً `process.X` بـX من هذه القائمةِ (‏المقيسةِ في الملفَّين)؛
+ * فتفكيكُه وتمريرُه قيمةً (‏`Reflect.get(process, …)`) وتسميتُه باسمٍ آخرَ رفضٌ (‏F-2).
+ */
+const DRILL_PROCESS_ALLOW = new Set(['argv', 'cwd', 'exitCode', 'stderr', 'stdout']);
+/** وفي الملفَّين: الفهرسةُ بمفتاحٍ محسوبٍ (‏غيرِ حرفيّ) لا تُقبَلُ إلا على هذه (‏قراءةُ الوسائط). */
+const DRILL_COMPUTED_INDEX_ALLOW = new Set(['argv', 'process.argv']);
+/**
+ * إغلاقُ الاستيرادات: المُعيِّناتُ **غيرُ النسبيّةِ** قائمةُ سماحٍ لا سوداء (‏`WL-693` مراجعة F-1) — المقيسُ اليومَ
+ * في الوحداتِ الخمسِ والعشرين؛ وأيُّ حزمةٍ أخرى (‏`pg`، `pkcs11js`، …) أو وحدةِ Node أخرى رفضٌ حتّى تُسمّى هنا.
+ */
+const DRILL_CLOSURE_BARE_ALLOW = new Set([
+  'node:async_hooks',
+  'node:crypto',
+  'node:fs',
+  'node:path',
+  'node:process',
+  'node:url',
+  'ajv/dist/2020.js',
+  'yaml',
+]);
 
 /**
  * يقرأُ ملفّاً بشجرةِ التحليلِ ويُعيدُ استيراداتِه وطرقَ الهروبِ فيه.
@@ -207,6 +250,38 @@ function analyseModule(relative, text) {
       const name = ts.idText(node);
       if (DRILL_ESCAPE_IDENTIFIERS.has(name)) escapes.add(`\`${name}\``);
       if (DRILL_GLOBAL_IDENTIFIERS.has(name)) globals.add(`\`${name}\``);
+      if (name === 'process' && !ts.isImportClause(node.parent)) {
+        const parent = node.parent;
+        const direct =
+          ts.isPropertyAccessExpression(parent) &&
+          parent.expression === node &&
+          DRILL_PROCESS_ALLOW.has(ts.idText(parent.name));
+        if (!direct) {
+          globals.add(
+            `\`process\` خارجَ الوصولِ المباشرِ المأذون (‏${parent.getText(source).slice(0, 60)})`,
+          );
+        }
+      }
+    } else if (
+      ts.isElementAccessExpression(node) &&
+      !ts.isStringLiteralLike(node.argumentExpression) &&
+      !ts.isNumericLiteral(node.argumentExpression) &&
+      !DRILL_COMPUTED_INDEX_ALLOW.has(node.expression.getText(source))
+    ) {
+      globals.add(`فهرسةٌ بمفتاحٍ محسوبٍ (‏${node.getText(source).slice(0, 60)})`);
+      if (
+        ts.isIdentifier(node.expression) &&
+        ['process', 'globalThis', 'global', 'self', 'window'].includes(ts.idText(node.expression))
+      ) {
+        escapes.add(`فهرسةٌ ديناميكيّةٌ لـ\`${ts.idText(node.expression)}\``);
+      }
+    } else if (
+      ts.isElementAccessExpression(node) &&
+      ts.isStringLiteralLike(node.argumentExpression) &&
+      (DRILL_GLOBAL_IDENTIFIERS.has(node.argumentExpression.text) ||
+        DRILL_ESCAPE_IDENTIFIERS.has(node.argumentExpression.text))
+    ) {
+      globals.add(`فهرسةٌ بالاسمِ \`${node.argumentExpression.text}\``);
     } else if (
       ts.isPropertyAccessExpression(node) &&
       ts.isIdentifier(node.expression) &&
@@ -315,6 +390,10 @@ function drillImportViolations() {
         } else {
           queue.push(resolved);
         }
+      } else if (!DRILL_CLOSURE_BARE_ALLOW.has(spec)) {
+        found.push(
+          `R13/CLOSURE: ${file} (‏في إغلاقِ استيراداتِ التمرين) يستوردُ «${spec}» وليس في قائمةِ سماحِ الإغلاق — تُسمّى الحزمةُ في الحاجزِ قبلَ أن تدخلَ (‏\`DRILL-O2\` F-1).`,
+        );
       }
     }
     for (const what of info.escapes) {
