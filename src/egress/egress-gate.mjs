@@ -58,6 +58,7 @@ export const EGRESS_ERRORS = Object.freeze({
   CLASSIFIER_REQUIRED_IN_PRODUCTION: 'EGRESS_CLASSIFIER_REQUIRED_IN_PRODUCTION',
   CLASSIFICATION_SEALED: 'EGRESS_CLASSIFICATION_SEALED',
   REQUEST_INVALID: 'EGRESS_REQUEST_INVALID',
+  TRANSPORT_ALREADY_BOUND: 'EGRESS_TRANSPORT_ALREADY_BOUND',
 });
 
 /**
@@ -187,6 +188,63 @@ function snapshotOutgoing(payload, envelope) {
   return { ok: true, payload: body, envelope: Object.freeze(copy) };
 }
 
+// ── `EGRESS-R8` (‏`WL-692`): ناقلٌ مختومٌ لا يعملُ إلا من داخلِ `EgressGate.send` ──────────────
+//
+// **العيبُ:** `createHttpsEgressTransport` كانَ يُرجِعُ دالّةً تفتحُ مِقبساً، فمن ملكَها خرجَ بلا
+// تفويضٍ ولا حصّةٍ ولا قيدِ محاولةٍ ولا حدِّ معدَّل؛ والحاجزُ `I14` ساكنٌ لا يمنعُ ذلك وقتَ التشغيل.
+// **العلاجُ:** المصنعُ يُرجِعُ **مقبضاً مختوماً** لا يُنادى (‏كائنٌ مجمَّدٌ بلا سلوك)، والدالّةُ الحقيقيّةُ
+// في `SEALED_TRANSPORTS` الخاصّةِ بهذه الوحدة؛ لا يقرؤها إلا بانيِ `EgressGate`، فيحفظُها في حقلٍ خاصٍّ
+// (‏`#transport`) لا يُنادى إلا في `send` بعدَ التفويضِ وقيدِ المحاولة. والمقبضُ **يُربَطُ مرّةً واحدة**:
+// بوابةٌ ثانيةٌ تُبنى به تُرفَضُ عندَ البناء (‏`EGRESS_TRANSPORT_ALREADY_BOUND`).
+//
+// **حدٌّ معلَن (‏لا يُخفى):** الختمُ يضمنُ أنّ مِقبسَ هذا الناقلِ لا يُفتَحُ إلا عبرَ `send`. أمّا صدقُ
+// نقطةِ التفويضِ المحقونةِ في البوابةِ فمن جذرِ التركيب (‏`LIVE-81`)، ومَن يستوردُ `node:https` نفسَه
+// فخارجَ هذه القدرة ويحرسُه الفحصُ الساكن (‏`I13`/`I14`/`R13`). ومَن ينادي المصنعَ ثانيةً يأخذُ مقبضاً
+// جديداً مختوماً كذلك — لا يعملُ إلا ببوابة.
+
+/** @type {WeakMap<object, { impl: Function, bound: boolean }>} */
+const SEALED_TRANSPORTS = new WeakMap();
+
+/** نموذجُ المقبضِ: بلا سلوكٍ ولا نداءٍ، ووسمُه للقارئِ وحدَه. */
+const SEALED_TRANSPORT_PROTOTYPE = Object.freeze(
+  Object.create(null, {
+    [Symbol.toStringTag]: { value: 'SealedEgressTransport' },
+  }),
+);
+
+/**
+ * يختمُ دالّةَ نقلٍ في مقبضٍ لا يُنادى إلا من داخلِ `EgressGate`. الدالّةُ لا تُرَدُّ ولا تُقرأُ بعدَ
+ * الختم؛ ومَن يختمُ دالّةً يملكُها لا يكسبُ بذلك قدرةً لم تكن له.
+ * @param {(record: { destination: EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: Record<string, unknown> }) => Promise<unknown>} impl
+ * @param {string} [label] وسمٌ للقارئِ في الأخطاء
+ * @returns {Readonly<{ label: string }>}
+ */
+export function sealEgressTransport(impl, label = 'transport') {
+  if (typeof impl !== 'function') {
+    throw new EgressError(
+      EGRESS_ERRORS.DEPENDENCY_MISSING,
+      'لا يُختَمُ ناقلٌ ليس دالّة: المقبضُ المختومُ بلا ناقلٍ بوابةٌ لا تنقلُ أو تنقلُ ما لا يُعرَف.',
+    );
+  }
+  const handle = Object.freeze(
+    Object.create(SEALED_TRANSPORT_PROTOTYPE, {
+      label: { value: String(label), enumerable: true },
+    }),
+  );
+  SEALED_TRANSPORTS.set(handle, { impl, bound: false });
+  return handle;
+}
+
+/**
+ * هل المُرشَّحُ مقبضٌ مختومٌ صادرٌ عن `sealEgressTransport`؟ الشكلُ لا يكفي: الفحصُ عضويّةٌ في
+ * خريطةٍ خاصّة، فلا يُزوِّرُه نسخٌ ولا وكيلٌ (‏Proxy) ولا `Object.create`.
+ * @param {unknown} candidate
+ * @returns {boolean}
+ */
+export function isSealedEgressTransport(candidate) {
+  return typeof candidate === 'object' && candidate !== null && SEALED_TRANSPORTS.has(candidate);
+}
+
 export class EgressGate {
   /** علامةٌ خاصّةٌ لا تُزوَّر (‏`WL-686`/S-1): `Object.create(EgressGate.prototype)` لا يحملُها. */
   #genuine = true;
@@ -222,7 +280,7 @@ export class EgressGate {
   }
 
   /**
-   * @param {{ enforcementPoint?: import('../policy/enforcement-point.mjs').EnforcementPoint, log?: { append: (type: string, actor: string, payload: object) => unknown }, transport?: (record: { destination: EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: Record<string, unknown> }) => Promise<unknown>, destinations?: readonly EgressDestination[], quarantine?: import('../governance/quarantine.mjs').QuarantineReporter | null, classifier?: EgressClassifier | null, lattice?: import('../data/classification.mjs').ClassificationLattice, env?: NodeJS.ProcessEnv, callsPerWindow?: number, windowMs?: number, maxPayloadBytes?: number, now?: () => Date }} [deps]
+   * @param {{ enforcementPoint?: import('../policy/enforcement-point.mjs').EnforcementPoint, log?: { append: (type: string, actor: string, payload: object) => unknown }, transport?: ((record: { destination: EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: Record<string, unknown> }) => Promise<unknown>) | Readonly<{ label: string }>, destinations?: readonly EgressDestination[], quarantine?: import('../governance/quarantine.mjs').QuarantineReporter | null, classifier?: EgressClassifier | null, lattice?: import('../data/classification.mjs').ClassificationLattice, env?: NodeJS.ProcessEnv, callsPerWindow?: number, windowMs?: number, maxPayloadBytes?: number, now?: () => Date }} [deps]
    */
   constructor({
     enforcementPoint,
@@ -238,10 +296,24 @@ export class EgressGate {
     maxPayloadBytes = DEFAULT_MAX_PAYLOAD_BYTES,
     now,
   } = {}) {
-    if (!enforcementPoint || !log || typeof transport !== 'function') {
+    const sealedEntry =
+      typeof transport === 'object' && transport !== null
+        ? SEALED_TRANSPORTS.get(transport)
+        : undefined;
+    if (
+      !enforcementPoint ||
+      !log ||
+      (typeof transport !== 'function' && sealedEntry === undefined)
+    ) {
       throw new EgressError(
         EGRESS_ERRORS.DEPENDENCY_MISSING,
         'بوابة الخروج تحتاج نقطة تفويض وسجلاً وناقلاً: بوابةٌ بلا أحدها تسمح بالخروج بلا قرار أو بلا أثر.',
+      );
+    }
+    if (sealedEntry !== undefined && sealedEntry.bound) {
+      throw new EgressError(
+        EGRESS_ERRORS.TRANSPORT_ALREADY_BOUND,
+        'الناقلُ المختومُ مربوطٌ ببوابةٍ أخرى: المقبضُ يُربَطُ مرّةً واحدة، فلا يلتقطُ بانٍ ثانٍ ناقلَ جذرِ التركيب (‏`EGRESS-R8`).',
       );
     }
     // R5-B-05: بلا مُصنِّفٍ يَصيرُ التصنيفُ قولَ المُنادي، فلا يُبنى ذلك في الإنتاج.
@@ -285,7 +357,12 @@ export class EgressGate {
               ).call(log, type, actor, payload),
           }
         : log;
-    this.#transport = transport;
+    this.#transport =
+      sealedEntry === undefined
+        ? /** @type {(record: { destination: EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: Record<string, unknown> }) => Promise<unknown>} */ (
+            transport
+          )
+        : /** @type {any} */ (sealedEntry.impl);
     this.#quarantine = quarantine;
     this.#callsPerWindow = callsPerWindow;
     this.#windowMs = windowMs;
@@ -299,6 +376,8 @@ export class EgressGate {
         Object.freeze(Object.assign(Object.create(null), destination)),
       );
     }
+    // `EGRESS-R8`: الربطُ آخرَ البناء، فبوابةٌ رُفِضَ بناؤها قبلَه لا تستهلكُ المقبض.
+    if (sealedEntry !== undefined) sealedEntry.bound = true;
     // S-1 (‏`WL-686`): لا ناقلَ ولا نقطةَ تفويضٍ ولا سجلَّ يُستبدَلُ بعدَ البناء، ولا `send` خاصٌّ يُلصَقُ بالنسخة.
     Object.freeze(this);
   }
@@ -562,11 +641,14 @@ export class EgressGate {
         ...(envelope === undefined ? {} : { envelope }),
       });
     } catch (error) {
-      throw await this.#refuse(
+      const refusal = await this.#refuse(
         EGRESS_ERRORS.TRANSPORT_FAILED,
         `فشل النقل إلى ${destination.id}: ${error instanceof Error ? error.message : String(error)}`,
         { ...facts, attemptId, afterAttempt: true },
       );
+      // سببُ الناقلِ المُسمّى (‏مثلاً `EGRESS_HTTPS_INSECURE`) يبقى للمُنادي لا للسجلّ؛ ورسالتُه محجوبةٌ في الناقل (‏S-6).
+      refusal.cause = error;
+      throw refusal;
     }
 
     this.#log.append('egress.sent', actorId, {

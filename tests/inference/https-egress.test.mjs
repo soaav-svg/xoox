@@ -318,35 +318,39 @@ test('جهةٌ غيرُ مأذونةٍ تُرفَضُ قبلَ أن يرى ال�
   }
 });
 
+/** رمزُ الناقلِ المُسمّى خلفَ رفضِ البوابةِ (‏`EGRESS-R8`: لا طريقَ إلى الناقلِ إلا البوابة). @param {string} code */
+const transportRefused = (code) => (/** @type {Error & { code?: string, cause?: any }} */ error) =>
+  error.code === EGRESS_ERRORS.TRANSPORT_FAILED && error.cause?.code === code;
+
+/**
+ * يُرسِلُ عبرَ بوابةٍ حقيقيّةٍ (‏نقطةُ تفويضٍ وسياساتٌ حقيقيّة) بناقلِها المختوم — الطريقُ الوحيدُ إلى
+ * الناقلِ بعدَ `EGRESS-R8`.
+ * @param {ReturnType<typeof egressBindingFor>} egress
+ * @param {{ payload?: string, envelope?: Record<string, unknown> }} [request]
+ */
+function sendVia(egress, request = {}) {
+  return egress.gate.send({
+    actor: egress.binding.actor,
+    destination: TEST_EGRESS_DESTINATION,
+    payload: request.payload ?? 'x',
+    ...(request.envelope === undefined ? {} : { envelope: request.envelope }),
+  });
+}
+
 test('ناقلُ الخروجِ لا ينقلُ بلا تعمية ولا بترويسةٍ محقونة', async () => {
-  const transport = createHttpsEgressTransport();
+  const insecure = egressBindingFor({ uri: 'http://127.0.0.1:1/x' });
+  await assert.rejects(sendVia(insecure), transportRefused(EGRESS_HTTPS_ERRORS.INSECURE));
+  const egress = egressBindingFor({ uri: 'https://127.0.0.1:1/x' });
   await assert.rejects(
-    transport({
-      destination: { id: 'd', uri: 'http://127.0.0.1:1/x', purpose: 'p' },
-      bytes: 1,
-      payload: 'x',
-    }),
-    withCode(EGRESS_HTTPS_ERRORS.INSECURE),
-  );
-  await assert.rejects(
-    transport({
-      destination: { id: 'd', uri: 'https://127.0.0.1:1/x', purpose: 'p' },
-      bytes: 1,
-      payload: 'x',
-      envelope: { headers: { 'x-a': 'b\r\nx-injected: 1' } },
-    }),
-    withCode(EGRESS_HTTPS_ERRORS.ENVELOPE_INVALID),
+    sendVia(egress, { envelope: { headers: { 'x-a': 'b\r\nx-injected: 1' } } }),
+    transportRefused(EGRESS_HTTPS_ERRORS.ENVELOPE_INVALID),
   );
   // والناقلُ دفاعٌ ثانٍ: لو تُخطِّيَ فحصُ المُوائمِ فإنّه لا ينقلُ إلى غيرِ العنوانِ المسجَّل.
   await assert.rejects(
-    transport({
-      destination: { id: 'd', uri: 'https://127.0.0.1:1/x', purpose: 'p' },
-      bytes: 1,
-      payload: 'x',
-      envelope: { expectedUri: 'https://127.0.0.1:1/other' },
-    }),
-    withCode(EGRESS_HTTPS_ERRORS.DESTINATION_MISMATCH),
+    sendVia(egress, { envelope: { expectedUri: 'https://127.0.0.1:1/other' } }),
+    transportRefused(EGRESS_HTTPS_ERRORS.DESTINATION_MISMATCH),
   );
+  assert.equal(insecure.transported.length + egress.transported.length, 0, 'لا مِقبسَ فُتِح');
   assert.ok(EgressGate.envelopeSizeOf({ headers: { ab: 'cd' } }) === 4);
 });
 
@@ -377,8 +381,7 @@ function capturingRequest(behaviour = {}) {
 
 test('S-3: ترويسةُ `host` وما يُفسِدُ التأطيرَ أو يفتحُ نفقاً تُرفَضُ قبلَ أيِّ مِقبس، وهويّةُ TLS من الجهةِ المسجَّلة', async () => {
   const { seen, requestFn } = capturingRequest({ fail: new Error('انقطع') });
-  const transport = createHttpsEgressTransport({ requestFn });
-  const destination = { id: 'd', uri: 'https://provider.invalid:8443/v1/infer', purpose: 'p' };
+  const egress = egressBindingFor({ uri: 'https://provider.invalid:8443/v1/infer', requestFn });
   for (const header of [
     'host',
     'Host',
@@ -391,13 +394,8 @@ test('S-3: ترويسةُ `host` وما يُفسِدُ التأطيرَ أو ي�
     'Proxy-Connection',
   ]) {
     await assert.rejects(
-      transport({
-        destination,
-        bytes: 1,
-        payload: 'x',
-        envelope: { headers: { [header]: 'tenant-b.example' } },
-      }),
-      withCode(EGRESS_HTTPS_ERRORS.HEADER_FORBIDDEN),
+      sendVia(egress, { envelope: { headers: { [header]: 'tenant-b.example' } } }),
+      transportRefused(EGRESS_HTTPS_ERRORS.HEADER_FORBIDDEN),
       header,
     );
   }
@@ -405,8 +403,8 @@ test('S-3: ترويسةُ `host` وما يُفسِدُ التأطيرَ أو ي�
 
   // ضابط: ظرفٌ سليمٌ يصلُ إلى `requestFn` بهويّةِ TLS والمضيفِ من العنوانِ المسجَّلِ صراحةً.
   await assert.rejects(
-    transport({ destination, bytes: 1, payload: 'x', envelope: { headers: { 'x-a': 'b' } } }),
-    withCode(EGRESS_HTTPS_ERRORS.REQUEST_FAILED),
+    sendVia(egress, { envelope: { headers: { 'x-a': 'b' } } }),
+    transportRefused(EGRESS_HTTPS_ERRORS.REQUEST_FAILED),
   );
   assert.equal(seen.length, 1);
   assert.equal(seen[0].servername, 'provider.invalid', 'SNI من المضيفِ المسجَّل');
@@ -438,19 +436,12 @@ test('S-3: على مِقبسٍ حقيقيٍّ يرى المزوِّدُ المض
   const address = server.address();
   const port = typeof address === 'object' && address !== null ? address.port : 0;
   try {
-    const transport = createHttpsEgressTransport();
-    const result = await transport({
-      destination: {
-        id: 'd',
-        uri: `https://127.0.0.1:${port}/v1`,
-        purpose: 'p',
-        caFile: TRUSTED.caFile,
-      },
-      bytes: 1,
-      payload: 'x',
-      envelope: { headers: { 'x-a': 'b' } },
+    const egress = egressBindingFor({
+      uri: `https://127.0.0.1:${port}/v1`,
+      caFile: TRUSTED.caFile,
     });
-    assert.equal(/** @type {any} */ (result).status, 200);
+    const sent = await sendVia(egress, { envelope: { headers: { 'x-a': 'b' } } });
+    assert.equal(/** @type {any} */ (sent.result).status, 200);
     assert.deepEqual(hosts, [`127.0.0.1:${port}`]);
   } finally {
     server.closeAllConnections();
@@ -472,21 +463,13 @@ test('S-4: مزوِّدٌ صامتٌ ونداءٌ بلا إشارةٍ: مُهل�
       () => createHttpsEgressTransport({ timeoutMs: 0 }),
       withCode(EGRESS_HTTPS_ERRORS.ENVELOPE_INVALID),
     );
-    const transport = createHttpsEgressTransport({ timeoutMs: 300 });
+    const egress = egressBindingFor({
+      uri: `https://127.0.0.1:${port}/v1`,
+      caFile: TRUSTED.caFile,
+      timeoutMs: 300,
+    });
     const started = Date.now();
-    await assert.rejects(
-      transport({
-        destination: {
-          id: 'd',
-          uri: `https://127.0.0.1:${port}/v1`,
-          purpose: 'p',
-          caFile: TRUSTED.caFile,
-        },
-        bytes: 1,
-        payload: 'x',
-      }),
-      withCode(EGRESS_HTTPS_ERRORS.TIMEOUT),
-    );
+    await assert.rejects(sendVia(egress), transportRefused(EGRESS_HTTPS_ERRORS.TIMEOUT));
     assert.ok(Date.now() - started < 4_000, 'قُطِعَ بالمُهلةِ لا بإغلاقِ الخادم');
   } finally {
     server.closeAllConnections();
@@ -497,33 +480,24 @@ test('S-4: مزوِّدٌ صامتٌ ونداءٌ بلا إشارةٍ: مُهل�
 test('S-5: جذرُ الثقةِ من سجلِّ الجهةِ لا من الظرف: مُنادٍ يُعلِنُ جهةَ إصدارٍ أخرى يُرفَض', async () => {
   const OTHER = issueMaterial(TMP, 'other');
   const { seen, requestFn } = capturingRequest({ fail: new Error('انقطع') });
-  const transport = createHttpsEgressTransport({ requestFn });
-  const destination = {
-    id: 'd',
+  const pinned = egressBindingFor({
     uri: 'https://provider.invalid/v1',
-    purpose: 'p',
     caFile: TRUSTED.caFile,
-  };
+    requestFn,
+  });
   await assert.rejects(
-    transport({ destination, bytes: 1, payload: 'x', envelope: { caFile: OTHER.caFile } }),
-    withCode(EGRESS_HTTPS_ERRORS.TRUST_MISMATCH),
+    sendVia(pinned, { envelope: { caFile: OTHER.caFile } }),
+    transportRefused(EGRESS_HTTPS_ERRORS.TRUST_MISMATCH),
   );
+  const unpinned = egressBindingFor({ uri: 'https://provider.invalid/v1', requestFn });
   await assert.rejects(
-    transport({
-      destination: { id: 'd', uri: 'https://provider.invalid/v1', purpose: 'p' },
-      bytes: 1,
-      payload: 'x',
-      envelope: { caFile: OTHER.caFile },
-    }),
-    withCode(EGRESS_HTTPS_ERRORS.TRUST_MISMATCH),
+    sendVia(unpinned, { envelope: { caFile: OTHER.caFile } }),
+    transportRefused(EGRESS_HTTPS_ERRORS.TRUST_MISMATCH),
     'جهةٌ بلا جذرٍ مربوطٍ لا تقبلُ جذراً من المُنادي',
   );
   assert.equal(seen.length, 0, 'لا طلبَ بجذرِ ثقةٍ يختارُه المُنادي');
   // ضابط: بلا `caFile` في الظرفِ يُؤخَذُ جذرُ الجهةِ المسجَّلة.
-  await assert.rejects(
-    transport({ destination, bytes: 1, payload: 'x' }),
-    withCode(EGRESS_HTTPS_ERRORS.REQUEST_FAILED),
-  );
+  await assert.rejects(sendVia(pinned), transportRefused(EGRESS_HTTPS_ERRORS.REQUEST_FAILED));
   assert.equal(seen.length, 1);
   assert.equal(String(seen[0].ca), fs.readFileSync(TRUSTED.caFile, 'utf8'));
 });
@@ -559,7 +533,7 @@ test('S-6: خطأُ الناقلِ يحملُ المفتاحَ فيُحجَبُ 
   const egress = egressBindingFor({
     caFile: TRUSTED.caFile,
     uri,
-    transport: createHttpsEgressTransport({ requestFn }),
+    requestFn,
   });
   const execute = httpsExecutor({
     ...options(8443, { egress: egress.binding }),
