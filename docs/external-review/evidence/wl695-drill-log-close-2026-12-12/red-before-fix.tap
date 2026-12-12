@@ -1,0 +1,131 @@
+TAP version 13
+# Subtest: O4-1: بعدَ 78 بالعقدِ المُلتزَمِ لا يبقى events.log.lock
+not ok 1 - O4-1: بعدَ 78 بالعقدِ المُلتزَمِ لا يبقى events.log.lock
+  ---
+  duration_ms: 1796.215634
+  location: '/home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:75:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    قفلٌ باقٍ بعدَ التشغيل: events.log.lock
+    + actual - expected
+    
+    + [
+    +   'events.log.lock'
+    + ]
+    - []
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'events.log.lock'
+  operator: 'deepStrictEqual'
+  stack: |-
+    assertLogClosed (file:///home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:72:10)
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:80:3)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    node:internal/test_runner/harness:255:12
+    node:internal/process/task_queues:140:7
+    AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)
+  ...
+# Subtest: O4-2: بعدَ 0 (‏مناوبون مسمَّون بتثبيتاتِ اختبارٍ لا أشخاص) لا يبقى events.log.lock
+not ok 2 - O4-2: بعدَ 0 (‏مناوبون مسمَّون بتثبيتاتِ اختبارٍ لا أشخاص) لا يبقى events.log.lock
+  ---
+  duration_ms: 2232.025315
+  location: '/home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:83:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    قفلٌ باقٍ بعدَ التشغيل: events.log.lock
+    + actual - expected
+    
+    + [
+    +   'events.log.lock'
+    + ]
+    - []
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'events.log.lock'
+  operator: 'deepStrictEqual'
+  stack: |-
+    assertLogClosed (file:///home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:72:10)
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:93:3)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O4-3: بعدَ 79 (‏سيناريو لا يُشعِلُ قواعدَه) لا يبقى events.log.lock
+not ok 3 - O4-3: بعدَ 79 (‏سيناريو لا يُشعِلُ قواعدَه) لا يبقى events.log.lock
+  ---
+  duration_ms: 1790.238311
+  location: '/home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:96:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    قفلٌ باقٍ بعدَ التشغيل: events.log.lock
+    + actual - expected
+    
+    + [
+    +   'events.log.lock'
+    + ]
+    - []
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'events.log.lock'
+  operator: 'deepStrictEqual'
+  stack: |-
+    assertLogClosed (file:///home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:72:10)
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:105:3)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O4-4: رميٌ يفلتُ من runIncidentDrill بعدَ فتحِ السجلِّ لا يتركُ قفلاً، والرميُ نفسُه يصلُ المُنادي
+not ok 4 - O4-4: رميٌ يفلتُ من runIncidentDrill بعدَ فتحِ السجلِّ لا يتركُ قفلاً، والرميُ نفسُه يصلُ المُنادي
+  ---
+  duration_ms: 1018.903612
+  location: '/home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:108:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    قفلٌ باقٍ بعدَ الرمي: events.log.lock
+    + actual - expected
+    
+    + [
+    +   'events.log.lock'
+    + ]
+    - []
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: 'events.log.lock'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-695/tests/incident-response/incident-drill-log-close.test.mjs:125:10)
+    async Test.run (node:internal/test_runner/test:797:9)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O4-5 (‏حدّ): السجلُّ بعدَ الإغلاقِ يُفتَحُ من جديدٍ لكاتبٍ آخرَ يأخذُ القفلَ ويفلتُه
+ok 5 - O4-5 (‏حدّ): السجلُّ بعدَ الإغلاقِ يُفتَحُ من جديدٍ لكاتبٍ آخرَ يأخذُ القفلَ ويفلتُه
+  ---
+  duration_ms: 1500.037685
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 1
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8783.433038

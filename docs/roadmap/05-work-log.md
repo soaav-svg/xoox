@@ -30,6 +30,41 @@
   - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
   - `tests/tooling/guard-doc-counts.test.mjs`
 
+### [2026-12-12] — WL-695 — **`DRILL-O4` (‏O-4 من مراجعةِ #696): `runIncidentDrill` يُغلِقُ سجلَّه الدائمَ في `finally` فلا يبقى `events.log.lock` — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق (‏`B`)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ متابعاتِ #696؛ الصفُّ مفوَّضٌ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-695-o4-drill-log-close` من رأسِ التكامل `5715c8fe`، ثمّ أُدخِلَ رأسُ التكاملِ `085cdb82` في الفرعِ لتسويةِ التعارضِ وردمِ فرقِ الأساس. مصدرُ الملاحظةِ حرفاً: الصفُّ O-4 في «جدول الملاحظات» في `docs/reviews/WL-687/ops-818d6200.md`. و`WL-693` (‏`#702`) و`WL-694` غيرُ مدموجَين فأُعلِنا فجوتَين محجوزتَين في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` (‏سابقةُ `WL-529`).
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ غيرُ مدموجٍ وغيرُ مراجَع. `DRILL-O4` **لا يُغلَق** هنا: الدمجُ وCI على الشجرةِ المدموجةِ ومراجعةٌ مستقلّةٌ شروطٌ سابقة، والإغلاقُ خطوةٌ مسجَّلةٌ منفصلة.
+- **العيبُ قبلَ الإصلاح (‏مُعاد الإنتاج):** `new PersistentEventLog(eventLogFile, { fsync: false })` بلا `close()`، فيبقى `runs/<runId>/events.log.lock` بعدَ كلِّ تشغيل. على الشيفرةِ غيرِ المعدَّلة: `O4-1` (‏78) و`O4-2` (‏0) و`O4-3` (‏79) و`O4-4` (‏رميٌ يفلتُ بعدَ فتحِ السجلّ) حمراءُ بـ«قفلٌ باقٍ: events.log.lock»، والحدُّ `O4-5` ناجح — `docs/external-review/evidence/wl695-drill-log-close-2026-12-12/red-before-fix.tap`.
+- **ما تمَّ فعلاً:**
+  1. `scripts/lib/incident-drill-facts.mjs`: `runIncidentDrill` يفتحُ السجلَّ (‏ورفضُ فتحِه `INCIDENT_DRILL_LEDGER_UNAVAILABLE` كما كان) ثمّ يُنادي جسمَ التمرينِ `runDrillOnLog` داخلَ `try` ويُغلِقُ السجلَّ في `finally`؛ الجسمُ نفسُه لم يتغيّر.
+  2. `docs/roadmap/06-debt-register.md`: دخلَ `DRILL-O4` في §4.6 و§8 بصنفِ `B` (‏سابقةُ `LIVE-77`)؛ §8 = 78 صفّاً و`B = 5` بعدَ الدمجِ مع رأسِ التكاملِ (‏`WL-693` ثمّ هذه الحزمة)، والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs`؛ و`docs/ROOT_OF_TRUST.md` ‏326 ملفَّ اختبار.
+- **الدليل:**
+  - `tests/incident-response/incident-drill-log-close.test.mjs` ⇐ 5/5 بعدَ الإصلاح: لا قفلَ بعدَ 78 و0 و79 بعمليّةٍ ابنةٍ حقيقيّة (‏والسجلُّ غيرُ فارغٍ فالقفلُ أُخِذَ فعلاً)، ولا بعدَ `TypeError` يفلتُ من `runIncidentDrill` والرميُ يصلُ المُنادي، والحدُّ `O4-5` (‏كاتبٌ جديدٌ يأخذُ القفلَ ويفلتُه).
+  - `tests/incident-response/incident-drill-log-close-mutations.test.mjs` ⇐ 3/3: ضابطٌ وطفرتان (‏حذفُ الإغلاق، والإغلاقُ على طريقِ النجاحِ وحدَه) يرسبُ على كلٍّ منهما اختبارُها المسمّى.
+  - `tests/incident-response` كلُّها ناجحة؛ `guard:incident-response` و`guard:doc-counts` و`guard:work-log-ids` و`guard:project-state` ⇐ 0.
+- **ما لم يتمَّ ولماذا:** المراجعةُ المستقلّةُ والدمجُ وCI على الشجرةِ المدموجة — شروطُ إغلاقِ الصفّ. O-6 حزمةُ `WL-696`؛ وO-5 حزمةٌ أخرى؛ وN-1/N-2 صُحِّحتا في `WL-690`.
+- **الأثرُ على المساراتِ الأخرى:** لا تغيّرَ في الحكمِ ولا عقدِ الخروجِ ولا الأثرِ سوى غيابِ ملفِّ القفل.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا تتغيّرُ حالةُ مرحلةٍ ولا بوابةٍ ولا قدرةٍ تشغيليّة؛ تنظيفُ موردٍ في تمرينٍ محلّيّ.
+- **الترقيم:** `WL-695` بعدَ `WL-692`؛ `WL-693`/`WL-694` مدموجتانِ في التكاملِ (`085cdb82`، `114ffd63`)، و`WL-689` باقٍ فجوةً محجوزة.
+- **الديون:** دخولُ `DRILL-O4` (‏`B`). `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-695-o4-drill-log-close`.
+- **الملفات المتأثرة:**
+  - `scripts/lib/incident-drill-facts.mjs`
+  - `tests/incident-response/incident-drill-log-close.test.mjs`
+  - `tests/incident-response/incident-drill-log-close-mutations.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/external-review/evidence/wl695-drill-log-close-2026-12-12/red-before-fix.tap`
+  - `docs/ROOT_OF_TRUST.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md` (‏مولَّدٌ بـ`node scripts/gen-unified-register.mjs --write`)
+  - `docs/roadmap/05-work-log.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `PROJECT_STATUS.md`
+  - `docs/HANDOFF.md`
+
+
 ### [2026-12-12] — WL-694 — **`DRILL-O3`/`DRILL-O6` (‏O-3 وO-6 من مراجعةِ `#696`): حكمُ رفضِ التمرينِ يُشتَقُّ من رمزِ الخروجِ ويُقيَّدُ من مسارِ العقد، وهويّةُ المناوبِ بصيغةٍ معلَنةٍ ترفضُ النصَّ العابثَ وبادئةَ `test-fixture:` — منفَّذٌ مختبَرٌ غيرُ مدموج، والصفّانِ `B` غيرُ مغلقَين**
 
 - **المنفِّذ:** Perplexity Computer، ضمنَ أمرِ استلامِ مشروعِ XUUX ومتابعاتِ `#696`؛ الصفّانِ مفوَّضانِ للمنفِّذ.
