@@ -56,19 +56,31 @@ const MUTANTS = [
     name: 'لا فحصَ لصفوفِ الدَّينِ القديمةِ الدمج (‏PS15 محذوف)',
     file: LIB,
     expect: ['MS-3'],
-    edits: [['for (const phrase of text.matchAll(UNMERGED_PHRASE)) {', 'for (const phrase of []) {']],
+    edits: [
+      ['for (const phrase of text.matchAll(UNMERGED_PHRASE)) {', 'for (const phrase of []) {'],
+    ],
   },
   {
     name: 'البصمةُ في أيِّ موضعٍ من الصفِّ تكفي (‏لا تصحيحٌ لاحق)',
     file: LIB,
     expect: ['MS-3'],
-    edits: [['text.slice(at).includes(c.mergeCommit.slice(0, 8))', 'text.includes(c.mergeCommit.slice(0, 8))']],
+    edits: [
+      [
+        'text.slice(at).includes(c.mergeCommit.slice(0, 8))',
+        'text.includes(c.mergeCommit.slice(0, 8))',
+      ],
+    ],
   },
   {
     name: 'العبارةُ تُنسَبُ إلى أقربِ مُدخلةٍ ولو كانت في ترويسةِ تحديثٍ لغيرِها',
     file: LIB,
     expect: ['MS-3'],
-    edits: [['const wl = header?.[1] ?? ids[ids.length - 1]?.[0];', 'const wl = ids[ids.length - 1]?.[0];']],
+    edits: [
+      [
+        'const wl = header?.[1] ?? ids[ids.length - 1]?.[0];',
+        'const wl = ids[ids.length - 1]?.[0];',
+      ],
+    ],
   },
   {
     name: 'الصفُّ المُغلَقُ يُطالَبُ كالمفتوح',
@@ -130,9 +142,17 @@ for (const mutant of MUTANTS) {
     }
     fs.writeFileSync(file, text);
     const r = runTarget(dir);
-    assert.notEqual(r.status, 0, `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`);
+    assert.notEqual(
+      r.status,
+      0,
+      `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`,
+    );
     for (const id of mutant.expect) {
-      assert.match(r.out, new RegExp(`^not ok \\d+ - ${id}:`, 'mu'), `${id} لم يرسب على: ${mutant.name}`);
+      assert.match(
+        r.out,
+        new RegExp(`^not ok \\d+ - ${id}:`, 'mu'),
+        `${id} لم يرسب على: ${mutant.name}`,
+      );
     }
   });
 }

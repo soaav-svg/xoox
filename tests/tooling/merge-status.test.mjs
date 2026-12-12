@@ -110,7 +110,8 @@ test('MS-3: PS15: صفٌّ غيرُ مُغلَقٍ يقولُ «غيرُ مدم�
         debtRegister: `# س\n\n${header}${body}\n`,
       })
       .violations.map((v) => v.code);
-  const stale = '| `LIVE-1` | **[`WL-900`، 2026-01-01:]** منفَّذٌ غيرُ مدموجٍ فغيرُ مغلق. | م | منفذ |';
+  const stale =
+    '| `LIVE-1` | **[`WL-900`، 2026-01-01:]** منفَّذٌ غيرُ مدموجٍ فغيرُ مغلق. | م | منفذ |';
   assert.deepEqual(verify(stale), ['PS15/MERGE-STALE-DEBT']);
   // ‏التصحيحُ المؤرَّخُ يُلحَقُ بعدَ النصِّ القديمِ فلا يُعادُ كتابتُه.
   const corrected = stale.replace(
@@ -125,7 +126,9 @@ test('MS-3: PS15: صفٌّ غيرُ مُغلَقٍ يقولُ «غيرُ مدم�
   );
   // ‏العبارةُ داخلَ ترويسةِ تحديثٍ تُنسَبُ إلى مُدخلةِ الترويسةِ لا إلى أقربِ مُدخلةٍ قبلَها.
   assert.deepEqual(
-    verify('| `LIVE-1` | **[`WL-900`، 2026-01-01:]** مبنيٌّ على `WL-899` وغيرُ مدموج. | م | منفذ |'),
+    verify(
+      '| `LIVE-1` | **[`WL-900`، 2026-01-01:]** مبنيٌّ على `WL-899` وغيرُ مدموج. | م | منفذ |',
+    ),
     ['PS15/MERGE-STALE-DEBT'],
   );
   // ‏صفٌّ مُغلَقٌ تاريخٌ لا يُطالَب، ومُدخلةٌ غيرُ مُعلَنةِ الدمجِ لا تُطالَب.
@@ -172,10 +175,14 @@ function guard(root) {
   delete env['GITHUB_EVENT_NAME'];
   delete env['GITHUB_BASE_REF'];
   delete env['PROJECT_STATE_BASE'];
-  const run = spawnSync(process.execPath, [GUARD, '--root', root, '--base', 'main', '--no-consistency'], {
-    encoding: 'utf8',
-    env,
-  });
+  const run = spawnSync(
+    process.execPath,
+    [GUARD, '--root', root, '--base', 'main', '--no-consistency'],
+    {
+      encoding: 'utf8',
+      env,
+    },
+  );
   return { status: run.status, out: `${run.stdout}\n${run.stderr}` };
 }
 

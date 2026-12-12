@@ -121,7 +121,9 @@ function mergeStatus(manifest) {
       if (tab > 0) ancestors.set(line.slice(0, tab), line.slice(tab + 1));
     }
   }
-  const workLog = existsSync(path.join(repoRoot, manifest.workLog)) ? readHead(manifest.workLog) : '';
+  const workLog = existsSync(path.join(repoRoot, manifest.workLog))
+    ? readHead(manifest.workLog)
+    : '';
   const debt = existsSync(path.join(repoRoot, manifest.debtRegister))
     ? readHead(manifest.debtRegister)
     : '';

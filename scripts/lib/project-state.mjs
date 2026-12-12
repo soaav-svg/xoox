@@ -1324,7 +1324,10 @@ export function verifyMergeStatus(input) {
   if (input.raw === null || input.raw === undefined) return { merges, violations };
   const raw = /** @type {Record<string, unknown>} */ (input.raw);
   if (typeof raw !== 'object' || raw['version'] !== 1 || !Array.isArray(raw['merges'])) {
-    bad('PS14/MERGE-STATUS-MALFORMED', '`config/merge-status.yaml`: يلزمُ `version: 1` وقائمةُ `merges`.');
+    bad(
+      'PS14/MERGE-STATUS-MALFORMED',
+      '`config/merge-status.yaml`: يلزمُ `version: 1` وقائمةُ `merges`.',
+    );
     return { merges, violations };
   }
   const seen = new Set();
@@ -1492,7 +1495,9 @@ export function renderHandoff(sources) {
     '> بعنوانِ طلبِه (‏`PS14`). و«—» **غيرُ مُعلَن** لا «غيرُ مدموج»: `gh pr list --state merged` هو الحكم.',
   );
   out.push('');
-  out.push('| المُدخلةُ | التاريخُ | العنوانُ | الحالةُ بعدَ العملِ | الدمجُ (‏`config/merge-status.yaml`) |');
+  out.push(
+    '| المُدخلةُ | التاريخُ | العنوانُ | الحالةُ بعدَ العملِ | الدمجُ (‏`config/merge-status.yaml`) |',
+  );
   out.push('| --- | --- | --- | --- | --- |');
   /** @type {Map<string, MergeClaim[]>} */
   const mergedBy = new Map();
