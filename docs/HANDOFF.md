@@ -9,7 +9,7 @@
 ## 1 — آخرُ ما جرى
 
 - **آخرُ مُدخلةٍ:** `WL-701` (2026-12-12)
-- **سطرُ اللوحةِ الأوّلُ:** **2026-12-12** — `WL-701` — **`LIVE-81`: تحليلُ اعتماديّاتِ الوحداتِ الأربعِ غيرِ المركَّبةِ وأحدَ عشرَ عقدَ ربطٍ (‏`docs/decisions/WL-701-live-81-composition-contracts.md`)، وتركيبُ Telegram على البوابةِ والناقلِ والسجلِّ الحقيقيّةِ ببدائلِ اختبارٍ صريحةٍ كشفَ عيبَين أُصلِحا في القناةِ بصفَّين مستقلَّين `LIVE-85`/`LIVE-86` (‏1/5 ⇒ 6/6، خمسُ طفراتٍ تسقط؛ الإغلاقُ معلَّقٌ على المراجعة)؛ رمزُ البوتِ**
+- **سطرُ اللوحةِ الأوّلُ:** **2026-12-12** — `WL-701` — **`LIVE-81`: تحليلُ اعتماديّاتِ الوحداتِ الأربعِ غيرِ المركَّبةِ وأحدَ عشرَ عقدَ ربطٍ (‏`docs/decisions/WL-701-live-81-composition-contracts.md`)، وتركيبُ Telegram على البوابةِ والناقلِ والسجلِّ الحقيقيّةِ ببدائلِ اختبارٍ صريحةٍ كشفَ عيبَين أُصلِحا في القناةِ بصفَّين مستقلَّين مفتوحَين `LIVE-85`/`LIVE-86` (‏1/5 ⇒ 6/6، خمسُ طفراتٍ تسقط؛ الإغلاقُ بعدَ الدمجِ والمراجعة)؛ ر**
 
 | المُدخلةُ | التاريخُ | العنوانُ | الحالةُ بعدَ العملِ |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@
 
 ## 2 — سجلُّ الديونِ: صفوفٌ بلا علامةِ إغلاقٍ صريحةٍ، بحسبِ القسمِ والمالك
 
-صفوفٌ في جداولِ المعرِّفاتِ: **235** — بعلامةِ إغلاقٍ صريحةٍ (‏مشطوبٌ أو 🟢): **162** · بلا علامة: **73**. **وغيابُ العلامةِ لا يعني «مفتوحاً»** (‏`DOC-23`): بعضُ المُغلَقِ يُشطَبُ معيارُه لا معرِّفُه — **فالحكمُ لصفِّه في `docs/roadmap/06-debt-register.md`، فاقرأْه قبلَ العملِ عليه.**
+صفوفٌ في جداولِ المعرِّفاتِ: **235** — بعلامةِ إغلاقٍ صريحةٍ (‏مشطوبٌ أو 🟢): **160** · بلا علامة: **75**. **وغيابُ العلامةِ لا يعني «مفتوحاً»** (‏`DOC-23`): بعضُ المُغلَقِ يُشطَبُ معيارُه لا معرِّفُه — **فالحكمُ لصفِّه في `docs/roadmap/06-debt-register.md`، فاقرأْه قبلَ العملِ عليه.**
 
 | القسمُ | المالكُ (‏كما في الصفّ) | المعرِّفاتُ |
 | --- | --- | --- |
@@ -54,7 +54,7 @@
 | 4.6 ديونٌ مكتشفةٌ حيّةٌ لم تُصلَحْ | المالك (الإلزام، العتاد، قبول النوافذ) · المنفذ  | `LIVE-75` |
 | 4.6 ديونٌ مكتشفةٌ حيّةٌ لم تُصلَحْ | المالك | `LIVE-78/DIGEST-COVERAGE` |
 | 4.6 ديونٌ مكتشفةٌ حيّةٌ لم تُصلَحْ | المنفذ (الإصلاح والقياس) · المراجع المستقل | `LIVE-75/RLS-INITPLAN` |
-| 4.6 ديونٌ مكتشفةٌ حيّةٌ لم تُصلَحْ | المنفذ (مفوض) | `LIVE-79` `LIVE-81` `EGRESS-R5` `EGRESS-R8` `EGRESS-R9` `LIVE-83` `LIVE-84` |
+| 4.6 ديونٌ مكتشفةٌ حيّةٌ لم تُصلَحْ | المنفذ (مفوض) | `LIVE-79` `LIVE-81` `EGRESS-R5` `EGRESS-R8` `EGRESS-R9` `LIVE-83` `LIVE-84` `LIVE-85` `LIVE-86` |
 | 4.6 ديونٌ مكتشفةٌ حيّةٌ لم تُصلَحْ | المالك (حضانة سر مصادقته) | `LIVE-80` |
 | 6 — ما لا يملكُ المنفِّذُ إغلاقَه — يُرف | مالك | `EXT-1` `EXT-2` `EXT-3` `EXT-6` |
 
@@ -70,5 +70,5 @@
 
 ## 5 — ما لا يُعادُ تنفيذُه (‏صفوفٌ بعلامةِ إغلاقٍ صريحةٍ في سجلِّ الديون)
 
-`D-1` `D-2` `D-3` `D-4` `D-5` `D-6` `D-7` `D-8` `D-9` `D-10` `D-11` `D-12` `LIM-1` `LIM-2` `LIM-3` `UF-16` `M11.04-F01` `M11.04-F02` `M11.04-F03` `M11.04-F04` `R4-B-01` `R4-B-02` `R4-B-03` `R4-B-04` `R5-A-01` `R5-A-02` `R5-A-03` `R5-A-04` `R5-A-05` `R5-B-01` `R5-B-02` `R5-B-03` `R5-B-04` `R5-B-06` `R5-B-07` `R5-B-08` `R5-B-09` `R4-K3-02` `R4-K3-03` `R6-A-01` `R6-A-02` `R6-A-03` `R6-A-04` `R6-A-06` `R6-B-01` `R6-B-02` `R6-A-11` `R6-A-12` `R6-A-13` `R6-B-04` `R6-B-05` `R6-CS-01` `R6-CS-02` `R6-LU-01` `R6-LU-02` `R6-LU-03` `R12-ASTRA-01` `DOC-1` `DOC-2` `DOC-3` `DOC-4` `DOC-5` `DOC-6` `DOC-7` `DOC-8` `DOC-9` `DOC-10` `REPO-1` `REPO-2` `REPO-3` `REPO-4` `REPO-5` `LIVE-1` `LIVE-2` `LIVE-3` `LIVE-4` `LIVE-7` `LIVE-8` `DOC-11` `DOC-12` `LIVE-5` `LIVE-6` `LIVE-9` `LIVE-10` `DOC-13` `DOC-14` `DOC-15` `DOC-16` `LIVE-11` `LIVE-12` `LIVE-13` `LIVE-14` `LIVE-15` `LIVE-16` `LIVE-17` `LIVE-17/SKIP-NO-REASON` `LIVE-18` `LIVE-19` `DOC-17` `DOC-18` `LIVE-20` `DOC-21` `LIVE-21` `LIVE-22` `LIVE-23` `LIVE-26` `LIVE-29` `LIVE-33` `DOC-23` `DOC-24` `DOC-26` `DOC-22` `LIVE-42` `LIVE-43` `LIVE-44` `LIVE-45` `LIVE-46` `LIVE-58` `LIVE-59` `LIVE-60` `LIVE-47` `LIVE-54` `LIVE-57` `LIVE-61` `LIVE-62` `LIVE-63` `LIVE-64` `LIVE-65` `LIVE-66` `LIVE-67` `LIVE-69` `LIVE-70` `LIVE-71` `LIVE-72` `LIVE-74` `LIVE-76` `LIVE-77` `LIVE-78/ARCHIVE-TOCTOU` `LIVE-78/VERIFY-ORDER` `LIVE-78/VERIFY-CLI-TOCTOU` `LIVE-78/LEDGER-COMMIT-UNKNOWN` `LIVE-75/C1-RACE` `LIVE-82` `LIVE-85` `LIVE-86` `EXT-4` `EXT-5` `REPO-4` `REPO-5` `OPS-1` `OPS-1/M5` `OPS-1/M6` `OPS-1/R6-REMEASURE` `OPS-1/MAIN-DRIFT-WINDOW` `OPS-1/RESIDENT-OBJECTS` `EXT-7` `OPS-1/SCOPE-BLIND` `OPS-1/R7-COST` `OPS-1/V2-WINDOW` `OPS-1/PUBLISH-PLAN-SYNC` `OPS-1/RUNNER-NO-GH` `OPS-1/BOT-PR-CI`
+`D-1` `D-2` `D-3` `D-4` `D-5` `D-6` `D-7` `D-8` `D-9` `D-10` `D-11` `D-12` `LIM-1` `LIM-2` `LIM-3` `UF-16` `M11.04-F01` `M11.04-F02` `M11.04-F03` `M11.04-F04` `R4-B-01` `R4-B-02` `R4-B-03` `R4-B-04` `R5-A-01` `R5-A-02` `R5-A-03` `R5-A-04` `R5-A-05` `R5-B-01` `R5-B-02` `R5-B-03` `R5-B-04` `R5-B-06` `R5-B-07` `R5-B-08` `R5-B-09` `R4-K3-02` `R4-K3-03` `R6-A-01` `R6-A-02` `R6-A-03` `R6-A-04` `R6-A-06` `R6-B-01` `R6-B-02` `R6-A-11` `R6-A-12` `R6-A-13` `R6-B-04` `R6-B-05` `R6-CS-01` `R6-CS-02` `R6-LU-01` `R6-LU-02` `R6-LU-03` `R12-ASTRA-01` `DOC-1` `DOC-2` `DOC-3` `DOC-4` `DOC-5` `DOC-6` `DOC-7` `DOC-8` `DOC-9` `DOC-10` `REPO-1` `REPO-2` `REPO-3` `REPO-4` `REPO-5` `LIVE-1` `LIVE-2` `LIVE-3` `LIVE-4` `LIVE-7` `LIVE-8` `DOC-11` `DOC-12` `LIVE-5` `LIVE-6` `LIVE-9` `LIVE-10` `DOC-13` `DOC-14` `DOC-15` `DOC-16` `LIVE-11` `LIVE-12` `LIVE-13` `LIVE-14` `LIVE-15` `LIVE-16` `LIVE-17` `LIVE-17/SKIP-NO-REASON` `LIVE-18` `LIVE-19` `DOC-17` `DOC-18` `LIVE-20` `DOC-21` `LIVE-21` `LIVE-22` `LIVE-23` `LIVE-26` `LIVE-29` `LIVE-33` `DOC-23` `DOC-24` `DOC-26` `DOC-22` `LIVE-42` `LIVE-43` `LIVE-44` `LIVE-45` `LIVE-46` `LIVE-58` `LIVE-59` `LIVE-60` `LIVE-47` `LIVE-54` `LIVE-57` `LIVE-61` `LIVE-62` `LIVE-63` `LIVE-64` `LIVE-65` `LIVE-66` `LIVE-67` `LIVE-69` `LIVE-70` `LIVE-71` `LIVE-72` `LIVE-74` `LIVE-76` `LIVE-77` `LIVE-78/ARCHIVE-TOCTOU` `LIVE-78/VERIFY-ORDER` `LIVE-78/VERIFY-CLI-TOCTOU` `LIVE-78/LEDGER-COMMIT-UNKNOWN` `LIVE-75/C1-RACE` `LIVE-82` `EXT-4` `EXT-5` `REPO-4` `REPO-5` `OPS-1` `OPS-1/M5` `OPS-1/M6` `OPS-1/R6-REMEASURE` `OPS-1/MAIN-DRIFT-WINDOW` `OPS-1/RESIDENT-OBJECTS` `EXT-7` `OPS-1/SCOPE-BLIND` `OPS-1/R7-COST` `OPS-1/V2-WINDOW` `OPS-1/PUBLISH-PLAN-SYNC` `OPS-1/RUNNER-NO-GH` `OPS-1/BOT-PR-CI`
 
