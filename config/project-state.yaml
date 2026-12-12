@@ -63,8 +63,6 @@ memory:
     role: فجواتُ ترقيمِ السجلِّ المُعلَنةُ (‏`guard:work-log-ids`)
   - path: docs/audit/work-log-id-map.md
     role: خريطةُ معرِّفاتِ السجلّ
-  - path: config/merge-status.yaml
-    role: حالةُ الدمجِ المُعلَنةُ لكلِّ مُدخلةٍ (‏`PS14`/`PS15`، عمودُ الدمجِ في `docs/HANDOFF.md`)
   - path: config/external-review.yaml
     role: عقدُ نتائجِ المراجعةِ المستقلّةِ — حكمُه للمجلسِ لا للمنفِّذ
   - path: docs/READINESS_REPORT.md

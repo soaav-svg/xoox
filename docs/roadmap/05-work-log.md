@@ -10,8 +10,8 @@
   4. **تدقيقُ كلِّ صفٍّ يذكرُ «غيرُ مدموج»/«بانتظارِ الدمج»:** وجدَ `PS15` ثلاثَ عشرةَ خليّةً قديمةً — `LIVE-68` (‏`#694`، `4d5ced8a`)، و`LIVE-79`/`LIVE-80`/`LIVE-81` (‏`#698`، `7ae8e4ce`)، و`EGRESS-R5`/`EGRESS-R9` (‏`#700`، `b5996312`) في §4.6 و§8 — وأُلحِقَ بكلٍّ قوسٌ مؤرَّخٌ `WL-698` بالطلبِ وكوميتِ الدمجِ وCI رأسِه، والنصُّ قبلَه لا يُعدَّل؛ ومعها تبعيّاتُ §8 لـ`EGRESS-R5` و`LIVE-68` و`LIVE-80`. والصفوفُ التي تذكرُ العبارةَ عن مُدخلاتٍ غيرِ مدموجةٍ فعلاً (‏`WL-689`، `WL-683`، `#697`) باقيةٌ لأنّها صحيحة.
   5. `docs/EXECUTION_MATRIX.md`: صفّا «حوكمة» (‏`#693`، `474e52db`) و«ف5» (‏`#696`، `e1d129eb`) من «منفذ» إلى «مدمج» بقوسٍ مؤرَّخ؛ و`#697` باقٍ مفتوحاً لا يُمَسّ.
   6. **O-5 (‏`DOC-34`):** `818d6200` يذكرُ «إعادة بناء 699b2c4c المفقود»؛ أُعيدَ القياس: `gh api repos/ovvvog/xuux/commits/699b2c4c` ⇒ 422، و`git cat-file -t 699b2c4c` ⇒ ليس كائناً. صفُّ دَينٍ بالسببِ والأثرِ والمعيار، والحلُّ ملاحظةٌ وثائقيّةٌ لا إعادةُ كتابةِ تاريخ؛ وحجزُ `WL-689` لا يُمَسُّ ولا تُعادُ حزمتُه.
-  7. `config/work-log-ids.yaml`: حجوزُ `WL-693`…`WL-697` لحزمِها غيرِ المدموجةِ بعد (‏سابقةُ `WL-529`)، و`WL-689`/`WL-683` على حالِهما. و`docs/audit/work-log-id-map.md` بالحجوزِ نفسِها؛ و`config/project-state.yaml`: `config/merge-status.yaml` ذاكرةٌ مسمّاة.
-  8. `docs/ROOT_OF_TRUST.md`: عددُ ملفّاتِ الاختبار 326. و`tests/tooling/guard-project-state.test.mjs` (‏DOC-29): المقارنةُ البايتيّةُ للملخّصِ المُلتزَمِ تمرِّرُ الإعلان.
+  7. `config/work-log-ids.yaml`: حجوزُ `WL-693`…`WL-697` لحزمِها غيرِ المدموجةِ بعد (‏سابقةُ `WL-529`)، و`WL-689`/`WL-683` على حالِهما. و`docs/audit/work-log-id-map.md` بالحجوزِ نفسِها.
+  8. `docs/ROOT_OF_TRUST.md`: عددُ ملفّاتِ الاختبار 326. و`tests/tooling/guard-project-state.test.mjs` (‏DOC-29): المقارنةُ البايتيّةُ للملخّصِ المُلتزَمِ تمرِّرُ الإعلان. و`tests/tooling/guard-doc-counts.test.mjs` (‏R12): جدولُ §8 ‏75 صفّاً بدخولِ `DOC-34`/`DOC-35`.
 - **الدليل:**
   - **الأحمرُ أوّلاً:** `tests/tooling/merge-status.test.mjs` على الشيفرةِ قبلَ الإصلاح ⇐ 0/5 (‏لا عمودَ دمج، و`verifyMergeStatus` غيرُ مُصدَّرة، والحاجزُ يخرجُ 0 بلا عمود، و`#700`/`#701` غيرُ معلَنين)؛ وبعدَه ⇐ 5/5.
   - `tests/tooling/merge-status-mutations.test.mjs` ⇐ ضابطٌ نظيفٌ ينجحُ وعشرُ طفراتٍ يرسبُ على كلٍّ منها اختبارُها المسمّى: قبولُ كوميتٍ موجودٍ غيرِ سلف، وإسقاطُ مطابقةِ العنوان، وقبولُ مُدخلةٍ مجهولة، وقبولُ التكرار، وحذفُ `PS15`، وقبولُ البصمةِ قبلَ العبارة، ونسبةُ العبارةِ لأقربِ مُدخلةٍ بدلَ ترويسةِ التحديث، ومطالبةُ الصفِّ المُغلَق، وتجاهلُ الملخّصِ للإعلان، وإسقاطُ الحاجزِ لمخالفاتِ الدمج.
@@ -26,12 +26,12 @@
   - `scripts/lib/project-state.mjs`
   - `scripts/guard-project-state.mjs`
   - `config/merge-status.yaml`
-  - `config/project-state.yaml`
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
   - `tests/tooling/merge-status.test.mjs`
   - `tests/tooling/merge-status-mutations.test.mjs`
   - `tests/tooling/guard-project-state.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
   - `docs/roadmap/06-debt-register.md`
   - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
   - `docs/roadmap/05-work-log.md`
