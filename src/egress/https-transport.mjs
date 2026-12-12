@@ -34,7 +34,7 @@ import { checkServerIdentity } from 'node:tls';
 
 import { secureClientOptions } from '../transport/tls.mjs';
 
-import { EgressError } from './egress-gate.mjs';
+import { EgressError, sealEgressTransport } from './egress-gate.mjs';
 
 /** سقفُ الردِّ الصلبُ للناقل؛ والمُنادي يُخفِّضُه ولا يرفعُه. */
 export const EGRESS_HTTPS_MAX_RESPONSE_BYTES = 1_048_576;
@@ -111,12 +111,13 @@ function refuse(code, message, detail = {}) {
 }
 
 /**
- * يُنشئُ ناقلَ `https` لبوابةِ الخروج. **يُمرَّرُ إلى `createEgressGate({ transport })` ولا
- * يُنادى مباشرةً**: الحاجزُ `scripts/guard-inference.mjs` (‏`I13`) يحرسُ ألّا يستوردَه أحدٌ في
- * `src/inference`.
+ * يُنشئُ ناقلَ `https` لبوابةِ الخروج **مختوماً** (‏`EGRESS-R8`، `WL-692`): يُرجِعُ مقبضاً لا يُنادى،
+ * يُمرَّرُ إلى `createEgressGate({ transport })` فيُربَطُ بها مرّةً واحدة، ولا يفتحُ مِقبساً إلا من داخلِ
+ * `EgressGate.send` بعدَ التفويضِ وقيدِ المحاولة. ودالّةُ النقلِ أدناه لا تُرَدُّ ولا تُصدَّرُ ولا تُعلَّقُ
+ * على المقبض. والحاجزُ `scripts/guard-inference.mjs` (‏`I13`/`I14`) يبقى طبقةً ساكنةً فوقَ هذا.
  *
  * @param {{ requestFn?: typeof httpsRequest, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number }} [options]
- * @returns {(record: { destination: import('./egress-gate.mjs').EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: HttpsEgressEnvelope }) => Promise<{ status: number, text: string, overflow: boolean }>}
+ * @returns {Readonly<{ label: string }>}
  */
 export function createHttpsEgressTransport(options = {}) {
   const requestFn = options.requestFn ?? httpsRequest;
@@ -133,7 +134,15 @@ export function createHttpsEgressTransport(options = {}) {
     );
   }
 
-  return async function httpsEgressTransport({ destination, payload, envelope = {} }) {
+  /**
+   * @param {{ destination: import('./egress-gate.mjs').EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: HttpsEgressEnvelope }} record
+   * @returns {Promise<{ status: number, text: string, overflow: boolean }>}
+   */
+  const httpsEgressTransport = async function httpsEgressTransport({
+    destination,
+    payload,
+    envelope = {},
+  }) {
     /** @type {URL} */
     let target;
     try {
@@ -299,4 +308,10 @@ export function createHttpsEgressTransport(options = {}) {
       call.end(body);
     });
   };
+  return sealEgressTransport(
+    /** @type {Parameters<typeof sealEgressTransport>[0]} */ (
+      /** @type {unknown} */ (httpsEgressTransport)
+    ),
+    'https',
+  );
 }

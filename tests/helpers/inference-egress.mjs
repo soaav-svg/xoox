@@ -11,6 +11,7 @@
 
 import fs from 'node:fs';
 import os from 'node:os';
+import { request as httpsRequest } from 'node:https';
 import path from 'node:path';
 
 import { createEgressGate } from '../../src/egress/egress-gate.mjs';
@@ -62,7 +63,12 @@ export function bundleWithTestDestination() {
 /**
  * بوابةُ خروجٍ حقيقيّةٌ بناقلِ `https` الحقيقيّ، وربطُ مُوائمٍ جاهزٌ بها.
  *
- * @param {{ uri: string, caFile?: string, destination?: string, registered?: boolean, transport?: ReturnType<typeof createHttpsEgressTransport>, actor?: import('../../src/policy/model.mjs').PolicyActor }} options
+ * **`EGRESS-R8` (‏`WL-692`):** الناقلُ مختومٌ لا يُنادى، فلا يُلَفُّ بدالّةٍ تعدُّ ما نقلَه. فـ`transported`
+ * يُقاسُ عندَ حدِّ المِقبسِ (‏`requestFn`): كلُّ طلبٍ فتحَه الناقلُ فعلاً بعنوانِه كما خرج. وبديلُ
+ * `requestFn` (‏إن مُرِّر) يُلَفُّ كذلك، فلا يُعَدُّ نقلٌ لم يصل إلى المِقبس. وناقلٌ مزيَّفٌ غيرُ مختومٍ
+ * (‏`transport`: دالّةٌ يكتبُها الاختبارُ ولا تفتحُ مِقبساً) يُلَفُّ كما كان، فيُسجَّلُ السجلُّ الذي تلقّاه.
+ *
+ * @param {{ uri: string, caFile?: string, destination?: string, registered?: boolean, requestFn?: typeof httpsRequest, timeoutMs?: number, transport?: (record: any) => Promise<unknown>, actor?: import('../../src/policy/model.mjs').PolicyActor }} options
  */
 export function egressBindingFor(options) {
   const destination = options.destination ?? TEST_EGRESS_DESTINATION;
@@ -90,9 +96,24 @@ export function egressBindingFor(options) {
     ),
     requireIdentityGate: false, // اختباراتٌ لا تُمرِّر بوابةَ هويةٍ
   });
-  /** @type {Array<{ destination: { id: string, uri: string }, bytes: number }>} */
+  /** @type {Array<any>} */
   const transported = [];
-  const https = options.transport ?? createHttpsEgressTransport();
+  const fake = options.transport;
+  const socket = options.requestFn ?? httpsRequest;
+  /** @type {typeof httpsRequest} */
+  const recordingRequest = /** @type {any} */ (
+    (/** @type {any} */ requestOptions, /** @type {any} */ callback) => {
+      transported.push({
+        destination: { uri: `https://${requestOptions.headers.host}${requestOptions.path}` },
+        options: requestOptions,
+      });
+      return /** @type {any} */ (socket)(requestOptions, callback);
+    }
+  );
+  const https = createHttpsEgressTransport({
+    requestFn: recordingRequest,
+    ...(options.timeoutMs === undefined ? {} : { timeoutMs: options.timeoutMs }),
+  });
   const gate = createEgressGate({
     enforcementPoint,
     log,
@@ -108,12 +129,13 @@ export function egressBindingFor(options) {
               ...(options.caFile === undefined ? {} : { caFile: options.caFile }),
             },
           ],
-    transport: async (record) => {
-      transported.push(record);
-      return https(
-        /** @type {Parameters<ReturnType<typeof createHttpsEgressTransport>>[0]} */ (record),
-      );
-    },
+    transport:
+      fake === undefined
+        ? https
+        : async (/** @type {any} */ record) => {
+            transported.push(record);
+            return fake(record);
+          },
   });
   return {
     gate,
