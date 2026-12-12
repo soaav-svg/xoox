@@ -32,16 +32,17 @@
   - `docs/ROOT_OF_TRUST.md`
   - `docs/reviews/WL-692/security-5a121cfa.md`
   - `docs/reviews/WL-692/security-rereview-83a755d6.md`
-  - `docs/reviews/WL-692/probes/p00-baseline-direct-call.mjs`
-  - `docs/reviews/WL-692/probes/p01-weakmap-set.mjs`
-  - `docs/reviews/WL-692/probes/p02-weakmap-get.mjs`
-  - `docs/reviews/WL-692/probes/p03-weakmap-preload.mjs`
-  - `docs/reviews/WL-692/probes/p04-fake-ep-gate.mjs`
-  - `docs/reviews/WL-692/probes/p05-misc.mjs`
-  - `docs/reviews/WL-692/probes/p05b-send-hooks.mjs`
-  - `docs/reviews/WL-692/probes/p06-cause.mjs`
-  - `docs/reviews/WL-692/probes/p07-hardened-sketch.mjs`
-  - `docs/reviews/WL-692/probes/p08-private-field-attacks.mjs`
+  - `docs/reviews/WL-692/probes/README.md`
+  - `docs/reviews/WL-692/probes/p00-baseline-direct-call.mjs.txt`
+  - `docs/reviews/WL-692/probes/p01-weakmap-set.mjs.txt`
+  - `docs/reviews/WL-692/probes/p02-weakmap-get.mjs.txt`
+  - `docs/reviews/WL-692/probes/p03-weakmap-preload.mjs.txt`
+  - `docs/reviews/WL-692/probes/p04-fake-ep-gate.mjs.txt`
+  - `docs/reviews/WL-692/probes/p05-misc.mjs.txt`
+  - `docs/reviews/WL-692/probes/p05b-send-hooks.mjs.txt`
+  - `docs/reviews/WL-692/probes/p06-cause.mjs.txt`
+  - `docs/reviews/WL-692/probes/p07-hardened-sketch.mjs.txt`
+  - `docs/reviews/WL-692/probes/p08-private-field-attacks.mjs.txt`
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
 
