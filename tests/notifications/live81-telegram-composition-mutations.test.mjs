@@ -1,0 +1,110 @@
+/**
+ * ‏`LIVE-81` (‏`WL-701`) — قياسُ قياسِ التركيبِ بالطفرات: كلُّ طفرةٍ في `src/notifications/channels/telegram-bot.mjs`
+ * تُعيدُ في نسخةٍ مؤقّتةٍ من الشجرةِ عيباً بعينِه، ثمّ يُشغَّلُ `live81-telegram-composition.test.mjs` عليها
+ * **ويجبُ أن يرسبَ الاختبارُ المسمّى**. والشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخةِ نفسِها، وإلّا كانَ الرسوبُ من
+ * النسخِ لا من الطفرة. ولا تُمَسُّ ملفّاتُ المستودع (‏سابقةُ `tests/egress/egress-r5-r9-mutations.test.mjs`).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
+
+const ROOT = process.cwd();
+const TARGET = path.join('tests', 'notifications', 'live81-telegram-composition.test.mjs');
+const CHANNEL = path.join('src', 'notifications', 'channels', 'telegram-bot.mjs');
+
+/**
+ * @typedef {{ name: string, expect: string[], edits: Array<[string | RegExp, string]> }} Mutant
+ * @type {Mutant[]}
+ */
+const MUTANTS = [
+  {
+    name: 'ردُّ الناقلِ الحقيقيِّ `{ status, text }` لا يُحلَّل (‏الشكلُ قبلَ `WL-701`)',
+    expect: ['TG-1', 'TG-2'],
+    edits: [["if ('ok' in result) return /** @type {any} */ (result);", 'return null;']],
+  },
+  {
+    name: 'الحالةُ تُهمَلُ ويُقرأُ الجسمُ وحدَه',
+    expect: ['TG-6'],
+    edits: [
+      ['ok: data.ok === true && reply.status >= 200 && reply.status < 300', 'ok: data.ok === true'],
+    ],
+  },
+  {
+    name: 'فشلُ النقلِ بعدَ المحاولةِ يُوسَمُ `EGRESS_REFUSED` (‏الشكلُ قبلَ `WL-701`)',
+    expect: ['TG-3'],
+    edits: [["if (code === 'EGRESS_TRANSPORT_FAILED') {", 'if (false) {']],
+  },
+  {
+    name: '«ربّما وصلت» تسقطُ من سببِ فشلِ النقل',
+    expect: ['TG-3'],
+    edits: [['(afterAttempt=${String(afterAttempt)}', '(']],
+  },
+  {
+    name: 'رمزُ رفضِ البوابةِ يسقطُ من السبب',
+    expect: ['TG-4'],
+    edits: [["code.startsWith('EGRESS_') ? ` (${code})` : ''", "''"]],
+  },
+];
+
+/** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار: الشفرةُ (‏بمبنيِّها) والإعدادُ والمساندُ، و`node_modules` رابطاً. */
+function copyTree() {
+  const dir = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xuux-live81-mutants-')));
+  for (const rel of ['src', 'config', path.join('tests', 'helpers'), 'package.json']) {
+    fs.cpSync(path.join(ROOT, rel), path.join(dir, rel), { recursive: true });
+  }
+  fs.mkdirSync(path.join(dir, 'tests', 'notifications'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, TARGET), path.join(dir, TARGET));
+  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
+  return dir;
+}
+
+/** @param {string} dir */
+function runTarget(dir) {
+  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', TARGET], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+  });
+  return { status: r.status, out: `${r.stdout}\n${r.stderr}` };
+}
+
+/** @param {string} s */
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+
+test('TG-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
+  const r = runTarget(copyTree());
+  assert.equal(r.status, 0, r.out.slice(-2000));
+  assert.match(r.out, /^# pass 6$/mu, r.out.slice(-800));
+});
+
+for (const mutant of MUTANTS) {
+  test(`TG-M: ${mutant.name} ⇒ يرسبُ ${mutant.expect.join('، ')}`, () => {
+    const dir = copyTree();
+    const file = path.join(dir, CHANNEL);
+    let text = fs.readFileSync(file, 'utf8');
+    for (const [from, to] of mutant.edits) {
+      const after = text.replace(from, to);
+      assert.notEqual(after, text, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
+      text = after;
+    }
+    fs.writeFileSync(file, text);
+    const r = runTarget(dir);
+    assert.notEqual(
+      r.status,
+      0,
+      `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`,
+    );
+    for (const id of mutant.expect) {
+      assert.match(
+        r.out,
+        new RegExp(`^not ok \\d+ - ${escape(id)}[: ]`, 'mu'),
+        `${id} لم يرسب على: ${mutant.name}\n${r.out.slice(-1500)}`,
+      );
+    }
+  });
+}

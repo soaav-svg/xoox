@@ -1,3 +1,38 @@
+### [2026-12-12] — WL-701 — **`LIVE-81`: تحليلُ اعتماديّاتِ الوحداتِ الأربعِ وعقودُ ربطِها، وتركيبُ Telegram على السلسلةِ الحقيقيّةِ ببدائلِ اختبارٍ صريحةٍ يكشفُ عيبَين في القناةِ يُصلَحان — بلا تركيبٍ ولا مدخلِ مالك**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ شطرُ المنفِّذِ من `LIVE-81` مفوَّض، والتركيبُ ومدخلاتُه للمالك.
+- **المسار والخطوة:** الفرعُ `wl-701-live81-composition-contracts` من رأسِ التكامل `5715c8fe`. قُرِئَ `config/unmounted-libraries.yaml` و`scripts/measure-runtime-reach.mjs` و`docs/decisions/WL-673-live-81-vision-and-inputs.md` وحدودُ `WL-700`. لا مساسَ بالمناطقِ المحميّة (‏`scripts/production-entry.mjs`، `src/production/**`، `src/root-of-trust/**`)، ولا تكرارَ لتصميمِ جذرِ تركيبِ الخروجِ في `WL-697`.
+- **الحالةُ بعدَ العمل:** 🟨 مقيسٌ مختبَر، غيرُ مدموجٍ ولا مراجَع. `LIVE-81` مفتوحٌ `C`: لا وحدةَ صارت مبلوغة.
+- **ما تمَّ فعلاً:**
+  1. `docs/decisions/WL-701-live-81-composition-contracts.md` (‏جديد): مسارُ النداءِ اليومَ لكلِّ وحدة (‏الرابطُ المبنيُّ الوحيدُ `inference` ⇒ `egress`)، والمسارُ المطلوبُ من جذرِ التركيب، وأحدَ عشرَ عقدَ ربطٍ (‏ع-١ السجلّ، ع-٢ شكلُ نتيجةِ الناقل، ع-٣ دلالةُ الفشل، ع-٤ رمزُ البوت، ع-٥ الفاعلُ والسياسة، ع-٦ معرِّفاتُ الجهاتِ وناقلُ SMTP الغائب، ع-٧ المُصنِّف، ع-٨ قيدُ المُرسِل، ع-٩ عقدُ `Notifier` في `incident-response` غيرُ عقدِ `NotificationDispatcher`، ع-١٠ هويّةُ المالك، ع-١١ الاستدلال)، والمدخلاتُ م1–م9 بنصِّها بلا جديدٍ مختلَق، وخمسةُ أعمالٍ بلا سرٍّ (‏ط-١ هنا، وط-٢…ط-٥ مفتوحة).
+  2. `tests/notifications/live81-telegram-composition.test.mjs` (‏جديد): هويّةُ مالكٍ ⇒ `NotificationDispatcher` ⇒ `TelegramBotChannel` ⇒ `EgressGate` الحقيقيّة بحزمةِ السياساتِ الحقيقيّة ⇒ `createHttpsEgressTransport` المختوم ⇒ خادمُ `https` محلّيٌّ بديلٌ لـBot API، والسجلُّ `PersistentEventLog` بـ`sealedAudit`. **بدائلُ صريحة:** الرمزُ `TEST-ONLY-NOT-A-BOT-TOKEN`، والمحادثةُ `000000000000`، والخاتمُ `TEST-ONLY-NOT-A-SEAL`، و`telegram-api` معتمدةٌ في نسخةٍ مؤقّتةٍ من الإعدادِ لا في `config/policies.yaml`.
+  3. `src/notifications/channels/telegram-bot.mjs`: `readBotApiResult` يقرأُ ردَّ الناقلِ `{ status, text, overflow }` (‏النجاحُ `ok: true` وحالةٌ 2xx معاً، والفائضُ وغيرُ المحلولِ ليسا نجاحاً، والكائنُ المحلولُ مقبولٌ كما كان)، و`egressFailureReason` يَسِمُ فشلَ ما بعدَ المحاولةِ `EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=…؛ ربّما وصلت الرسالة)` والرفضَ `EGRESS_REFUSED (<الرمز>)`.
+  4. `tests/notifications/live81-telegram-composition-mutations.test.mjs` (‏جديد): ضابطٌ وخمسُ طفراتٍ في القناةِ على نسخةٍ مؤقّتة.
+  5. `docs/roadmap/06-debt-register.md`: قوسٌ مؤرَّخٌ على صفِّ `LIVE-81` في §4.6 و§8 (‏لا إغلاق)؛ و`docs/ROOT_OF_TRUST.md` ‏326 ملفَّ اختبار؛ و`config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` حجوزُ `WL-693`…`WL-700` (‏سابقةُ `WL-529`).
+- **الدليل:**
+  - **أحمرُ قبلَ الإصلاح** على `5715c8fe`: ‏1/5 — `TG-1` «القناةُ قيّدت failed: EGRESS_TRANSPORT_FAILED: نتيجة غير متوقعة» والسجلُّ `egress.sent`؛ `TG-2` لا يرى «chat not found»؛ `TG-3` ‏`EGRESS_REFUSED: فشل النقل إلى telegram-api: … socket hang up` بعدَ قيدِ المحاولة؛ `TG-4` بلا رمزِ الرفض؛ و`TG-5` حدٌّ مقيسٌ أخضرُ قبلَه وبعدَه.
+  - بعدَ الإصلاح `tests/notifications/live81-telegram-composition.test.mjs` ⇐ 6/6 (‏أُضيفَ `TG-6`: 502 بجسمِ `ok: true` ليس `sent`).
+  - `tests/notifications/live81-telegram-composition-mutations.test.mjs` ⇐ 6/6: يرسبُ المسمّى على كلٍّ من: تركِ حلِّ الردّ (‏`TG-1`،`TG-2`)، وإهمالِ الحالة (‏`TG-6`)، ووسمِ ما بعدَ المحاولةِ رفضاً (‏`TG-3`)، وإسقاطِ «ربّما وصلت» (‏`TG-3`)، وإسقاطِ رمزِ الرفض (‏`TG-4`).
+  - `tests/notifications` كلُّه 42/42 (‏منه `r5-b-04-telegram-egress.test.mjs` بلا تغيير)؛ `tests/tooling/unmounted-libraries.test.mjs` ⇐ 6/6؛ `npm run guard:project-state` ⇐ 0.
+- **ما لم يتمَّ ولماذا:** لا تركيب: جذرُ التركيبِ محميٌّ بإذنِ المالك، ومدخلاتُه (‏م1–م9) للمالك. ع-٤ (‏رمزُ البوتِ في مسارِ العنوانِ والبوابةُ تكتبُ `uri` في السجلّ) وع-٦ (‏لا ناقلَ SMTP) تصميمٌ في `src/egress` يُنسَّقُ مع `WL-697` ولم يُكتَب. ط-٢ وط-٣ وط-٤ طلباتٌ مستقلّةٌ بلا سرٍّ لم تُنجَز في هذه الحزمة.
+- **الأثرُ على المساراتِ الأخرى:** `WL-697` — ع-٤ وع-٦ يحتاجانِ قدرةً في الناقلِ المختوم. `WL-698` يُصحِّحُ صفَّ `LIVE-81` نفسَه بقوسِ الدمج — تعارضٌ نصّيٌّ متوقَّعٌ يُحَلُّ بالدمجِ مع إبقاءِ القوسَين. غيرُ متأثِّرٍ: `docs/CURRENT_STATE.md` — لا مسارَ يُشغَّلُ تغيّر، والقناةُ غيرُ مبلوغة. وغيرُ متأثِّرٍ: `config/unmounted-libraries.yaml` — الوحداتُ الأربعُ ما زالت بصفرٍ وأسبابُها قائمة.
+- **الترقيم:** `WL-701`؛ `WL-693`…`WL-700` و`WL-689` و`WL-683` فجواتٌ محجوزة.
+- **الديون:** `LIVE-81` مفتوحٌ `C` بقوسٍ مؤرَّخ؛ لا صفَّ جديد. `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-701-live81-composition-contracts`.
+- **الملفات المتأثرة:**
+  - `docs/decisions/WL-701-live-81-composition-contracts.md`
+  - `src/notifications/channels/telegram-bot.mjs`
+  - `tests/notifications/live81-telegram-composition.test.mjs`
+  - `tests/notifications/live81-telegram-composition-mutations.test.mjs`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `PROJECT_STATUS.md`
+  - `docs/HANDOFF.md`
+
 ### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.

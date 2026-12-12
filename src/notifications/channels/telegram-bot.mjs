@@ -68,9 +68,8 @@ export function TelegramBotChannel(deps) {
             classification: 'internal',
             context: { channel: 'telegram_bot', chatId: destination },
           });
-          const result = egressResult.result;
-          if (result && typeof result === 'object' && 'ok' in result) {
-            const data = /** @type {any} */ (result);
+          const data = readBotApiResult(egressResult.result);
+          if (data !== null) {
             if (!data.ok) {
               return createNotificationResult({
                 channel: 'telegram_bot',
@@ -112,7 +111,7 @@ export function TelegramBotChannel(deps) {
             maskedDestination: maskChatId(destination),
             state: 'failed',
             attemptedAtMs: message.sentAtMs,
-            failureReason: `EGRESS_REFUSED: ${error instanceof Error ? error.message : String(error)}`,
+            failureReason: egressFailureReason(error),
           });
         }
       }
@@ -153,4 +152,62 @@ function sanitizeTelegramResult(data) {
     return String(d.description ?? `error_code: ${d.error_code ?? 'unknown'}`);
   }
   return 'unknown';
+}
+
+/**
+ * يقرأُ ردَّ Bot API من نتيجةِ البوابة (‏`LIVE-81`، `WL-701`/TG-1). الناقلُ الوحيدُ في `src/`
+ * (‏`createHttpsEgressTransport`) يُرجِعُ `{ status, text, overflow }`، لا كائنَ JSON محلولاً؛ فقراءةُ
+ * `'ok' in result` وحدَها كانت تقيِّدُ كلَّ إرسالٍ ناجحٍ `failed` «نتيجة غير متوقعة» وسجلُّ الخروجِ يقولُ
+ * `egress.sent`. والنجاحُ بالشكلِ الثاني **`ok: true` وحالةٌ 2xx معاً**؛ وردٌّ فاضَ عن سقفِه أو لا يُحلَّلُ
+ * لا يُقرأُ نجاحاً. والكائنُ المحلولُ (‏ناقلٌ يُرجِعُه كذلك) يبقى مقبولاً كما كان.
+ * @param {unknown} result
+ * @returns {{ ok: boolean, description?: string, error_code?: unknown, result?: { message_id?: unknown } } | null}
+ */
+function readBotApiResult(result) {
+  if (result === null || typeof result !== 'object') return null;
+  if ('ok' in result) return /** @type {any} */ (result);
+  const reply = /** @type {{ status?: unknown, text?: unknown, overflow?: unknown }} */ (result);
+  if (
+    typeof reply.status !== 'number' ||
+    typeof reply.text !== 'string' ||
+    reply.overflow === true
+  ) {
+    return null;
+  }
+  /** @type {unknown} */
+  let parsed;
+  try {
+    parsed = JSON.parse(reply.text);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== 'object' || !('ok' in parsed)) return null;
+  const data = /** @type {any} */ (parsed);
+  return { ...data, ok: data.ok === true && reply.status >= 200 && reply.status < 300 };
+}
+
+/**
+ * سببُ الفشلِ من خطأِ البوابة (‏`LIVE-81`، `WL-701`/TG-3، على سابقةِ قناةِ البريد): **رفضُ البوابةِ قبلَ النقلِ
+ * وفشلُ النقلِ بعدَ قيدِ المحاولةِ أمرانِ مختلفان.** الثاني (‏`EGRESS_TRANSPORT_FAILED`، `afterAttempt: true`)
+ * ربّما بلغَ المزوِّد، وسجلُّ الخروجِ يقولُ ذلك (‏`EGRESS-R5`)؛ فوسمُه `EGRESS_REFUSED` يقولُ «لم يخرج» عكسَ
+ * السجلّ. ويُذكَرُ معرِّفُ المحاولةِ ليُربَطَ قيدُ الإشعارِ بقيدِ الخروج.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function egressFailureReason(error) {
+  const text = error instanceof Error ? error.message : String(error);
+  const failure =
+    /** @type {{ code?: unknown, detail?: { afterAttempt?: unknown, attemptId?: unknown } }} */ (
+      error !== null && typeof error === 'object' ? error : {}
+    );
+  const code = typeof failure.code === 'string' ? failure.code : '';
+  if (code === 'EGRESS_TRANSPORT_FAILED') {
+    const afterAttempt = failure.detail?.afterAttempt === true;
+    const attemptId =
+      typeof failure.detail?.attemptId === 'string'
+        ? `, attemptId=${failure.detail.attemptId}`
+        : '';
+    return `EGRESS_TRANSPORT_FAILED (afterAttempt=${String(afterAttempt)}${attemptId}${afterAttempt ? '؛ ربّما وصلت الرسالة' : ''}): ${text}`;
+  }
+  return `EGRESS_REFUSED${code.startsWith('EGRESS_') ? ` (${code})` : ''}: ${text}`;
 }
