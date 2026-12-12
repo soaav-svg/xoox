@@ -1,0 +1,444 @@
+TAP version 13
+# Subtest: O6-1: person = "x" ⇒ 78 INCIDENT_DRILL_CONFIG_INVALID لا 0
+not ok 1 - O6-1: person = "x" ⇒ 78 INCIDENT_DRILL_CONFIG_INVALID لا 0
+  ---
+  duration_ms: 2186.751525
+  location: '/home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:105:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 78
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 78
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:112:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    node:internal/test_runner/harness:255:12
+    node:internal/process/task_queues:140:7
+    AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)
+  ...
+# Subtest: O6-2: تثبيتُ الاختبارِ القديمُ test-fixture:not-a-person:* ⇒ 78 لا 0
+not ok 2 - O6-2: تثبيتُ الاختبارِ القديمُ test-fixture:not-a-person:* ⇒ 78 لا 0
+  ---
+  duration_ms: 2963.352654
+  location: '/home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:117:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 78
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 78
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:120:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O6-3: البادئةُ وحدَها «person:» وفراغٌ داخلَ المعرِّف ⇒ 78
+not ok 3 - O6-3: البادئةُ وحدَها «person:» وفراغٌ داخلَ المعرِّف ⇒ 78
+  ---
+  duration_ms: 5340.266111
+  location: '/home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:124:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    «person:»: 
+    
+    0 !== 78
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 78
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:132:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O6-4 (‏حدّ): معرِّفٌ بالنمطِ في نسخةٍ مؤقّتة (‏person:test-fixture-not-a-person-*) ⇒ 0
+ok 4 - O6-4 (‏حدّ): معرِّفٌ بالنمطِ في نسخةٍ مؤقّتة (‏person:test-fixture-not-a-person-*) ⇒ 0
+  ---
+  duration_ms: 2940.352931
+  ...
+# Subtest: O6-5 (‏حدّ): معرِّفٌ بحروفٍ عربيّةٍ وتشكيلٍ وأرقامٍ وفواصلَ - . _ ⇒ 0
+ok 5 - O6-5 (‏حدّ): معرِّفٌ بحروفٍ عربيّةٍ وتشكيلٍ وأرقامٍ وفواصلَ - . _ ⇒ 0
+  ---
+  duration_ms: 4596.944733
+  ...
+# Subtest: O6-6 (‏حدّ): العقدُ المُلتزَمُ person: null لكلِّ دورٍ وحكمُه 78
+ok 6 - O6-6 (‏حدّ): العقدُ المُلتزَمُ person: null لكلِّ دورٍ وحكمُه 78
+  ---
+  duration_ms: 2918.91874
+  ...
+# Subtest: O6-7: R14 يرفضُ تثبيتَ اختبارٍ مُلتزَماً ولو طابقَ النمط
+not ok 7 - O6-7: R14 يرفضُ تثبيتَ اختبارٍ مُلتزَماً ولو طابقَ النمط
+  ---
+  duration_ms: 2325.335702
+  location: '/home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:158:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ.
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:160:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O6-8: R14 يرفضُ في العقدِ المُلتزَمِ قيمةً لا تطابقُ النمط («x»، والتثبيتُ القديم)
+not ok 8 - O6-8: R14 يرفضُ في العقدِ المُلتزَمِ قيمةً لا تطابقُ النمط («x»، والتثبيتُ القديم)
+  ---
+  duration_ms: 2904.393751
+  location: '/home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:164:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ.
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:167:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O6-9: R14 يرفضُ مخطَّطاً لا يشترطُ نمطاً لـperson
+not ok 9 - O6-9: R14 يرفضُ مخطَّطاً لا يشترطُ نمطاً لـperson
+  ---
+  duration_ms: 688.793176
+  location: '/home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:172:1'
+  failureType: 'testCodeFailure'
+  error: 'التعديلُ لا يجدُ موضعَه في config/schemas/incident-drill.schema.json'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: |-
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://xuux.local/schemas/incident-drill.schema.json",
+      "title": "عقد تمرين الاستجابة للحوادث — WL-687 (WL-673/T2)",
+      "description": "يُعلن أحكامَ التمرينِ ورموزَ خروجِها (0/78/79)، والجذورَ والدفتر، والسيناريوهاتِ بعطبِها ونوبتِها وقواعدِها المتوقَّعة، والمناوبينَ المسمَّينَ لكلِّ دور (مدخلُ المالك م8)، وأنّ الإبلاغَ بلا قناةٍ خارجيّة.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "statement",
+        "verdicts",
+        "source",
+        "ledger",
+        "scenarios",
+        "staffing",
+        "notification"
+      ],
+      "$defs": {
+        "relPath": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._/-]+$",
+          "minLength": 1
+        },
+        "eventName": {
+          "type": "string",
+          "pattern": "^incident\\.drill\\.[a-z]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 20
+        }
+      },
+      "properties": {
+        "version": { "type": "integer", "const": 1 },
+        "statement": { "$ref": "#/$defs/text" },
+        "verdicts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "exitCode", "meaning"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": ["incident:drilled", "incident:precondition-missing", "incident:failed"]
+              },
+              "exitCode": { "type": "integer", "enum": [0, 78, 79] },
+              "meaning": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stateRoot", "runsDir"],
+          "properties": {
+            "stateRoot": { "$ref": "#/$defs/relPath" },
+            "runsDir": { "$ref": "#/$defs/relPath" }
+          }
+        },
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "lastDrillPath", "completedEvent", "refusedEvent"],
+          "properties": {
+            "path": { "$ref": "#/$defs/relPath" },
+            "lastDrillPath": { "$ref": "#/$defs/relPath" },
+            "completedEvent": { "$ref": "#/$defs/eventName" },
+            "refusedEvent": { "$ref": "#/$defs/eventName" }
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "fault", "shift", "expectRules", "purpose"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^scenario:[a-z][a-z-]*[a-z]$" },
+              "fault": { "type": "string", "enum": ["refusal", "slow", "silence"] },
+              "shift": { "type": "string", "pattern": "^shift:[a-z][a-z-]*[a-z]$" },
+              "expectRules": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^alert:[a-z][a-z-]*[a-z]$" }
+              },
+              "purpose": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "staffing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ownerInput", "onCall"],
+          "properties": {
+            "ownerInput": { "type": "string", "minLength": 1 },
+            "onCall": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["contact", "person"],
+                "properties": {
+                  "contact": { "type": "string", "pattern": "^contact:[a-z][a-z-]*[a-z]$" },
+                  "person": {
+                    "description": "اسمُ الشخصِ المناوبِ لهذا الدور — مدخلُ المالك وحدَه؛ null حتى يُسمّيه.",
+                    "type": ["string", "null"],
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "notification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["externalChannel", "statement"],
+          "properties": {
+            "externalChannel": { "type": "string", "const": "none" },
+            "statement": { "$ref": "#/$defs/text" }
+          }
+        }
+      }
+    }
+    
+  actual: |-
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "https://xuux.local/schemas/incident-drill.schema.json",
+      "title": "عقد تمرين الاستجابة للحوادث — WL-687 (WL-673/T2)",
+      "description": "يُعلن أحكامَ التمرينِ ورموزَ خروجِها (0/78/79)، والجذورَ والدفتر، والسيناريوهاتِ بعطبِها ونوبتِها وقواعدِها المتوقَّعة، والمناوبينَ المسمَّينَ لكلِّ دور (مدخلُ المالك م8)، وأنّ الإبلاغَ بلا قناةٍ خارجيّة.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "statement",
+        "verdicts",
+        "source",
+        "ledger",
+        "scenarios",
+        "staffing",
+        "notification"
+      ],
+      "$defs": {
+        "relPath": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._/-]+$",
+          "minLength": 1
+        },
+        "eventName": {
+          "type": "string",
+          "pattern": "^incident\\.drill\\.[a-z]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 20
+        }
+      },
+      "properties": {
+        "version": { "type": "integer", "const": 1 },
+        "statement": { "$ref": "#/$defs/text" },
+        "verdicts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "exitCode", "meaning"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": ["incident:drilled", "incident:precondition-missing", "incident:failed"]
+              },
+              "exitCode": { "type": "integer", "enum": [0, 78, 79] },
+              "meaning": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["stateRoot", "runsDir"],
+          "properties": {
+            "stateRoot": { "$ref": "#/$defs/relPath" },
+            "runsDir": { "$ref": "#/$defs/relPath" }
+          }
+        },
+        "ledger": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "lastDrillPath", "completedEvent", "refusedEvent"],
+          "properties": {
+            "path": { "$ref": "#/$defs/relPath" },
+            "lastDrillPath": { "$ref": "#/$defs/relPath" },
+            "completedEvent": { "$ref": "#/$defs/eventName" },
+            "refusedEvent": { "$ref": "#/$defs/eventName" }
+          }
+        },
+        "scenarios": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "fault", "shift", "expectRules", "purpose"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^scenario:[a-z][a-z-]*[a-z]$" },
+              "fault": { "type": "string", "enum": ["refusal", "slow", "silence"] },
+              "shift": { "type": "string", "pattern": "^shift:[a-z][a-z-]*[a-z]$" },
+              "expectRules": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^alert:[a-z][a-z-]*[a-z]$" }
+              },
+              "purpose": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "staffing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["ownerInput", "onCall"],
+          "properties": {
+            "ownerInput": { "type": "string", "minLength": 1 },
+            "onCall": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["contact", "person"],
+                "properties": {
+                  "contact": { "type": "string", "pattern": "^contact:[a-z][a-z-]*[a-z]$" },
+                  "person": {
+                    "description": "اسمُ الشخصِ المناوبِ لهذا الدور — مدخلُ المالك وحدَه؛ null حتى يُسمّيه.",
+                    "type": ["string", "null"],
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "notification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["externalChannel", "statement"],
+          "properties": {
+            "externalChannel": { "type": "string", "const": "none" },
+            "statement": { "$ref": "#/$defs/text" }
+          }
+        }
+      }
+    }
+    
+  operator: 'notStrictEqual'
+  stack: |-
+    runGuardOnCopy (file:///home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:94:12)
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-696/tests/incident-response/incident-drill-person-id.test.mjs:173:13)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O6-10 (‏حدّ): الحاجزُ على الشجرةِ كما هي ينجح
+ok 10 - O6-10 (‏حدّ): الحاجزُ على الشجرةِ كما هي ينجح
+  ---
+  duration_ms: 3194.025472
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 4
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31076.342189

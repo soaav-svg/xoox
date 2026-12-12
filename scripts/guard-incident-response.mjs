@@ -70,6 +70,12 @@
  * **حدٌّ معلَن ثالث:** الحاجزُ لا يفحص وجودَ قناةِ نقلٍ خارجيةٍ لأنّ الخطوةَ
  * لا تدّعيها: `channel` معرّفٌ يُقيَّد في السجلِّ، والنقلُ دَينٌ معلَنٌ موروثٌ
  * من `M9.06` مسجَّلٌ في `REMAINING_WORK.md`.
+ *
+ *   R14: (‏`WL-696`، O-6 من مراجعةِ #696) **هويّةُ المناوبِ في العقدِ المُلتزَم**: مخطَّطُ
+ *        `config/schemas/incident-drill.schema.json` يشترطُ لـ`staffing.onCall[].person` نمطاً يبدأُ بـ`^person:`
+ *        (‏`R14/SCHEMA`)، وكلُّ `person` في `config/incident-drill.yaml` المُلتزَمِ إمّا `null` وإمّا يطابقُ ذلك
+ *        النمط (‏`R14/PATTERN`) ولا يحوي `test-fixture` (‏`R14/FIXTURE`). **حدٌّ معلَن:** النمطُ يقيسُ الشكلَ
+ *        لا أنَّ المعرِّفَ لشخصٍ حقيقيٍّ مسمّىً بقرارِ المالك — ذلك مدخلُ المالك (‏م8) لا يُقاسُ نصّاً.
  */
 
 import fs from 'node:fs';
@@ -468,6 +474,54 @@ if (policy !== null) {
       if (!drillTest.includes(needle)) {
         violations.push(
           `R13: اختبارُ المنفِّذِ لا يحوي «${needle}» — ورمزُ الخروجِ والقيدُ يُقاسانِ من عمليّةٍ ابنةٍ ومن القرص.`,
+        );
+      }
+    }
+  }
+}
+
+// ── R14: هويّةُ المناوبِ في العقدِ المُلتزَم (‏WL-696، O-6) ──
+{
+  const schemaText = readOrEmpty('config/schemas/incident-drill.schema.json');
+  const contractText = readOrEmpty('config/incident-drill.yaml');
+  /** @type {string | undefined} */
+  let personPattern;
+  try {
+    personPattern =
+      JSON.parse(schemaText).properties?.staffing?.properties?.onCall?.items?.properties?.person
+        ?.pattern;
+  } catch {
+    personPattern = undefined;
+  }
+  if (typeof personPattern !== 'string' || !personPattern.startsWith('^person:')) {
+    violations.push(
+      'R14/SCHEMA: مخطَّطُ عقدِ التمرينِ لا يشترطُ لـstaffing.onCall[].person نمطاً يبدأُ بـ«^person:» — وأيُّ نصٍّ غيرِ فارغٍ يصيرُ مناوباً مسمّىً فيصيرُ الحكمُ 0.',
+    );
+  }
+  /** @type {any} */
+  let contractDoc;
+  try {
+    contractDoc = YAML.parse(contractText);
+  } catch {
+    contractDoc = null;
+  }
+  const onCall = Array.isArray(contractDoc?.staffing?.onCall) ? contractDoc.staffing.onCall : null;
+  if (onCall === null) {
+    violations.push('R14/PATTERN: config/incident-drill.yaml بلا staffing.onCall يُقرأ.');
+  } else {
+    const matcher = typeof personPattern === 'string' ? new RegExp(personPattern, 'u') : null;
+    for (const [index, entry] of onCall.entries()) {
+      const person = entry?.person;
+      if (person === null) continue;
+      const where = `staffing.onCall[${index}] (‏${String(entry?.contact)})`;
+      if (typeof person === 'string' && /test-fixture/iu.test(person)) {
+        violations.push(
+          `R14/FIXTURE: ${where} في العقدِ المُلتزَمِ يحوي «test-fixture» — تثبيتُ اختبارٍ لا مناوبٌ، والتسميةُ مدخلُ المالك.`,
+        );
+      }
+      if (typeof person !== 'string' || (matcher !== null && !matcher.test(person))) {
+        violations.push(
+          `R14/PATTERN: ${where} = ${JSON.stringify(person)} لا يطابقُ نمطَ معرِّفِ الشخص — null حتى يُسمّيه المالك.`,
         );
       }
     }

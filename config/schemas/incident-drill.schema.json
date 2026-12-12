@@ -108,9 +108,10 @@
             "properties": {
               "contact": { "type": "string", "pattern": "^contact:[a-z][a-z-]*[a-z]$" },
               "person": {
-                "description": "اسمُ الشخصِ المناوبِ لهذا الدور — مدخلُ المالك وحدَه؛ null حتى يُسمّيه.",
+                "description": "معرِّفُ الشخصِ المناوبِ لهذا الدور (‏person:<معرّف>) — مدخلُ المالك وحدَه؛ null حتى يُسمّيه. WL-696 (‏O-6): نمطٌ لا أيُّ نصّ، والحاجزُ R14 يرفضُ test-fixture في العقدِ المُلتزَم.",
                 "type": ["string", "null"],
-                "minLength": 1
+                "minLength": 1,
+                "pattern": "^person:[\\p{L}\\p{M}\\p{N}]+(?:[-._][\\p{L}\\p{M}\\p{N}]+)*$"
               }
             }
           }

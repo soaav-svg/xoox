@@ -1,3 +1,42 @@
+### [2026-12-12] — WL-696 — **`DRILL-O6` (‏O-6 من مراجعةِ #696): `person` في عقدِ التمرينِ معرِّفٌ بنمطِ `person:<معرّف>`، والحاجزُ `R14` يرفضُ في العقدِ المُلتزَمِ ما لا يطابقُه وما يحوي `test-fixture`؛ العقدُ المُلتزَمُ `person: null` وحكمُه 78 — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق (‏`B`)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ متابعاتِ #696؛ الصفُّ مفوَّضٌ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-696-o6-person-id-schema` من رأسِ التكامل `5715c8fe`. مصدرُ الملاحظةِ حرفاً: الصفُّ O-6 في «جدول الملاحظات» في `docs/reviews/WL-687/ops-818d6200.md`. و`WL-693` (‏`#702`) و`WL-694` و`WL-695` غيرُ مدموجةٍ فأُعلِنت فجواتٍ محجوزةً في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` (‏سابقةُ `WL-529`).
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ غيرُ مدموجٍ وغيرُ مراجَع. `DRILL-O6` **لا يُغلَق** هنا: الدمجُ وCI على الشجرةِ المدموجةِ ومراجعةٌ مستقلّةٌ شروطٌ سابقة، والإغلاقُ خطوةٌ مسجَّلةٌ منفصلة. **لا شخصَ مُختلَق:** `config/incident-drill.yaml` يبقى `person: null` للدورَين وحكمُه 78.
+- **العيبُ قبلَ الإصلاح (‏مُعاد الإنتاج):** المخطَّطُ يقبلُ لـ`person` أيَّ نصٍّ غيرِ فارغ، فـ`"x"` وتثبيتُ الاختبارِ `test-fixture:not-a-person:*` و`person:` وحدَها تُخرِجُ 0؛ والحاجزُ لا يفحصُ العقدَ المُلتزَم. على الشيفرةِ غيرِ المعدَّلة: `O6-1`/`O6-2`/`O6-3` (‏التمرين) و`O6-7`/`O6-8`/`O6-9` (‏الحاجز) حمراء، والحدودُ `O6-4`/`O6-5`/`O6-6`/`O6-10` ناجحة — `docs/external-review/evidence/wl696-person-id-schema-2026-12-12/red-before-fix.tap`.
+- **ما تمَّ فعلاً:**
+  1. `config/schemas/incident-drill.schema.json`: `person` نمطُه `^person:[\p{L}\p{M}\p{N}]+(?:[-._][\p{L}\p{M}\p{N}]+)*$` (‏حروفٌ وتشكيلٌ وأرقامٌ بأيِّ لغة، وفواصلُ `-` `.` `_`)، فيرفضُ المحمِّلُ ما سواه بـ`INCIDENT_DRILL_CONFIG_INVALID` (‏78).
+  2. `scripts/guard-incident-response.mjs`: القاعدةُ `R14` — المخطَّطُ يشترطُ نمطاً يبدأُ بـ`^person:` (‏`R14/SCHEMA`)، وكلُّ `person` في العقدِ المُلتزَمِ `null` أو يطابقُ النمطَ (‏`R14/PATTERN`) ولا يحوي `test-fixture` (‏`R14/FIXTURE`)؛ وحدُّها المعلَنُ في رأسِ الحاجز: النمطُ يقيسُ الشكلَ لا أنَّ المعرِّفَ لشخصٍ حقيقيّ.
+  3. `tests/incident-response/incident-drill.test.mjs`: تثبيتُ الاختبارِ في النسخةِ المؤقّتةِ صارَ `person:test-fixture-not-a-person-<الدور>` (‏بالنمط، ونصُّه يقولُ إنه ليس شخصاً، و`R14` يرفضُه لو التُزِم) — لا حذفَ لتوكيدٍ ولا تخطّي.
+  4. `docs/INCIDENT_RESPONSE.md` §١١ب (‏٢): النمطُ و`R14` وحدُّه.
+  5. `docs/roadmap/06-debt-register.md`: دخلَ `DRILL-O6` في §4.6 و§8 بصنفِ `B` (‏سابقةُ `LIVE-77`)؛ §8 = 74 صفّاً و`B = 4` على هذا الفرع، والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs`؛ و`docs/ROOT_OF_TRUST.md` ‏326 ملفَّ اختبار.
+- **الدليل:**
+  - `tests/incident-response/incident-drill-person-id.test.mjs` ⇐ 10/10 بعدَ الإصلاح.
+  - `tests/incident-response/incident-drill-person-id-mutations.test.mjs` ⇐ 6/6: ضابطٌ وخمسُ طفراتٍ (‏مخطَّطٌ بلا نمط، ونمطٌ `^.+$`، و`R14` بلا فحصِ `test-fixture`، وبلا فحصِ النمط، وبلا فحصِ المخطَّط) يرسبُ على كلٍّ منها اختبارُها المسمّى.
+  - `tests/incident-response` كلُّها ناجحة؛ `guard:incident-response` و`guard:doc-counts` و`guard:work-log-ids` و`guard:project-state` ⇐ 0.
+- **ما لم يتمَّ ولماذا:** المراجعةُ المستقلّةُ والدمجُ وCI على الشجرةِ المدموجة — شروطُ إغلاقِ الصفّ. تسميةُ المناوبين مدخلُ المالك (‏م8) ولا تُختلَق. وO-5 حزمةٌ أخرى؛ وN-1/N-2 صُحِّحتا في `WL-690`. **أثرٌ على `WL-695`:** اختبارُه `O4-2` يضعُ التثبيتَ القديمَ `test-fixture:not-a-person:*` فيرسبُ بعدَ دمجِ الحزمتَين معاً حتى يُحدَّثَ إلى الشكلِ الجديد عندَ الدمج.
+- **الأثرُ على المساراتِ الأخرى:** عقدٌ يُسمّي مناوباً بنصٍّ حرٍّ صارَ 78 بدلَ 0؛ والعقدُ المُلتزَمُ لم يتغيّرْ حكمُه.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا تتغيّرُ حالةُ مرحلةٍ ولا بوابةٍ ولا قدرةٍ تشغيليّة؛ تشديدُ مخطَّطٍ وحاجزٍ لتمرينٍ محلّيّ.
+- **الترقيم:** `WL-696` بعدَ `WL-692`؛ `WL-693`…`WL-695` محجوزةٌ لحزمٍ غيرِ مدموجة، و`WL-689` باقٍ فجوةً محجوزة.
+- **الديون:** دخولُ `DRILL-O6` (‏`B`). `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-696-o6-person-id-schema`.
+- **الملفات المتأثرة:**
+  - `config/schemas/incident-drill.schema.json`
+  - `scripts/guard-incident-response.mjs`
+  - `tests/incident-response/incident-drill.test.mjs`
+  - `tests/incident-response/incident-drill-person-id.test.mjs`
+  - `tests/incident-response/incident-drill-person-id-mutations.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/external-review/evidence/wl696-person-id-schema-2026-12-12/red-before-fix.tap`
+  - `docs/INCIDENT_RESPONSE.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/05-work-log.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `PROJECT_STATUS.md`
+  - `docs/HANDOFF.md`
+
 ### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.

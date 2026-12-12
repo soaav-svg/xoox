@@ -58,7 +58,8 @@ function makeConfig(edits) {
 /** @param {any} doc */
 function staffWithFixtures(doc) {
   for (const entry of doc.staffing.onCall) {
-    entry.person = `test-fixture:not-a-person:${String(entry.contact).replace('contact:', '')}`;
+    // `WL-696` (‏O-6): بنمطِ `person:<معرّف>`، ونصُّه يقولُ إنه ليس شخصاً، والحاجزُ R14 يرفضُه لو التُزِم.
+    entry.person = `person:test-fixture-not-a-person-${String(entry.contact).replace('contact:', '')}`;
   }
   return doc;
 }
