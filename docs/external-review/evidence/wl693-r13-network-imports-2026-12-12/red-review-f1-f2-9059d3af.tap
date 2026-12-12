@@ -1,0 +1,416 @@
+# WL-693 — الأحمرُ لإصلاحِ F-1/F-2 (مراجعة #702): حاجزُ الرأسِ المراجَعِ 9059d3af مع الاختبارِ الملتزَم (Node v20.20.2)
+# الأمر: node --test --test-concurrency=1 --test-reporter=tap --test-name-pattern='^R13-M(0|1[89]|2[0-8]):' tests/tooling/guard-incident-response-r13.test.mjs
+# النتيجة: M0 ناجح، وR13-M18…M28 الأحدَ عشرَ راسبةٌ كلُّها بمرورِ الحاجزِ (خروج 0)؛ والباقي غيرُ مُنتقى
+TAP version 13
+# Subtest: R13-M0: الشجرةُ غيرُ المطفَّرةِ تمرُّ في النسخة (‏ومنها تعليقاتُ JSDoc بـ`import(…)` ونوعٌ مستورَد)
+ok 1 - R13-M0: الشجرةُ غيرُ المطفَّرةِ تمرُّ في النسخة (‏ومنها تعليقاتُ JSDoc بـ`import(…)` ونوعٌ مستورَد)
+  ---
+  duration_ms: 2087.764927
+  ...
+# Subtest: R13-M1: O-2: `import http from 'http'` بلا البادئة ⇒ R13 يرسب
+ok 2 - R13-M1: O-2: `import http from 'http'` بلا البادئة ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.145655
+  ...
+# Subtest: R13-M2: O-2: `https` بلا البادئةِ في المنفِّذ ⇒ R13 يرسب
+ok 3 - R13-M2: O-2: `https` بلا البادئةِ في المنفِّذ ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.102014
+  ...
+# Subtest: R13-M3: O-2: `net` بلا البادئة ⇒ R13 يرسب
+ok 4 - R13-M3: O-2: `net` بلا البادئة ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.099284
+  ...
+# Subtest: R13-M4: O-2: `import('node:' + 'https')` نصٌّ مركَّب ⇒ R13 يرسب
+ok 5 - R13-M4: O-2: `import('node:' + 'https')` نصٌّ مركَّب ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.092102
+  ...
+# Subtest: R13-M5: O-2: `node:child_process` ⇒ R13 يرسب
+ok 6 - R13-M5: O-2: `node:child_process` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.087055
+  ...
+# Subtest: R13-M6: O-2: `undici` ⇒ R13 يرسب
+ok 7 - R13-M6: O-2: `undici` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.166715
+  ...
+# Subtest: R13-M7: O-2: `node:worker_threads` ⇒ R13 يرسب
+ok 8 - R13-M7: O-2: `node:worker_threads` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.090557
+  ...
+# Subtest: R13-M8: استيرادٌ ديناميكيٌّ بمتغيّر ⇒ R13 يرسب
+ok 9 - R13-M8: استيرادٌ ديناميكيٌّ بمتغيّر ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.305653
+  ...
+# Subtest: R13-M9: `createRequire` ⇒ R13 يرسب
+ok 10 - R13-M9: `createRequire` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.161461
+  ...
+# Subtest: R13-M10: فهرسةُ `globalThis` لبلوغِ `fetch` ⇒ R13 يرسب
+ok 11 - R13-M10: فهرسةُ `globalThis` لبلوغِ `fetch` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.097837
+  ...
+# Subtest: R13-M11: `process.getBuiltinModule` ⇒ R13 يرسب
+ok 12 - R13-M11: `process.getBuiltinModule` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.08983
+  ...
+# Subtest: R13-M12: معرِّفٌ مُقنَّعٌ بهروبِ `\\u` ⇒ R13 يرسب
+ok 13 - R13-M12: معرِّفٌ مُقنَّعٌ بهروبِ `\\u` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.075382
+  ...
+# Subtest: R13-M13: `eval` ⇒ R13 يرسب
+ok 14 - R13-M13: `eval` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.138421
+  ...
+# Subtest: R13-M14: استيرادٌ غيرُ مُدرَجٍ ولو بريئاً (‏قائمةٌ بيضاءُ لا سوداء) ⇒ R13 يرسب
+ok 15 - R13-M14: استيرادٌ غيرُ مُدرَجٍ ولو بريئاً (‏قائمةٌ بيضاءُ لا سوداء) ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.093806
+  ...
+# Subtest: R13-M15: إغلاقُ الاستيرادات: وحدةٌ مستورَدةٌ تستوردُ `node:https` ⇒ R13 يرسب
+ok 16 - R13-M15: إغلاقُ الاستيرادات: وحدةٌ مستورَدةٌ تستوردُ `node:https` ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.181987
+  ...
+# Subtest: R13-M16: إغلاقُ الاستيرادات: وحدةٌ مستورَدةٌ تستوردُ ديناميكيّاً بنصٍّ مركَّب ⇒ R13 يرسب
+ok 17 - R13-M16: إغلاقُ الاستيرادات: وحدةٌ مستورَدةٌ تستوردُ ديناميكيّاً بنصٍّ مركَّب ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.122794
+  ...
+# Subtest: R13-M17: إغلاقُ الاستيرادات: `http` بلا البادئةِ في وحدةٍ مستورَدة ⇒ R13 يرسب
+ok 18 - R13-M17: إغلاقُ الاستيرادات: `http` بلا البادئةِ في وحدةٍ مستورَدة ⇒ R13 يرسب # SKIP test name does not match pattern
+  ---
+  duration_ms: 1.462201
+  ...
+# Subtest: R13-M18: F-1: `import pg from 'pg'` (‏عميلُ TCP مُثبَّت) في وحدةٍ مستورَدة ⇒ R13 يرسب
+not ok 19 - R13-M18: F-1: `import pg from 'pg'` (‏عميلُ TCP مُثبَّت) في وحدةٍ مستورَدة ⇒ R13 يرسب
+  ---
+  duration_ms: 1552.224991
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: F-1: `import pg from 'pg'` (‏عميلُ TCP مُثبَّت) في وحدةٍ مستورَدة
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M19: F-1: إضافةٌ أصليّةٌ `pkcs11js` في وحدةٍ مستورَدة ⇒ R13 يرسب
+not ok 20 - R13-M19: F-1: إضافةٌ أصليّةٌ `pkcs11js` في وحدةٍ مستورَدة ⇒ R13 يرسب
+  ---
+  duration_ms: 1288.036148
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: F-1: إضافةٌ أصليّةٌ `pkcs11js` في وحدةٍ مستورَدة
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M20: F-2: `const { binding } = process` ⇒ R13 يرسب
+not ok 21 - R13-M20: F-2: `const { binding } = process` ⇒ R13 يرسب
+  ---
+  duration_ms: 1117.520872
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: F-2: `const { binding } = process`
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M21: F-2: `const { dlopen } = process` ⇒ R13 يرسب
+not ok 22 - R13-M21: F-2: `const { dlopen } = process` ⇒ R13 يرسب
+  ---
+  duration_ms: 1063.509511
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: F-2: `const { dlopen } = process`
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M22: F-2: `Reflect.get(process, 'getBuilt' + 'inModule')` ⇒ R13 يرسب
+not ok 23 - R13-M22: F-2: `Reflect.get(process, 'getBuilt' + 'inModule')` ⇒ R13 يرسب
+  ---
+  duration_ms: 1102.237007
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: F-2: `Reflect.get(process, 'getBuilt' + 'inModule')`
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M23: F-2: `''.constructor.constructor(…)()` بانٍ بلا المعرِّفِ `Function` ⇒ R13 يرسب
+not ok 24 - R13-M23: F-2: `''.constructor.constructor(…)()` بانٍ بلا المعرِّفِ `Function` ⇒ R13 يرسب
+  ---
+  duration_ms: 1454.753144
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: F-2: `''.constructor.constructor(…)()` بانٍ بلا المعرِّفِ `Function`
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M24: فهرسةٌ بمفتاحٍ محسوبٍ على غيرِ الوسائط ⇒ R13 يرسب
+not ok 25 - R13-M24: فهرسةٌ بمفتاحٍ محسوبٍ على غيرِ الوسائط ⇒ R13 يرسب
+  ---
+  duration_ms: 1339.672985
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: فهرسةٌ بمفتاحٍ محسوبٍ على غيرِ الوسائط
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M25: استيرادٌ مسمّى `binding` من `node:process` ⇒ R13 يرسب
+not ok 26 - R13-M25: استيرادٌ مسمّى `binding` من `node:process` ⇒ R13 يرسب
+  ---
+  duration_ms: 1507.271552
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: استيرادٌ مسمّى `binding` من `node:process`
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M26: `process` قيمةً لا وصولاً مباشراً ⇒ R13 يرسب
+not ok 27 - R13-M26: `process` قيمةً لا وصولاً مباشراً ⇒ R13 يرسب
+  ---
+  duration_ms: 1522.972613
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: `process` قيمةً لا وصولاً مباشراً
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M27: `Reflect` وحدَه ⇒ R13 يرسب
+not ok 28 - R13-M27: `Reflect` وحدَه ⇒ R13 يرسب
+  ---
+  duration_ms: 1663.128424
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: `Reflect` وحدَه
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-M28: فهرسةٌ بالاسمِ الحرفيِّ `'constructor'` ⇒ R13 يرسب
+not ok 29 - R13-M28: فهرسةٌ بالاسمِ الحرفيِّ `'constructor'` ⇒ R13 يرسب
+  ---
+  duration_ms: 1488.568306
+  location: '<repo>/tests/tooling/guard-incident-response-r13.test.mjs:262:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    مرَّ الحاجزُ على الطفرة: فهرسةٌ بالاسمِ الحرفيِّ `'constructor'`
+    ✅ حاجز مسار الاستجابة للحوادث: 7 قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و3 درجاتٍ، و2 شِفتاً، و2 مرتبةً، و4 أقسامًا، و25 رمزَ رفضٍ، و11 ضماناتٍ، و2 نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما 25 وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).
+    
+    
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://<repo>/tests/tooling/guard-incident-response-r13.test.mjs:266:12)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: R13-B1 (‏حدّ): ذكرُ `node:https` أو `import(…)` في تعليقٍ لا يُعَدُّ استيراداً في إغلاقِ الاستيرادات
+ok 30 - R13-B1 (‏حدّ): ذكرُ `node:https` أو `import(…)` في تعليقٍ لا يُعَدُّ استيراداً في إغلاقِ الاستيرادات # SKIP test name does not match pattern
+  ---
+  duration_ms: 0.11759
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 1
+# fail 11
+# cancelled 0
+# skipped 18
+# todo 0
+# duration_ms 17654.348676

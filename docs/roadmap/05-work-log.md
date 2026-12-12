@@ -69,6 +69,47 @@
   - `tests/incident-response/incident-drill.test.mjs`
   - `tests/tooling/guard-doc-counts.test.mjs`
 
+### [2026-12-12] — WL-693 — **`DRILL-O2` (‏O-2 من مراجعةِ #696): `R13` يُحصي استيراداتِ ملفَّيِ التمرينِ بقائمةِ سماحٍ دقيقةٍ ويمشي إغلاقَهما — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق (‏`B`)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ متابعاتِ #696؛ الصفُّ مفوَّضٌ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-693-o2-r13-network-imports` من رأسِ التكامل `5715c8fe`. مصدرُ الملاحظةِ حرفاً: الصفُّ O-2 في «جدول الملاحظات» وصفوفُ «طفرات الحاجز R13» المقيسةُ في `docs/reviews/WL-687/ops-818d6200.md`.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ غيرُ مدموج؛ مراجَعٌ على `9059d3af` بموافقةٍ بشروطٍ عُولِجَت في التزاماتٍ لاحقة، وإعادةُ المراجعةِ على الرأسِ الجديدِ قائمة. `DRILL-O2` **لا يُغلَق** هنا: الدمجُ وCI على الشجرةِ المدموجةِ ومراجعةٌ مستقلّةٌ شروطٌ سابقة، والإغلاقُ خطوةٌ مسجَّلةٌ منفصلة.
+- **العيبُ قبلَ الإصلاح (‏مُعاد الإنتاج):** قائمةُ `FORBIDDEN` النصّيّةُ في `scripts/guard-incident-response.mjs` تبحثُ عن سلاسلَ مثلَ `'node:https'` فقط، فاستيرادُ `'https'`/`'http'`/`'net'` بلا بادئة، و`import()` بمُحدِّدٍ مركّب، و`child_process` و`undici` و`worker_threads` تمرُّ والحاجزُ أخضر. على حاجزِ القاعدةِ بالاختبارِ الملتزَم: 2 ناجحتان (‏الضابطُ M0 والحدُّ B1) و28 راسبةً — 27 بمرورِ الحاجزِ (‏خروج 0)، وM11 وحدَه لأنَّ الحاجزَ القديمَ يخرجُ 1 برسالةِ `R13:` لا `R13/ESCAPE:` — `docs/external-review/evidence/wl693-r13-network-imports-2026-12-12/red-before-fix.tap`. (‏**تصحيح F-3:** النسخةُ الأولى من هذا الملفِّ قالت 16/3 وأُنتِجَت بنسخةٍ أقدمَ من الاختبارِ فلم يُعَدْ إنتاجُها؛ أُعيدَ توليدُه حرفاً.)
+- **ما تمَّ فعلاً:**
+  1. `scripts/guard-incident-response.mjs`: قائمةُ سماحٍ دقيقةٌ لكلٍّ من `scripts/incident-drill.mjs` و`scripts/lib/incident-drill-facts.mjs` تُقرأُ بمحلِّلِ TypeScript (‏سابقةُ `scripts/lib/event-emissions.mjs`) لا بالنصّ؛ ورفضُ `import()` و`require`/`createRequire` و`process.binding`/`dlopen` (‏`R13/IMPORT`، `R13/DYNAMIC`، `R13/ESCAPE`)؛ ومشيٌ على إغلاقِ الوحداتِ المحلّيّةِ المستورَدةِ (‏25 وحدة) يرفضُ أيَّ مُحدِّدِ شبكةٍ أو عمليّةٍ أو خيطٍ فيها (‏`R13/CLOSURE`). القائمةُ النصّيّةُ القديمةُ باقيةٌ كما هي.
+  1أ. **بعدَ المراجعةِ المستقلّةِ لـ`#702` على `9059d3af`** (‏موافقةٌ بشروط؛ نسختُها حرفاً `docs/reviews/WL-693/review-9059d3af.md`)، بالتزاماتٍ جديدةٍ بلا دفعٍ قسريّ: **F-1** مُعيِّناتُ الإغلاقِ غيرُ النسبيّةِ قائمةُ سماحٍ (‏`DRILL_CLOSURE_BARE_ALLOW`: الثمانيةُ المقيسة) فـ`import pg from 'pg'` و`pkcs11js` رفض؛ **F-2** في الملفَّين: `const { binding } = process` و`dlopen` و`Reflect.get(process, 'getBuilt'+'inModule')` و`''.constructor.constructor(…)()` رفضٌ — `process` وصولٌ مباشرٌ من قائمةٍ (‏`DRILL_PROCESS_ALLOW`) لا تفكيكٌ ولا قيمة، و`Reflect`/`Proxy`/`constructor`/`binding`/`_linkedBinding`/`dlopen` معرِّفاتٌ مرفوضة، والفهرسةُ بمفتاحٍ محسوبٍ على غيرِ `argv` رفض؛ **F-3** الدليلُ الأحمرُ مُعادُ التوليد (‏أعلاه)، والأحمرُ لـF-1/F-2 على حاجزِ `9059d3af`: `R13-M18`…`M28` الأحدَ عشرَ راسبةٌ كلُّها بمرورِه — `docs/external-review/evidence/wl693-r13-network-imports-2026-12-12/red-review-f1-f2-9059d3af.tap`؛ **F-4/F-5** (‏غيرُ مانعَين) مُسمَّيانِ في الحدِّ (٤) و(٥).
+  2. **الحدُّ المعلَن (‏سابقةُ `EGRESS-R8`):** فحصٌ ساكنٌ بأفضلِ جهدٍ لا عزلٌ — لا يرى كائناتٍ تُحقَنُ وقتَ التشغيل، ولا داخلَ `ajv`/`yaml`، ولا `NODE_OPTIONS`/preload، ولا أنماطاً غيرَ مُدرَجةٍ داخلَ وحداتِ الإغلاق (‏ومنها `globalThis.process.binding` و`new Function`، F-4)، ويفترضُ الأثرَ المبنيَّ مطابقاً لمصدرِه `.mts` (‏F-5)؛ مكتوبٌ في رأسِ الحاجزِ وفي `docs/INCIDENT_RESPONSE.md` §١١ب (‏٥).
+  3. `docs/roadmap/06-debt-register.md`: دخلَ `DRILL-O2` في §4.6 وفي مصفوفةِ §8 بصنفِ `B` (‏الإصلاحُ في طلبٍ مفتوح، سابقةُ `LIVE-77`)؛ §8 = 77 صفّاً و`B = 4` بعدَ الدمجِ مع رأسِ التكاملِ (`WL-696`)، والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs`؛ و`docs/ROOT_OF_TRUST.md` ‏326 ملفَّ اختبار.
+  4. **تحديثُ أساسِ العملِ وتسويةُ تعارضِ الدمج:** أُدخِلَ رأسُ فرعِ التكاملِ في الفرعِ وحُلَّت ستّةُ ملفاتِ تعارضٍ (`PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `tests/tooling/guard-doc-counts.test.mjs`): أُخِذَ نثرُ السجلِّ من التكاملِ وأُعيدَ إدخالُ صفَّي `DRILL-O2`، فصارَ §8 **77 صفّاً** و`B = 4` (‏76 + الصفُّ الجديد)، وحُدِّثت ثوابت `R12` وطفرةُ `R12/COUNT` بمقدارِ واحدٍ؛ و`docs/HANDOFF.md` و`docs/roadmap/UNIFIED_DEBT_REGISTER.md` أُعيدَ توليدُهما بمولِّدَيهما لا يدوياً.
+  5. **إبطالُ استثناءِ الفجوةِ `WL-693`:** حُذِفَ من `config/work-log-ids.yaml` وسطرُه من `docs/audit/work-log-id-map.md` — وجودُ عنوانٍ للـمُعرِّفِ يُبطِلُ الاستثناءَ (‏`R4` في `guard:work-log-ids`)، ووُضِعت مُدخلةُ `WL-693` في موضعِها بترتيبِ المعرِّفاتِ التنازليِّ (‏`R6`).
+
+- **الدليل:**
+  - `tests/tooling/guard-incident-response-r13.test.mjs` ⇐ 30/30 بعدَ الإصلاح: ضابطٌ M0، وR13-M1…M28 (‏كلٌّ يُسقِطُ الحاجزَ برمزِه المسمّى؛ M18–M28 من F-1/F-2)، والحدُّ B1 (‏تعليقٌ في وحدةِ إغلاقٍ يمرّ).
+  - `tests/tooling/guard-incident-response-r13-mutations.test.mjs` ⇐ 12/12: ضابطٌ وإحدى عشرةَ طفرةً على الحاجز (‏إطفاءُ قائمةِ السماح، وإطفاءُ فحصِ الديناميكيّ، وإطفاءُ المنافذ، وتركُ مشيِ الإغلاق، وتعبيرُ البادئةِ وحدَها مع قائمةِ سماحِ الإغلاق، وحذفُ النداء؛ ومن المراجعة: قائمةُ سماحِ الإغلاق، وقائمةُ `process`، والمعرِّفاتُ الجديدة، والفهرسةُ المحسوبة، والفهرسةُ بالاسمِ الحرفيّ) يرسبُ على كلٍّ منها اختبارُها المسمّى.
+  - `npm run guard:incident-response` و`npm run guard:doc-counts` و`npm run guard:project-state` ⇐ 0؛ `tests/incident-response` ناجحة؛ `tsc --noEmit` و`eslint` و`prettier` نظيفة.
+- **ما لم يتمَّ ولماذا:** إعادةُ المراجعةِ على الرأسِ الجديدِ والدمجُ وCI على الشجرةِ المدموجة — شروطُ إغلاقِ الصفّ. O-3/O-4/O-6 حزمُ `WL-694`/`WL-695`/`WL-696`؛ وO-5 حزمةٌ أخرى؛ وN-1/N-2 صُحِّحتا في `WL-690`.
+- **الأثرُ على المساراتِ الأخرى:** لا تغيّرَ في سلوكِ التمرينِ ولا عقدِه (‏0/78/79)؛ إضافةُ استيرادٍ إلى ملفَّيِ التمرينِ صارت تتطلّبُ تعديلَ قائمةِ السماحِ صراحةً.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا تتغيّرُ حالةُ مرحلةٍ ولا بوابةٍ ولا قدرةٍ تشغيليّة؛ تشديدُ حاجزٍ ساكن.
+- **الترقيم:** `WL-693` التالي بعدَ `WL-692`؛ `WL-689` باقٍ فجوةً محجوزة؛ `WL-694`…`WL-696` محجوزةٌ لحزمِ O-3/O-4/O-6.
+- **الديون:** دخولُ `DRILL-O2` (‏`B`). `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-693-o2-r13-network-imports`.
+- **الملفات المتأثرة:**
+  - `scripts/guard-incident-response.mjs`
+  - `tests/tooling/guard-incident-response-r13.test.mjs`
+  - `tests/tooling/guard-incident-response-r13-mutations.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/external-review/evidence/wl693-r13-network-imports-2026-12-12/red-before-fix.tap`
+  - `docs/external-review/evidence/wl693-r13-network-imports-2026-12-12/red-review-f1-f2-9059d3af.tap`
+  - `docs/reviews/WL-693/review-9059d3af.md`
+  - `docs/INCIDENT_RESPONSE.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md` (‏مولَّدٌ بـ`node scripts/gen-unified-register.mjs --write`)
+  - `docs/roadmap/05-work-log.md`
+  - `PROJECT_STATUS.md`
+  - `docs/HANDOFF.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
 ### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.
