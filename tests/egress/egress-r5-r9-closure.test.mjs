@@ -252,7 +252,7 @@ function assertAttemptEgressOutcome(server, file, closure) {
 }
 
 test('R5R9-1 النجاح: المحاولةُ على القرصِ قبلَ أن يستلمَ الخادمُ الجسم، وخاتمتُها `egress.sent` بالمعرِّفِ نفسِه', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(TMP, 'ok-')), 'events.jsonl');
+  const file = path.join(registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'ok-'))), 'events.jsonl');
   const server = await provider({ mode: 'reply', logFile: () => file });
   const chain = realChain({ uri: server.uri, file });
   try {
@@ -280,7 +280,10 @@ const AFTER_BODY = [
 ];
 for (const [mode, label, causeCode] of AFTER_BODY) {
   test(`R5R9-2 ${label}: الجسمُ خرجَ فعلاً، والمحاولةُ على القرصِ قبلَه، وخاتمتُها \`egress.refused\` بـ\`afterAttempt: true\``, async () => {
-    const file = path.join(fs.mkdtempSync(path.join(TMP, `${mode}-`)), 'events.jsonl');
+    const file = path.join(
+      registerTmpRoot(fs.mkdtempSync(path.join(TMP, `${mode}-`))),
+      'events.jsonl',
+    );
     const controller = new AbortController();
     const server = await provider({
       mode,
@@ -318,7 +321,10 @@ for (const [mode, label, causeCode] of AFTER_BODY) {
 }
 
 test('R5R9-3 الرفضُ قبلَ النقل: لا قيدَ محاولةٍ على القرص، ولا اتّصالَ بالخادم، والرفضُ بلا `afterAttempt`', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(TMP, 'refused-')), 'events.jsonl');
+  const file = path.join(
+    registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'refused-'))),
+    'events.jsonl',
+  );
   const server = await provider({ mode: 'reply', logFile: () => file });
   const chain = realChain({ uri: server.uri, file });
   try {
@@ -342,7 +348,10 @@ test('R5R9-3 الرفضُ قبلَ النقل: لا قيدَ محاولةٍ عل
 });
 
 test('R5R9-4 فشلُ الختمِ بعدَ النقل: قيدُ المحاولةِ باقٍ على القرصِ شاهداً، و`flush` يرفعُ الفشل، والمحاولةُ التاليةُ لا تخرج', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(TMP, 'seal-after-')), 'events.jsonl');
+  const file = path.join(
+    registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'seal-after-'))),
+    'events.jsonl',
+  );
   /** @type {ReturnType<typeof realChain> | null} */
   let chain = null;
   const server = await provider({
@@ -377,7 +386,10 @@ test('R5R9-4 فشلُ الختمِ بعدَ النقل: قيدُ المحاول�
 });
 
 test('R5R9-5 ختمُ قيدِ المحاولةِ يسقطُ وحدَه (‏بعدَ قرارِ السياسة): لا اتّصالَ بالخادمِ ولا قيدَ محاولة، و`send` يرفض', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(TMP, 'seal-before-')), 'events.jsonl');
+  const file = path.join(
+    registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'seal-before-'))),
+    'events.jsonl',
+  );
   const server = await provider({ mode: 'reply', logFile: () => file });
   const chain = realChain({ uri: server.uri, file });
   try {
@@ -397,7 +409,7 @@ test('R5R9-5 ختمُ قيدِ المحاولةِ يسقطُ وحدَه (‏بع
 });
 
 test('R5R9-6 P16 حرفاً — سجلٌّ متزامنٌ غيرُ مختومٍ يرمي عندَ `egress.sent` بعدَ نقلٍ ناجح: قيدُ المحاولةِ على القرصِ قبلَ الاستلامِ شاهدٌ على الخروج', async () => {
-  const file = path.join(fs.mkdtempSync(path.join(TMP, 'p16-')), 'events.jsonl');
+  const file = path.join(registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'p16-'))), 'events.jsonl');
   const server = await provider({ mode: 'reply', logFile: () => file });
   // ‏`PersistentEventLog` حقيقيٌّ بلا خاتم (‏`append` متزامنٌ يكتبُ ويُزامِنُ قبلَ أن يعود) — شكلُ P16 في إعادةِ
   // مراجعةِ `#692`: السجلُّ يرمي عندَ الخاتمةِ وحدَها.
