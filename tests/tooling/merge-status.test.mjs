@@ -1,0 +1,294 @@
+// حالةُ الدمجِ المُعلَنةُ المتحقَّقةُ لملخّصِ التسليمِ وسجلِّ الديون — `WL-698` (‏`DOC-35`).
+//
+// **العيبُ:** `docs/HANDOFF.md` يعرضُ لكلِّ مُدخلةٍ سطرَ «الحالةُ بعدَ العمل» الثابتَ وقتَ كتابتِها (‏المادة 6
+// تمنعُ تعديلَه)، ولا مصدرَ لحالةِ الدمج — فعلى `5715c8fe` يقولُ عن `WL-691` (‏`#700` مدموجٌ في `b5996312`)
+// و`WL-692` (‏`#701` مدموجٌ في `5715c8fe`) «غيرُ مدموج». وصفوفُ السجلِّ كذلك بلا تصحيح.
+//
+// **الإصلاحُ المقيسُ هنا:** مصدرٌ مُعلَنٌ `config/merge-status.yaml` (‏WL → PR → كوميتُ الدمج) يعرضُه الملخّصُ
+// عموداً، ويتحقّقُ الحاجزُ أنّ كلَّ دمجٍ مُدّعىً كوميتٌ سلفٌ للرأسِ عنوانُه «Merge pull request #N from …/<الفرع>»
+// (‏`PS14`)، وأنّ كلَّ صفِّ دَينٍ غيرِ مُغلَقٍ يقولُ «غيرُ مدموج» عن مُدخلةٍ مُعلَنٍ دمجُها يحملُ بعدَه بصمةَ الدمج
+// (‏`PS15`) — تصحيحٌ مؤرَّخٌ يُلحَقُ لا يُعادُ به كتابةُ نصّ.
+
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { parse } from 'yaml';
+import * as projectState from '../../scripts/lib/project-state.mjs';
+
+const REPO = process.cwd();
+const GUARD = path.join(REPO, 'scripts', 'guard-project-state.mjs');
+const manifest = projectState.parseManifest(
+  parse(readFileSync(path.join(REPO, 'config', 'project-state.yaml'), 'utf8')),
+);
+
+/** @type {string[]} */
+const roots = [];
+after(() => {
+  for (const root of roots) rmSync(root, { recursive: true, force: true });
+});
+
+const SHA_A = 'a'.repeat(40);
+const SHA_B = 'b'.repeat(40);
+
+const LOG = [
+  '### [2026-01-02] — WL-901 — **ثانية**\n\n- **الحالةُ بعدَ العمل:** 🟨 منفذ مختبر، غير مدموج.\n',
+  '### [2026-01-01] — WL-900 — **أولى**\n\n- **الحالةُ بعدَ العمل:** 🟨 منفذ مختبر، غير مدموج.\n',
+].join('\n');
+
+test('MS-1: الملخّصُ يعرضُ حالةَ الدمجِ المُعلَنةَ عموداً، و«—» لغيرِ المُعلَن (‏لا «غيرُ مدموج»)', () => {
+  const handoff = projectState.renderHandoff({
+    manifest,
+    workLog: LOG,
+    status: '',
+    debtRegister: '',
+    externalReview: null,
+    version: null,
+    mergeStatus: [{ wl: 'WL-900', pr: 950, branch: 'wl-900-x', mergeCommit: SHA_A }],
+  });
+  const row900 = handoff.split('\n').find((l) => l.startsWith('| `WL-900`')) ?? '';
+  const row901 = handoff.split('\n').find((l) => l.startsWith('| `WL-901`')) ?? '';
+  assert.match(row900, /مدموجٌ: `#950` · `aaaaaaaa`/u, handoff);
+  assert.match(row901, /\| — \|$/u, row901);
+  assert.match(handoff, /\| الدمجُ \(‏`config\/merge-status\.yaml`\) \|$/mu);
+});
+
+test('MS-2: verifyMergeStatus: سلفٌ بعنوانٍ مطابقٍ يمرّ، وكلُّ ادّعاءٍ غيرِ متحقَّقٍ يُرفَضُ برمزِه', () => {
+  assert.equal(typeof projectState.verifyMergeStatus, 'function', 'verifyMergeStatus غائبة');
+  const ancestors = new Map([[SHA_A, 'Merge pull request #950 from o/wl-900-x']]);
+  const exists = (/** @type {string} */ sha) => sha === SHA_A || sha === SHA_B;
+  const run = (/** @type {unknown} */ raw) =>
+    projectState.verifyMergeStatus({
+      raw,
+      workLogIds: new Set(['WL-900', 'WL-901']),
+      ancestors,
+      exists,
+      debtRegister: '',
+    });
+  const good = { wl: 'WL-900', pr: 950, branch: 'wl-900-x', merge_commit: SHA_A };
+  const ok = run({ version: 1, merges: [good] });
+  assert.deepEqual(ok.violations, []);
+  assert.equal(ok.merges.length, 1);
+  assert.equal(run(null).violations.length, 0, 'ملفٌّ غائبٌ ⇒ لا إعلان');
+  const code = (/** @type {unknown} */ raw) => run(raw).violations.map((v) => v.code);
+  assert.deepEqual(code({ version: 1, merges: [{ ...good, merge_commit: SHA_B }] }), [
+    'PS14/MERGE-NOT-ANCESTOR',
+  ]);
+  assert.deepEqual(code({ version: 1, merges: [{ ...good, merge_commit: 'c'.repeat(40) }] }), [
+    'PS14/MERGE-NOT-FOUND',
+  ]);
+  assert.deepEqual(code({ version: 1, merges: [{ ...good, pr: 951 }] }), ['PS14/MERGE-SUBJECT']);
+  assert.deepEqual(code({ version: 1, merges: [{ ...good, branch: 'wl-900-y' }] }), [
+    'PS14/MERGE-SUBJECT',
+  ]);
+  assert.deepEqual(code({ version: 1, merges: [{ ...good, wl: 'WL-902' }] }), [
+    'PS14/MERGE-UNKNOWN-WL',
+  ]);
+  assert.deepEqual(code({ version: 1, merges: [good, good] }), ['PS14/MERGE-DUPLICATE']);
+  assert.deepEqual(code({ version: 1, merges: [{ ...good, merge_commit: 'aaaaaaaa' }] }), [
+    'PS14/MERGE-STATUS-MALFORMED',
+  ]);
+  assert.deepEqual(code({ version: 2, merges: [] }), ['PS14/MERGE-STATUS-MALFORMED']);
+});
+
+test('MS-3: PS15: صفٌّ غيرُ مُغلَقٍ يقولُ «غيرُ مدموج» عن مُدخلةٍ مُعلَنٍ دمجُها بلا بصمةِ الدمجِ بعدَه يُرفَض', () => {
+  const ancestors = new Map([[SHA_A, 'Merge pull request #950 from o/wl-900-x']]);
+  const raw = {
+    version: 1,
+    merges: [{ wl: 'WL-900', pr: 950, branch: 'wl-900-x', merge_commit: SHA_A }],
+  };
+  const header = '| المعرّف | الوصف | المعيار | المالك |\n| --- | --- | --- | --- |\n';
+  const verify = (/** @type {string} */ body) =>
+    projectState
+      .verifyMergeStatus({
+        raw,
+        workLogIds: new Set(['WL-900']),
+        ancestors,
+        exists: () => true,
+        debtRegister: `# س\n\n${header}${body}\n`,
+      })
+      .violations.map((v) => v.code);
+  const stale = '| `LIVE-1` | **[`WL-900`، 2026-01-01:]** منفَّذٌ غيرُ مدموجٍ فغيرُ مغلق. | م | منفذ |';
+  assert.deepEqual(verify(stale), ['PS15/MERGE-STALE-DEBT']);
+  // ‏التصحيحُ المؤرَّخُ يُلحَقُ بعدَ النصِّ القديمِ فلا يُعادُ كتابتُه.
+  const corrected = stale.replace(
+    'فغيرُ مغلق.',
+    'فغيرُ مغلق. **[`WL-698`، تصحيحُ دمج:]** مدموجٌ في `#950` (‏`aaaaaaaa`).',
+  );
+  assert.deepEqual(verify(corrected), []);
+  // ‏البصمةُ قبلَ العبارةِ لا تكفي (‏ليست تصحيحاً لاحقاً).
+  assert.deepEqual(
+    verify('| `LIVE-1` | `aaaaaaaa` **[`WL-900`، 2026-01-01:]** غيرُ مدموج. | م | منفذ |'),
+    ['PS15/MERGE-STALE-DEBT'],
+  );
+  // ‏العبارةُ داخلَ ترويسةِ تحديثٍ تُنسَبُ إلى مُدخلةِ الترويسةِ لا إلى أقربِ مُدخلةٍ قبلَها.
+  assert.deepEqual(
+    verify('| `LIVE-1` | **[`WL-900`، 2026-01-01:]** مبنيٌّ على `WL-899` وغيرُ مدموج. | م | منفذ |'),
+    ['PS15/MERGE-STALE-DEBT'],
+  );
+  // ‏صفٌّ مُغلَقٌ تاريخٌ لا يُطالَب، ومُدخلةٌ غيرُ مُعلَنةِ الدمجِ لا تُطالَب.
+  assert.deepEqual(verify(stale.replace('| `LIVE-1` |', '| ~~`LIVE-1`~~ 🟢 |')), []);
+  assert.deepEqual(verify(stale.replace('WL-900', 'WL-901')), []);
+  // ‏أقربُ مُدخلةٍ سابقةٍ في صفٍّ بلا ترويسةِ تحديث (‏خليّةُ مصفوفةِ §8).
+  assert.deepEqual(
+    verify('| `LIVE-1` | مدموجٌ في `WL-899`؛ ومنفَّذٌ في `WL-900` بانتظارِ الدمج | م | منفذ |'),
+    ['PS15/MERGE-STALE-DEBT'],
+  );
+});
+
+/**
+ * @param {string} cwd
+ * @param {string[]} args
+ */
+function git(cwd, args) {
+  return execFileSync('git', args, {
+    cwd,
+    encoding: 'utf8',
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: 't',
+      GIT_AUTHOR_EMAIL: 't@t',
+      GIT_COMMITTER_NAME: 't',
+      GIT_COMMITTER_EMAIL: 't@t',
+    },
+  });
+}
+
+/**
+ * @param {string} root
+ * @param {string} rel
+ * @param {string} text
+ */
+function write(root, rel, text) {
+  mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+  writeFileSync(path.join(root, rel), text, 'utf8');
+}
+
+/** @param {string} root */
+function guard(root) {
+  const env = { ...process.env };
+  delete env['GITHUB_EVENT_NAME'];
+  delete env['GITHUB_BASE_REF'];
+  delete env['PROJECT_STATE_BASE'];
+  const run = spawnSync(process.execPath, [GUARD, '--root', root, '--base', 'main', '--no-consistency'], {
+    encoding: 'utf8',
+    env,
+  });
+  return { status: run.status, out: `${run.stdout}\n${run.stderr}` };
+}
+
+test('MS-4: الحاجزُ عمليّةً: دمجٌ حقيقيٌّ سلفٌ يمرُّ ويظهرُ في الملخّص، وكوميتٌ غيرُ مدموجٍ بالعنوانِ نفسِه يُرفَضُ (‏PS14)', () => {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'xuux-merge-status-'));
+  roots.push(root);
+  git(root, ['init', '-q', '-b', 'main']);
+  mkdirSync(path.join(root, 'config'), { recursive: true });
+  copyFileSync(
+    path.join(REPO, 'config', 'project-state.yaml'),
+    path.join(root, 'config', 'project-state.yaml'),
+  );
+  const entry = (/** @type {string} */ id, /** @type {string} */ date) =>
+    `### [${date}] — ${id} — عمل\n\n**المنفِّذُ:** اختبار · **الحالةُ بعدَ العملِ:** 🟨 منفذ، غير مدموج\n\n#### الملفات المتأثرة\n\n\`src/app.mjs\` · \`PROJECT_STATUS.md\`\n\n---\n\n`;
+  write(root, 'AGENTS.md', '# د\n');
+  write(root, 'GOVERNANCE_RULE.md', '# ق\n');
+  write(root, 'PROJECT_STATUS.md', 'آخر تحديث: **2026-10-01** — `WL-001` — بداية.\n');
+  write(root, 'docs/roadmap/05-work-log.md', `# سجل\n\n${entry('WL-001', '2026-10-01')}`);
+  write(root, 'docs/roadmap/06-debt-register.md', '# ديون\n');
+  for (const f of ['03-roadmap-to-100', '02-baseline-audit', '04-execution-playbook'])
+    write(root, `docs/roadmap/${f}.md`, '# م\n');
+  write(root, 'version.json', '{"version":"0.1.0","completion":{"percent":10}}\n');
+  write(root, 'config/work-log-ids.yaml', 'gaps: []\n');
+  write(root, 'docs/audit/work-log-id-map.md', '# خ\n');
+  write(root, 'config/external-review.yaml', 'findings: []\n');
+  write(root, 'docs/READINESS_REPORT.md', '# ت\n');
+  write(root, 'docs/CURRENT_STATE.md', '# ح\n');
+  write(root, 'README.md', '# م\n');
+  write(root, 'src/app.mjs', 'export const v = 1;\n');
+  const regen = () => {
+    const r = spawnSync(process.execPath, [GUARD, '--root', root, '--write-handoff'], {
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  regen();
+  git(root, ['add', '-A']);
+  git(root, ['commit', '-qm', 'base']);
+  // ‏فرعُ WL-001 يُدمَجُ في main بعنوانِ GitHub.
+  git(root, ['checkout', '-qb', 'wl-001-x']);
+  write(root, 'src/app.mjs', 'export const v = 2;\n');
+  git(root, ['commit', '-qam', 'work']);
+  git(root, ['checkout', '-q', 'main']);
+  git(root, ['merge', '-q', '--no-ff', 'wl-001-x', '-m', 'Merge pull request #5 from o/wl-001-x']);
+  const merged = git(root, ['rev-parse', 'HEAD']).trim();
+  // ‏كوميتٌ بالعنوانِ نفسِه على فرعٍ جانبيٍّ لم يُدمَج.
+  git(root, ['checkout', '-qb', 'side']);
+  git(root, ['commit', '-q', '--allow-empty', '-m', 'Merge pull request #5 from o/wl-001-x']);
+  const unmerged = git(root, ['rev-parse', 'HEAD']).trim();
+  git(root, ['checkout', '-q', 'main']);
+  git(root, ['checkout', '-qb', 'work']);
+  const declare = (/** @type {string} */ sha) => {
+    write(
+      root,
+      'config/merge-status.yaml',
+      `version: 1\nmerges:\n  - wl: WL-001\n    pr: 5\n    branch: wl-001-x\n    merge_commit: ${sha}\n`,
+    );
+    write(
+      root,
+      'docs/roadmap/05-work-log.md',
+      `# سجل\n\n${entry('WL-002', '2026-10-02').replace('`src/app.mjs` · ', '`config/merge-status.yaml` · ')}${entry('WL-001', '2026-10-01')}`,
+    );
+    write(
+      root,
+      'PROJECT_STATUS.md',
+      'آخر تحديث: **2026-10-02** — `WL-002` — دمج.\nآخر تحديث: **2026-10-01** — `WL-001` — بداية.\n',
+    );
+    regen();
+    git(root, ['add', '-A']);
+    git(root, ['commit', '-qm', `declare ${sha.slice(0, 8)}`]);
+  };
+  declare(merged);
+  const ok = guard(root);
+  assert.equal(ok.status, 0, ok.out);
+  const handoff = readFileSync(path.join(root, 'docs/HANDOFF.md'), 'utf8');
+  assert.match(handoff, new RegExp(`مدموجٌ: \`#5\` · \`${merged.slice(0, 8)}\``, 'u'));
+  declare(unmerged);
+  const bad = guard(root);
+  assert.equal(bad.status, 1, bad.out);
+  assert.match(bad.out, /PS14\/MERGE-NOT-ANCESTOR/u);
+});
+
+test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدموجَين ويظهرانِ في الملخّص، والصفوفُ المعنيّةُ على حالِها الصحيح', () => {
+  const read = (/** @type {string} */ f) => readFileSync(path.join(REPO, f), 'utf8');
+  const declared = parse(read('config/merge-status.yaml'));
+  const byWl = new Map(
+    /** @type {Array<{wl: string, pr: number, merge_commit: string}>} */ (declared.merges).map(
+      (m) => [m.wl, m],
+    ),
+  );
+  assert.equal(byWl.get('WL-691')?.pr, 700);
+  assert.equal(byWl.get('WL-692')?.pr, 701);
+  const handoff = read(manifest.handoff);
+  for (const [wl, pr] of /** @type {const} */ ([
+    ['WL-691', 700],
+    ['WL-692', 701],
+  ])) {
+    const row = handoff.split('\n').find((l) => l.startsWith(`| \`${wl}\``)) ?? '';
+    assert.match(row, new RegExp(`مدموجٌ: \`#${pr}\``, 'u'), `${wl}: ${row.slice(0, 80)}`);
+  }
+  const rows = projectState.parseDebtRows(read(manifest.debtRegister));
+  const one = (/** @type {string} */ id) => rows.filter((r) => r.id === id);
+  // ‏دمجُ `#700`/`#701` ليس إغلاقاً: معاييرُ R5/R8/R9 مستقلّة.
+  for (const id of ['EGRESS-R5', 'EGRESS-R8', 'EGRESS-R9']) {
+    assert.equal(one(id).length, 1, id);
+    assert.equal(one(id)[0]?.closed, false, `${id} يبقى مفتوحاً`);
+  }
+  for (const id of ['LIVE-83', 'LIVE-84']) {
+    assert.equal(one(id).length, 1, `${id} مقيَّدٌ مرّةً واحدة`);
+    const matrix = read(manifest.debtRegister)
+      .split('\n')
+      .filter((l) => l.startsWith(`| \`${id}\` |`) && / \| [A-F] \|$/u.test(l));
+    assert.equal(matrix.length, 1, `${id} صفٌّ واحدٌ في §8`);
+    assert.match(matrix[0] ?? '', / \| A \|$/u, `${id} صنفُه A`);
+  }
+});

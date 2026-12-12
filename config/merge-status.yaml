@@ -1,0 +1,698 @@
+# حالةُ الدمجِ المُعلَنةُ — مصدرُ عمودِ «الدمج» في `docs/HANDOFF.md` (‏`WL-698`، `DOC-35`).
+#
+# **لماذا:** سطرُ «الحالةُ بعدَ العمل» في كلِّ مُدخلةٍ ثابتٌ وقتَ كتابتِها (‏المادة 6 تمنعُ تعديلَه)، فكانَ الملخّصُ
+# يقولُ «غيرُ مدموج» عن `WL-691`/`WL-692` بعدَ دمجِ `#700`/`#701`. وهذا الملفُّ يُعلِنُ الدمجَ ولا يُعدِّلُ مُدخلة.
+#
+# **ما يتحقّقُ منه `npm run guard:project-state` (‏`PS14`):** كلُّ `merge_commit` بأربعين محرفاً كوميتٌ **سلفٌ للرأس**
+# عنوانُه حرفيّاً «Merge pull request #<pr> from <المالك>/<branch>»، و`wl` له مُدخلةٌ في السجلّ، ولا يتكرّرُ الزوج.
+# **و`PS15`:** صفُّ دَينٍ غيرُ مُغلَقٍ يقولُ «غيرُ مدموج»/«بانتظارِ الدمج»/«حتّى الدمج»/«عندَ الدمج» عن مُدخلةٍ مُعلَنةٍ
+# هنا يجبُ أن يحملَ بعدَ العبارةِ بصمةَ دمجِها (‏8 محارف) — تصحيحاً مؤرَّخاً مُلحَقاً.
+#
+# **الإضافةُ:** بعدَ دمجِ طلبٍ تُضيفُ الحزمةُ التاليةُ صفَّه من `gh pr view N --json mergeCommit,headRefName` (‏لا يُعلَنُ
+# دمجٌ قبلَ وقوعِه: كوميتُ الدمجِ لا يوجدُ قبلَه). **حدٌّ معلَن:** غيرُ المُعلَنِ يظهرُ «—» أي «غيرُ مُعلَن» لا
+# «غيرُ مدموج»؛ وطلباتٌ دُمِجَت بلا كوميتِ دمجٍ (‏`#680`، `#653`) أو بعنوانٍ آخرَ (‏`#612`، `#629`–`#631`، `#549`)
+# لا تُعلَنُ هنا لأنّ العنوانَ لا يُتحقَّقُ منه. والقائمةُ الأولى (‏2026-12-12) كلُّ طلبٍ مدموجٍ في
+# `wl-532-533-integration` فرعُه `wl-NNN-…` بمُدخلةٍ `WL-NNN`، مقروءةً من `gh pr list --state merged`.
+
+version: 1
+merges:
+  - wl: WL-533
+    pr: 550
+    branch: wl-533-into-integration-2
+    merge_commit: 021870e7522232a845d9eb29e4613b0e8a0828e9
+    merged_at: 2026-11-13
+  - wl: WL-534
+    pr: 551
+    branch: wl-534-barrier-durability
+    merge_commit: 24278c6a062a4809eff1953c5f6bad039d2432a6
+    merged_at: 2026-11-13
+  - wl: WL-535
+    pr: 552
+    branch: wl-535-barrier-audit-bench
+    merge_commit: 92c1e3972aa595feafd23584463363176e3eb22b
+    merged_at: 2026-11-13
+  - wl: WL-536
+    pr: 553
+    branch: wl-536-fence-sequence-clock
+    merge_commit: 2d87d2706272f2e398d2767cadf457e6056f807a
+    merged_at: 2026-11-13
+  - wl: WL-537
+    pr: 554
+    branch: wl-537-fence-wal-message
+    merge_commit: 78a9a25537de4614be0957c3cb3611845ac5539f
+    merged_at: 2026-11-13
+  - wl: WL-538
+    pr: 555
+    branch: wl-538-fence-worker-self-alter
+    merge_commit: 51b7674f307a070250439f4a3ca10072390cf441
+    merged_at: 2026-11-14
+  - wl: WL-539
+    pr: 556
+    branch: wl-539-worker-capability-inventory
+    merge_commit: 95ea7df203f20aaef3a11cb520848d4a748e01c2
+    merged_at: 2026-11-14
+  - wl: WL-540
+    pr: 557
+    branch: wl-540-cross-database-reach
+    merge_commit: ced3c094d249095556a3493356a45f296c2b09b8
+    merged_at: 2026-11-14
+  - wl: WL-541
+    pr: 558
+    branch: wl-541-notify-residual
+    merge_commit: 545571c4a03819772b4b358e5326c2c8bf40dd25
+    merged_at: 2026-11-15
+  - wl: WL-542
+    pr: 559
+    branch: wl-542-lease-lapse-reaper
+    merge_commit: 77ecad42c4e9d2854ae33aa4f183f9ccb8093a64
+    merged_at: 2026-11-15
+  - wl: WL-543
+    pr: 560
+    branch: wl-543-migration-compat-0025
+    merge_commit: 927460f27030d8f2f64b25b97311766c4787621c
+    merged_at: 2026-11-15
+  - wl: WL-544
+    pr: 561
+    branch: wl-544-public-sequence-privileges
+    merge_commit: db8de990d179a28d58c54cfa4d3bf1f6c1f260ae
+    merged_at: 2026-11-15
+  - wl: WL-545
+    pr: 562
+    branch: wl-545-lease-reap-window
+    merge_commit: f5d62de713bfebe3369efd6828bb7cdfc04fed40
+    merged_at: 2026-11-16
+  - wl: WL-546
+    pr: 563
+    branch: wl-546-sovereign-reaper-process
+    merge_commit: 74a36bed6a278a31ac4047f22a4bf06cfbefe9d0
+    merged_at: 2026-11-16
+  - wl: WL-547
+    pr: 564
+    branch: wl-547-g2-gate-hang
+    merge_commit: 67ee4fdf1d4c75b4f2f0c0cc55b210d8339d13ad
+    merged_at: 2026-11-16
+  - wl: WL-548
+    pr: 565
+    branch: wl-548-reaper-retry-floor
+    merge_commit: f4bc1eedee38c20e8b1fe9500b059de947ae6d91
+    merged_at: 2026-11-17
+  - wl: WL-548
+    pr: 566
+    branch: wl-548-reaper-query-timeout-floor
+    merge_commit: c4f45e1fe33be429f6ad012f2fc2b4e1c08b0ccc
+    merged_at: 2026-11-17
+  - wl: WL-550
+    pr: 567
+    branch: wl-550-g1-quota-merge
+    merge_commit: b1abadfb2b2d371db176ef01574c3fc644a641a6
+    merged_at: 2026-11-17
+  - wl: WL-551
+    pr: 568
+    branch: wl-551-xf-owner-membership
+    merge_commit: 339ba5346e1628dfd261299b540239bef40c9f93
+    merged_at: 2026-11-17
+  - wl: WL-552
+    pr: 569
+    branch: wl-552-revoked-session
+    merge_commit: 1017e3636e38c8365daee70ff7a908be6d0c9f10
+    merged_at: 2026-11-17
+  - wl: WL-553
+    pr: 570
+    branch: wl-553-reaper-backoff
+    merge_commit: e1feca25e00017ba74544707bcaee3119983887a
+    merged_at: 2026-11-17
+  - wl: WL-555
+    pr: 572
+    branch: wl-555-db-fence-split
+    merge_commit: 76906c7ab57b0c0239e562c309ea0bd5b2256304
+    merged_at: 2026-11-17
+  - wl: WL-557
+    pr: 573
+    branch: wl-557-audit-advisories
+    merge_commit: a6f19185a255b08e54aaaad4623bece61950e995
+    merged_at: 2026-11-17
+  - wl: WL-557
+    pr: 574
+    branch: wl-557-g1-space
+    merge_commit: 09642c6889e2817d0d89d412729692420ab3d3ef
+    merged_at: 2026-11-18
+  - wl: WL-558
+    pr: 575
+    branch: wl-558-reaper-0030
+    merge_commit: 4faf1515e4b171a5bbb509a36e4a9722bf847896
+    merged_at: 2026-11-18
+  - wl: WL-559
+    pr: 576
+    branch: wl-559-reaper-unit
+    merge_commit: 5fa4ee2a6aab5fd0d71b23421526f6bc116e6172
+    merged_at: 2026-11-18
+  - wl: WL-560
+    pr: 577
+    branch: wl-560-control-writer
+    merge_commit: c9f5fb5fe1bc29238b0e37d4b45b7758b9a7a09f
+    merged_at: 2026-11-18
+  - wl: WL-561
+    pr: 578
+    branch: wl-561-fence-table-writer
+    merge_commit: 384917c562779e93a285350c832a2e2658c86276
+    merged_at: 2026-11-18
+  - wl: WL-562
+    pr: 579
+    branch: wl-562-reversibility-budget
+    merge_commit: 0b39ad8abe9b606056ce206bbad79800a5357eaf
+    merged_at: 2026-11-18
+  - wl: WL-563
+    pr: 580
+    branch: wl-563-owner-upward-membership
+    merge_commit: 9d1c3467adb2b8681ff3bfe76c03ef01979745f4
+    merged_at: 2026-11-18
+  - wl: WL-564
+    pr: 581
+    branch: wl-564-fence-acl-residual
+    merge_commit: 1aeb9c7f8862f864ee99172187cbd10da42c74e0
+    merged_at: 2026-11-18
+  - wl: WL-565
+    pr: 582
+    branch: wl-565-devtool-advisories
+    merge_commit: 15dfda95d61940305b805ec42e04ef5b3429f394
+    merged_at: 2026-11-18
+  - wl: WL-566
+    pr: 583
+    branch: wl-566-reaper-health-test-race
+    merge_commit: fbe2e54f9b6552b1f8448df84b3b55a99dbd51ac
+    merged_at: 2026-11-18
+  - wl: WL-567
+    pr: 584
+    branch: wl-567-fence-file-timeout
+    merge_commit: 0f92ef08e2a1b43236e48aff724a7726abfaff25
+    merged_at: 2026-11-18
+  - wl: WL-568
+    pr: 585
+    branch: wl-568-runtime-deps
+    merge_commit: 5a3f81c42680840b7b4dc9a7e4f0f4d03722bf80
+    merged_at: 2026-11-18
+  - wl: WL-569
+    pr: 586
+    branch: wl-569-lock-stress-overlap
+    merge_commit: 5c1c241d6d26f23f7353ddfba2ea93518bf743f1
+    merged_at: 2026-11-18
+  - wl: WL-570
+    pr: 587
+    branch: wl-570-sovereign-membership
+    merge_commit: 890dc0e73d777a3fb7f4fa6b06348dbd7d9a7156
+    merged_at: 2026-11-18
+  - wl: WL-571
+    pr: 588
+    branch: wl-571-live76-exception
+    merge_commit: 536b8ee9d4bd8afbae365bfc8738bdda16ee0453
+    merged_at: 2026-11-18
+  - wl: WL-572
+    pr: 589
+    branch: wl-572-audit-fail-open
+    merge_commit: 872c54261e7242cd152f114bd412184dc373a5e2
+    merged_at: 2026-11-18
+  - wl: WL-573
+    pr: 590
+    branch: wl-573-state-docs
+    merge_commit: 4471f9ef229223fc27220ce31031cd78690a340d
+    merged_at: 2026-11-19
+  - wl: WL-574
+    pr: 591
+    branch: wl-574-r3-freshness
+    merge_commit: 934d52bfb1a4400ab3729b5ee36259eb8addfc5f
+    merged_at: 2026-11-19
+  - wl: WL-575
+    pr: 592
+    branch: wl-575-sbom-binding
+    merge_commit: 81b53d75fffcc0d11bd2b60afa59385871c4bfb7
+    merged_at: 2026-11-19
+  - wl: WL-576
+    pr: 593
+    branch: wl-576-sbom-components
+    merge_commit: 9240e98484b223a4c54cf61ddb93151ac0b252dd
+    merged_at: 2026-11-19
+  - wl: WL-577
+    pr: 594
+    branch: wl-577-supervisor-orphan-revoke
+    merge_commit: fd9c687e0ffe90b417efb4517aa68ffb3f266738
+    merged_at: 2026-11-19
+  - wl: WL-578
+    pr: 595
+    branch: wl-578-inbundle-provenance
+    merge_commit: 9af56a1a1077803768b581518a3ca414504d95c7
+    merged_at: 2026-11-20
+  - wl: WL-579
+    pr: 596
+    branch: wl-579-supervisor-boot-gate
+    merge_commit: 16abaa663d51956c3cfab3968bd1e0caca335daf
+    merged_at: 2026-11-20
+  - wl: WL-580
+    pr: 597
+    branch: wl-580-debt-inventory-consistency
+    merge_commit: df176ce639bc89c41b2400fe2b2e12319411bf0d
+    merged_at: 2026-11-20
+  - wl: WL-581
+    pr: 598
+    branch: wl-581-doc23-closure-marker
+    merge_commit: f4e3d618bf607ebe7e8a513f441183b92682dfcd
+    merged_at: 2026-11-20
+  - wl: WL-582
+    pr: 599
+    branch: wl-582-live62-journal-lock-closure
+    merge_commit: 72a2ebc98b202ff2c7ab7c49cdee0253ccf08ef5
+    merged_at: 2026-11-20
+  - wl: WL-583
+    pr: 600
+    branch: wl-583-live63-sibling-lock-closure
+    merge_commit: c83fc1fc3792fd650d749e3d6204851e3d204f7c
+    merged_at: 2026-11-20
+  - wl: WL-584
+    pr: 601
+    branch: wl-584-doc24-history-closure
+    merge_commit: fc53d4ad3877b9db7b05641d2816b901b0af5111
+    merged_at: 2026-11-20
+  - wl: WL-585
+    pr: 602
+    branch: wl-585-ci-push-integration
+    merge_commit: 52371ac844ff739b825ec805c30f12691aff83fe
+    merged_at: 2026-11-21
+  - wl: WL-586
+    pr: 603
+    branch: wl-586-live-45-remeasure
+    merge_commit: 596af5b0fee542325f3929419469beeb5cd0a116
+    merged_at: 2026-11-21
+  - wl: WL-587
+    pr: 604
+    branch: wl-587-live-77-close
+    merge_commit: 6ac0dea2d2b52152a31b5327e68981e2afb7d948
+    merged_at: 2026-11-21
+  - wl: WL-588
+    pr: 605
+    branch: wl-588-ci-concurrency-pin
+    merge_commit: 8e61a42129a5c066f6763f075f26abe231cb3bd0
+    merged_at: 2026-11-22
+  - wl: WL-589
+    pr: 606
+    branch: wl-589-live75-row-sync
+    merge_commit: 8d85c1beb1c7ba87ec9a98252f2c553fec02d1d6
+    merged_at: 2026-11-22
+  - wl: WL-590
+    pr: 607
+    branch: wl-590-restore-touch-after-gate
+    merge_commit: ca360b744bec922499f124d457b4a3035d6ba2ad
+    merged_at: 2026-11-22
+  - wl: WL-591
+    pr: 608
+    branch: wl-591-restore-created-backup-mutants
+    merge_commit: 0ad2b6fdfef05a639c713747e0f9c47d17738648
+    merged_at: 2026-11-22
+  - wl: WL-592
+    pr: 609
+    branch: wl-592-backup-gate-before-touch
+    merge_commit: ca391e04b1c39c5c93a069b006e273e33eea5f46
+    merged_at: 2026-11-24
+  - wl: WL-594
+    pr: 610
+    branch: wl-594-backup-exclude-foreign-staging
+    merge_commit: 1440ebabd42ab81a7949195e9ca3613df890b93f
+    merged_at: 2026-11-24
+  - wl: WL-595
+    pr: 611
+    branch: wl-595-inspect-database-sequential
+    merge_commit: 779fd8acf4e988930e527276c76a7fe727877f02
+    merged_at: 2026-11-24
+  - wl: WL-603
+    pr: 619
+    branch: wl-603-live-78-restore-prototype
+    merge_commit: 44b86ef4517c775cd21f61957410aa2418985353
+    merged_at: 2026-11-24
+  - wl: WL-604
+    pr: 620
+    branch: wl-604-live-75-supervisor
+    merge_commit: 81c6b94d121a2c4c2b548ec76efc7b2ac54bad75
+    merged_at: 2026-11-24
+  - wl: WL-605
+    pr: 621
+    branch: wl-605-live-39-physical
+    merge_commit: 41255d9ca13643249af746097b26697667f54035
+    merged_at: 2026-11-24
+  - wl: WL-606
+    pr: 622
+    branch: wl-606-restore-content-digest
+    merge_commit: 599f93dd4f745107808999f640740ab3df36e09e
+    merged_at: 2026-11-24
+  - wl: WL-607
+    pr: 623
+    branch: wl-607-live-75-supervisor-tests
+    merge_commit: e996b838ab6a9b7a3eeb8769537bb55d2fa5f12e
+    merged_at: 2026-11-24
+  - wl: WL-608
+    pr: 624
+    branch: wl-608-digest-coverage-authenticity
+    merge_commit: 32c7781ebed875f6d3c113c23bde9ca42c803cfb
+    merged_at: 2026-11-24
+  - wl: WL-617
+    pr: 632
+    branch: wl-617-l75-c1-debt
+    merge_commit: 5355890bd9e92f3c612379c561de78b42d6292a3
+    merged_at: 2026-11-27
+  - wl: WL-619
+    pr: 633
+    branch: wl-619-doc32-rls-initplan
+    merge_commit: d652dca46e522a207e6003c2716895493352e605
+    merged_at: 2026-11-27
+  - wl: WL-621
+    pr: 634
+    branch: wl-621-c1race-close
+    merge_commit: ccc2962fda9bba19b22a9ffd310308a0fb8cde76
+    merged_at: 2026-11-27
+  - wl: WL-622
+    pr: 635
+    branch: wl-622-silent-skip
+    merge_commit: 16afccbc3472aec9ae3bd835e182209416133dc7
+    merged_at: 2026-11-27
+  - wl: WL-624
+    pr: 636
+    branch: wl-624-live78-atomic-restore
+    merge_commit: cfac2baaa89ca73560606ace51e2eac046438262
+    merged_at: 2026-11-27
+  - wl: WL-625
+    pr: 637
+    branch: wl-625-atomicity-split
+    merge_commit: fcb379cad40e75c66efa18e60fecb6333d5e7f3a
+    merged_at: 2026-11-27
+  - wl: WL-626
+    pr: 638
+    branch: wl-626-handover-state-record
+    merge_commit: b23891fff9ec71b63b2edad2da47ddeef5b19911
+    merged_at: 2026-11-28
+  - wl: WL-627
+    pr: 639
+    branch: wl-627-restore-created-and-verify-order
+    merge_commit: c1534749166f49b980f0768ab5efe98f9fdc20f3
+    merged_at: 2026-11-28
+  - wl: WL-628
+    pr: 640
+    branch: wl-628-fence-cursor-and-end-guard
+    merge_commit: a7e59f50e8109e39dbe8de6afb01f34252dad5a1
+    merged_at: 2026-11-28
+  - wl: WL-629
+    pr: 641
+    branch: wl-629-restore-stall-and-nodb-guard
+    merge_commit: 61af992947b3e7f1b5ed207d4ba0b947eb3cbc44
+    merged_at: 2026-11-28
+  - wl: WL-630
+    pr: 642
+    branch: wl-632-l75-c1-probe-bounds
+    merge_commit: accfd416033ee14f20815c5a3cb6d9cb84cb814c
+    merged_at: 2026-11-28
+  - wl: WL-631
+    pr: 642
+    branch: wl-632-l75-c1-probe-bounds
+    merge_commit: accfd416033ee14f20815c5a3cb6d9cb84cb814c
+    merged_at: 2026-11-28
+  - wl: WL-632
+    pr: 642
+    branch: wl-632-l75-c1-probe-bounds
+    merge_commit: accfd416033ee14f20815c5a3cb6d9cb84cb814c
+    merged_at: 2026-11-28
+  - wl: WL-633
+    pr: 643
+    branch: wl-633-r6-followups
+    merge_commit: fc0ed8679b0d3b9eeed6bc5cd4d209efde2932fb
+    merged_at: 2026-11-28
+  - wl: WL-634
+    pr: 644
+    branch: wl-634-r7-followups
+    merge_commit: 45bf7ed091bdc77ac27536ebb9291d280873b130
+    merged_at: 2026-11-28
+  - wl: WL-635
+    pr: 645
+    branch: wl-635-ci-job-cap
+    merge_commit: 29d111c530c1c78e7198091da05e2501f0e1f929
+    merged_at: 2026-11-28
+  - wl: WL-636
+    pr: 646
+    branch: wl-636-sup06-ipc-epipe
+    merge_commit: b8f95b93a479f211fc2d5ee7e0d12fdb36a79be0
+    merged_at: 2026-11-29
+  - wl: WL-637
+    pr: 647
+    branch: wl-637-restore-admin-conn
+    merge_commit: 4a1127f832907ab65d2b0bf02cd01dd79eb8305a
+    merged_at: 2026-11-29
+  - wl: WL-638
+    pr: 648
+    branch: wl-638-live75-silent-skip-matrix
+    merge_commit: c594b0ccf44a3fcf041a09a457c7fa46455afe0e
+    merged_at: 2026-11-30
+  - wl: WL-639
+    pr: 649
+    branch: wl-639-doc26-per-entry
+    merge_commit: 49db1cd31b862617d64bb03f80bf061a084d32cd
+    merged_at: 2026-11-30
+  - wl: WL-640
+    pr: 650
+    branch: wl-640-verification-pump-decision
+    merge_commit: 152edb9be48dc48eb5da0e6880449034d443be51
+    merged_at: 2026-11-30
+  - wl: WL-641
+    pr: 651
+    branch: wl-641-restore-admin-session-timeouts
+    merge_commit: 4417d92d3c3e861756281799970c4fe68335a285
+    merged_at: 2026-11-30
+  - wl: WL-642
+    pr: 652
+    branch: wl-642-rls-initplan-midstatement
+    merge_commit: 54af261a122a17539efd68b681be76b5790bfb83
+    merged_at: 2026-11-30
+  - wl: WL-644
+    pr: 654
+    branch: wl-644-reaper-test-isolation
+    merge_commit: 2fe34fbe1a3a91b4b636070fc07b4f5a164f101a
+    merged_at: 2026-12-01
+  - wl: WL-645
+    pr: 656
+    branch: wl-645-doc26-recount3
+    merge_commit: e7af858a50b3c0926f3f6ee6d595e04a29a58fa7
+    merged_at: 2026-12-01
+  - wl: WL-646
+    pr: 658
+    branch: wl-646-reaper-renewal-race
+    merge_commit: 8805e0c6f97f83c73f273b7f54819c0a34eace6c
+    merged_at: 2026-12-01
+  - wl: WL-647
+    pr: 659
+    branch: wl-647-doc26-decisions
+    merge_commit: 2852eb0db4149035d7854bb6346570095e883ee5
+    merged_at: 2026-12-01
+  - wl: WL-648
+    pr: 657
+    branch: wl-648-project-map-register
+    merge_commit: e0814b2bf5790b7afe0ef60695a65f92754fdaa4
+    merged_at: 2026-12-01
+  - wl: WL-649
+    pr: 660
+    branch: wl-649-doc32-gfm-cell-safety
+    merge_commit: c13a74d4f12945a677053f955ceb0fd4b18c3434
+    merged_at: 2026-12-01
+  - wl: WL-650
+    pr: 661
+    branch: wl-650-live75-halted-readers
+    merge_commit: 48d534b22194d2d1c26243aa97bccef12d4f2df0
+    merged_at: 2026-12-01
+  - wl: WL-651
+    pr: 662
+    branch: wl-651-live78-pump-gap
+    merge_commit: d2b7118f5b7b943151c2c8f4888688b53038eed4
+    merged_at: 2026-12-01
+  - wl: WL-652
+    pr: 663
+    branch: wl-652-reaper-window-cluster-name
+    merge_commit: d747fa269a091362d915243f77bf52f5399c7158
+    merged_at: 2026-12-01
+  - wl: WL-653
+    pr: 664
+    branch: wl-653-keeper-wait-cluster-title
+    merge_commit: f9f93a8f9af4afa65a48f56d830ea50108d00d5a
+    merged_at: 2026-12-02
+  - wl: WL-654
+    pr: 665
+    branch: wl-654-live78-server-side-cleanup
+    merge_commit: 21da76b24f74fa5c5580a7769a4175f8f39633c3
+    merged_at: 2026-12-02
+  - wl: WL-655
+    pr: 666
+    branch: wl-655-doc26-owner-wording
+    merge_commit: 0444ad0c2614d45c8bb8e5b2c5a91aa614ab601e
+    merged_at: 2026-12-02
+  - wl: WL-656
+    pr: 667
+    branch: wl-656-tpm-ceremony-live48-52
+    merge_commit: a8e80c8dc1c03433732af1a08a6c6224e86934b1
+    merged_at: 2026-12-02
+  - wl: WL-657
+    pr: 668
+    branch: wl-657-debt-sweep-delegated
+    merge_commit: 5d04901faca3366c7e7622179a42fcddafd5831f
+    merged_at: 2026-12-02
+  - wl: WL-658
+    pr: 669
+    branch: wl-658-live78-cost-acceptance
+    merge_commit: d7086ab6e9e3056f6a734bcc3a04bf32be6ec828
+    merged_at: 2026-12-02
+  - wl: WL-659
+    pr: 670
+    branch: wl-659-digest-coverage-v2
+    merge_commit: 3e25c820fa8d4dad2dfe8cc07ed493530b932658
+    merged_at: 2026-12-02
+  - wl: WL-660
+    pr: 671
+    branch: wl-660-digest-v2-cross-major
+    merge_commit: a74eafb58cfb0bf9a70a84b094d2e6a9eae5db2e
+    merged_at: 2026-12-02
+  - wl: WL-661
+    pr: 672
+    branch: wl-661-wl558-closure
+    merge_commit: cd6bf8c2dbdd8a806a62c2f2e62686218b9a375a
+    merged_at: 2026-12-02
+  - wl: WL-662
+    pr: 673
+    branch: wl-662-reviewer-followups
+    merge_commit: 0adc84adada4829e380a9771358e3952a33c9df9
+    merged_at: 2026-12-02
+  - wl: WL-663
+    pr: 674
+    branch: wl-663-halt-chain
+    merge_commit: fce2a14a67345c2db958d82ce824d3d567322995
+    merged_at: 2026-12-02
+  - wl: WL-664
+    pr: 675
+    branch: wl-664-reader-floor
+    merge_commit: a3a574e866d9a88afbefdb2e871bc907805790e0
+    merged_at: 2026-12-02
+  - wl: WL-665
+    pr: 676
+    branch: wl-665-agent-registry-durable
+    merge_commit: 8fcb9dba4915e0b4e9530d6a60cfaf689f44c9f4
+    merged_at: 2026-12-02
+  - wl: WL-666
+    pr: 677
+    branch: wl-666-audits
+    merge_commit: 205fba61665c97fd307868017fa6dda236311958
+    merged_at: 2026-12-02
+  - wl: WL-667
+    pr: 678
+    branch: wl-667-council-evidence
+    merge_commit: 017fb4ccd7f887bfa472701cf412faf9f77e2754
+    merged_at: 2026-12-02
+  - wl: WL-668
+    pr: 679
+    branch: wl-668-live-79-production-door
+    merge_commit: 4fd3687bdad6952a9f43351b74862e4db9e777e8
+    merged_at: 2026-12-03
+  - wl: WL-670
+    pr: 681
+    branch: wl-670-live-80-prep
+    merge_commit: 3d4328fa2b3065d6417f672628d5103444e0d76b
+    merged_at: 2026-12-03
+  - wl: WL-671
+    pr: 682
+    branch: wl-671-ci-flaky-debt
+    merge_commit: 2e683021d9d92c48592700572f203f8b4c7391fa
+    merged_at: 2026-12-03
+  - wl: WL-672
+    pr: 683
+    branch: wl-672-live-82-split
+    merge_commit: 7d17968ef1a29ba444fe63211ede0edbde0c965b
+    merged_at: 2026-12-03
+  - wl: WL-673
+    pr: 684
+    branch: wl-673-decision-packages
+    merge_commit: b5a10c4c50b1960c01b42246dc113c1898a219be
+    merged_at: 2026-12-03
+  - wl: WL-674
+    pr: 685
+    branch: wl-674-reaper-window-push-base
+    merge_commit: ccf5e0f9d12b41cf139c8093814ab8585bfa3b33
+    merged_at: 2026-12-03
+  - wl: WL-675
+    pr: 686
+    branch: wl-675-stress-drain-pending
+    merge_commit: 5156523ad16ed4150d108a01f1e8ecd352a28e6a
+    merged_at: 2026-12-04
+  - wl: WL-676
+    pr: 687
+    branch: wl-676-swtpm-port-pair
+    merge_commit: 8cf3b97083e87f7769c73cf5195f77acd1f5f7c8
+    merged_at: 2026-12-04
+  - wl: WL-677
+    pr: 688
+    branch: wl-677-live82-runner-stall
+    merge_commit: 8fd7a00044fa9886d4de243e1cfd50b0f3c062a1
+    merged_at: 2026-12-04
+  - wl: WL-678
+    pr: 688
+    branch: wl-677-live82-runner-stall
+    merge_commit: 8fd7a00044fa9886d4de243e1cfd50b0f3c062a1
+    merged_at: 2026-12-04
+  - wl: WL-679
+    pr: 689
+    branch: wl-679-live82-streak2-correction
+    merge_commit: ac22b19b82bfbf2af62ffd04dd0cacbc231b949a
+    merged_at: 2026-12-05
+  - wl: WL-680
+    pr: 690
+    branch: wl-680-live82-close
+    merge_commit: 28615b5ba7b8fadf81441584af42fa9c15fee42a
+    merged_at: 2026-12-05
+  - wl: WL-681
+    pr: 691
+    branch: wl-681-decision-package
+    merge_commit: c01eee32355d40a6d720cd11a4afdda7b2117f3d
+    merged_at: 2026-12-05
+  - wl: WL-682
+    pr: 693
+    branch: wl-682-governance-execution-matrix
+    merge_commit: 474e52dbb7d16a82d113083ca2bc22e8aebffc7c
+    merged_at: 2026-12-06
+  - wl: WL-684
+    pr: 694
+    branch: wl-684-live68-reader-floor
+    merge_commit: 4d5ced8afe0932f8e24bb0be6ea8378d56fac6be
+    merged_at: 2026-12-05
+  - wl: WL-685
+    pr: 695
+    branch: wl-685-ci-tpm-parallel-job
+    merge_commit: e1e9141f7c92ee6978c5f3eedd40919450700aa5
+    merged_at: 2026-12-05
+  - wl: WL-686
+    pr: 692
+    branch: wl-686-inference-egress
+    merge_commit: fe40836b05d8caa32e21e7d3ba50bd1959d40eec
+    merged_at: 2026-12-06
+  - wl: WL-687
+    pr: 696
+    branch: wl-687-incident-drill
+    merge_commit: e1d129eb6ca8474240b3719af5c1b23c8b2334d0
+    merged_at: 2026-12-06
+  - wl: WL-688
+    pr: 698
+    branch: wl-688-entry-bundle
+    merge_commit: 7ae8e4cef7cb36f9a138c68a74409b2c344b3d63
+    merged_at: 2026-12-06
+  - wl: WL-690
+    pr: 699
+    branch: wl-690-m006-owner-package
+    merge_commit: 29a84ac7b6cf2aa700a059789864ff72500d2e6e
+    merged_at: 2026-12-06
+  - wl: WL-691
+    pr: 700
+    branch: wl-691-egress-write-ahead
+    merge_commit: b5996312ddf1431be65819b454c070fb00dce5cd
+    merged_at: 2026-12-06
+  - wl: WL-692
+    pr: 701
+    branch: wl-692-egress-r8-sealed-transport
+    merge_commit: 5715c8feaee42f8fb5a7b234992dfe5ffb65c7a7
+    merged_at: 2026-12-12
