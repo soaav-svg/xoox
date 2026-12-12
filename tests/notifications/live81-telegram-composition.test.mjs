@@ -56,7 +56,7 @@ const APPROVED_LINE = "value: ['federation:audit-mirror', 'federation:archive']"
 /** حزمةُ السياساتِ الحقيقيّةُ بـ`telegram-api` معتمدةً **في نسخةٍ مؤقّتة** (‏م7 للمالك). */
 function bundleWithTelegramTestDestination() {
   const source = path.join(process.cwd(), 'config');
-  const dir = fs.mkdtempSync(path.join(TMP, 'policy-'));
+  const dir = registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'policy-')));
   for (const file of ['roles.yaml', 'royal-authority.yaml', 'quotas.yaml']) {
     fs.copyFileSync(path.join(source, file), path.join(dir, file));
   }
@@ -162,7 +162,7 @@ async function botApiDouble(mode) {
  * @param {string} uri
  */
 function compose(uri) {
-  const file = path.join(fs.mkdtempSync(path.join(TMP, 'log-')), 'events.jsonl');
+  const file = path.join(registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'log-'))), 'events.jsonl');
   const persistent = new PersistentEventLog(file, { sealer: TEST_ONLY_PLAINTEXT_SEALER, env: {} });
   const audit = sealedAudit(persistent);
   const gate = createEgressGate({
