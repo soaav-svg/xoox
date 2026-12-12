@@ -44,6 +44,12 @@ export const INCIDENT_DRILL_ERRORS = Object.freeze({
   LEDGER_UNAVAILABLE: 'INCIDENT_DRILL_LEDGER_UNAVAILABLE',
 });
 
+/**
+ * رمزُ إخفاقٍ داخليٍّ لا شرطٍ مسبق: خطأٌ ليس `IncidentDrillError` يُقيَّدُ بهذا الرمزِ
+ * ويُحكَمُ `incident:failed` (79)، ولا يُقابَلُ بـ78 ولا يُوصَفُ شرطاً مسبقاً غائباً (‏O-3).
+ */
+export const INCIDENT_DRILL_INTERNAL = 'INCIDENT_DRILL_INTERNAL';
+
 export const VERDICT_DRILLED = 'incident:drilled';
 export const VERDICT_PRECONDITION_MISSING = 'incident:precondition-missing';
 export const VERDICT_FAILED = 'incident:failed';
@@ -419,7 +425,21 @@ export async function runIncidentDrill({ contract, policies, eventLogFile }) {
       `السجلُّ الدائمُ للتمرينِ لا يُفتَح (${errorCode(error) || 'بلا رمز'}): ${errorText(error)}`,
     );
   }
+  // `WL-695` (‏O-4): السجلُّ يُغلَقُ في `finally` فيُفلَتُ قفلُه `events.log.lock` بعدَ كلِّ حكمٍ وبعدَ كلِّ رمي.
+  try {
+    return await runDrillOnLog({ contract, policies, eventLogFile, log });
+  } finally {
+    log.close();
+  }
+}
 
+/**
+ * جسمُ التمرينِ على سجلٍّ مفتوح — يُناديه `runIncidentDrill` وحدَه، وهو يُغلِقُ السجلّ.
+ *
+ * @param {{ contract: IncidentDrillContract, policies: DrillPolicies, eventLogFile: string, log: PersistentEventLog }} input
+ * @returns {ReturnType<typeof runIncidentDrill>}
+ */
+async function runDrillOnLog({ contract, policies, eventLogFile, log }) {
   const incident = policies.incident;
   const cycleMs = incident.rotation.cycleMs;
   const ladder = incident.escalation.ladder;
