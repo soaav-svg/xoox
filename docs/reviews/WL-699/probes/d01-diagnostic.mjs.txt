@@ -1,11 +1,11 @@
-// [WL-699 copy note] Only change from the reviewer's probe: the Stripe-format test literal is split as 'sk_' + 'live_…' (same runtime value) so GitHub push protection does not block the push (GH013). Everything else is verbatim.
+// [WL-699 copy note] Only change from the reviewer's probe: the Stripe-format test literal is split as 'sk_' + 'live_…' (same runtime value) so GitHub push protection does not block the push (GH013), and the AKIA… documentation example line carries the repo's `// secret-scan:allow` marker (npm run scan:secrets). Everything else is verbatim.
 // d01 (LIVE-84): can the diagnostic, the refusal, or the cause carry the secret? Variants that the tests do not cover.
 const R = process.env.XUUX;
 const { egressBindingFor, TEST_EGRESS_DESTINATION } = await import(`${R}/tests/helpers/inference-egress.mjs`);
 const { EgressError } = await import(`${R}/src/egress/egress-gate.mjs`);
 const { EventEmitter } = await import('node:events');
 const SECRET = 'sk_' + 'live_4eC39HqLyjWDarjtT1zdp7dc';
-const UP = 'AKIAIOSFODNN7EXAMPLE';
+const UP = 'AKIAIOSFODNN7EXAMPLE'; // secret-scan:allow
 const cases = {
   // (1) crafted class name via an own `constructor` (e.g. a thrown JSON.parse'd error body)
   jsonBodyConstructor: () => { throw JSON.parse(`{"constructor":{"name":"${SECRET}"},"message":"x"}`); },

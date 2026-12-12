@@ -13,7 +13,7 @@ import { EGRESS_ERRORS, EgressError } from '../../src/egress/egress-gate.mjs';
 import { EGRESS_HTTPS_ERRORS } from '../../src/egress/https-transport.mjs';
 import { egressBindingFor, TEST_EGRESS_DESTINATION } from '../helpers/inference-egress.mjs';
 
-const SECRET = 'sk-LIVE84-SECRET-7f3a9c';
+const SECRET = 'sk-LIVE84-SECRET-7f3a9c'; // secret-scan:allow
 const URI = 'https://127.0.0.1:1/x';
 
 /**
@@ -275,10 +275,10 @@ test('L84-4ب — الصنفُ قائمةٌ مغلقة: constructor.name ذات�
 
 test('L84-4ج — الرمزُ قائمةٌ صريحةٌ مغلقة: ERR_AKIAIOSFODNN7EXAMPLE لا يعبر، وgetter الرمزِ لا يُنادى (‏R-2)', async () => {
   const pattern = await throwCase(() => {
-    throw Object.assign(new Error('x'), { code: 'ERR_AKIAIOSFODNN7EXAMPLE' });
+    throw Object.assign(new Error('x'), { code: 'ERR_AKIAIOSFODNN7EXAMPLE' }); // secret-scan:allow
   });
   assert.equal(pattern.diagnostic.errorCode, 'OTHER');
-  assert.ok(!pattern.log.includes('AKIAIOSFODNN7EXAMPLE'), pattern.log);
+  assert.ok(!pattern.log.includes('AKIAIOSFODNN7EXAMPLE'), pattern.log); // secret-scan:allow
   let called = false;
   const getter = await throwCase(() => {
     const e = new Error('x');
