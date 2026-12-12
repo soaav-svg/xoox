@@ -1,3 +1,40 @@
+### [2026-12-12] — WL-694 — **`DRILL-O3` (‏O-3 من مراجعةِ #696): قيدُ رفضِ التمرينِ يتبعُ رمزَ الخروج — `INCIDENT_DRILL_INTERNAL`/`incident:failed` للعطبِ الداخليّ، والدفترُ من `contract.ledger.path` — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق (‏`B`)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ متابعاتِ #696؛ الصفُّ مفوَّضٌ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-694-o3-drill-internal-verdict` من رأسِ التكامل `5715c8fe`. مصدرُ الملاحظةِ حرفاً: الصفُّ O-3 في «جدول الملاحظات» في `docs/reviews/WL-687/ops-818d6200.md`. و`WL-693` (‏O-2، `#702`) غيرُ مدموجٍ فأُعلِنَ فجوةً محجوزةً في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` (‏سابقةُ `WL-529`).
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ غيرُ مدموجٍ وغيرُ مراجَع. `DRILL-O3` **لا يُغلَق** هنا: الدمجُ وCI على الشجرةِ المدموجةِ ومراجعةٌ مستقلّةٌ شروطٌ سابقة، والإغلاقُ خطوةٌ مسجَّلةٌ منفصلة.
+- **العيبُ قبلَ الإصلاح (‏مُعاد الإنتاج):** ملفٌّ عاديٌّ مكانَ مجلَّدِ `source.runsDir` يُرغِمُ `fs.mkdirSync` على `ENOTDIR` بعدَ تحميلِ العقد؛ فيخرجُ المنفِّذُ 79 ويُقيِّدُ `[INCIDENT_DRILL_CONFIG_INVALID]` و`incident:precondition-missing`، ويكتبُ في `.state/incident-drill/ledger.jsonl` ولو سمّى العقدُ دفتراً آخر. على الشيفرةِ غيرِ المعدَّلة: `O3-1` و`O3-2` و`O3-3` حمراءُ (‏`O3-3` لغيابِ `exitCode` من القيد)، و`O3-4`/`O3-5` (‏حدّان) ناجحان — `docs/external-review/evidence/wl694-drill-internal-verdict-2026-12-12/red-before-fix.tap`.
+- **ما تمَّ فعلاً:**
+  1. `scripts/lib/incident-drill-facts.mjs`: رمزُ `INCIDENT_DRILL_INTERNAL` في `INCIDENT_DRILL_ERRORS`.
+  2. `scripts/incident-drill.mjs`: `main` يُسجِّلُ الجذرَ والعقدَ المحمَّلَ لمعالجِ الرفض؛ والمعالجُ يُقيِّدُ `IncidentDrillError` برمزِه و`incident:precondition-missing` و78، وكلَّ خطأٍ سواه بـ`INCIDENT_DRILL_INTERNAL` و`incident:failed` و79، و`exitCode` في القيد؛ والدفترُ ونوعُ القيدِ من `contract.ledger.path`/`refusedEvent` متى حُمِّلَ العقد، والمسارُ الحرفيُّ احتياطٌ قبلَه.
+  3. `docs/INCIDENT_RESPONSE.md` §١١ب: صفُّ 79 وفقرةُ «قيدُ الرفضِ يتبعُ رمزَ الخروج».
+  4. `docs/roadmap/06-debt-register.md`: دخلَ `DRILL-O3` في §4.6 و§8 بصنفِ `B` (‏سابقةُ `LIVE-77`)؛ §8 = 74 صفّاً و`B = 4` على هذا الفرع، والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs`؛ و`docs/ROOT_OF_TRUST.md` ‏326 ملفَّ اختبار.
+- **الدليل:**
+  - `tests/incident-response/incident-drill-internal-verdict.test.mjs` ⇐ 5/5 بعدَ الإصلاح: `O3-1` (‏العقدُ المُلتزَم: 79 و`INTERNAL` و`incident:failed`)، `O3-2` (‏دفترُ العقدِ لا الحرفيّ)، والحدودُ `O3-3` (‏عقدٌ غائب ⇒ 78)، `O3-4` (‏عقدٌ يرسبُ مخطَّطُه ⇒ المسارُ الاحتياطيّ)، `O3-5` (‏وسيطٌ مردود ⇒ 78).
+  - `tests/incident-response/incident-drill-internal-verdict-mutations.test.mjs` ⇐ 6/6: ضابطٌ وخمسُ طفراتٍ على المنفِّذ (‏رمزُ `CONFIG_INVALID`، وحكمُ `precondition-missing` دائماً، ومسارٌ حرفيّ، وعقدٌ لا يُسجَّل، و79 لكلِّ رفض) يرسبُ على كلٍّ منها اختبارُها المسمّى.
+  - `tests/incident-response` كلُّها ناجحة؛ `guard:incident-response` و`guard:doc-counts` و`guard:work-log-ids` و`guard:project-state` ⇐ 0.
+- **ما لم يتمَّ ولماذا:** المراجعةُ المستقلّةُ والدمجُ وCI على الشجرةِ المدموجة — شروطُ إغلاقِ الصفّ. O-4/O-6 حزمتا `WL-695`/`WL-696`؛ وO-5 حزمةٌ أخرى؛ وN-1/N-2 صُحِّحتا في `WL-690`.
+- **الأثرُ على المساراتِ الأخرى:** عقدُ الخروجِ 0/78/79 كما هو؛ قيدُ `incident.drill.refused` يحملُ الآنَ `exitCode`، ونوعُه من العقد (‏القيمةُ المُلتزَمةُ نفسُها).
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا تتغيّرُ حالةُ مرحلةٍ ولا بوابةٍ ولا قدرةٍ تشغيليّة؛ تصحيحُ قيدٍ في تمرينٍ محلّيّ.
+- **الترقيم:** `WL-694` بعدَ `WL-692`؛ `WL-693` محجوزٌ لـ`#702` غيرِ المدموج، و`WL-689` باقٍ فجوةً محجوزة.
+- **الديون:** دخولُ `DRILL-O3` (‏`B`). `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-694-o3-drill-internal-verdict`.
+- **الملفات المتأثرة:**
+  - `scripts/incident-drill.mjs`
+  - `scripts/lib/incident-drill-facts.mjs`
+  - `tests/incident-response/incident-drill-internal-verdict.test.mjs`
+  - `tests/incident-response/incident-drill-internal-verdict-mutations.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/external-review/evidence/wl694-drill-internal-verdict-2026-12-12/red-before-fix.tap`
+  - `docs/INCIDENT_RESPONSE.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/05-work-log.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `PROJECT_STATUS.md`
+  - `docs/HANDOFF.md`
+
 ### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.

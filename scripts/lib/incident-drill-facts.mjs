@@ -42,6 +42,8 @@ export const INCIDENT_DRILL_ERRORS = Object.freeze({
   CONFIG_INVALID: 'INCIDENT_DRILL_CONFIG_INVALID',
   ARGUMENT_INVALID: 'INCIDENT_DRILL_ARGUMENT_INVALID',
   LEDGER_UNAVAILABLE: 'INCIDENT_DRILL_LEDGER_UNAVAILABLE',
+  // `WL-694` (‏O-3): خطأٌ ليس `IncidentDrillError` — عطبٌ داخليٌّ يخرجُ 79 `incident:failed` لا 78.
+  INTERNAL: 'INCIDENT_DRILL_INTERNAL',
 });
 
 export const VERDICT_DRILLED = 'incident:drilled';

@@ -1,0 +1,97 @@
+TAP version 13
+# Subtest: O3-1: خطأٌ غيرُ متوقَّعٍ بالعقدِ المُلتزَم ⇒ 79، والقيدُ INCIDENT_DRILL_INTERNAL وincident:failed
+not ok 1 - O3-1: خطأٌ غيرُ متوقَّعٍ بالعقدِ المُلتزَم ⇒ 79، والقيدُ INCIDENT_DRILL_INTERNAL وincident:failed
+  ---
+  duration_ms: 2080.706346
+  location: '/home/user/workspace/wt-ops-694/tests/incident-response/incident-drill-internal-verdict.test.mjs:78:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /\[INCIDENT_DRILL_INTERNAL\]/u. Input:
+    
+    "❌ [INCIDENT_DRILL_CONFIG_INVALID] ENOTDIR: not a directory, mkdir '/tmp/incident-drill-o3-VPhuJ7/.state/incident-drill/runs/2026-12-12T09-05-41-568Z-0b3292'\n"
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    ❌ [INCIDENT_DRILL_CONFIG_INVALID] ENOTDIR: not a directory, mkdir '/tmp/incident-drill-o3-VPhuJ7/.state/incident-drill/runs/2026-12-12T09-05-41-568Z-0b3292'
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-694/tests/incident-response/incident-drill-internal-verdict.test.mjs:83:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    node:internal/test_runner/harness:255:12
+    node:internal/process/task_queues:140:7
+    AsyncResource.runInAsyncScope (node:async_hooks:206:9)
+    AsyncResource.runMicrotask (node:internal/process/task_queues:137:8)
+  ...
+# Subtest: O3-2: عقدٌ محمَّلٌ بمسارِ دفترٍ آخر ⇒ القيدُ في contract.ledger.path لا في المسارِ الحرفيّ
+not ok 2 - O3-2: عقدٌ محمَّلٌ بمسارِ دفترٍ آخر ⇒ القيدُ في contract.ledger.path لا في المسارِ الحرفيّ
+  ---
+  duration_ms: 1771.007357
+  location: '/home/user/workspace/wt-ops-694/tests/incident-response/incident-drill-internal-verdict.test.mjs:94:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    قيدٌ في المسارِ الحرفيِّ والعقدُ يُسمّي غيرَه
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-694/tests/incident-response/incident-drill-internal-verdict.test.mjs:103:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O3-3 (‏حدّ): IncidentDrillError بعقدٍ غائبٍ يبقى 78 وINCIDENT_DRILL_CONFIG_INVALID وprecondition-missing في المسارِ الاحتياطيّ
+not ok 3 - O3-3 (‏حدّ): IncidentDrillError بعقدٍ غائبٍ يبقى 78 وINCIDENT_DRILL_CONFIG_INVALID وprecondition-missing في المسارِ الاحتياطيّ
+  ---
+  duration_ms: 1622.384175
+  location: '/home/user/workspace/wt-ops-694/tests/incident-response/incident-drill-internal-verdict.test.mjs:113:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    undefined !== 78
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 78
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/workspace/wt-ops-694/tests/incident-response/incident-drill-internal-verdict.test.mjs:124:10)
+    Test.runInAsyncScope (node:async_hooks:206:9)
+    Test.run (node:internal/test_runner/test:796:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:526:18)
+    Test.postRun (node:internal/test_runner/test:889:19)
+    Test.run (node:internal/test_runner/test:835:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:526:7)
+  ...
+# Subtest: O3-4 (‏حدّ): عقدٌ يرسبُ مخطَّطُه (‏فلم يُحمَّل) ⇒ 78 والقيدُ في المسارِ الاحتياطيِّ لا في مسارِه المكتوب
+ok 4 - O3-4 (‏حدّ): عقدٌ يرسبُ مخطَّطُه (‏فلم يُحمَّل) ⇒ 78 والقيدُ في المسارِ الاحتياطيِّ لا في مسارِه المكتوب
+  ---
+  duration_ms: 1312.577499
+  ...
+# Subtest: O3-5 (‏حدّ): وسيطٌ غيرُ معروف ⇒ 78 وINCIDENT_DRILL_ARGUMENT_INVALID
+ok 5 - O3-5 (‏حدّ): وسيطٌ غيرُ معروف ⇒ 78 وINCIDENT_DRILL_ARGUMENT_INVALID
+  ---
+  duration_ms: 513.925056
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 2
+# fail 3
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8021.175821

@@ -320,7 +320,13 @@
 | --- | --- | --- |
 | `incident:drilled` | 0 | السلسلةُ كلُّها وقعت كما أُعلِن **ولكلِّ دورٍ مناوبٌ مسمّى** |
 | `incident:precondition-missing` | 78 | عقدٌ أو وثيقةٌ أو وسيطٌ غائبٌ أو فاسد، أو دورٌ بلا شخصٍ مسمّى (‏م8) ولو نجحت الآلة |
-| `incident:failed` | 79 | حلقةٌ من السلسلةِ لم تقع كما أُعلِن (‏قاعدةٌ لم تُشعِل، إبلاغٌ قُيِّدَ مُسلَّماً، تقريرٌ رُدّ…) |
+| `incident:failed` | 79 | حلقةٌ من السلسلةِ لم تقع كما أُعلِن (‏قاعدةٌ لم تُشعِل، إبلاغٌ قُيِّدَ مُسلَّماً، تقريرٌ رُدّ…)، أو عطبٌ داخليٌّ غيرُ متوقَّع (‏`INCIDENT_DRILL_INTERNAL`) |
+
+**قيدُ الرفضِ يتبعُ رمزَ الخروج (‏`WL-694`، `DRILL-O3`):** رفضٌ بـ`IncidentDrillError` يُقيَّدُ برمزِه و`incident:precondition-missing`
+و`exitCode: 78`؛ وكلُّ خطأٍ سواه يُقيَّدُ `INCIDENT_DRILL_INTERNAL` و`incident:failed` و`exitCode: 79`. والقيدُ في
+`contract.ledger.path` بنوعِ `contract.ledger.refusedEvent` متى حُمِّلَ العقد، وقبلَ تحميلِه (‏عقدٌ غائبٌ أو فاسدٌ أو وسيطٌ مردود)
+في المسارِ الاحتياطيِّ `.state/incident-drill/ledger.jsonl` بنوعِ `incident.drill.refused`. والاختبارُ
+`tests/incident-response/incident-drill-internal-verdict.test.mjs` وطفراتُه.
 
 **حدودٌ معلَنة:** (١) **لا قناةَ خارجيّة** — المُبلِّغُ يُركَّبُ بلا نقطةِ تسليمٍ فيُقيَّدُ كلُّ إبلاغٍ في السجلِّ
 الدائمِ `delivered: false` برمزِ حالةٍ `0`، والمُرسِلُ المحقونُ يرفضُ أيَّ نداءٍ ويُعَدُّ نداؤه إخفاقاً؛ وقناةُ
