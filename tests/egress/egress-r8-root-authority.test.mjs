@@ -124,7 +124,27 @@ test('RA-2: مقبضٌ مختومٌ لا يُربَطُ إلا ببوابةٍ ن
     derived: Object.create(genuine),
     proxy: new Proxy(genuine, {}),
     empty: {},
+    // B-1: صنفٌ مشتقٌّ يمرُّ بالمُنشئِ فيحملُ العلامة، لكنّ سلوكَه للمُشتقّ — فليسَ أصيلاً.
+    subclass: new (class extends EnforcementPoint {
+      /** @override */
+      async authorize() {
+        return /** @type {any} */ (await PERMISSIVE.authorize());
+      }
+    })({
+      decisionPoint: /** @type {any} */ ({ bundle: {} }),
+      log: { append() {} },
+      requireIdentityGate: false,
+    }),
   };
+  // والصورتانِ الأخريانِ لا تُصنعانِ أصلاً على نسخةٍ أصيلة (‏مختومةٌ عن التمديد، والنموذجُ مجمَّد).
+  const sealedInstance = genuineEnforcementPoint();
+  assert.equal(Object.isExtensible(sealedInstance), false, 'النسخةُ مختومةٌ عن التمديد');
+  assert.throws(
+    () => Object.defineProperty(sealedInstance, 'authorize', { value: PERMISSIVE.authorize }),
+    TypeError,
+  );
+  assert.throws(() => Object.setPrototypeOf(sealedInstance, PERMISSIVE), TypeError);
+  assert.throws(() => Object.assign(sealedInstance, PERMISSIVE), TypeError);
   for (const [name, ep] of Object.entries(forgeries)) {
     assert.equal(EnforcementPoint.isGenuine(ep), false, `${name}: ليست أصيلة`);
     assert.equal(
@@ -252,6 +272,40 @@ test('RA-6: جذرُ تركيبِ الاختبارِ يخرجُ عبرَ الب�
   }
 });
 
+test('RA-8: الأصالةُ تشهدُ على السلوكِ لا على البناء — صنفٌ مشتقٌّ أو `authorize` ذاتيّةٌ أو نموذجٌ مُبدَّلٌ لا يفتحُ مِقبساً في الإنتاج (‏B-1)', () => {
+  const run = (/** @type {NodeJS.ProcessEnv} */ extra) => {
+    const r = spawnSync(
+      process.execPath,
+      [path.join('tests', 'egress', 'fixtures', 'r8-ep-behaviour.mjs')],
+      { encoding: 'utf8', env: { ...process.env, ...extra } },
+    );
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout.trim().split('\n').at(-1) ?? '{}');
+  };
+  // (أ) بعدَ التحميل: الصورُ الثلاثُ التي فتحت مِقبساً على `e7b932f4` تُرفَضُ عندَ صنعِها أو عندَ البناء.
+  const after = run({ R8_PRELOAD: '' });
+  assert.deepEqual(after.results, {
+    ownOverride: { code: 'FORM_REFUSED:TypeError', sockets: 0 },
+    subclass: { code: EGRESS_ERRORS.ENFORCEMENT_POINT_NOT_GENUINE, sockets: 0 },
+    defineOwn: { code: 'FORM_REFUSED:TypeError', sockets: 0 },
+    protoSwap: { code: 'FORM_REFUSED:TypeError', sockets: 0 },
+  });
+  // الضابط: المسبارُ ليس أعمى — المحرّكُ الحقيقيُّ يأذنُ للوزيرِ فيُفتَحُ مِقبسٌ فعلاً.
+  assert.deepEqual(after.control, { code: EGRESS_ERRORS.TRANSPORT_FAILED, sockets: 1 });
+  // (ب) أداةُ ختمِ النسخةِ مُبدَّلةٌ قبلَ التحميل: تُلصَقُ `authorize` ذاتيّةٌ أو يُبدَّلُ النموذج، والبوابةُ تنادي
+  // الدالّتَين الملتقَطتَين فلا يفتحُ أيٌّ منهما مِقبساً (‏الطبقةُ الثانيةُ وحدَها).
+  const pre = run({ R8_PRELOAD: '1' });
+  for (const [name, res] of Object.entries(pre.results)) {
+    assert.equal(/** @type {{ sockets: number }} */ (res).sockets, 0, `${name}: لا مِقبس`);
+  }
+  assert.equal(
+    pre.results.defineOwn.code,
+    EGRESS_ERRORS.NOT_AUTHORIZED,
+    'المحرّكُ الحقيقيُّ هو الحَكَم',
+  );
+  assert.deepEqual(pre.control, { code: EGRESS_ERRORS.TRANSPORT_FAILED, sockets: 1 });
+});
+
 /** @param {unknown} v */
 function isSealedOrGate(v) {
   return (
@@ -280,7 +334,14 @@ test('RA-7: وحداتُ `src/egress/` لا تبلغُ بدائيّةَ شبكة
     .filter((l) => l.startsWith('R8-RESOLVE '))
     .map((l) => l.slice('R8-RESOLVE '.length));
   assert.ok(resolved.length > 0, 'الخطّافُ رأى حلّاً (‏لا مسبارَ أعمى)');
-  const NETWORK = /^node:(?:https?|http2|net|dgram|child_process|worker_threads|cluster)$/u;
+  // R-2: سطرٌ لوحدةِ الناقلِ **بعينِها** — فلا يمرُّ الشطرُ بأن رأى الخطّافُ وحداتٍ أخرى وفاتَتْه هي.
+  assert.ok(
+    resolved.some((l) => l.startsWith('src/egress/https-transport.mjs ')),
+    `الخطّافُ رأى حلولَ https-transport.mjs: ${JSON.stringify(resolved)}`,
+  );
+  // N-2: ومعها ما يُنشئُ مُحمِّلاً أو سياقاً يبلغُ البدائيّاتِ بطريقٍ غيرِ مباشر (‏`module`/`vm`/`worker_threads`).
+  const NETWORK =
+    /^node:(?:https?|http2|net|dgram|child_process|worker_threads|cluster|module|vm)$/u;
   assert.deepEqual(
     resolved.filter((l) => NETWORK.test(l.split(' ')[1] ?? '')),
     [],
@@ -307,6 +368,7 @@ test('RA-7: وحداتُ `src/egress/` لا تبلغُ بدائيّةَ شبكة
       [/\bprocess\s*\.\s*binding\b/u, 'process.binding'],
       [/\bimport\s*\(/u, 'import()'],
       [/\brequire\s*\(/u, 'require'],
+      [/\bcreateRequire\b/u, 'createRequire'],
       [/\bWebSocket\b/u, 'WebSocket'],
     ])) {
       assert.doesNotMatch(code, pattern, `${name}: ${what}`);

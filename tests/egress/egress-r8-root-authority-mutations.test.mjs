@@ -59,6 +59,17 @@ const MUTANTS = [
     ],
   },
   {
+    name: 'وحدةُ الناقلِ تستوردُ `node:net` استيرادَ أثرٍ بلا ربط (‏لا يراهُ شطرُ النصّ؛ شطرُ التحميلِ وحدَه — R-2)',
+    file: HTTPS,
+    expect: ['RA-7'],
+    edits: [
+      [
+        "import process from 'node:process';",
+        "import 'node:net';\nimport process from 'node:process';",
+      ],
+    ],
+  },
+  {
     name: 'البوابةُ لا تشترطُ نقطةَ تفويضٍ أصيلةً للمقبضِ المختوم',
     file: GATE,
     expect: ['RA-2', 'RA-5'],
@@ -81,8 +92,8 @@ const MUTANTS = [
     expect: ['RA-2', 'RA-5'],
     edits: [
       [
-        "return typeof candidate === 'object' && candidate !== null && #genuine in candidate;",
-        "return typeof candidate === 'object' && candidate !== null && typeof (/** @type {any} */ (candidate)).authorize === 'function';",
+        '#genuine in candidate &&\n      candidate.#exact === true',
+        "typeof (/** @type {any} */ (candidate)).authorize === 'function'",
       ],
     ],
   },
@@ -92,8 +103,8 @@ const MUTANTS = [
     expect: ['RA-2', 'RA-5'],
     edits: [
       [
-        'candidate !== null && #genuine in candidate;',
-        'candidate !== null && candidate instanceof EnforcementPoint;',
+        '#genuine in candidate &&\n      candidate.#exact === true',
+        'candidate instanceof EnforcementPoint',
       ],
     ],
   },
@@ -108,6 +119,24 @@ const MUTANTS = [
     file: EP,
     expect: ['RA-4'],
     edits: [['Object.freeze(EnforcementPoint);\n', '']],
+  },
+  {
+    name: 'الأصالةُ بالعلامةِ وحدَها بلا دقّةِ الصنف (‏صنفٌ مشتقٌّ «أصيل» — B-1)',
+    file: EP,
+    expect: ['RA-2', 'RA-8'],
+    edits: [['candidate.#exact === true', 'true']],
+  },
+  {
+    name: 'النسخةُ لا تُختَمُ عن التمديد (‏`authorize` ذاتيّةٌ ونموذجٌ مُبدَّلٌ يُقبَلانِ — B-1)',
+    file: EP,
+    expect: ['RA-2', 'RA-8'],
+    edits: [['if (this.#exact) preventExtensions(this);', '']],
+  },
+  {
+    name: 'البوابةُ تنادي `authorize`/`verify` بالبحثِ في الكائنِ لا بالملتقَطتَين (‏B-1)',
+    file: GATE,
+    expect: ['RA-8'],
+    edits: [['this.#capturedPolicy = sealed;', 'this.#capturedPolicy = false;']],
   },
   {
     name: 'الإنتاجُ يقبلُ دالّةَ نقلٍ خامّة (‏N-b)',

@@ -35,7 +35,7 @@ import { secureClientOptions } from '../transport/tls.mjs';
 import { EGRESS_ERRORS, EgressError, sealEgressTransport } from './egress-gate.mjs';
 
 /**
- * دالّةُ الطلبِ بشكلِ `request` من `node:https` — **يحقنُها جذرُ التركيبِ ولا تستوردُها هذه الوحدة**.
+ * دالّةُ الطلبِ بشكلِ `request` من `node:https` — **يحقنُها المُركِّبُ (‏جذرُ التركيب) ولا تستوردُها هذه الوحدة**.
  * @typedef {typeof import('node:https').request} HttpsRequestFn
  */
 
@@ -132,7 +132,9 @@ function refuse(code, message, detail = {}) {
  * **`requestFn` إلزاميٌّ (‏`EGRESS-R8`، `WL-697`):** كانَ افتراضيّاً إلى `node:https` المستورَدِ هنا، فكلُّ
  * مستوردٍ للمصنعِ ملكَ سلطةَ شبكةٍ حقيقيّةً دونَ أن يستوردَ بدائيّةَ شبكة (‏مقيسٌ: `RA-1`). والآنَ لا سلطةَ
  * شبكةٍ في هذه الوحدة: المقبضُ يملكُ ما تملكُه `requestFn` المحقونةُ لا أكثر (‏لا تضخيم)، فمَن لا يملكُ بدائيّةَ
- * الشبكةِ لا يُصدِرُ مقبضاً يبلغُها. وبدائيّةُ الشبكةِ يستوردُها جذرُ التركيبِ وحدَه ويحقنُها مرّة.
+ * الشبكةِ لا يُصدِرُ مقبضاً يبلغُها. **والمُثبَتُ «لا تضخيم» لا «الجذرُ وحدَه يملكُ البدائيّة»** (‏مراجعةُ `WL-697`،
+ * R-1): جذرُ التركيبِ **يجبُ** أن يحقنَها مرّة، لكنّ كلَّ وحدةٍ في Node تملكُ سلطةً محيطةً (‏`fetch`،
+ * `createRequire`)، ولا حاجزَ ساكنٌ في المستودعِ كلِّه لمَن يستوردُ بدائيّاتِ الشبكة (‏`LIVE-87`).
  *
  * @param {{ requestFn?: HttpsRequestFn, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number }} [options]
  * @returns {Readonly<{ label: string }>}
