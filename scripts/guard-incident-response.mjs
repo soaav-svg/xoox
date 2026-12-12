@@ -56,6 +56,20 @@
  *   R13: (‏`WL-687`) **منفِّذُ التمرينِ موجودٌ ومُشغَّلٌ ولا قناةَ خارجيّةَ فيه**: `scripts/incident-drill.mjs`
  *        ومكتبتُه موجودان بلا وحدةِ شبكةٍ ولا مَدخلٍ قياسيٍّ ولا عَلَمِ تخطٍّ، و`package.json` يُعلِنُ
  *        `incident:drill`، واختبارُه يُناديه عمليّةً ابنةً ويقرأُ قيدَ `incident.drill.completed`.
+ *        (‏`WL-693`، `DRILL-O2`) **والاستيراداتُ قائمةٌ بيضاءُ لا سوداء:** كلُّ استيرادٍ ساكنٍ في الملفَّين مُسمّى
+ *        حرفاً في `DRILL_IMPORT_ALLOW` (‏تُقرأُ بشجرةِ تحليلِ `typescript` لا نصّاً)، ولا استيرادَ ديناميكيَّ فيهما،
+ *        ولا `require`/`createRequire`/`eval`/`Function`/`fetch`/`WebSocket` ولا بلوغَ للكائنِ العامِّ ولا
+ *        `process.binding`/`getBuiltinModule`؛ ثمّ يُمشى **إغلاقُ استيراداتِهما النسبيّةِ** (‏المصدرُ `.mts` يغلبُ
+ *        أثرَ بنائِه) فلا وحدةَ شبكةٍ أو عمليّةٍ أو خيطٍ فيه (‏`http`/`https`/`net`/`tls`/`dgram`/`dns`/`http2`/
+ *        `child_process`/`worker_threads`/`cluster`/`module`/`vm`/`inspector`/`wasi`/`undici` بالبادئةِ وبدونِها)
+ *        ولا استيرادَ ديناميكيَّ بغيرِ نصٍّ حرفيٍّ ولا معرِّفَ هروب. مقيسٌ بـ`tests/tooling/guard-incident-response-r13.test.mjs`
+ *        وطفراتِه في `tests/tooling/guard-incident-response-r13-mutations.test.mjs`.
+ *        **حدُّ R13 المعلَن (‏كـ`EGRESS-R8`/`I13`): فحصٌ ساكنٌ بأفضلِ جهدٍ لا عزل.** لا يرى: (١) ما يُحقَنُ وقتَ
+ *        التشغيلِ كائناً (‏مُرسِلٌ أو سجلٌّ يحملُ قدرةَ شبكة)؛ (٢) شفرةَ الحزمِ الخارجيّةِ المأذونةِ (‏`ajv`، `yaml`)
+ *        فهي مأذونةٌ باسمِها ولا يُمشى داخلُها؛ (٣) ما يُحمَّلُ قبلَ الوحدةِ خارجَها (‏`--import`/`--require`/
+ *        `NODE_OPTIONS`، وتبديلُ النماذجِ العامّة)؛ (٤) طرقاً داخلَ وحداتِ الإغلاقِ لا تُسمّيها قوائمُه (‏مثلاً فهرسةٌ
+ *        لكائنٍ مستورَدٍ بنصٍّ مركَّب). والضمانُ الوقتيُّ أنّ المُبلِّغَ يُركَّبُ بلا نقطةِ تسليمٍ والمُرسِلَ المحقونَ
+ *        يرفضُ ويُعَدُّ (‏`senderCalls` في اختبارِ المنفِّذ).
  *
  * **حدٌّ معلَن أول:** الحاجزُ يقرأ النصَّ والوثيقةَ ولا يرفع تنبيهاً ولا يقيس
  * مهلةً؛ ومعيارُ القبولِ («تمرين: تنبيهٌ ⇒ استجابةٌ ⇒ تقريرُ مراجعةٍ موثَّق»)
@@ -77,6 +91,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
+import ts from 'typescript';
 import YAML from 'yaml';
 
 import { IR_ERRORS, loadIncidentResponsePolicy } from '../src/incident-response/index.mjs';
@@ -93,6 +108,226 @@ function readOrEmpty(relative) {
 
 /** @type {string[]} */
 const violations = [];
+
+// ── R13 (‏`WL-693`، `DRILL-O2`): قائمةُ استيراداتٍ بيضاءُ للمنفِّذِ ومكتبتِه، وإغلاقُ استيراداتِهما بلا وحدةِ شبكة ──
+// كان R13 قائمةَ نصوصٍ سوداءَ (‏`node:http`…) فمرَّ `'http'` بلا البادئةِ و`import('node:' + 'https')` و
+// `child_process` و`undici` و`worker_threads` (‏O-2 في `docs/reviews/WL-687/ops-818d6200.md`، مقيسٌ هناك
+// وفي `tests/tooling/guard-incident-response-r13.test.mjs`). فصارَ يُقرأُ **بشجرةِ التحليلِ** (‏`typescript`، لا
+// نصّاً فلا يخدعُه تعليقٌ ولا هروبُ `\u`) ويُقابَلُ بقائمةٍ بيضاء: كلُّ استيرادٍ ساكنٍ في الملفَّين مُسمّى هنا حرفاً،
+// وما سواه رفضٌ ولو بريئاً — فإضافةُ استيرادٍ قرارٌ يُراجَعُ في هذا الحاجزِ لا سطرٌ يمرّ.
+
+/** الملفّانِ المحروسانِ وما يُؤذَنُ لكلٍّ منهما باستيرادِه — لا غير. */
+const DRILL_IMPORT_ALLOW = /** @type {Record<string, readonly string[]>} */ ({
+  'scripts/incident-drill.mjs': [
+    'node:crypto',
+    'node:fs',
+    'node:path',
+    'node:process',
+    'node:url',
+    './lib/incident-drill-facts.mjs',
+  ],
+  'scripts/lib/incident-drill-facts.mjs': [
+    'node:fs',
+    'node:path',
+    'ajv/dist/2020.js',
+    'yaml',
+    '../../src/incident-response/index.mjs',
+    '../../src/operations/index.mjs',
+    '../../src/root-of-trust/persistent-log.mjs',
+    '../../src/service-levels/index.mjs',
+    '../../src/telemetry/index.mjs',
+  ],
+});
+const DRILL_FILES = Object.keys(DRILL_IMPORT_ALLOW);
+
+/** ما يفتحُ مِقبساً، أو يُشغِّلُ عمليّةً/خيطاً/سياقاً يفتحُه، أو يُحمِّلُ وحدةً خارجَ الاستيرادِ الساكن (‏قائمةُ `I13`). */
+const DRILL_NETWORK_SPECIFIER =
+  /^(?:node:)?(?:https?|http2|net|tls|dgram|dns|child_process|worker_threads|cluster|module|vm|inspector|wasi)(?:\/.*)?$|^undici(?:\/.*)?$/u;
+/** مُعيِّنٌ غيرُ نسبيٍّ يتخطّى قراءةَ الإغلاق. */
+const DRILL_NON_RELATIVE_FORBIDDEN = /^(?:file:|data:|https?:|\/|#)/u;
+/** معرِّفاتٌ تبلغُ الشبكةَ أو تُحمِّلُ شفرةً بلا استيرادٍ ساكن — في الإغلاقِ كلِّه. */
+const DRILL_ESCAPE_IDENTIFIERS = new Set([
+  'require',
+  'createRequire',
+  'getBuiltinModule',
+  'eval',
+  'fetch',
+  'WebSocket',
+  'WebSocketStream',
+  'XMLHttpRequest',
+  'EventSource',
+]);
+/** وفي الملفَّين المحروسَين وحدَهما: لا بلوغَ للكائنِ العامِّ ولا بانيَ دوالَّ من نصّ. */
+const DRILL_GLOBAL_IDENTIFIERS = new Set(['globalThis', 'global', 'self', 'window', 'Function']);
+const DRILL_PROCESS_ESCAPES = new Set(['binding', '_linkedBinding', 'dlopen', 'getBuiltinModule']);
+
+/**
+ * يقرأُ ملفّاً بشجرةِ التحليلِ ويُعيدُ استيراداتِه وطرقَ الهروبِ فيه.
+ *
+ * @param {string} relative
+ * @param {string} text
+ * @returns {{ specs: string[], dynamic: Array<{ literal: string | null, text: string }>, escapes: string[], globals: string[] }}
+ */
+function analyseModule(relative, text) {
+  const kind = relative.endsWith('.mts') ? ts.ScriptKind.TS : ts.ScriptKind.JS;
+  const source = ts.createSourceFile(relative, text, ts.ScriptTarget.Latest, true, kind);
+  /** @type {string[]} */
+  const specs = [];
+  /** @type {Array<{ literal: string | null, text: string }>} */
+  const dynamic = [];
+  /** @type {Set<string>} */
+  const escapes = new Set();
+  /** @type {Set<string>} */
+  const globals = new Set();
+  /** @param {ts.Node} node */
+  const visit = (node) => {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier !== undefined
+    ) {
+      specs.push(
+        ts.isStringLiteralLike(node.moduleSpecifier) ? node.moduleSpecifier.text : '<غيرُ حرفيّ>',
+      );
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference)
+    ) {
+      const expression = node.moduleReference.expression;
+      specs.push(ts.isStringLiteralLike(expression) ? expression.text : '<غيرُ حرفيّ>');
+    } else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      const [argument] = node.arguments;
+      dynamic.push({
+        literal:
+          argument !== undefined && ts.isStringLiteralLike(argument) && node.arguments.length === 1
+            ? argument.text
+            : null,
+        text: node.getText(source).slice(0, 80),
+      });
+    } else if (ts.isIdentifier(node)) {
+      const name = ts.idText(node);
+      if (DRILL_ESCAPE_IDENTIFIERS.has(name)) escapes.add(`\`${name}\``);
+      if (DRILL_GLOBAL_IDENTIFIERS.has(name)) globals.add(`\`${name}\``);
+    } else if (
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      ts.idText(node.expression) === 'process' &&
+      DRILL_PROCESS_ESCAPES.has(ts.idText(node.name))
+    ) {
+      escapes.add(`\`process.${ts.idText(node.name)}\``);
+    } else if (
+      ts.isElementAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      ['process', 'globalThis', 'global', 'self', 'window'].includes(ts.idText(node.expression))
+    ) {
+      escapes.add(`فهرسةٌ ديناميكيّةٌ لـ\`${ts.idText(node.expression)}\``);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return { specs, dynamic, escapes: [...escapes], globals: [...globals] };
+}
+
+/**
+ * يُحَلُّ مُعيِّنٌ نسبيٌّ إلى ملفٍّ في الشجرة؛ والمصدرُ `.mts` يغلبُ أثرَ بنائِه `.mjs` (‏المُتجاهَلَ في Git).
+ *
+ * @param {string} from
+ * @param {string} spec
+ * @returns {string | null}
+ */
+function resolveDrillImport(from, spec) {
+  const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(from), spec));
+  if (resolved.endsWith('.mjs')) {
+    const source = resolved.replace(/\.mjs$/u, '.mts');
+    if (fs.existsSync(path.join(ROOT, source))) return source;
+  }
+  return fs.existsSync(path.join(ROOT, resolved)) ? resolved : null;
+}
+
+/**
+ * R13 بشجرةِ التحليل: القائمةُ البيضاءُ في الملفَّين، ثمّ إغلاقُ استيراداتِهما النسبيّةِ بلا وحدةِ شبكةٍ ولا هروب.
+ *
+ * @returns {string[]}
+ */
+function drillImportViolations() {
+  /** @type {string[]} */
+  const found = [];
+  /** @type {string[]} */
+  const queue = [];
+  for (const relative of DRILL_FILES) {
+    const text = readOrEmpty(relative);
+    if (text === '') continue; // الغيابُ يُسمّى في R13 أدناه.
+    const allowed = new Set(DRILL_IMPORT_ALLOW[relative]);
+    const info = analyseModule(relative, text);
+    for (const spec of info.specs) {
+      if (!allowed.has(spec)) {
+        found.push(
+          `R13/IMPORT: ${relative} يستوردُ «${spec}» وليس في قائمتِه البيضاء — كلُّ استيرادٍ للتمرينِ يُسمّى في الحاجزِ (‏\`DRILL-O2\`).`,
+        );
+      } else if (spec.startsWith('.')) {
+        const resolved = resolveDrillImport(relative, spec);
+        if (resolved === null) {
+          found.push(`R13/IMPORT: استيرادٌ محلّيٌّ غيرُ محسومٍ في ${relative} («${spec}»).`);
+        } else {
+          queue.push(resolved);
+        }
+      }
+    }
+    for (const call of info.dynamic) {
+      found.push(
+        `R13/DYNAMIC: ${relative} فيه استيرادٌ ديناميكيٌّ (‏${call.text}) — لا استيرادَ في التمرينِ إلا ساكناً من القائمة.`,
+      );
+    }
+    for (const what of [...info.escapes, ...info.globals]) {
+      found.push(
+        `R13/ESCAPE: ${relative} فيه ${what} — طريقٌ إلى الشبكةِ أو إلى شفرةٍ لا يمرُّ بالقائمة.`,
+      );
+    }
+  }
+  /** @type {Set<string>} */
+  const seen = new Set(DRILL_FILES);
+  while (queue.length > 0) {
+    const file = /** @type {string} */ (queue.pop());
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const info = analyseModule(file, readOrEmpty(file));
+    const specs = [
+      ...info.specs,
+      ...info.dynamic.flatMap((call) => (call.literal === null ? [] : [call.literal])),
+    ];
+    for (const call of info.dynamic) {
+      if (call.literal === null) {
+        found.push(
+          `R13/CLOSURE: ${file} (‏في إغلاقِ استيراداتِ التمرين) فيه استيرادٌ ديناميكيٌّ بغيرِ نصٍّ حرفيٍّ واحد (‏${call.text}).`,
+        );
+      }
+    }
+    for (const spec of specs) {
+      if (DRILL_NETWORK_SPECIFIER.test(spec)) {
+        found.push(
+          `R13/CLOSURE: ${file} (‏في إغلاقِ استيراداتِ التمرين) يستوردُ «${spec}» — والتمرينُ بلا قناةٍ خارجيّة.`,
+        );
+      } else if (DRILL_NON_RELATIVE_FORBIDDEN.test(spec) || spec === '<غيرُ حرفيّ>') {
+        found.push(`R13/CLOSURE: ${file} يستوردُ بمُعيِّنٍ يتخطّى قراءةَ الإغلاق («${spec}»).`);
+      } else if (spec.startsWith('.')) {
+        const resolved = resolveDrillImport(file, spec);
+        if (resolved === null) {
+          found.push(`R13/CLOSURE: استيرادٌ محلّيٌّ غيرُ محسومٍ في ${file} («${spec}»).`);
+        } else {
+          queue.push(resolved);
+        }
+      }
+    }
+    for (const what of info.escapes) {
+      found.push(
+        `R13/CLOSURE: ${file} (‏في إغلاقِ استيراداتِ التمرين) فيه ${what} — طريقٌ إلى الشبكةِ لا يُرى في الاستيراد.`,
+      );
+    }
+  }
+  drillClosure.size = seen.size;
+  return found;
+}
+/** حجمُ الإغلاقِ المقيسِ لسطرِ النجاح. */
+const drillClosure = { size: 0 };
 
 /** وحداتُ المسارِ التي تُفحَص نصّاً — تُعلَن هنا كي لا يُفلت ملفٌّ بإضافتِه. */
 const MODULE_FILES = [
@@ -431,7 +666,7 @@ if (policy !== null) {
     '--skip',
     '--force',
   ];
-  for (const relative of ['scripts/incident-drill.mjs', 'scripts/lib/incident-drill-facts.mjs']) {
+  for (const relative of DRILL_FILES) {
     const text = readOrEmpty(relative);
     if (text === '') {
       violations.push(
@@ -448,6 +683,7 @@ if (policy !== null) {
       }
     }
   }
+  for (const violation of drillImportViolations()) violations.push(violation);
   const pkg = readOrEmpty('package.json');
   if (!pkg.includes('"incident:drill": "node scripts/incident-drill.mjs"')) {
     violations.push(
@@ -489,5 +725,5 @@ const guaranteeCount = policy === null ? 0 : policy.guarantees.length;
 const sectionCount = policy === null ? 0 : policy.review.requiredSections.length;
 const endpointCount = policy === null ? 0 : (policy.delivery?.endpoints?.length ?? 0);
 console.log(
-  `✅ حاجز مسار الاستجابة للحوادث: ${ruleCount} قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و${severityCount} درجاتٍ، و${shiftCount} شِفتاً، و${tierCount} مرتبةً، و${sectionCount} أقسامًا، و${codeCount} رمزَ رفضٍ، و${guaranteeCount} ضماناتٍ، و${endpointCount} نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ.`,
+  `✅ حاجز مسار الاستجابة للحوادث: ${ruleCount} قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و${severityCount} درجاتٍ، و${shiftCount} شِفتاً، و${tierCount} مرتبةً، و${sectionCount} أقسامًا، و${codeCount} رمزَ رفضٍ، و${guaranteeCount} ضماناتٍ، و${endpointCount} نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما ${drillClosure.size} وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).`,
 );
