@@ -45,12 +45,7 @@ const MUTANTS = [
     name: 'التشخيصُ يحملُ النصَّ لا بصمتَه',
     file: GATE,
     expect: ['L84-1'],
-    edits: [
-      [
-        "messageSha256: createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16),",
-        'messageSha256: text,',
-      ],
-    ],
+    edits: [[/messageHmac = createHmac\('sha256', DIAGNOSTIC_KEY\)[^;]*;/u, 'messageHmac = text;']],
   },
   {
     name: 'التشخيصُ يُعادُ إلى المُنادي (‏في الحقائقِ لا في السجلِّ وحدَه)',
@@ -66,11 +61,11 @@ const MUTANTS = [
   {
     name: 'الرمزُ الحرُّ يُنسَخُ بلا قائمةٍ مغلقة',
     file: GATE,
-    expect: ['L84-1', 'L84-1ب'],
+    expect: ['L84-1', 'L84-1ب', 'L84-4ج'],
     edits: [
       [
-        '(Object.hasOwn(osConstants.errno, code) || /^ERR_[A-Z0-9_]{1,60}$/u.test(code))',
-        'code.length > 0',
+        "typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)",
+        "typeof desc.value === 'string'",
       ],
     ],
   },
@@ -80,16 +75,59 @@ const MUTANTS = [
     expect: ['L84-1', 'L84-1ب', 'L84-1ج'],
     edits: [
       [
-        'const named = error instanceof EgressError;',
-        "const named = error instanceof EgressError || typeof (/** @type {any} */ (error)?.code) === 'string';",
+        'const named = EgressError.isNamed(error);',
+        "const named = EgressError.isNamed(error) || typeof (/** @type {any} */ (error)?.code) === 'string';",
       ],
     ],
   },
   {
     name: 'الأسبابُ المسمّاةُ تُحجَبُ كذلك (‏تنقيحٌ أعمى)',
     file: GATE,
-    expect: ['L84-3'],
-    edits: [['const named = error instanceof EgressError;', 'const named = false;']],
+    expect: ['L84-3', 'L84-4د'],
+    edits: [['const named = EgressError.isNamed(error);', 'const named = false;']],
+  },
+  // مراجعةُ `9d6a9f2a` (‏B-1، R-1، R-2، N-1، N-2): كلُّ إصلاحٍ تُعيدُه طفرةٌ إلى ما كانَ عليه فيرسبُ اختبارُه.
+  {
+    name: '`instanceof` غيرُ المحروسِ يعودُ (‏وكيلٌ يرمي فخُّه يُسقِطُ الرفض، ونموذجٌ مزوَّرٌ مسمّى)',
+    file: GATE,
+    expect: ['L84-4أ', 'L84-4د'],
+    edits: [
+      ['const named = EgressError.isNamed(error);', 'const named = error instanceof EgressError;'],
+    ],
+  },
+  {
+    name: 'الصنفُ يُقرأُ من `constructor.name` لا من القائمةِ المغلقة',
+    file: GATE,
+    expect: ['L84-4ب'],
+    edits: [
+      [
+        "      errorClass = 'Other';",
+        "      errorClass = String(/** @type {any} */ (error).constructor?.name ?? 'Other');",
+      ],
+    ],
+  },
+  {
+    name: 'الرمزُ بنمطٍ مفتوحٍ (‏`ERR_*`) لا بقائمةٍ صريحة',
+    file: GATE,
+    expect: ['L84-4ج'],
+    edits: [
+      [
+        "typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)",
+        "typeof desc.value === 'string' && /^(?:E[A-Z]+|ERR_[A-Z0-9_]{1,60})$/u.test(desc.value)",
+      ],
+    ],
+  },
+  {
+    name: 'البصمةُ `sha256` عاريةٌ لا `HMAC` بمفتاحِ العمليّة',
+    file: GATE,
+    expect: ['L84-1ب'],
+    edits: [
+      [
+        "import { createHmac, randomBytes, randomUUID } from 'node:crypto';",
+        "import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';",
+      ],
+      ["createHmac('sha256', DIAGNOSTIC_KEY)", "createHash('sha256')"],
+    ],
   },
 ];
 
