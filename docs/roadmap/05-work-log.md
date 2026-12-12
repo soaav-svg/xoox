@@ -1,3 +1,50 @@
+### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-692-egress-r8-sealed-transport` من رأسِ التكامل `b5996312` (‏دمجُ #700). **تصحيحٌ لمُدخلةِ `WL-691`:** عنوانُها «غيرُ مدموج» قديم — دُمِجَ في #700 (‏`b5996312`)، وإغلاقُ `EGRESS-R5`/`R9` بمعيارِهما حزمةٌ مستقلّةٌ لم تُنفَّذ هنا.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ مراجَع، غيرُ مدموج. `EGRESS-R8` **لا يُغلَق**: معيارُه «قدرةٌ وقتيّةٌ لا يملكُها إلا جذرُ التركيب»، والختمُ يحقّقُ «لا تعملُ إلا ببوابة» وحدَه.
+- **ما تمَّ فعلاً:**
+  1. `src/egress/egress-gate.mjs`: `sealEgressTransport` و`isSealedEgressTransport`؛ صنفٌ غيرُ مصدَّرٍ يحملُ الدالّةَ في حقلَين خاصَّين (‏`#impl`/`#bound`) ونموذجٌ مجمَّدٌ بلا سلوك؛ لا يقرأُ الدالّةَ إلا بانيِ `EgressGate`، ويربطُ المقبضَ مرّةً واحدةً بعدَ اكتمالِ البناء (‏`EGRESS_TRANSPORT_ALREADY_BOUND`، وبناءٌ فاشلٌ لا يستهلكُه). وسببُ فشلِ النقلِ يُعادُ للمُنادي إن كان `EgressError` مسمّىً وحدَه (‏N-a).
+  2. `src/egress/https-transport.mjs`: المصنعُ يُرجِعُ المقبضَ المختومَ لا الدالّة.
+  3. `tests/helpers/inference-egress.mjs` و`tests/inference/https-egress.test.mjs`: اختباراتُ النداءِ المباشرِ صارت عبرَ `gate.send` بالرموزِ نفسِها — لا حذفَ لتوكيدٍ ولا تخطٍّ ولا رفعَ لمهلة.
+  4. `docs/roadmap/06-debt-register.md`: `EGRESS-R8` بما نُفِّذَ وما بقيَ ومن `C` إلى `B`؛ ودخلَ `LIVE-83` (‏`HaltFencedTransport` لا يُجهِضُ `https` ولا يلفُّ مقبضاً مختوماً ويكشفُ الناقلَ الداخليّ) و`LIVE-84` (‏N-e: رسالةُ الرميِ المتزامنِ الخامّةُ في نصِّ `EGRESS_TRANSPORT_FAILED`)، صنفُهما `A`. §8 = 73 صفّاً، `C = 17`، `B = 3`، `A = 2`؛ والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs` بسابقةِ `WL-686`.
+- **الدليل:**
+  - `tests/egress/egress-r8-sealed-transport.test.mjs` ⇐ 8/8: شكلُ المقبض، وصادراتُ الوحدات، والتزويرات، والربطُ الواحد، والبناءُ الفاشل، والمسارُ الحقيقيُّ (‏قيدُ المحاولةِ قبلَ المِقبس، ولا مِقبسَ لفاعلٍ غيرِ مفوَّض)، وفحصٌ نصّيٌّ لـ`src/` و`scripts/` (‏أفضلُ جهدٍ مُعلَن — N-c)، وتبديلُ النماذجِ العامّةِ قبلَ التحميلِ في عمليّةٍ مستقلّة (‏`captured = 81`، `sockets = 0`).
+  - `tests/egress/egress-r8-mutations.test.mjs`: ضابطٌ على نسخةٍ نظيفةٍ ينجح، وعشرُ طفراتٍ يرسبُ على كلٍّ منها اختبارُها المسمّى (‏منها إعادةُ الدالّةِ مكشوفةً، والجدولُ الجانبيُّ بـ`WeakMap` — M-1، والربطُ قبلَ اكتمالِ البناء، وإطفاءُ فحصِ الربطِ المكرَّر).
+  - `tests/egress` ⇐ 57/57؛ و`tests/inference` و`tests/fence` و`tests/notifications` ⇐ 98 ناجحاً وثلاثُ تخطّياتٍ بيئيّةٍ سابقة.
+  - المراجعةُ المستقلّة (‏آليّةٌ تقنيّة، لا موافقةٌ بشريّة) على `5a121cfa`: موافقةٌ بشروطٍ بلا مانع (‏M-1 وN-a عولجا في `83a755d6`)؛ وإعادتُها على `83a755d6`: موافقةٌ بشرطِ M-2 (‏هذا السجلّ). النسخُ والمسابيرُ p00…p08 في `docs/reviews/WL-692/`.
+- **ما لم يتمَّ ولماذا:** حصرُ إصدارِ المقبضِ وصدقُ نقطةِ التفويضِ في جذرِ التركيب، واشتراطُ مقبضٍ مختومٍ في الإنتاج (‏N-b) — من تركيبِ `LIVE-81`، ومسبارُ p04 (‏بوابةٌ ذاتيّةٌ بنقطةِ تفويضٍ مزيَّفة) ما زال يفتحُ مِقبساً. N-d معلوماتيّ (‏تبديلُ `Object.*` قبلَ التحميلِ بلا مكسب). O-2…O-6 من #696 حزمٌ مستقلّة.
+- **الترقيم:** `WL-692` التالي؛ `WL-689` باقٍ فجوةً محجوزة.
+- **الديون:** `EGRESS-R8` من `C` إلى `B`؛ دخولُ `LIVE-83` و`LIVE-84` (‏`A`). `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-692-egress-r8-sealed-transport`.
+- **الملفات المتأثرة:**
+  - `src/egress/egress-gate.mjs`
+  - `src/egress/https-transport.mjs`
+  - `tests/egress/egress-r8-sealed-transport.test.mjs`
+  - `tests/egress/egress-r8-mutations.test.mjs`
+  - `tests/egress/fixtures/r8-global-tamper.mjs`
+  - `tests/helpers/inference-egress.mjs`
+  - `tests/inference/https-egress.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `docs/reviews/WL-692/security-5a121cfa.md`
+  - `docs/reviews/WL-692/security-rereview-83a755d6.md`
+  - `docs/reviews/WL-692/probes/p00-baseline-direct-call.mjs`
+  - `docs/reviews/WL-692/probes/p01-weakmap-set.mjs`
+  - `docs/reviews/WL-692/probes/p02-weakmap-get.mjs`
+  - `docs/reviews/WL-692/probes/p03-weakmap-preload.mjs`
+  - `docs/reviews/WL-692/probes/p04-fake-ep-gate.mjs`
+  - `docs/reviews/WL-692/probes/p05-misc.mjs`
+  - `docs/reviews/WL-692/probes/p05b-send-hooks.mjs`
+  - `docs/reviews/WL-692/probes/p06-cause.mjs`
+  - `docs/reviews/WL-692/probes/p07-hardened-sketch.mjs`
+  - `docs/reviews/WL-692/probes/p08-private-field-attacks.mjs`
+  - `PROJECT_STATUS.md`
+  - `docs/HANDOFF.md`
+
 ### [2026-12-06] — WL-691 — **`EGRESS-R5`/`EGRESS-R9`: قيدُ محاولةٍ يسبقُ النقلَ في بوابةِ الخروج، وخاتمةٌ تفصلُ «خرجَ» عن «نجحَ الردّ» — منفَّذٌ مختبَرٌ غيرُ مدموج**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ الشامل؛ الصفّانِ مفوَّضانِ للمنفِّذ.
