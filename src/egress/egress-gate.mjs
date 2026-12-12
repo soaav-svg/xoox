@@ -33,7 +33,8 @@
  *     وهو منفَّذٌ في WL-024. الحاجز هنا تنظيميٌّ في الشيفرة لا حاجز نواة.
  */
 
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { constants as osConstants } from 'node:os';
 import { loadClassificationLattice } from '../data/classification.mjs';
 import { isProductionRuntime } from '../root-of-trust/production-boot.mjs';
 import { reportAwaitingSeal } from '../governance/quarantine.mjs';
@@ -71,6 +72,52 @@ export const EGRESS_ERRORS = Object.freeze({
 const UNCONFIRMED_FLOOR = 'internal';
 
 /** خطأ مُسمّى: البوابات والأتمتة تقرأ الرمز، والنص العربي للقارئ البشري. */
+/**
+ * `LIVE-84` (‏`WL-699`): تشخيصٌ آمنٌ لخطأِ ناقلٍ **غيرِ مسمّى** (‏ليس `EgressError`) — يُقيَّدُ في سجلِّ
+ * الرفضِ وحدَه ولا يُعادُ إلى المُنادي. لا يحملُ النصَّ الخامّ: الصنفُ اسمُ البنّاءِ بصيغةِ معرِّف، والرمزُ
+ * يُنسَخُ **من قائمةٍ مغلقة** وحدَها (‏أسماءُ `errno` في Node و`ERR_*`) لأنّ رمزاً حرّاً قد يكونُ هو السرّ،
+ * والنصُّ بصمةُ `sha256` مبتورةٌ تُطابَقُ داخليّاً بنصٍّ معروفٍ ولا تُعيدُه. وكلُّ قراءةٍ محروسة: خطأٌ عدائيٌّ
+ * (‏`getter` يرمي، `toString` يرمي) لا يُسقِطُ الرفضَ ولا يُبدِّلُه.
+ * **حدٌّ معلَن:** البصمةُ لنصٍّ قصيرٍ متوقَّعٍ تُخمَّنُ بالتجريب؛ فهي للمطابقةِ لا للكتمان، والسجلُّ داخليّ.
+ * @param {unknown} error
+ * @returns {{ errorClass: string, errorCode: string | null, messageSha256: string }}
+ */
+function transportFailureDiagnostic(error) {
+  /** @type {string} */
+  let errorClass = typeof error;
+  /** @type {string | null} */
+  let errorCode = null;
+  /** @type {string} */
+  let text;
+  try {
+    const name = error !== null && typeof error === 'object' ? error.constructor?.name : undefined;
+    if (typeof name === 'string' && /^[A-Za-z_$][\w$]{0,63}$/u.test(name)) errorClass = name;
+  } catch {
+    errorClass = 'unreadable';
+  }
+  try {
+    const code = /** @type {{ code?: unknown }} */ (error)?.code;
+    if (
+      typeof code === 'string' &&
+      (Object.hasOwn(osConstants.errno, code) || /^ERR_[A-Z0-9_]{1,60}$/u.test(code))
+    ) {
+      errorCode = code;
+    }
+  } catch {
+    errorCode = null;
+  }
+  try {
+    text = error instanceof Error ? String(error.message) : String(error);
+  } catch {
+    text = '';
+  }
+  return {
+    errorClass,
+    errorCode,
+    messageSha256: createHash('sha256').update(text, 'utf8').digest('hex').slice(0, 16),
+  };
+}
+
 export class EgressError extends Error {
   /**
    * @param {string} code
@@ -483,10 +530,16 @@ export class EgressGate {
    * قبلَ رفعِ الرفض، فلا يُرَدُّ الإبلاغُ على الحاجبِ الإنتاجيِّ ولا يحلُّ محلَّ الرفضِ الأصليّ.
    * يُعيدُ الخطأَ المُسمّى ولا يرميه، والمُنادي يرميه (‏`throw await this.#refuse(…)`)، كي يبقى
    * الرفضُ `throw` ظاهراً في موضعِه ويُضيِّقُ النوعَ بعدَه.
+   * @param {Record<string, unknown>} [ledgerOnly] حقائقُ للسجلِّ وحدَه لا تُعادُ إلى المُنادي (‏`LIVE-84`)
    * @returns {Promise<EgressError>}
    */
-  async #refuse(code, message, facts) {
-    this.#log.append('egress.refused', facts.actorId, { code, reason: message, ...facts });
+  async #refuse(code, message, facts, ledgerOnly = {}) {
+    this.#log.append('egress.refused', facts.actorId, {
+      code,
+      reason: message,
+      ...facts,
+      ...ledgerOnly,
+    });
     if (this.#quarantine !== null) {
       await reportAwaitingSeal(this.#quarantine, {
         kind: 'egress-refused',
@@ -672,14 +725,21 @@ export class EgressGate {
         ...(envelope === undefined ? {} : { envelope }),
       });
     } catch (error) {
+      // `LIVE-84` (‏`WL-699`): نصُّ الخطأِ يُنسَخُ للسببِ **المسمّى** وحدَه — `EgressError` يبنيه الناقلُ
+      // ويحجبُ فيه قيمَ الترويسات. وما سواه (‏`requestFn` يرمي متزامناً، ناقلٌ خامٌّ يرمي) نصُّه خامٌّ قد
+      // يحملُ سرّاً أو عنواناً، فلا يبلغُ نصَّ الرفضِ ولا قيدَه ولا سببَه؛ ويُقيَّدُ عنه تشخيصٌ آمنٌ للسجلِّ وحدَه.
+      const named = error instanceof EgressError;
       const refusal = await this.#refuse(
         EGRESS_ERRORS.TRANSPORT_FAILED,
-        `فشل النقل إلى ${destination.id}: ${error instanceof Error ? error.message : String(error)}`,
+        named
+          ? `فشل النقل إلى ${destination.id}: ${error.message}`
+          : `فشل النقل إلى ${destination.id}: خطأُ ناقلٍ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-84)`,
         { ...facts, attemptId, afterAttempt: true },
+        named ? {} : { diagnostic: transportFailureDiagnostic(error) },
       );
       // سببُ الناقلِ **المُسمّى** وحدَه (‏`EgressError`، مثلاً `EGRESS_HTTPS_INSECURE`) يبقى للمُنادي لا للسجلّ؛
       // والخطأُ الخامُّ (‏`requestFn` يرمي متزامناً) لا يُعادُ سبباً (‏مراجعةُ `WL-692`، N-a).
-      if (error instanceof EgressError) refusal.cause = error;
+      if (named) refusal.cause = error;
       throw refusal;
     }
 
