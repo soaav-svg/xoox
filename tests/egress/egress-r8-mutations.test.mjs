@@ -20,7 +20,8 @@ const HTTPS = path.join('src', 'egress', 'https-transport.mjs');
 
 /**
  * `expect`: اختباراتُ الختمِ التي **يجبُ** أن ترسبَ على الطفرة — رسوبُ غيرِها لا يُحتسَب.
- * @typedef {{ name: string, file: string, expect: string[], from?: string | RegExp, to?: string, create?: string }} Mutant
+ * `edits`: أزواجُ استبدالٍ في الملفّ، كلٌّ منها يجبُ أن ينطبق.
+ * @typedef {{ name: string, file: string, expect: string[], edits?: Array<[string | RegExp, string]>, create?: string }} Mutant
  * @type {Mutant[]}
  */
 const MUTANTS = [
@@ -28,43 +29,77 @@ const MUTANTS = [
     name: 'المصنعُ يُرجِعُ الدالّةَ الخامَ (‏الشكلُ قبلَ الإصلاح)',
     file: HTTPS,
     expect: ['R8-1', 'R8-2'],
-    from: /return sealEgressTransport\([\s\S]*?'https',\s*\);/u,
-    to: 'return httpsEgressTransport;',
+    edits: [
+      [/return sealEgressTransport\([\s\S]*?'https',\s*\);/u, 'return httpsEgressTransport;'],
+    ],
   },
   {
     name: 'المقبضُ يحملُ دالّتَه',
     file: GATE,
     expect: ['R8-1', 'R8-2'],
-    from: 'label: { value: String(label), enumerable: true },',
-    to: 'label: { value: String(label), enumerable: true }, send: { value: impl },',
+    edits: [
+      [
+        "Object.defineProperty(this, 'label', { value: label, enumerable: true });",
+        "Object.defineProperty(this, 'label', { value: label, enumerable: true });\n    Object.defineProperty(this, 'send', { value: impl });",
+      ],
+    ],
   },
   {
-    name: 'الختمُ بالشكلِ لا بالعضويّة',
+    name: 'الدالّةُ في جدولٍ جانبيٍّ يمرُّ بنموذجٍ عامّ (‏شكلُ `WeakMap` قبلَ M-1)',
+    file: GATE,
+    expect: ['R8-8'],
+    edits: [
+      [
+        '    this.#impl = impl;\n',
+        '    this.#impl = impl;\n    new WeakMap().set(this, { impl, bound: false });\n',
+      ],
+    ],
+  },
+  {
+    name: 'الختمُ بالشكلِ لا بالعلامةِ الخاصّة',
     file: GATE,
     expect: ['R8-3'],
-    from: "return typeof candidate === 'object' && candidate !== null && SEALED_TRANSPORTS.has(candidate);",
-    to: "return typeof candidate === 'object' && candidate !== null && 'label' in candidate;",
+    edits: [
+      [
+        "isSealedHandle = (c) => typeof c === 'object' && c !== null && #impl in c;",
+        "isSealedHandle = (c) => typeof c === 'object' && c !== null && 'label' in c;",
+      ],
+    ],
   },
   {
     name: 'البوابةُ تقبلُ ما يُشبِهُ المقبض',
     file: GATE,
     expect: ['R8-3'],
-    from: '? SEALED_TRANSPORTS.get(transport)',
-    to: "? (SEALED_TRANSPORTS.get(transport) ?? ('label' in transport ? { impl: async () => ({}), bound: false } : undefined))",
+    edits: [
+      [
+        'const sealed = isSealedHandle(transport);',
+        "const sealed = isSealedHandle(transport) || (typeof transport === 'object' && transport !== null && 'label' in transport);",
+      ],
+    ],
   },
   {
     name: 'لا فحصَ للربطِ المكرَّر',
     file: GATE,
     expect: ['R8-4'],
-    from: 'if (sealedEntry !== undefined && sealedEntry.bound) {',
-    to: 'if (false) {',
+    edits: [
+      ['if (sealed && isBoundHandle(transport)) {', 'if (false) {'],
+      ['if (handle.#bound) {', 'if (false) {'],
+    ],
   },
   {
     name: 'الربطُ قبلَ اكتمالِ البناء',
     file: GATE,
     expect: ['R8-5'],
-    from: '    // R5-B-05: بلا مُصنِّفٍ يَصيرُ التصنيفُ قولَ المُنادي',
-    to: '    if (sealedEntry !== undefined) sealedEntry.bound = true;\n    // R5-B-05: بلا مُصنِّفٍ يَصيرُ التصنيفُ قولَ المُنادي',
+    edits: [
+      [
+        /this\.#transport = sealed\n\s*\? bindHandle\(\/\*\* @type \{object\} \*\/ \(transport\)\)/u,
+        'this.#transport = sealed\n      ? earlyImpl',
+      ],
+      [
+        '    // R5-B-05: بلا مُصنِّفٍ يَصيرُ التصنيفُ قولَ المُنادي',
+        '    const earlyImpl = sealed ? bindHandle(/** @type {object} */ (transport)) : undefined;\n    // R5-B-05: بلا مُصنِّفٍ يَصيرُ التصنيفُ قولَ المُنادي',
+      ],
+    ],
   },
   {
     name: 'وحدةٌ في `src/` تستوردُ الناقلَ بهدفٍ مركَّب',
@@ -95,6 +130,13 @@ function copyTree() {
   }
   fs.mkdirSync(path.join(dir, 'tests', 'egress'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, TARGET), path.join(dir, TARGET));
+  fs.cpSync(
+    path.join(ROOT, 'tests', 'egress', 'fixtures'),
+    path.join(dir, 'tests', 'egress', 'fixtures'),
+    {
+      recursive: true,
+    },
+  );
   fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
   return dir;
 }
@@ -122,13 +164,13 @@ for (const mutant of MUTANTS) {
     if (mutant.create !== undefined) {
       fs.writeFileSync(file, mutant.create);
     } else {
-      const before = fs.readFileSync(file, 'utf8');
-      const after = before.replace(
-        /** @type {string | RegExp} */ (mutant.from),
-        /** @type {string} */ (mutant.to),
-      );
-      assert.notEqual(after, before, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
-      fs.writeFileSync(file, after);
+      let text = fs.readFileSync(file, 'utf8');
+      for (const [from, to] of mutant.edits ?? []) {
+        const after = text.replace(from, to);
+        assert.notEqual(after, text, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
+        text = after;
+      }
+      fs.writeFileSync(file, text);
     }
     const r = runTarget(dir);
     assert.notEqual(

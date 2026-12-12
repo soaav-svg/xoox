@@ -11,6 +11,7 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -199,7 +200,9 @@ test('R8-6: المسارُ الحقيقيُّ إلى المِقبسِ يمرُّ
       destination: TEST_EGRESS_DESTINATION,
       payload: 'x',
     }),
-    (/** @type {any} */ error) => error.code === EGRESS_ERRORS.TRANSPORT_FAILED,
+    // والخطأُ الخامُّ من `requestFn` لا يُعادُ سبباً للمُنادي (‏مراجعةُ `WL-692`، N-a).
+    (/** @type {any} */ error) =>
+      error.code === EGRESS_ERRORS.TRANSPORT_FAILED && error.cause === undefined,
   );
   const socketAt = order.indexOf('socket');
   assert.ok(socketAt > 0, `فُتِحَ المِقبسُ عبرَ البوابة: ${order.join(' → ')}`);
@@ -282,4 +285,19 @@ test('R8-7: لا موضعَ في `src/` و`scripts/` يُنشئُ ناقلَ `ht
     [],
     'مواضعُ تُنشئُ الناقلَ أو تستوردُه خارجَ البوابة',
   );
+});
+
+test('R8-8: تبديلُ النماذجِ العامّةِ قبلَ التحميلِ لا يلتقطُ دالّةَ النقلِ ولا يُعيدُ ربطَ المقبض', () => {
+  // مراجعةُ `WL-692` (‏M-1): `WeakMap.prototype.set`/`get` المبدَّلانِ كانا يلتقطانِ الدالّةَ ومدخلَها القابلَ للتعديل.
+  // في عمليّةٍ مستقلّةٍ لأنّ التبديلَ يجبُ أن يسبقَ تحميلَ الوحدتَين.
+  const r = spawnSync(
+    process.execPath,
+    [path.join('tests', 'egress', 'fixtures', 'r8-global-tamper.mjs')],
+    { encoding: 'utf8' },
+  );
+  assert.equal(r.status, 0, r.stderr);
+  const out = JSON.parse(r.stdout.trim().split('\n').at(-1) ?? '{}');
+  assert.ok(out.captured > 0, 'المسبارُ التقطَ دوالَّ فعلاً (‏لا مسبارَ أعمى)');
+  assert.equal(out.sockets, 0, 'لا مِقبسَ من دالّةٍ ملتقَطة');
+  assert.equal(out.rebound, false, 'المقبضُ لم يُعَد ربطُه');
 });

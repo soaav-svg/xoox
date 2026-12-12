@@ -193,17 +193,20 @@ function snapshotOutgoing(payload, envelope) {
 // **العيبُ:** `createHttpsEgressTransport` كانَ يُرجِعُ دالّةً تفتحُ مِقبساً، فمن ملكَها خرجَ بلا
 // تفويضٍ ولا حصّةٍ ولا قيدِ محاولةٍ ولا حدِّ معدَّل؛ والحاجزُ `I14` ساكنٌ لا يمنعُ ذلك وقتَ التشغيل.
 // **العلاجُ:** المصنعُ يُرجِعُ **مقبضاً مختوماً** لا يُنادى (‏كائنٌ مجمَّدٌ بلا سلوك)، والدالّةُ الحقيقيّةُ
-// في `SEALED_TRANSPORTS` الخاصّةِ بهذه الوحدة؛ لا يقرؤها إلا بانيِ `EgressGate`، فيحفظُها في حقلٍ خاصٍّ
-// (‏`#transport`) لا يُنادى إلا في `send` بعدَ التفويضِ وقيدِ المحاولة. والمقبضُ **يُربَطُ مرّةً واحدة**:
-// بوابةٌ ثانيةٌ تُبنى به تُرفَضُ عندَ البناء (‏`EGRESS_TRANSPORT_ALREADY_BOUND`).
+// في **حقلٍ خاصٍّ** (‏`#impl`) لمقبضٍ من صنفٍ غيرِ مصدَّر؛ لا يقرؤه إلا بانيِ `EgressGate` عبرَ دالّتَين
+// تُعرَّفانِ داخلَ الصنفِ نفسِه، فيحفظُها في حقلِه الخاصِّ (‏`#transport`) ولا ينادِيها إلا في `send` بعدَ
+// التفويضِ وقيدِ المحاولة. والمقبضُ **يُربَطُ مرّةً واحدة**: بوابةٌ ثانيةٌ تُبنى به تُرفَضُ عندَ البناء
+// (‏`EGRESS_TRANSPORT_ALREADY_BOUND`).
 //
-// **حدٌّ معلَن (‏لا يُخفى):** الختمُ يضمنُ أنّ مِقبسَ هذا الناقلِ لا يُفتَحُ إلا عبرَ `send`. أمّا صدقُ
-// نقطةِ التفويضِ المحقونةِ في البوابةِ فمن جذرِ التركيب (‏`LIVE-81`)، ومَن يستوردُ `node:https` نفسَه
-// فخارجَ هذه القدرة ويحرسُه الفحصُ الساكن (‏`I13`/`I14`/`R13`). ومَن ينادي المصنعَ ثانيةً يأخذُ مقبضاً
-// جديداً مختوماً كذلك — لا يعملُ إلا ببوابة.
-
-/** @type {WeakMap<object, { impl: Function, bound: boolean }>} */
-const SEALED_TRANSPORTS = new WeakMap();
+// **لماذا حقولٌ خاصّةٌ لا `WeakMap`** (‏مراجعةُ `WL-692`، M-1): `WeakMap.prototype.set`/`get` نموذجانِ عامّانِ
+// يُبدَّلانِ قبلَ تحميلِ الوحدةِ أو بعدَه، فيلتقطُ المبدِّلُ الدالّةَ أو مدخلَها القابلَ للتعديل (‏فيُعيدُ
+// `bound` إلى `false`). والحقلُ الخاصُّ وفحصُ `#impl in c` لا يمرّانِ بنموذجٍ عامٍّ يُبدَّل.
+//
+// **حدٌّ معلَن (‏لا يُخفى):** الختمُ يضمنُ أنّ مِقبسَ هذا الناقلِ لا يُفتَحُ إلا عبرَ `EgressGate.send`.
+// ولا يضمنُ أنّ البوابةَ نفسَها صادقة: البوابةُ تثقُ بنقطةِ التفويضِ وبالسجلِّ المحقونَين، ومن استوردَ
+// المصنعَ والبوابةَ بنى بوابةً بنقطةِ تفويضٍ مزيَّفةٍ فخرجَ (‏مسبارُ المراجعةِ p04). فصدقُ نقطةِ التفويضِ
+// وحصرُ إصدارِ المقبضِ في جذرِ التركيبِ دَينٌ مستقلٌّ مسجَّل (‏`LIVE-83`) ومعهما `LIVE-81`؛ ومَن يستوردُ
+// `node:https` نفسَه فخارجَ هذه القدرة ويحرسُه الفحصُ الساكن (‏`I13`/`I14`/`R13`).
 
 /** نموذجُ المقبضِ: بلا سلوكٍ ولا نداءٍ، ووسمُه للقارئِ وحدَه. */
 const SEALED_TRANSPORT_PROTOTYPE = Object.freeze(
@@ -212,10 +215,53 @@ const SEALED_TRANSPORT_PROTOTYPE = Object.freeze(
   }),
 );
 
+/** @typedef {(record: { destination: EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: Record<string, unknown> }) => Promise<unknown>} EgressTransportFn */
+
+/** @type {(candidate: unknown) => boolean} */
+let isSealedHandle;
+/** @type {(candidate: unknown) => boolean} */
+let isBoundHandle;
+/** @type {(handle: object) => EgressTransportFn} */
+let bindHandle;
+
+/** صنفُ المقبضِ — غيرُ مصدَّر، ونموذجُ نسخِه يُستبدَلُ بنموذجٍ بلا سلوكٍ فلا يُبلَغُ بانيه. */
+class SealedTransportHandle {
+  /** @type {EgressTransportFn} */
+  #impl;
+  #bound = false;
+
+  /**
+   * @param {EgressTransportFn} impl
+   * @param {string} label
+   */
+  constructor(impl, label) {
+    this.#impl = impl;
+    Object.defineProperty(this, 'label', { value: label, enumerable: true });
+    Object.setPrototypeOf(this, SEALED_TRANSPORT_PROTOTYPE);
+    Object.freeze(this);
+  }
+
+  static {
+    isSealedHandle = (c) => typeof c === 'object' && c !== null && #impl in c;
+    isBoundHandle = (c) => isSealedHandle(c) && /** @type {SealedTransportHandle} */ (c).#bound;
+    bindHandle = (h) => {
+      const handle = /** @type {SealedTransportHandle} */ (h);
+      if (handle.#bound) {
+        throw new EgressError(
+          EGRESS_ERRORS.TRANSPORT_ALREADY_BOUND,
+          'الناقلُ المختومُ مربوطٌ ببوابةٍ أخرى: المقبضُ يُربَطُ مرّةً واحدة، فلا يلتقطُ بانٍ ثانٍ ناقلَ جذرِ التركيب (‏`EGRESS-R8`).',
+        );
+      }
+      handle.#bound = true;
+      return handle.#impl;
+    };
+  }
+}
+
 /**
  * يختمُ دالّةَ نقلٍ في مقبضٍ لا يُنادى إلا من داخلِ `EgressGate`. الدالّةُ لا تُرَدُّ ولا تُقرأُ بعدَ
  * الختم؛ ومَن يختمُ دالّةً يملكُها لا يكسبُ بذلك قدرةً لم تكن له.
- * @param {(record: { destination: EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: Record<string, unknown> }) => Promise<unknown>} impl
+ * @param {EgressTransportFn} impl
  * @param {string} [label] وسمٌ للقارئِ في الأخطاء
  * @returns {Readonly<{ label: string }>}
  */
@@ -226,23 +272,19 @@ export function sealEgressTransport(impl, label = 'transport') {
       'لا يُختَمُ ناقلٌ ليس دالّة: المقبضُ المختومُ بلا ناقلٍ بوابةٌ لا تنقلُ أو تنقلُ ما لا يُعرَف.',
     );
   }
-  const handle = Object.freeze(
-    Object.create(SEALED_TRANSPORT_PROTOTYPE, {
-      label: { value: String(label), enumerable: true },
-    }),
+  return /** @type {Readonly<{ label: string }>} */ (
+    /** @type {unknown} */ (new SealedTransportHandle(impl, String(label)))
   );
-  SEALED_TRANSPORTS.set(handle, { impl, bound: false });
-  return handle;
 }
 
 /**
- * هل المُرشَّحُ مقبضٌ مختومٌ صادرٌ عن `sealEgressTransport`؟ الشكلُ لا يكفي: الفحصُ عضويّةٌ في
- * خريطةٍ خاصّة، فلا يُزوِّرُه نسخٌ ولا وكيلٌ (‏Proxy) ولا `Object.create`.
+ * هل المُرشَّحُ مقبضٌ مختومٌ صادرٌ عن `sealEgressTransport`؟ الشكلُ لا يكفي: الفحصُ علامةُ حقلٍ خاصٍّ
+ * (‏`#impl in c`)، فلا يُزوِّرُه نسخٌ ولا وكيلٌ (‏Proxy) ولا `Object.create` ولا تبديلُ نموذجٍ عامّ.
  * @param {unknown} candidate
  * @returns {boolean}
  */
 export function isSealedEgressTransport(candidate) {
-  return typeof candidate === 'object' && candidate !== null && SEALED_TRANSPORTS.has(candidate);
+  return isSealedHandle(candidate);
 }
 
 export class EgressGate {
@@ -296,21 +338,14 @@ export class EgressGate {
     maxPayloadBytes = DEFAULT_MAX_PAYLOAD_BYTES,
     now,
   } = {}) {
-    const sealedEntry =
-      typeof transport === 'object' && transport !== null
-        ? SEALED_TRANSPORTS.get(transport)
-        : undefined;
-    if (
-      !enforcementPoint ||
-      !log ||
-      (typeof transport !== 'function' && sealedEntry === undefined)
-    ) {
+    const sealed = isSealedHandle(transport);
+    if (!enforcementPoint || !log || (typeof transport !== 'function' && !sealed)) {
       throw new EgressError(
         EGRESS_ERRORS.DEPENDENCY_MISSING,
         'بوابة الخروج تحتاج نقطة تفويض وسجلاً وناقلاً: بوابةٌ بلا أحدها تسمح بالخروج بلا قرار أو بلا أثر.',
       );
     }
-    if (sealedEntry !== undefined && sealedEntry.bound) {
+    if (sealed && isBoundHandle(transport)) {
       throw new EgressError(
         EGRESS_ERRORS.TRANSPORT_ALREADY_BOUND,
         'الناقلُ المختومُ مربوطٌ ببوابةٍ أخرى: المقبضُ يُربَطُ مرّةً واحدة، فلا يلتقطُ بانٍ ثانٍ ناقلَ جذرِ التركيب (‏`EGRESS-R8`).',
@@ -357,12 +392,6 @@ export class EgressGate {
               ).call(log, type, actor, payload),
           }
         : log;
-    this.#transport =
-      sealedEntry === undefined
-        ? /** @type {(record: { destination: EgressDestination, bytes: number, payload: string | Uint8Array, envelope?: Record<string, unknown> }) => Promise<unknown>} */ (
-            transport
-          )
-        : /** @type {any} */ (sealedEntry.impl);
     this.#quarantine = quarantine;
     this.#callsPerWindow = callsPerWindow;
     this.#windowMs = windowMs;
@@ -377,7 +406,9 @@ export class EgressGate {
       );
     }
     // `EGRESS-R8`: الربطُ آخرَ البناء، فبوابةٌ رُفِضَ بناؤها قبلَه لا تستهلكُ المقبض.
-    if (sealedEntry !== undefined) sealedEntry.bound = true;
+    this.#transport = sealed
+      ? bindHandle(/** @type {object} */ (transport))
+      : /** @type {EgressTransportFn} */ (transport);
     // S-1 (‏`WL-686`): لا ناقلَ ولا نقطةَ تفويضٍ ولا سجلَّ يُستبدَلُ بعدَ البناء، ولا `send` خاصٌّ يُلصَقُ بالنسخة.
     Object.freeze(this);
   }
@@ -646,8 +677,9 @@ export class EgressGate {
         `فشل النقل إلى ${destination.id}: ${error instanceof Error ? error.message : String(error)}`,
         { ...facts, attemptId, afterAttempt: true },
       );
-      // سببُ الناقلِ المُسمّى (‏مثلاً `EGRESS_HTTPS_INSECURE`) يبقى للمُنادي لا للسجلّ؛ ورسالتُه محجوبةٌ في الناقل (‏S-6).
-      refusal.cause = error;
+      // سببُ الناقلِ **المُسمّى** وحدَه (‏`EgressError`، مثلاً `EGRESS_HTTPS_INSECURE`) يبقى للمُنادي لا للسجلّ؛
+      // والخطأُ الخامُّ (‏`requestFn` يرمي متزامناً) لا يُعادُ سبباً (‏مراجعةُ `WL-692`، N-a).
+      if (error instanceof EgressError) refusal.cause = error;
       throw refusal;
     }
 
