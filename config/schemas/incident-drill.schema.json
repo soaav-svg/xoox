@@ -108,9 +108,8 @@
             "properties": {
               "contact": { "type": "string", "pattern": "^contact:[a-z][a-z-]*[a-z]$" },
               "person": {
-                "description": "اسمُ الشخصِ المناوبِ لهذا الدور — مدخلُ المالك وحدَه؛ null حتى يُسمّيه.",
-                "type": ["string", "null"],
-                "minLength": 1
+                "description": "هويّةُ الشخصِ المناوبِ لهذا الدور — مدخلُ المالك وحدَه؛ null حتى يُسمّيه. والهويّةُ معرّفٌ بصيغة `person:<id>` بلا فراغٍ ولا نقطتينِ داخلَه، فلا يمرُّ نصٌّ عابثٌ («x») ولا بادئةُ `test-fixture:`؛ وتثبيتُ الاختبارِ الصريحُ يُسمّى `person:test-fixture-not-a-person-<role>`.",
+                "anyOf": [{ "type": "null" }, { "type": "string", "pattern": "^person:[^\\s:]+$" }]
               }
             }
           }

@@ -44,6 +44,12 @@ export const INCIDENT_DRILL_ERRORS = Object.freeze({
   LEDGER_UNAVAILABLE: 'INCIDENT_DRILL_LEDGER_UNAVAILABLE',
 });
 
+/**
+ * رمزُ إخفاقٍ داخليٍّ لا شرطٍ مسبق: خطأٌ ليس `IncidentDrillError` يُقيَّدُ بهذا الرمزِ
+ * ويُحكَمُ `incident:failed` (79)، ولا يُقابَلُ بـ78 ولا يُوصَفُ شرطاً مسبقاً غائباً (‏O-3).
+ */
+export const INCIDENT_DRILL_INTERNAL = 'INCIDENT_DRILL_INTERNAL';
+
 export const VERDICT_DRILLED = 'incident:drilled';
 export const VERDICT_PRECONDITION_MISSING = 'incident:precondition-missing';
 export const VERDICT_FAILED = 'incident:failed';

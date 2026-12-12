@@ -84,13 +84,31 @@ test('O4-2: بعدَ 0 (‏مناوبون مسمَّون بتثبيتاتِ اخ
   const root = makeRoot();
   const config = makeConfig((doc) => {
     for (const entry of doc.staffing.onCall) {
-      entry.person = `test-fixture:not-a-person:${String(entry.contact).replace('contact:', '')}`;
+      entry.person = `person:test-fixture-not-a-person-${String(entry.contact).replace('contact:', '')}`;
     }
     return doc;
   });
   const { status, report, stderr } = runDrill(['--root', root, '--config', config]);
   assert.equal(status, 0, stderr);
   assertLogClosed(report.eventLog);
+});
+
+test('O4-6: العقدُ لا يُضعَف — بادئةُ `test-fixture:` تُرفَضُ ولا يُفتَحُ سجلٌّ ولا قفل', () => {
+  const root = makeRoot();
+  const config = makeConfig((doc) => {
+    for (const entry of doc.staffing.onCall) {
+      entry.person = `test-fixture:not-a-person:${String(entry.contact).replace('contact:', '')}`;
+    }
+    return doc;
+  });
+  const { status, stderr } = runDrill(['--root', root, '--config', config]);
+  assert.equal(status, 78, stderr);
+  assert.match(stderr, /INCIDENT_DRILL_CONFIG_INVALID/u);
+  const leftovers = fs
+    .readdirSync(root, { recursive: true })
+    .map(String)
+    .filter((name) => name.includes('events.log.lock'));
+  assert.deepEqual(leftovers, [], `قفلٌ باقٍ بعدَ إعدادٍ مرفوض: ${leftovers.join('، ')}`);
 });
 
 test('O4-3: بعدَ 79 (‏سيناريو لا يُشعِلُ قواعدَه) لا يبقى events.log.lock', () => {
