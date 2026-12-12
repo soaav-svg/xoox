@@ -83,7 +83,8 @@ test('O3-1: خطأٌ غيرُ متوقَّعٍ بالعقدِ المُلتزَم
   assert.match(stderr, /\[INCIDENT_DRILL_INTERNAL\]/u);
   const events = readLedger(root, DEFAULT_LEDGER);
   assert.equal(events.length, 1);
-  const [event] = events;
+  const event = events[0];
+  assert.ok(event);
   assert.equal(event.type, committed.ledger.refusedEvent);
   assert.equal(event.production, false);
   assert.equal(event.detail.code, 'INCIDENT_DRILL_INTERNAL');
@@ -105,7 +106,8 @@ test('O3-2: عقدٌ محمَّلٌ بمسارِ دفترٍ آخر ⇒ القي�
     false,
     'قيدٌ في المسارِ الحرفيِّ والعقدُ يُسمّي غيرَه',
   );
-  const [event] = readLedger(root, CUSTOM_LEDGER);
+  const event = readLedger(root, CUSTOM_LEDGER)[0];
+  assert.ok(event);
   assert.equal(event.detail.code, 'INCIDENT_DRILL_INTERNAL');
   assert.equal(event.detail.verdict, 'incident:failed');
 });
@@ -117,7 +119,8 @@ test('O3-3 (‏حدّ): IncidentDrillError بعقدٍ غائبٍ يبقى 78 وI
   fs.rmSync(path.join(config, 'incident-drill.yaml'));
   const { status, stderr } = runDrill(['--root', root, '--config', config, '--json']);
   assert.equal(status, 78, stderr);
-  const [event] = readLedger(root, DEFAULT_LEDGER);
+  const event = readLedger(root, DEFAULT_LEDGER)[0];
+  assert.ok(event);
   assert.equal(event.type, 'incident.drill.refused');
   assert.equal(event.detail.code, 'INCIDENT_DRILL_CONFIG_INVALID');
   assert.equal(event.detail.verdict, 'incident:precondition-missing');
@@ -134,7 +137,8 @@ test('O3-4 (‏حدّ): عقدٌ يرسبُ مخطَّطُه (‏فلم يُحم
   const { status, stderr } = runDrill(['--root', root, '--config', config, '--json']);
   assert.equal(status, 78, stderr);
   assert.equal(fs.existsSync(path.join(root, CUSTOM_LEDGER)), false);
-  const [event] = readLedger(root, DEFAULT_LEDGER);
+  const event = readLedger(root, DEFAULT_LEDGER)[0];
+  assert.ok(event);
   assert.equal(event.detail.code, 'INCIDENT_DRILL_CONFIG_INVALID');
   assert.equal(event.detail.verdict, 'incident:precondition-missing');
 });
@@ -143,7 +147,8 @@ test('O3-5 (‏حدّ): وسيطٌ غيرُ معروف ⇒ 78 وINCIDENT_DRILL_A
   const root = makeRoot();
   const { status, stderr } = runDrill(['--root', root, '--bogus']);
   assert.equal(status, 78, stderr);
-  const [event] = readLedger(root, DEFAULT_LEDGER);
+  const event = readLedger(root, DEFAULT_LEDGER)[0];
+  assert.ok(event);
   assert.equal(event.detail.code, 'INCIDENT_DRILL_ARGUMENT_INVALID');
   assert.equal(event.detail.verdict, 'incident:precondition-missing');
 });
