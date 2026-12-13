@@ -37,7 +37,7 @@ const MUTANTS = [
   {
     name: 'فشلُ النقلِ بعدَ المحاولةِ يُوسَمُ `EGRESS_REFUSED` (‏الشكلُ قبلَ `WL-701`)',
     expect: ['TG-3'],
-    edits: [["if (code === 'EGRESS_TRANSPORT_FAILED') {", 'if (false) {']],
+    edits: [["if (named.code === 'EGRESS_TRANSPORT_FAILED') {", 'if (false) {']],
   },
   {
     name: '«ربّما وصلت» تسقطُ من سببِ فشلِ النقل',
@@ -47,13 +47,18 @@ const MUTANTS = [
   {
     name: 'رمزُ رفضِ البوابةِ يسقطُ من السبب',
     expect: ['TG-4'],
-    edits: [["code.startsWith('EGRESS_') ? ` (${code})` : ''", "''"]],
+    edits: [
+      [
+        'return `EGRESS_REFUSED (${named.code}): ${named.text}`;',
+        'return `EGRESS_REFUSED: ${named.text}`;',
+      ],
+    ],
   },
   // ‏مراجعةُ `#705` (‏R2/R3/R5 نجت، C-5) و C-4:
   {
     name: 'معرِّفُ المحاولةِ يسقطُ من سببِ فشلِ النقل (‏R2)',
     expect: ['TG-3'],
-    edits: [['? `, attemptId=${failure.detail.attemptId}`', "? ''"]],
+    edits: [["? `, attemptId=${attemptIdValue}` : ''", "? '' : ''"]],
   },
   {
     name: 'النجاحُ «ما دونَ 500» لا 2xx (‏R3)',

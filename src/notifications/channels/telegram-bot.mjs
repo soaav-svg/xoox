@@ -14,6 +14,7 @@
 // تُعاد نتيجةُ فشلٍ بلا نقل.
 
 import { createNotificationResult } from '../dispatcher.mjs';
+import { EgressError } from '../../egress/egress-gate.mjs';
 
 /**
  * صيغةُ معرِّفِ محادثةِ Telegram — مطابقةٌ لـ`TELEGRAM_CHAT_RE` في `src/owner-identity/owner-identity.mjs`
@@ -134,7 +135,9 @@ export function TelegramBotChannel(deps) {
             maskedDestination: maskChatId(destination),
             state: 'failed',
             attemptedAtMs: message.sentAtMs,
-            failureReason: egressFailureReason(error),
+            // `LIVE-90` (‏`WL-699`): نتيجةُ القناةِ تُقيَّدُ وتُعادُ، فلا يُنسَخُ إليها إلا نصُّ الخطأِ **المسمّى** (‏بالعلامة،
+            // بقراءةٍ لا تنادي `getter` ولا فخَّ وكيل). وما سواه — رميٌ خامٌّ من داخلِ البوابةِ أو من تحليلِ الردّ — نصُّه محجوب.
+            failureReason: telegramFailureReason(error),
           });
         }
       }
@@ -210,27 +213,41 @@ function readBotApiResult(result) {
 }
 
 /**
- * سببُ الفشلِ من خطأِ البوابة (‏`LIVE-81`، `WL-701`/TG-3، على سابقةِ قناةِ البريد): **رفضُ البوابةِ قبلَ النقلِ
- * وفشلُ النقلِ بعدَ قيدِ المحاولةِ أمرانِ مختلفان.** الثاني (‏`EGRESS_TRANSPORT_FAILED`، `afterAttempt: true`)
- * ربّما بلغَ المزوِّد، وسجلُّ الخروجِ يقولُ ذلك (‏`EGRESS-R5`)؛ فوسمُه `EGRESS_REFUSED` يقولُ «لم يخرج» عكسَ
- * السجلّ. ويُذكَرُ معرِّفُ المحاولةِ ليُربَطَ قيدُ الإشعارِ بقيدِ الخروج.
+ * سببُ الفشلِ من خطأِ البوابة — يجمعُ عقدَين:
+ * - `LIVE-90` (‏`WL-699`): نتيجةُ القناةِ تُقيَّدُ وتُعادُ، فلا يُنسَخُ إليها إلا نصُّ الخطأِ **المسمّى** بـ`EgressError.namedText`
+ *   (‏بالعلامةِ الخاصّة ومن وصفِ الخاصّيّةِ الذاتيّة، فلا يُنادى `getter` ولا فخُّ وكيل)؛ وما سواه نصُّه محجوب.
+ * - `LIVE-86` (‏`WL-701`/TG-3): **رفضُ البوابةِ قبلَ النقلِ وفشلُ النقلِ بعدَ قيدِ المحاولةِ أمرانِ مختلفان.** الثاني
+ *   (‏`EGRESS_TRANSPORT_FAILED`، `afterAttempt: true`) ربّما بلغَ المزوِّد، وسجلُّ الخروجِ يقولُ ذلك (‏`EGRESS-R5`)؛ فوسمُه
+ *   `EGRESS_REFUSED` يقولُ «لم يخرج» عكسَ السجلّ. ويُذكَرُ معرِّفُ المحاولةِ ليُربَطَ قيدُ الإشعارِ بقيدِ الخروج.
+ *   و`detail` يُقرأُ وصفاً ذاتيّاً كذلك (‏لا مُحصِّل).
  * @param {unknown} error
  * @returns {string}
  */
-function egressFailureReason(error) {
-  const text = error instanceof Error ? error.message : String(error);
-  const failure =
-    /** @type {{ code?: unknown, detail?: { afterAttempt?: unknown, attemptId?: unknown } }} */ (
-      error !== null && typeof error === 'object' ? error : {}
-    );
-  const code = typeof failure.code === 'string' ? failure.code : '';
-  if (code === 'EGRESS_TRANSPORT_FAILED') {
-    const afterAttempt = failure.detail?.afterAttempt === true;
-    const attemptId =
-      typeof failure.detail?.attemptId === 'string'
-        ? `, attemptId=${failure.detail.attemptId}`
-        : '';
-    return `EGRESS_TRANSPORT_FAILED (afterAttempt=${String(afterAttempt)}${attemptId}${afterAttempt ? '؛ ربّما وصلت الرسالة' : ''}): ${text}`;
+function telegramFailureReason(error) {
+  const named = EgressError.namedText(error);
+  if (named === null) return 'EGRESS_REFUSED: خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)';
+  if (named.code === 'EGRESS_TRANSPORT_FAILED') {
+    const detail = ownValue(error, 'detail');
+    const afterAttempt = ownValue(detail, 'afterAttempt') === true;
+    const attemptIdValue = ownValue(detail, 'attemptId');
+    const attemptId = typeof attemptIdValue === 'string' ? `, attemptId=${attemptIdValue}` : '';
+    return `EGRESS_TRANSPORT_FAILED (afterAttempt=${String(afterAttempt)}${attemptId}${afterAttempt ? '؛ ربّما وصلت الرسالة' : ''}): ${named.text}`;
   }
-  return `EGRESS_REFUSED${code.startsWith('EGRESS_') ? ` (${code})` : ''}: ${text}`;
+  return `EGRESS_REFUSED (${named.code}): ${named.text}`;
+}
+
+/**
+ * قيمةُ خاصّيّةٍ ذاتيّةٍ بياناتٍ — لا مُحصِّلَ يُنادى ولا فخَّ يُسقِط (‏`LIVE-90`).
+ * @param {unknown} target
+ * @param {string} key
+ * @returns {unknown}
+ */
+function ownValue(target, key) {
+  if (target === null || typeof target !== 'object') return undefined;
+  try {
+    const d = Reflect.getOwnPropertyDescriptor(target, key);
+    return d !== undefined && 'value' in d ? d.value : undefined;
+  } catch {
+    return undefined;
+  }
 }

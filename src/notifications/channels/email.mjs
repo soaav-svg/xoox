@@ -44,6 +44,7 @@
 // (250 OK) وهذا دليلُ قبولٍ لا دليلُ قراءة. فالحالةُ `sent` لا `delivered`.
 
 import { createNotificationResult } from '../dispatcher.mjs';
+import { EgressError } from '../../egress/egress-gate.mjs';
 
 /**
  * موصلُ البريد — يُرسِلُ رسالةً عبرَ SMTP باستخدام وحدات Node.js المدمجة.
@@ -145,10 +146,10 @@ export function EmailChannel(deps) {
           // م-3 (جولةُ 2026-10-17): رفضُ البوابةِ وفشلُ النقلِ رمزانِ مختلفانِ —
           // خطأُ البوابةِ يحملُ `code` من `EGRESS_ERRORS` فلا يُلَفُّ كلُّ خطأٍ
           // برمزِ الرفضِ. فشلُ النقلِ الحقيقيِّ يظهرُ في نتيجةِ القناةِ كما وُصِفَ.
-          const code =
-            error !== null && typeof error === 'object' && 'code' in error
-              ? String(/** @type {{ code?: unknown }} */ (error).code)
-              : '';
+          // `LIVE-90` (‏`WL-699`): الرمزُ والنصُّ من الخطأِ **المسمّى** وحدَه (‏بالعلامة، بلا `getter` ولا فخِّ وكيل)؛
+          // وما سواه رميٌ خامٌّ نصُّه محجوبٌ — كانَ `'code' in error` ونصُّ `error.message` يُنسخانِ إلى نتيجةٍ تُقيَّدُ وتُعاد.
+          const named = EgressError.namedText(error);
+          const code = named?.code ?? '';
           const isRefusal = code.startsWith('EGRESS_') && code !== 'EGRESS_TRANSPORT_FAILED';
           // الرفضُ يبقى برمزِهِ المستقرِّ (`EGRESS_REFUSED`) معَ ظهورِ رمزِ البوابةِ
           // المحدَّدِ في الرسالةِ — لا رمزًا مُلَفَّقًا يُخفي سببَ الرفضِ.
@@ -160,7 +161,7 @@ export function EmailChannel(deps) {
             maskedDestination: maskEmail(destination),
             state: 'failed',
             attemptedAtMs: message.sentAtMs,
-            failureReason: `${prefix}${detail}: ${error instanceof Error ? error.message : String(error)}`,
+            failureReason: `${prefix}${detail}: ${named?.text ?? 'خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)'}`,
           });
         }
       }
