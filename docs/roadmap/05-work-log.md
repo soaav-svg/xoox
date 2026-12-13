@@ -1,3 +1,41 @@
+### [2026-12-13] — WL-703 — **قالبُ وحدةِ systemd الإنتاجيّة (‏م3/م6) وحارسُه، ونقلُ الحاجزِ `R14` من `#711`، والشطرُ المفوَّضُ من `DRILL-O4/CLOSE-THROW`، وإغلاقُ `DRILL-O2` و`DRILL-O4` بدليلٍ مُثلَّث، وتسجيلُ `ROT-PIN-ENV`**
+
+- **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
+- **المسار والخطوة:** الفرعُ `wl-703-systemd-production-unit` مكدَّسٌ على `wl-702-m8-version-json-references` (‏من رأسِ التكاملِ `eff6b8b1`)، فيُراجَعُ بعدَ دمجِ `WL-702`. `main` و`#545` لم يُمسّا، ولا ملفَّ محميّاً ببصمةٍ مُسّ.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج. إغلاقا `DRILL-O2` و`DRILL-O4` وثيقةُ إغلاقٍ لطلبَين **مدموجَين** بشروطِهما الثلاثة؛ وباقي الحزمةِ يُحكَمُ بعدَ الدمجِ وCI والمراجعةِ المستقلّة.
+- **ما تمَّ فعلاً:**
+  1. **قالبُ systemd** (‏`operations/systemd/xuux-production.service` و`xuux-production.env.example` و`README.md`): حسابٌ ثابتٌ `xuux` ليس root (‏م6)، وأسرارُ العاملِ الثاني والـPIN من `LoadCredentialEncrypted=` إلى `%d` (‏م3، `XUUX_FACTOR_SECRETS=credential-dir`)، و`StateDirectory=xuux` بوضعِ `0700` و`UMask=0077`، وتقويةٌ (‏`NoNewPrivileges`، `CapabilityBoundingSet=` فارغ، `ProtectSystem=strict`، `SystemCallFilter=@system-service`…). مثالُ البيئةِ **قيمُه فارغةٌ عمداً** إلا `XUUX_ROOT_OF_TRUST_MODE=hsm`. لا سرَّ ولا هويّةَ ولا قيمةَ تشغيليّةً مُختلَقة. `systemd-analyze verify` على نسخةٍ بـ`ExecStart=/bin/true` بلا تحذير.
+  2. **حارسُ القالب** `tests/operations/systemd-production-unit.test.mjs`: كلُّ مفتاحِ بيئةٍ يُقرأُ فعلاً في `src/` أو `scripts/`، ولكلِّ `factorRef` في `config/king-authentication.yaml` اعتمادٌ مشفَّر، ولا `XUUX_PKCS11_PIN` ولا `LoadCredential=`/`SetCredential=`، وملفُّ الـPIN داخلَ `%d`؛ و19 طفرةً كلٌّ يرفضُها الفاحص — 21/21.
+  3. **`R14`** في `scripts/guard-incident-response.mjs` (‏منقولٌ من `#711` بعدَ أن دخلَ نمطُ المخطَّطِ في `#710`): المخطَّطُ يشترطُ نمطاً واحداً `^person:…$` (‏`R14/SCHEMA`)، وكلُّ `person` في العقدِ المُلتزَمِ `null` أو يطابقُه (‏`R14/PATTERN`) ولا يحوي `test-fixture` (‏`R14/FIXTURE`). `tests/tooling/guard-incident-response-r14.test.mjs` ⇐ 8/8 (‏ضابطٌ وستُّ طفراتٍ على العقدِ والمخطَّطِ والحدُّ `B1`)؛ وطفرتانِ يدويّتانِ على الحاجزِ (‏نزعُ فحصِ `test-fixture`، ونزعُ مرساةِ `$`) تُسقِطانِ `M1` و`M6`.
+  4. **`DRILL-O4/CLOSE-THROW` (‏الشطرُ المفوَّض):** `runIncidentDrill` يُغلِقُ السجلَّ في `catch` على طريقِ الرمي (‏خطأُ الجسمِ يبقى المرميَّ ويُرفَقُ `closeError` غيرَ معدود) وبعدَه على طريقِ النجاح (‏رميُ الإغلاقِ يصلُ فلا يُعلَنُ حكم). `tests/incident-response/incident-drill-close-throw.test.mjs` ⇐ 3/3 (‏`EIO` من `closeSync` على واصفِ السجلِّ وحدَه)، والشكلُ القديمُ يُسقِطُ `C1`، وابتلاعُ رميِ الإغلاقِ بعدَ النجاحِ يُسقِطُ `C2`/`C3`. ومواضعُ طفرتَي `incident-drill-log-close-mutations.test.mjs` تبعت الشكلَ الجديدَ بالمعنى نفسِه (‏3/3).
+  5. **إغلاقُ `DRILL-O2` و`DRILL-O4`** في §4.6 بدليلِ الدمجِ (‏`085cdb82`، `eff6b8b1`) وCI (‏الطلب `49002444528` و`49009734739`، و`push` ‏`49007821112` و`49040783246`، كلُّها `success` بقراءةِ `gh run view`) والمراجعةِ المستقلّة (‏`docs/reviews/WL-703/`)؛ وخرجا من §8.
+  6. **ديونٌ جديدة (‏`C`):** `DRILL-O4/CLOSE-THROW` (‏شطرُ `persistent-log.mts` المحميّ) و`ROT-PIN-ENV` (‏الإنتاجُ يقبلُ PIN الـHSM من البيئةِ ولا يفحصُ وضعَ ملفِّه، و`PIN_EMPTY` يُبتلَع — في `pkcs11-provider.mts` و`production-boot.mts` المحميَّين).
+- **الدليل:** `node --test` على الملفّاتِ الثلاثةِ الجديدة ⇐ 21/21 و8/8 و3/3؛ `tests/incident-response/` كاملاً ⇐ ناجح بعدَ `npm run build`؛ `guard:incident-response` و`guard:doc-counts` (‏331 ملفَّ اختبار) ناجحان؛ `eslint` و`prettier` و`tsc --noEmit` بلا خطأٍ في الملفّاتِ المتأثّرة.
+- **ما لم يتمَّ ولماذا:** وحداتُ المشرفِ والعمّالِ بـUID لكلِّ عامل (‏م6 كاملاً) خارجَ الحزمة — مرتبطةٌ بـADR 0009 وبيئةِ D-ENV-1؛ والقالبُ لا يُثبِتُ تأهيلَ عقدة، والإقلاعُ يُرفَضُ مغلقاً حتى يُؤهَّلَ backend حداثةٍ على عتادٍ حقيقيٍّ (‏ش1، C1–C10). شطرا الملفّاتِ المحميّةِ بإذنِ المالك. `#711` يُغلَقُ بلا دمجٍ بعدَ دمجِ هذه الحزمة.
+- **الأثرُ على المساراتِ الأخرى:** حاجزُ الحوادثِ أشدُّ بقاعدة؛ ومنفِّذُ التمرينِ يُبقي خطأَه الأصليّ. لا عقدَ ولا شيفرةَ محميّةَ تغيّرت.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك. `RISK-0054 = NO-GO`.
+- **الترقيم:** `WL-703`.
+- **الديون:** `DRILL-O2` و`DRILL-O4` ⇐ مُغلَقان؛ `DRILL-O4/CLOSE-THROW` و`ROT-PIN-ENV` ⇐ مفتوحان (‏`C`).
+- **الـcommit:** على الفرع `wl-703-systemd-production-unit`.
+- **الملفات المتأثرة:**
+  - `operations/systemd/xuux-production.service`
+  - `operations/systemd/xuux-production.env.example`
+  - `operations/systemd/README.md`
+  - `tests/operations/systemd-production-unit.test.mjs`
+  - `scripts/guard-incident-response.mjs`
+  - `tests/tooling/guard-incident-response-r14.test.mjs`
+  - `scripts/lib/incident-drill-facts.mjs`
+  - `tests/incident-response/incident-drill-close-throw.test.mjs`
+  - `tests/incident-response/incident-drill-log-close-mutations.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/reviews/WL-703/`
+  - `docs/ROOT_OF_TRUST.md`
+  - `PROJECT_STATUS.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/HANDOFF.md`
+
 ### [2026-12-13] — WL-702 — **`DOC-20` بقرارِ المالكِ م8: حقلا `stage` و`completion.gate` في `version.json` إحالةٌ إلى `docs/CURRENT_STATE.md` و`guard:progress` لا لقطة — بنطاقِ القرارِ وحدَه وببصمةٍ مُعادِ قياسِها؛ يحلُّ محلَّ `#697` (‏`WL-683`) غيرِ المدموج — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).

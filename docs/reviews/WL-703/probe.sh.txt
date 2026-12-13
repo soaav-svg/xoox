@@ -1,0 +1,8 @@
+#!/bin/bash
+# usage: probe.sh <file> <line>
+cd /tmp/rvo2
+f="$1"; cp "$f" /tmp/probe.bak
+printf '\n%s\n' "$2" >> "$f"
+node scripts/guard-incident-response.mjs >/tmp/probe.out 2>&1; rc=$?
+cp /tmp/probe.bak "$f"
+echo "rc=$rc | $(grep -o 'R13[^:]*:' /tmp/probe.out | sort -u | tr '\n' ' ')"
