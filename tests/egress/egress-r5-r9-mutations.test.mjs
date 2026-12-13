@@ -40,8 +40,9 @@ const MUTANTS = [
         "const lateAttempt = () => this.#attemptLog.append('egress.attempted', actorId, {$1\n    });",
       ],
       [
-        '    } catch (error) {\n      const refusal = await this.#refuse(',
-        '    } catch (error) {\n      await lateAttempt();\n      const refusal = await this.#refuse(',
+        // `WL-699` (‏`#707`): الرفضُ يسبقُه حسابُ النصِّ المسمّى، فالمرساةُ سطرُه الأخيرُ قبلَ `#refuse`.
+        '      const namedText = named ? safe.text : null;\n      const refusal = await this.#refuse(',
+        '      const namedText = named ? safe.text : null;\n      await lateAttempt();\n      const refusal = await this.#refuse(',
       ],
       [
         "    this.#log.append('egress.sent', actorId, {",
