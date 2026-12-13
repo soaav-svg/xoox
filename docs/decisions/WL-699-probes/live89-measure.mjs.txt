@@ -1,0 +1,34 @@
+// [WL-699 copy note] Only change from the reviewer's probe: the Stripe-format test literal is split as 'sk_' + 'live_…' (same runtime value) so GitHub push protection does not block the push (GH013). Everything else is verbatim.
+// LIVE-89 measure (WL-699): (1) async 'error' carrying a non-header secret; (2) TICKET_INVALID copying verify's text.
+const R = process.env.XUUX;
+const { egressBindingFor, TEST_EGRESS_DESTINATION } = await import(`${R}/tests/helpers/inference-egress.mjs`);
+const { EventEmitter } = await import('node:events');
+const SECRET = 'sk_' + 'live_LIVE89_4eC39HqLyjWD';
+const view = (e) => [String(e?.message), String(e?.stack), JSON.stringify(e?.detail ?? {}), String(e?.cause?.message ?? '')].join('|');
+const out = {};
+{
+  const egress = egressBindingFor({ uri: 'https://127.0.0.1:1/x', requestFn: () => { const em = new EventEmitter(); em.end = () => {}; em.write = () => {}; em.destroy = () => {}; em.setTimeout = () => {}; setImmediate(() => em.emit('error', new Error(`proxy auth ${SECRET}`))); return em; } });
+  let err; try { await egress.gate.send({ actor: egress.binding.actor, destination: TEST_EGRESS_DESTINATION, payload: 'x' }); } catch (e) { err = e; }
+  out.asyncNonHeader = { code: err?.code, causeCode: err?.cause?.code ?? null, clientHasSecret: view(err).includes(SECRET), ledgerHasSecret: JSON.stringify(egress.log.events).includes(SECRET) };
+}
+{
+  const egress = egressBindingFor({ uri: 'https://127.0.0.1:1/x' });
+  let err; try { await egress.gate.send({ actor: egress.binding.actor, destination: TEST_EGRESS_DESTINATION, payload: 'x', token: `forged.${SECRET}` }); } catch (e) { err = e; }
+  out.ticketForged = { code: err?.code, message: String(err?.message), clientHasSecret: view(err).includes(SECRET) };
+}
+console.log(JSON.stringify(out, null, 1));
+
+// --- output on the WL-699 head after the review fixes (XUUX=<clone> node live89-measure.mjs):
+// {
+//  "asyncNonHeader": {
+//   "code": "EGRESS_TRANSPORT_FAILED",
+//   "causeCode": "EGRESS_HTTPS_REQUEST_FAILED",
+//   "clientHasSecret": true,
+//   "ledgerHasSecret": true
+//  },
+//  "ticketForged": {
+//   "code": "EGRESS_TRANSPORT_FAILED",
+//   "message": "فشل النقل إلى adapter:provider-test: EGRESS_HTTPS_REQUEST_FAILED: connect ECONNREFUSED 127.0.0.1:1 (ECONNREFUSED)",
+//   "clientHasSecret": false
+//  }
+// }

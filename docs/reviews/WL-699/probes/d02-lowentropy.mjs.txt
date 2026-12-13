@@ -1,0 +1,7 @@
+// d02: messageSha256 (16 hex of sha256 over the full message) for a low-entropy secret in a known template is invertible offline.
+import { createHash } from 'node:crypto';
+const sha = (s) => createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 16);
+const target = sha('auth failed: pin=4821');            // what the ledger would record
+const t0 = Date.now(); let found = null;
+for (let i = 0; i < 1e6 && !found; i++) { const g = String(i).padStart(4, '0'); if (sha(`auth failed: pin=${g}`) === target) found = g; }
+console.log(JSON.stringify({ recovered: found, ms: Date.now() - t0 }));

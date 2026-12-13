@@ -738,3 +738,8 @@ merges:
     branch: wl-700-egress-r5-r9-closure
     merge_commit: 1fd0b50615c11d4e0b0f19d030febe7dffa53a41
     merged_at: 2026-12-13
+  - wl: WL-699
+    pr: 707
+    branch: wl-699-live84-sync-throw-redaction
+    merge_commit: 3ef31f3806e0729bbdf3480dd4eeae76608ec20b
+    merged_at: 2026-12-13

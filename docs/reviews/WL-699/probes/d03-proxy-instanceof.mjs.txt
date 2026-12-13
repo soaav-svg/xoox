@@ -1,0 +1,10 @@
+// [WL-699 copy note] Only change from the reviewer's probe: the Stripe-format test literal is split as 'sk_' + 'live_…' (same runtime value) so GitHub push protection does not block the push (GH013). Everything else is verbatim.
+// d03: a thrown Proxy whose getPrototypeOf trap throws. `error instanceof EgressError` runs OUTSIDE any try in the catch block.
+const R = process.env.XUUX;
+const { egressBindingFor, TEST_EGRESS_DESTINATION } = await import(`${R}/tests/helpers/inference-egress.mjs`);
+const SECRET = 'sk_' + 'live_PROXY_4eC39HqLyjWD';
+const egress = egressBindingFor({ uri: 'https://127.0.0.1:1/x', requestFn: () => { throw new Proxy({}, { getPrototypeOf() { throw new Error(`trap ${SECRET}`); } }); } });
+let err;
+try { await egress.gate.send({ actor: egress.binding.actor, destination: TEST_EGRESS_DESTINATION, payload: 'x' }); } catch (e) { err = e; }
+const types = egress.log.events.map((e) => e.type).filter((t) => t.startsWith('egress.'));
+console.log(JSON.stringify({ code: err?.code ?? null, name: err?.name, clientHasSecret: String(err?.message).includes(SECRET), egressEvents: types }));

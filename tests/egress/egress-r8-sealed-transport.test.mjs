@@ -278,7 +278,8 @@ test('R8-7: لا موضعَ في `src/` و`scripts/` يُنشئُ ناقلَ `ht
       target.startsWith(path.join(root, 'src', 'execution', 'handlers') + path.sep),
       target,
     );
-    assert.doesNotMatch(target, /https-transport|egress/u);
+    // `WL-699`: يُطابَقُ المسارُ النسبيُّ لا المطلق — جذرُ النسخةِ قد يحوي «egress» في اسمِه فيرسبُ الفحصُ بلا عيب.
+    assert.doesNotMatch(path.relative(root, target), /https-transport|egress/u);
   }
   assert.deepEqual(
     offenders.filter((o) => o !== HANDLERS_DYNAMIC),
