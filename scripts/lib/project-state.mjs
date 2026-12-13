@@ -1288,6 +1288,167 @@ export function clipFallback(text, n, ctx = {}) {
 }
 
 /**
+ * دمجٌ مُعلَنٌ في `config/merge-status.yaml` (‏`WL-698`، `DOC-35`): مُدخلةٌ ⇒ طلبٌ ⇒ كوميتُ الدمج.
+ * @typedef {{ wl: string, pr: number, branch: string, mergeCommit: string }} MergeClaim
+ */
+
+/**
+ * مالكُ المستودعِ في عنوانِ دمجِ GitHub (‏مراجعةُ `#703` R-2): «Merge pull request #N from ovvvog/‹الفرع›» —
+ * لا أيُّ مالك، فدمجُ طلبٍ من نسخةٍ أخرى بالعنوانِ نفسِه شكلاً لا يُقبَل.
+ */
+export const MERGE_OWNER = 'ovvvog';
+
+/** عباراتُ «لم يُدمَج بعد» التي يُطالَبُ بعدَها بتصحيحٍ حينَ يُعلَنُ الدمج (‏`PS15`). */
+const UNMERGED_PHRASE = /غير\s+(?:ال)?مدموج|بانتظار\s+الدمج|حت[ىي]\s+الدمج|عند\s+الدمج/gu;
+
+/**
+ * يتحقّقُ من إعلانِ الدمجِ مقابلَ Git: كلُّ دمجٍ مُدّعىً كوميتٌ موجودٌ **سلفٌ للرأس** عنوانُه
+ * «Merge pull request #<pr> from <مالك>/<الفرع>» (‏عنوانُ GitHub لدمجِ الطلب)، لمُدخلةٍ في السجلّ، بلا تكرار
+ * (‏`PS14`). **و**عنوانُ المُدخلةِ `### … — <wl> —` موجودٌ في `docs/roadmap/05-work-log.md` **داخلَ شجرةِ كوميتِ الدمج**
+ * (‏مراجعةُ `#703` C-2: الصفُّ يُربَطُ بالمُدخلةِ التي حملَها الدمجُ لا بطلبٍ صحيحٍ وحدَه — `PS14/MERGE-WL-NOT-IN-MERGE`)،
+ * و`merged_at` هو تاريخُ كوميتِ الدمجِ بالتوقيتِ العالميّ (‏R-4، `PS14/MERGE-DATE`). ثمّ كلُّ صفِّ دَينٍ غيرِ مُغلَقٍ (‏§4 و§8) يقولُ «غيرُ مدموج» عن مُدخلةٍ مُعلَنٍ دمجُها يجبُ أن يحملَ
+ * **بعدَ العبارةِ** بصمةَ كوميتِ دمجِها (‏ثمانيةُ محارف) — تصحيحٌ مؤرَّخٌ مُلحَقٌ لا إعادةُ كتابة (‏`PS15`).
+ * والمُدخلةُ المعنيّةُ بالعبارةِ: مُدخلةُ ترويسةِ التحديثِ التي هي فيها (‏`**[\`WL-NNN\`…`)، وإلّا أقربُ مُدخلةٍ قبلَها.
+ *
+ * **حدٌّ معلَنٌ:** يقيسُ أنّ الدمجَ المُدّعى وقعَ في Git، ولا يقيسُ أنّ كلَّ دمجٍ وقعَ مُعلَن — فـ«—» في الملخّصِ
+ * «غيرُ مُعلَن» لا «غيرُ مدموج»؛ ولا يحكمُ على صدقِ ما سوى العباراتِ المسمّاة.
+ *
+ * @param {{
+ *   raw: unknown,
+ *   workLogIds: ReadonlySet<string>,
+ *   ancestors: ReadonlyMap<string, string>,
+ *   exists: (sha: string) => boolean,
+ *   workLogAt: (sha: string) => string | null,
+ *   commitDay: (sha: string) => string | null,
+ *   debtRegister: string,
+ * }} input
+ * @returns {{ merges: MergeClaim[], violations: Violation[] }}
+ */
+export function verifyMergeStatus(input) {
+  /** @type {Violation[]} */
+  const violations = [];
+  /** @type {MergeClaim[]} */
+  const merges = [];
+  const bad = (/** @type {string} */ code, /** @type {string} */ message) =>
+    violations.push({ code, message });
+  if (input.raw === null || input.raw === undefined) return { merges, violations };
+  const raw = /** @type {Record<string, unknown>} */ (input.raw);
+  if (typeof raw !== 'object' || raw['version'] !== 1 || !Array.isArray(raw['merges'])) {
+    bad(
+      'PS14/MERGE-STATUS-MALFORMED',
+      '`config/merge-status.yaml`: يلزمُ `version: 1` وقائمةُ `merges`.',
+    );
+    return { merges, violations };
+  }
+  const seen = new Set();
+  for (const item of /** @type {unknown[]} */ (raw['merges'])) {
+    const e = /** @type {Record<string, unknown>} */ (item ?? {});
+    const wl = e['wl'];
+    const pr = e['pr'];
+    const branch = e['branch'];
+    const sha = e['merge_commit'];
+    const mergedAt = e['merged_at'];
+    if (
+      typeof wl !== 'string' ||
+      !/^WL-\d{3}$/u.test(wl) ||
+      typeof pr !== 'number' ||
+      !Number.isInteger(pr) ||
+      pr <= 0 ||
+      typeof branch !== 'string' ||
+      !/^[\w./-]+$/u.test(branch) ||
+      typeof sha !== 'string' ||
+      !/^[0-9a-f]{40}$/u.test(sha) ||
+      typeof mergedAt !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(mergedAt)
+    ) {
+      bad(
+        'PS14/MERGE-STATUS-MALFORMED',
+        `إعلانٌ معطوب: ${JSON.stringify(item)} — يلزمُ \`wl\` (‏WL-NNN) و\`pr\` و\`branch\` و\`merge_commit\` بأربعين محرفاً.`,
+      );
+      continue;
+    }
+    // ‏مُدخلةٌ قد تُدمَجُ بطلبَين (‏`WL-548`، `WL-557`)؛ والمكرَّرُ الزوجُ نفسُه.
+    if (seen.has(`${wl}#${pr}`)) {
+      bad('PS14/MERGE-DUPLICATE', `\`${wl}\` ⇐ \`#${pr}\` مُعلَنٌ أكثرَ من مرّة.`);
+      continue;
+    }
+    seen.add(`${wl}#${pr}`);
+    if (!input.workLogIds.has(wl)) {
+      bad('PS14/MERGE-UNKNOWN-WL', `\`${wl}\` لا مُدخلةَ له في السجلّ.`);
+      continue;
+    }
+    const subject = input.ancestors.get(sha);
+    if (subject === undefined) {
+      bad(
+        input.exists(sha) ? 'PS14/MERGE-NOT-ANCESTOR' : 'PS14/MERGE-NOT-FOUND',
+        input.exists(sha)
+          ? `\`${wl}\`: \`${sha.slice(0, 8)}\` ليس سلفاً للرأس — الدمجُ المُدّعى لم يبلغْ هذا الفرع.`
+          : `\`${wl}\`: \`${sha.slice(0, 8)}\` لا كوميتَ بهذه البصمة.`,
+      );
+      continue;
+    }
+    const want = new RegExp(
+      `^Merge pull request #${pr} from ${MERGE_OWNER}/${branch.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}$`,
+      'u',
+    );
+    if (!want.test(subject.trim())) {
+      bad(
+        'PS14/MERGE-SUBJECT',
+        `\`${wl}\`: عنوانُ \`${sha.slice(0, 8)}\` «${subject.trim()}» لا يطابقُ «Merge pull request #${pr} from ${MERGE_OWNER}/${branch}».`,
+      );
+      continue;
+    }
+    // ‏C-2 (‏مراجعةُ `#703`): الدمجُ حملَ المُدخلةَ نفسَها — عنوانُها في السجلِّ داخلَ شجرةِ كوميتِ الدمج.
+    const heading = new RegExp(`^###[^\\n]*—\\s*${wl}\\s*—`, 'mu');
+    if (!heading.test(input.workLogAt(sha) ?? '')) {
+      bad(
+        'PS14/MERGE-WL-NOT-IN-MERGE',
+        `\`${wl}\` ⇐ \`#${pr}\`: لا عنوانَ «### … — ${wl} —» في \`docs/roadmap/05-work-log.md\` داخلَ شجرةِ \`${sha.slice(0, 8)}\` — الطلبُ لم يحملْ هذه المُدخلة.`,
+      );
+      continue;
+    }
+    // ‏R-4: `merged_at` تاريخُ كوميتِ الدمجِ (‏UTC)، لا نصٌّ حرّ.
+    const day = input.commitDay(sha);
+    if (day !== mergedAt) {
+      bad(
+        'PS14/MERGE-DATE',
+        `\`${wl}\` ⇐ \`#${pr}\`: \`merged_at: ${mergedAt}\` وتاريخُ \`${sha.slice(0, 8)}\` (‏UTC) ${day ?? 'غيرُ مقروء'}.`,
+      );
+      continue;
+    }
+    merges.push({ wl, pr, branch, mergeCommit: sha });
+  }
+  /** @type {Map<string, MergeClaim[]>} */
+  const merged = new Map();
+  for (const m of merges) merged.set(m.wl, [...(merged.get(m.wl) ?? []), m]);
+  for (const line of String(input.debtRegister).split('\n')) {
+    const first = /^\|\s*(~~)?`([A-Z][A-Z0-9]*(?:[-/.][A-Za-z0-9]+)*)`(~~)?([^|]*)\|/u.exec(line);
+    if (first === null) continue;
+    if (first[1] === '~~' || String(first[4]).includes('🟢')) continue;
+    const text = normalizeArabic(line);
+    for (const phrase of text.matchAll(UNMERGED_PHRASE)) {
+      const at = phrase.index ?? 0;
+      const before = text.slice(0, at);
+      const headerStart = before.lastIndexOf('**[');
+      const header =
+        headerStart === -1 ? null : /^\*\*\[`?(WL-\d{3})`?/u.exec(before.slice(headerStart));
+      const ids = [...before.matchAll(/WL-\d{3}/gu)];
+      const wl = header?.[1] ?? ids[ids.length - 1]?.[0];
+      if (wl === undefined) continue;
+      const claims = merged.get(wl);
+      if (claims === undefined) continue;
+      if (claims.some((c) => text.slice(at).includes(c.mergeCommit.slice(0, 8)))) continue;
+      const claim = /** @type {MergeClaim} */ (claims[claims.length - 1]);
+      bad(
+        'PS15/MERGE-STALE-DEBT',
+        `\`${first[2]}\`: «${phrase[0]}» عن \`${wl}\` وهو مدموجٌ في \`#${claim.pr}\` (‏\`${claim.mergeCommit.slice(0, 8)}\`) — ألحِقْ تصحيحاً مؤرَّخاً بعدَه يذكرُ البصمة.`,
+      );
+    }
+  }
+  return { merges, violations };
+}
+
+/**
  * يُولِّدُ ملخّصَ التسليمِ من مصادرِه وحدَها — نصٌّ حتميٌّ بلا تاريخِ تشغيلٍ ولا Git،
  * فيُقارَنُ بايتاً ببايتٍ ولا يبقى قديماً بصمت.
  *
@@ -1298,6 +1459,7 @@ export function clipFallback(text, n, ctx = {}) {
  *   debtRegister: string,
  *   externalReview: { findings?: Array<{ id?: string, status?: string }> } | null,
  *   version: { version?: string, completion?: { percent?: number } } | null,
+ *   mergeStatus?: readonly MergeClaim[],
  * }} sources
  * @returns {string}
  */
@@ -1354,16 +1516,36 @@ export function renderHandoff(sources) {
     );
   }
   out.push('');
-  out.push('| المُدخلةُ | التاريخُ | العنوانُ | الحالةُ بعدَ العملِ |');
-  out.push('| --- | --- | --- | --- |');
+  out.push(
+    '> «الحالةُ بعدَ العملِ» سطرُ المُدخلةِ الثابتُ وقتَ كتابتِها (‏المادة 6 تمنعُ تعديلَه)، فلا يُقرأُ منه الدمج.',
+  );
+  out.push(
+    '> **والدمجُ من `config/merge-status.yaml`** (‏`WL-698`): يتحقّقُ الحاجزُ أنّ كلَّ كوميتِ دمجٍ فيه سلفٌ للرأسِ',
+  );
+  out.push(
+    '> بعنوانِ طلبِه (‏`PS14`). و«—» **غيرُ مُعلَن** لا «غيرُ مدموج»: `gh pr list --state merged` هو الحكم.',
+  );
+  out.push('');
+  out.push(
+    '| المُدخلةُ | التاريخُ | العنوانُ | الحالةُ بعدَ العملِ | الدمجُ (‏`config/merge-status.yaml`) |',
+  );
+  out.push('| --- | --- | --- | --- | --- |');
+  /** @type {Map<string, MergeClaim[]>} */
+  const mergedBy = new Map();
+  for (const m of sources.mergeStatus ?? []) mergedBy.set(m.wl, [...(mergedBy.get(m.wl) ?? []), m]);
   // آخرُ ثماني مُدخلاتٍ على الأقلّ، ولا تسقطُ من الجدولِ مُدخلةٌ جزئيّةٌ (‏🟨) ما دامت في السلسلةِ المتّصلةِ من
   // الأحدث: عملٌ لم يُغلَق لا يُمحى من الملخّصِ بمجرّدِ قدومِ مُدخلةٍ أحدث (‏WL-540: كان WL-532 يسقط).
   const partialRun = sorted.findIndex((entry) => !stateOf(entry).startsWith('🟨'));
   const shown = Math.max(8, partialRun === -1 ? sorted.length : partialRun);
   for (const entry of sorted.slice(0, shown)) {
     const title = clipMarkdown(entry.title.replace(/\|/gu, '\\|'), 180, { cell: true }) || '—';
+    const merge = mergedBy.get(entry.id);
+    const mergeCell =
+      merge === undefined
+        ? '—'
+        : `مدموجٌ: ${merge.map((m) => `\`#${m.pr}\` · \`${m.mergeCommit.slice(0, 8)}\``).join('؛ ')}`;
     out.push(
-      `| \`${entry.id}\` | ${entry.date} | ${title} | ${stateOf(entry).replace(/\|/gu, '\\|')} |`,
+      `| \`${entry.id}\` | ${entry.date} | ${title} | ${stateOf(entry).replace(/\|/gu, '\\|')} | ${mergeCell} |`,
     );
   }
   out.push('');
