@@ -1379,8 +1379,9 @@ test('R12/COUNT — عددُ الصنفِ في سطرِ «العدد:» من ا�
     mutateText(tmp2, REG, row, row.replace(/\| C \|$/u, '| D |'));
     const r2 = runGuardWithOutput(tmp2);
     assert.equal(r2.code, 1, r2.stderr);
+    // ‏`WL-703`: `C` صارَ 18: خرجَ `DOC-20` إلى `B` في `WL-702` ودخلَ `DRILL-O4/CLOSE-THROW` و`ROT-PIN-ENV`، والعددُ الكلّيُّ باقٍ 78 بخروجِ `DRILL-O2` و`DRILL-O4`.
     assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ D = 49 والجدولُ 50/u);
-    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 16 والجدولُ 15/u);
+    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 18 والجدولُ 17/u);
   } finally {
     rmSync(tmp2, { recursive: true, force: true });
   }
