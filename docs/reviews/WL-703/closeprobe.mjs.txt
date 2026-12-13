@@ -1,0 +1,31 @@
+import { createRequire, syncBuiltinESMExports } from 'node:module';
+import { mkdtempSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+const require = createRequire(import.meta.url);
+const fs = require('fs');
+const { PersistentEventLog } = await import(process.argv[2]);
+const dir = mkdtempSync(join(tmpdir(), 'o4c-'));
+const file = join(dir, 'events.log');
+const log = new PersistentEventLog(file, { fsync: false });
+log.append('probe.before', 'reviewer', {});
+const real = fs.closeSync;
+let armed = true;
+fs.closeSync = (fd) => { if (armed) { armed = false; const e = new Error('EIO: simulated'); e.code = 'EIO'; throw e; } return real(fd); };
+syncBuiltinESMExports();
+let thrown = null;
+try { log.close(); } catch (e) { thrown = e.code; }
+fs.closeSync = real; syncBuiltinESMExports();
+console.log('close() threw:', thrown);
+console.log('lock exists after failed close:', existsSync(file + '.lock'));
+let appendAfter;
+try { log.append('probe.after-close', 'reviewer', {}); appendAfter = 'accepted'; } catch (e) { appendAfter = 'refused ' + (e.code ?? e.message); }
+console.log('append after failed close:', appendAfter);
+let reopen;
+try { new PersistentEventLog(file, { fsync: false }); reopen = 'opened'; } catch (e) { reopen = 'refused ' + (e.code ?? e.message); }
+console.log('second writer same process:', reopen);
+try { log.close(); console.log('second close():', 'ok', 'lock exists:', existsSync(file + '.lock')); } catch (e) { console.log('second close threw', e.code); }
+// masking demo with the exact drill shape
+async function shape(body, closer) { try { return await body(); } finally { closer(); } }
+try { await shape(async () => { const e = new Error('original'); e.code = 'INCIDENT_DRILL_X'; throw e; }, () => { const e = new Error('close'); e.code = 'EIO'; throw e; }); } catch (e) { console.log('drill-shape propagated:', e.code); }
+try { const r = await shape(async () => 'verdict-78', () => { const e = new Error('close'); e.code = 'EIO'; throw e; }); console.log(r); } catch (e) { console.log('success verdict replaced by:', e.code); }

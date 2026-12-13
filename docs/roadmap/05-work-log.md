@@ -1,3 +1,115 @@
+### [2026-12-13] — WL-705 — **`DRILL-REVIEW/N2`–`N4`: تقريرُ التمرينِ لا يظهرُ قبلَ قيدِ حكمِه، ولا `refused` بعدَ الالتزام، والرمزُ المسمّى داخلَ مجموعتِه — مُصلَحٌ مقيسٌ بطفرات، غيرُ مدموج، والصفوفُ غيرُ مغلقة**
+
+- **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
+- **المسار والخطوة:** الفرعُ `wl-705-drill-review-n2-n4` من رأسِ `WL-703` (‏`16897c63`، الطلبُ `#714` المفتوح) — مكدَّسٌ فوقَه. `main` و`#545` لم يُمسّا.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج؛ الصفوفُ الثلاثةُ **مفتوحةٌ** حتى الدمجِ وCI والمراجعةِ المستقلّة. `RISK-0054 = NO-GO`.
+- **ما تمَّ فعلاً:**
+  1. **N2:** `scripts/incident-drill.mjs` يكتبُ التقريرَ `report.json.pending` ثمّ يُلحِقُ قيدَ الحكم، ولا يُسمّيه `report.json` إلا بعدَ نجاحِ القيد؛ فإن تعذّرَ القيدُ حُذِفَ المؤقَّتُ ورُفِضَ التمرينُ `79` بلا تقريرٍ يقولُ حكماً آخر.
+  2. **N3:** فشلُ أثرٍ بعدَ القيد (‏تسميةُ التقريرِ أو `writeLastDrill`) يرمي `IncidentDrillPostCommitError` برمزِ `INCIDENT_DRILL_POST_COMMIT`، فيخرجُ `79` ولا يُلحَقُ `refused` يناقضُ `completed` المُقيَّد.
+  3. **N4:** `refusalFor` انتقلَ إلى `scripts/lib/incident-drill-facts.mjs` (‏قابلاً للاختبارِ بلا تشغيلِ المنفِّذ) ويشترطُ للمسمّى أن يكونَ رمزُه داخلَ `INCIDENT_DRILL_ERRORS`؛ وما سواه `INCIDENT_DRILL_INTERNAL` ‏`79` `incident:failed`.
+  4. **ملاحظتا المراجعةِ النهائيّةِ لـ`#714` غيرُ الحاجبتَين:** N-1 [Unit] و[Install] بلقطةٍ قانونيّةٍ كـ[Service] (‏`Wants=… evil.service` يُرفَض)؛ N-2 `UnsetEnvironment=` يُسقِطُ `NODE_TLS_REJECT_UNAUTHORIZED` و`NODE_EXTRA_CA_CERTS` أيضاً، ومثالُ البيئةِ يرفضُ كلَّ `NODE_*` — خمسُ طفراتٍ جديدة، والحارسُ 50/50.
+  5. **شرطُ مراجعةِ `#715` (‏C-1) وملاحظاتُها:** معنى `79` في `config/incident-drill.yaml` و`docs/INCIDENT_RESPONSE.md` يشملُ الآنَ «تعذّرُ كتابةِ أثرٍ بعدَ قيدِ الحكم — الدفترُ المرجع» (‏`INCIDENT_DRILL_POST_COMMIT`)؛ وكتابةُ `report.json.pending` داخلَ `try` فلا يبقى جزءٌ منه بجانبِ `refused`، ورسالةُ `POST_COMMIT` تُسمّي ما قد يبقى؛ و`N3-1` يؤكّدُ أنّ الحكمَ المُقيَّدَ غيرُ `79`؛ وسطرٌ في `operations/systemd/README.md` عن المفاتيحِ غيرِ المسمّاةِ في `UnsetEnvironment=`. **حدٌّ معلَن:** `.pending` قد يبقى بعدَ SIGKILL أو فشلِ التسمية، ولا يقرؤه شيء.
+  6. ذاكرةُ المشروع: هذه المُدخلة، وسطرُ `PROJECT_STATUS.md`، والصفوفُ الثلاثةُ في §4.6 بمذكّرةٍ مؤرَّخة، وفي §8 من `A` إلى `B` (‏الإصلاحُ في طلبٍ مفتوح، سابقةُ `LIVE-77`): `A = 2` و`B = 7`؛ و`WL-704` محجوزٌ في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`؛ و`docs/ROOT_OF_TRUST.md` ‏333 ملفَّ اختبار.
+- **الدليل:**
+  - `tests/incident-response/incident-drill-review-n2-n4.test.mjs` ‏4/4 على عمليّةٍ ابنةٍ حقيقيّةٍ والأثرُ من القرص (‏الدفترُ مجلَّدٌ ⇒ N2؛ وآخرُ تمرينٍ مجلَّدٌ ⇒ N3).
+  - `tests/incident-response/incident-drill-review-n2-n4-mutations.test.mjs` ‏4/4: الضابطُ ينجح، والطفراتُ الثلاثُ (‏التقريرُ باسمِه قبلَ القيد؛ `refused` بعدَ الالتزام؛ لا فحصَ للعضويّة) تُسقِطُ `N2-1` و`N3-1` و`N4-1`.
+  - `tests/incident-response/` كلُّه 68/68 بعدَ `npm run build`؛ lint وtypecheck نظيفان.
+- **ما لم يتمَّ ولماذا:** لا إغلاقَ للصفوفِ في هذه الدفعة؛ الإغلاقُ خطوةٌ منفصلةٌ بعدَ الدمجِ وCI والمراجعةِ المستقلّة.
+- **الأثرُ على المساراتِ الأخرى:** يتغيّرُ ترتيبُ كتابةِ أثرِ التمرينِ المحلّيِّ ورمزُ رفضٍ جديدٌ واحد؛ لا عقدَ ولا ملفَّ محميّاً.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الترقيم:** `WL-705`؛ و`WL-704` محجوزٌ لـ`LIVE-83`.
+- **الديون:** `DRILL-REVIEW/N2`–`N4` من `A` إلى `B`، غيرُ مغلقة.
+- **الـcommit:** على الفرع `wl-705-drill-review-n2-n4`.
+- **الملفات المتأثرة:**
+  - `scripts/incident-drill.mjs`
+  - `scripts/lib/incident-drill-facts.mjs`
+  - `tests/incident-response/incident-drill-review-n2-n4.test.mjs`
+  - `tests/incident-response/incident-drill-review-n2-n4-mutations.test.mjs`
+  - `operations/systemd/xuux-production.service`
+  - `config/incident-drill.yaml`
+  - `docs/INCIDENT_RESPONSE.md`
+  - `operations/systemd/README.md`
+  - `tests/operations/systemd-production-unit.test.mjs`
+  - `PROJECT_STATUS.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/HANDOFF.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/ROOT_OF_TRUST.md`
+
+### [2026-12-13] — WL-703 — **قالبُ وحدةِ systemd الإنتاجيّة (‏م3/م6) وحارسُه، ونقلُ الحاجزِ `R14` من `#711`، والشطرُ المفوَّضُ من `DRILL-O4/CLOSE-THROW`، وإغلاقُ `DRILL-O2` و`DRILL-O4` بدليلٍ مُثلَّث، وتسجيلُ `ROT-PIN-ENV`**
+
+- **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
+- **المسار والخطوة:** الفرعُ `wl-703-systemd-production-unit` مكدَّسٌ على `wl-702-m8-version-json-references` (‏من رأسِ التكاملِ `eff6b8b1`)، فيُراجَعُ بعدَ دمجِ `WL-702`. `main` و`#545` لم يُمسّا، ولا ملفَّ محميّاً ببصمةٍ مُسّ.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج. إغلاقا `DRILL-O2` و`DRILL-O4` وثيقةُ إغلاقٍ لطلبَين **مدموجَين** بشروطِهما الثلاثة؛ وباقي الحزمةِ يُحكَمُ بعدَ الدمجِ وCI والمراجعةِ المستقلّة.
+- **ما تمَّ فعلاً:**
+  1. **قالبُ systemd** (‏`operations/systemd/xuux-production.service` و`xuux-production.env.example` و`README.md`): حسابٌ ثابتٌ `xuux` ليس root (‏م6)، وأسرارُ العاملِ الثاني والـPIN من `LoadCredentialEncrypted=` إلى `%d` (‏م3، `XUUX_FACTOR_SECRETS=credential-dir`)، و`StateDirectory=xuux` بوضعِ `0700` و`UMask=0077`، وتقويةٌ (‏`NoNewPrivileges`، `CapabilityBoundingSet=` فارغ، `ProtectSystem=strict`، `SystemCallFilter=@system-service`…). مثالُ البيئةِ **قيمُه فارغةٌ عمداً** إلا `XUUX_ROOT_OF_TRUST_MODE=hsm`. لا سرَّ ولا هويّةَ ولا قيمةَ تشغيليّةً مُختلَقة. `systemd-analyze verify` على نسخةٍ بـ`ExecStart=/bin/true` بلا تحذير.
+  2. **حارسُ القالب** `tests/operations/systemd-production-unit.test.mjs`: كلُّ مفتاحِ بيئةٍ يُقرأُ فعلاً في `src/` أو `scripts/`، ولكلِّ `factorRef` في `config/king-authentication.yaml` اعتمادٌ مشفَّر، ولا `XUUX_PKCS11_PIN` ولا `LoadCredential=`/`SetCredential=`، وملفُّ الـPIN داخلَ `%d`؛ و19 طفرةً كلٌّ يرفضُها الفاحص — 21/21.
+  3. **`R14`** في `scripts/guard-incident-response.mjs` (‏منقولٌ من `#711` بعدَ أن دخلَ نمطُ المخطَّطِ في `#710`): المخطَّطُ يشترطُ نمطاً واحداً `^person:…$` (‏`R14/SCHEMA`)، وكلُّ `person` في العقدِ المُلتزَمِ `null` أو يطابقُه (‏`R14/PATTERN`) ولا يحوي `test-fixture` (‏`R14/FIXTURE`). `tests/tooling/guard-incident-response-r14.test.mjs` ⇐ 8/8 (‏ضابطٌ وستُّ طفراتٍ على العقدِ والمخطَّطِ والحدُّ `B1`)؛ وطفرتانِ يدويّتانِ على الحاجزِ (‏نزعُ فحصِ `test-fixture`، ونزعُ مرساةِ `$`) تُسقِطانِ `M1` و`M6`.
+  4. **`DRILL-O4/CLOSE-THROW` (‏الشطرُ المفوَّض):** `runIncidentDrill` يُغلِقُ السجلَّ في `catch` على طريقِ الرمي (‏خطأُ الجسمِ يبقى المرميَّ ويُرفَقُ `closeError` غيرَ معدود) وبعدَه على طريقِ النجاح (‏رميُ الإغلاقِ يصلُ فلا يُعلَنُ حكم). `tests/incident-response/incident-drill-close-throw.test.mjs` ⇐ 3/3 (‏`EIO` من `closeSync` على واصفِ السجلِّ وحدَه)، والشكلُ القديمُ يُسقِطُ `C1`، وابتلاعُ رميِ الإغلاقِ بعدَ النجاحِ يُسقِطُ `C2`/`C3`. ومواضعُ طفرتَي `incident-drill-log-close-mutations.test.mjs` تبعت الشكلَ الجديدَ بالمعنى نفسِه (‏3/3).
+  5. **إغلاقُ `DRILL-O2` و`DRILL-O4`** في §4.6 بدليلِ الدمجِ (‏`085cdb82`، `eff6b8b1`) وCI (‏الطلب `49002444528` و`49009734739`، و`push` ‏`49007821112` و`49040783246`، كلُّها `success` بقراءةِ `gh run view`) والمراجعةِ المستقلّة (‏`docs/reviews/WL-703/`)؛ وخرجا من §8.
+  6. **ديونٌ جديدة (‏`C`):** `DRILL-O4/CLOSE-THROW` (‏شطرُ `persistent-log.mts` المحميّ) و`ROT-PIN-ENV` (‏الإنتاجُ يقبلُ PIN الـHSM من البيئةِ ولا يفحصُ وضعَ ملفِّه، و`PIN_EMPTY` يُبتلَع — في `pkcs11-provider.mts` و`production-boot.mts` المحميَّين).
+- **الدليل:** `node --test` على الملفّاتِ الثلاثةِ الجديدة ⇐ 21/21 و8/8 و3/3؛ `tests/incident-response/` كاملاً ⇐ ناجح بعدَ `npm run build`؛ `guard:incident-response` و`guard:doc-counts` (‏331 ملفَّ اختبار) ناجحان؛ `eslint` و`prettier` و`tsc --noEmit` بلا خطأٍ في الملفّاتِ المتأثّرة.
+- **ما لم يتمَّ ولماذا:** وحداتُ المشرفِ والعمّالِ بـUID لكلِّ عامل (‏م6 كاملاً) خارجَ الحزمة — مرتبطةٌ بـADR 0009 وبيئةِ D-ENV-1؛ والقالبُ لا يُثبِتُ تأهيلَ عقدة، والإقلاعُ يُرفَضُ مغلقاً حتى يُؤهَّلَ backend حداثةٍ على عتادٍ حقيقيٍّ (‏ش1، C1–C10). شطرا الملفّاتِ المحميّةِ بإذنِ المالك. `#711` يُغلَقُ بلا دمجٍ بعدَ دمجِ هذه الحزمة.
+- **الأثرُ على المساراتِ الأخرى:** حاجزُ الحوادثِ أشدُّ بقاعدة؛ ومنفِّذُ التمرينِ يُبقي خطأَه الأصليّ. لا عقدَ ولا شيفرةَ محميّةَ تغيّرت.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك. `RISK-0054 = NO-GO`.
+- **الترقيم:** `WL-703`.
+- **إصلاحُ مراجعةِ `#714` (‏C-1 ونقاطٌ غيرُ حاجبة):** حارسُ الوحدةِ صارَ بقائمةِ سماحٍ مغلقةٍ للأقسامِ والمفاتيح (‏R8)، وإسنادٍ واحدٍ لكلِّ مفتاحٍ غيرِ متعدّد، و`ExecStart=` حرفيّاً، و`User`/`Group` اسماً لا UID رقميّاً، وسطرِ `Environment=` بإسنادٍ واحد، واشتراطِ `UnsetEnvironment=XUUX_PKCS11_PIN` (‏أُضيفَ إلى الوحدة، N-2)؛ وطفراتُ المراجعِ العشرُ مع ثلاثٍ أُخَر تُرفَض (‏34/34). R14 يثبِّتُ النمطَ `^person:[^\s:]+$` حرفيّاً بطفرةِ `R14-M7` «^person:|.*$» (‏N-1). وحدودٌ معلَنةٌ في `operations/systemd/README.md`: drop-in خارجَ القياس، وR4 احتواءٌ نصّيّ (‏N-5)، ومفتاحُ TLS وDeviceAllow بيدِ المالك (‏N-3). و`#711` يُغلَقُ بلا دمجٍ بعدَ دمجِ هذا الطلب (‏N-4).
+- **إصلاحُ إعادةِ مراجعةِ `#714` (‏C-2):** القائمةُ كانت تحصرُ المفاتيحَ لا القيم؛ صارَ [Service] بلقطةٍ قانونيّةٍ حرفيّة (‏R9)، و`UnsetEnvironment=` يُسقِطُ `NODE_OPTIONS` و`NODE_PATH` و`LD_PRELOAD` و`LD_LIBRARY_PATH` و`LD_AUDIT` مع الـPIN، ومثالُ البيئةِ لا يُعلِنُ مفتاحَ تحميلِ شيفرة؛ وإحدى عشرةَ طفرةً جديدةً (‏طفراتُ المراجعِ ومسارُ اعتمادٍ بـ`..`) تُرفَض (‏45/45).
+- **الديون:** `DRILL-O2` و`DRILL-O4` ⇐ مُغلَقان؛ `DRILL-O4/CLOSE-THROW` و`ROT-PIN-ENV` ⇐ مفتوحان (‏`C`). وبعدَ دمجِ رأسِ `WL-702` (‏شرطُ مراجعتِه C-1: `DOC-20` من `C` إلى `B`) صارت §8 ‏78 صفّاً بـ`C = 18` و`B = 4`.
+- **الـcommit:** على الفرع `wl-703-systemd-production-unit`.
+- **الملفات المتأثرة:**
+  - `operations/systemd/xuux-production.service`
+  - `operations/systemd/xuux-production.env.example`
+  - `operations/systemd/README.md`
+  - `tests/operations/systemd-production-unit.test.mjs`
+  - `scripts/guard-incident-response.mjs`
+  - `tests/tooling/guard-incident-response-r14.test.mjs`
+  - `scripts/lib/incident-drill-facts.mjs`
+  - `tests/incident-response/incident-drill-close-throw.test.mjs`
+  - `tests/incident-response/incident-drill-log-close-mutations.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/reviews/WL-703/`
+  - `docs/ROOT_OF_TRUST.md`
+  - `PROJECT_STATUS.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/HANDOFF.md`
+
+### [2026-12-13] — WL-702 — **`DOC-20` بقرارِ المالكِ م8: حقلا `stage` و`completion.gate` في `version.json` إحالةٌ إلى `docs/CURRENT_STATE.md` و`guard:progress` لا لقطة — بنطاقِ القرارِ وحدَه وببصمةٍ مُعادِ قياسِها؛ يحلُّ محلَّ `#697` (‏`WL-683`) غيرِ المدموج — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق**
+
+- **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
+- **المسار والخطوة:** الفرعُ `wl-702-m8-version-json-references` من رأسِ التكاملِ `eff6b8b1` (‏دمجُ `#708`). `main` و`#545` لم يُمسّا.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج؛ `DOC-20` **مفتوحٌ** حتى الدمجِ وCI والمراجعةِ المستقلّة. `RISK-0054 = NO-GO`.
+- **ما تمَّ فعلاً:**
+  1. **إعادةُ القياسِ قبلَ التعديل** على `eff6b8b1`: `git hash-object version.json` = `35075925027cab26315e80a1297f0d1a035cd0e2` و`sha256sum` = `5bcc7da10ce01689f23fa77c068d359e34e73d4cc693ec030b9d46844176d159` — مطابقانِ للبصمتَينِ التاريخيّتَينِ في م8 (‏`350759…` و`5bcc7d…`)، فجازَ التطبيق.
+  2. `version.json`: نصُّ `stage` و`completion.gate` صارَ إحالةً إلى `docs/CURRENT_STATE.md` و`npm run guard:progress` و`npm run guard:doc-counts` بلا أرقامٍ منسوخة (‏النصُّ نفسُه المقترحُ في `#697` مع تبديلِ المعرِّفِ إلى `WL-702`)؛ البصمةُ الجديدة `9afe6183f480fc078b830d175f00d5cab809a2f2` (‏`sha256sum` = `666772486429813be2d5d8439e8a685fd7e5badaedd4fd6a4643a98d566fbdfa`). `version` و`percent` و`basis` و`versioning` و`rule` لم تتغيّر.
+  3. **`completion.last_entry` باقٍ `WL-092`، وليس ذلك توسيعاً ولا نقصاً من القرار:** م8 يشترطُ القبولَ بنجاحِ `guard:progress`، و`guard:progress` (‏R3) يشترطُ للحقلِ صفّاً قائماً في §2.9.1، و`guard:version` (‏R4) يشترطُ صيغةَ `WL-###`. فالحقلُ نفسُه مقيسٌ بالحارسِ (‏آخرُ مُدخلةٍ غيّرتِ العدّاد)، وتحويلُه نصَّ إحالةٍ يُسقِطُ شرطَ القبول. ولم يُعدَّل أيُّ حارس.
+  4. `tests/sim/tpm-ceremony-guard.test.mjs`: إذنٌ مسمّى `WL702_OWNER_AUTHORIZED` **بملفٍّ واحدٍ** `version.json` مربوطٌ بالبصمةِ `9afe6183` لا بالمسار — لازمٌ لأنّ `version.json` في `NAMED_PROTECTED`، ولا يُضعِفُ غيرَه. وأُضيفَ إلى سلسلةِ القبول.
+  5. ذاكرةُ المشروعِ الإلزاميّةُ (‏`guard:project-state`): هذه المُدخلة، وسطرُ `PROJECT_STATUS.md`، وصفُّ `DOC-20` في §4.6، وإعلانُ الفجواتِ `WL-697`–`WL-701` (‏محجوزةٌ لطلباتٍ مفتوحة) وتحويلُ `WL-683` فجوةً دائمةً في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`، وتوليدُ `docs/HANDOFF.md` و`docs/roadmap/UNIFIED_DEBT_REGISTER.md` بأمرَيهما.
+- **الدليل:**
+  - `npm run guard:progress` ⇐ «ممتازةٌ — العدّادُ والنسبةُ واللوحةُ والـlast_entry متّسقةٌ»؛ `npm run guard:version` ⇐ ناجح.
+  - اختبارُ «حارسُ نطاقِ الإقلاعِ» في `tpm-ceremony-guard` ⇐ 1/1 ناجح؛ **وطفرةٌ:** تعديلُ حرفٍ في `version.json` بعدَ الإذن ⇐ 0/1 (‏يسقط)، ثمّ استُعيدَ الملفّ.
+- **ما لم يتمَّ ولماذا:** لم يُدمَج `#697` لأنّه على فرعٍ متعارضٍ ونطاقُه في ذاكرةِ المشروعِ قديم؛ يُغلَقُ بلا دمجٍ مُحالاً إلى هذا الطلب. لا إغلاقَ لـ`DOC-20` في هذه الدفعة.
+- **الأثرُ على المساراتِ الأخرى:** لا شيفرةَ ولا عقدَ تغيّر؛ يتغيّرُ نصُّ حقلَينِ سرديَّينِ وإذنُ بصمةٍ واحد.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك، والحقلانِ يُحيلانِ إليه ولا يُغيّرانِه.
+- **الترقيم:** `WL-702`؛ و`WL-697`–`WL-701` محجوزةٌ للطلباتِ المفتوحةِ `#706` و`#703` و`#707` و`#704` و`#705`، و`WL-683` فجوةٌ دائمةٌ (‏`#697` يُغلَقُ بلا دمج).
+- **الديون:** `DOC-20` منفَّذٌ غيرُ مغلق؛ صنفُه في §8 من `C` إلى `B` (‏`C = 16`، `B = 6`) لأنَّ مانعَه — حظرُ تعديلِ `version.json` — رفعَه قرارُ المالكِ م8 والإصلاحُ في طلبٍ مفتوح (‏شرطُ المراجعةِ المستقلّة C-1).
+- **ملاحظةُ المراجعة N-1:** النصُّ الجديدُ في `completion.gate` لا يشرحُ أنَّ `last_entry = WL-092` «آخرُ مُدخلةٍ غيّرتِ العدّاد»؛ الشرحُ هنا وفي البندِ ٣، ولم يُوسَّعْ `version.json` بعدَ قياسِ بصمتِه المأذونة.
+- **الـcommit:** على الفرع `wl-702-m8-version-json-references`.
+- **الملفات المتأثرة:**
+  - `version.json`
+  - `tests/sim/tpm-ceremony-guard.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `PROJECT_STATUS.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/HANDOFF.md`
+
 ### [2026-12-12] — WL-701 — **`LIVE-81`: تحليلُ اعتماديّاتِ الوحداتِ الأربعِ وعقودُ ربطِها، وتركيبُ Telegram على السلسلةِ الحقيقيّةِ ببدائلِ اختبارٍ صريحةٍ يكشفُ عيبَين في القناةِ يُصلَحان — بلا تركيبٍ ولا مدخلِ مالك**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ شطرُ المنفِّذِ من `LIVE-81` مفوَّض، والتركيبُ ومدخلاتُه للمالك.
@@ -41,6 +153,41 @@
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
 
+### [2026-12-12] — WL-700 — **`EGRESS-R5`/`EGRESS-R9`: معيارُ الإغلاقِ مقيسٌ بطرفَين حقيقيَّين (‏ناقلُ `https` وسجلٌّ دائمٌ بـ`sealedAudit`) — والصفّانِ مفتوحانِ حتى الدمجِ وCI على الشجرةِ المدموجةِ والمراجعةِ المستقلّة؛ بلا تغييرِ شفرة**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفّانِ مفوَّضانِ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-700-egress-r5-r9-closure` من رأسِ التكامل `5715c8fe`. حزمةٌ مستقلّةٌ عن `EGRESS-R8` (‏`WL-697`). أُعيدَت قراءةُ معيارَي الصفَّين و`docs/reviews/WL-686/security-rereview.md` و`security-rereview-final.md` ومُدخلةِ `WL-691` ومراجعاتِها الثلاث في `docs/reviews/WL-691/`.
+- **الحالةُ بعدَ العمل:** 🟨 مقيسٌ مختبَر، غيرُ مدموجٍ ولا مراجَع. `EGRESS-R5` و`EGRESS-R9` **مفتوحانِ** في §4.6 و§8 بقوسٍ مؤرَّخٍ «المعيارُ مقيس، بانتظارِ الدمجِ وCI على الشجرةِ المدموجةِ والمراجعةِ المستقلّة»؛ والإغلاقُ خطوةٌ مسجَّلةٌ مستقلّةٌ بعدَها (‏بطلبِ المنسِّق).
+- **ما تمَّ فعلاً:**
+  1. **الفجوةُ بينَ ما قيسَ في `WL-691` والمعيار:** `tests/egress/egress-write-ahead.test.mjs` يقيسُ P7/P15/P17 بأخطاءٍ مصنوعةٍ من ناقلٍ بديل، والدوامَ بسجلٍّ مختومٍ مزيَّفٍ في الذاكرة — فلا «خرجَ» مقيسةٌ عندَ الطرفِ الآخر، ولا «دامَ» مقيسةٌ على القرص.
+  2. `tests/egress/egress-r5-r9-closure.test.mjs` (‏جديد): الناقلُ الحقيقيُّ المختومُ `createHttpsEgressTransport` إلى خادمِ `https` على `127.0.0.1` يقرأُ ملفَّ السجلِّ **من القرصِ لحظةَ استلامِ الجسم**؛ والسجلُّ `PersistentEventLog` الحقيقيُّ (‏`fsync`، سلسلةُ تجزئةٍ تُتحقَّقُ بإعادةِ الفتح) ملفوفاً بـ`sealedAudit` لنقطةِ التفويضِ والبوابةِ معاً؛ وخاتمُه **بديلُ اختبارٍ صريحٌ لا يختم** (‏`TEST_ONLY_PLAINTEXT_SEALER`، معرِّفُ مفتاحِه `TEST-ONLY-NOT-A-SEAL`) ومؤخَّرٌ 60 ‏ms عمداً. لكلِّ حالةٍ ثلاثةُ أسئلة: المحاولة (‏`egress.attempted` وحدَه على القرصِ لحظةَ الاستلام)، والخروجُ الفعليّ (‏الخادمُ استلمَ الجسمَ كاملاً)، وحصيلةُ الردّ (‏الخاتمةُ ومعرِّفُها). `R5R9-1` النجاح، و`R5R9-2` ×3 (‏P7 مُهلةٌ بعدَ الجسم، وP15 قطعُ المِقبس، وP17 إجهاضُ المُنادي)، و`R5R9-3` رفضٌ قبلَ النقل، و`R5R9-4` فشلُ الختمِ بعدَ النقل، و`R5R9-5` فشلُ ختمِ المحاولةِ وحدَه، و`R5R9-6` P16 حرفاً (‏سجلٌّ متزامنٌ يرمي عندَ `egress.sent`).
+  3. `tests/egress/egress-r5-r9-mutations.test.mjs` (‏جديد): ضابطٌ نظيفٌ وثماني طفراتٍ في `src/egress/egress-gate.mjs` على نسخةٍ مؤقّتة.
+  4. `docs/roadmap/06-debt-register.md`: قوسٌ مؤرَّخٌ على `EGRESS-R5` و`EGRESS-R9` في §4.6 (‏الدليلُ والحدودُ المعلنة) وفي §8، والصفّانِ مفتوحان (‏§8 بعدَ الدمجِ ‏78 صفّاً، `C = 17` بلا تغيير). و`docs/ROOT_OF_TRUST.md` ‏330 ملفَّ اختبار (‏بعدَ دمجِ رأسِ التكامل).
+  5. `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`: حجوزُ `WL-697`…`WL-699` لحزمِها غيرِ المدموجة (‏سابقةُ `WL-529`).
+  6. **دمجُ رأسِ التكامل `eff6b8b1` في الفرع (‏`git merge`، بلا rebase):** دخلَ `WL-693`…`WL-696` فحُذِفَت فجواتُها من `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`؛ وتعارضاتُ ملفّاتِ الذاكرةِ حُلَّت بالجانبَين (‏هذه المُدخلةُ وسطرُ اللوحةِ فوقَ ما دخل، وصفُّ `EGRESS-R9` بقوسِ `WL-700` مع صفوفِ `DRILL-*` الداخلة)، وأُعيدَ توليدُ `docs/HANDOFF.md` و`docs/roadmap/UNIFIED_DEBT_REGISTER.md`.
+  7. **ملاحظاتُ المراجعةِ المستقلّةِ غيرُ الحاجبة (‏حكمُها «مستوفى» على `562ac9bb`):** N-1 — عبارةُ «دائمٌ على القرصِ» في صفِّ `EGRESS-R9` صُحِّحَت إلى «مكتوبٌ في الملفِّ قبلَ النقل، والدوامُ الفيزيائيُّ/`fsync` غيرُ مقيسٍ (‏`LIVE-39/PHYSICAL`)»؛ N-3 — مرجعُ القياسِ في الصفَّين صارَ الشجرةَ المدموجة؛ N-4 — طفرتانِ مخصّصتانِ لـ`R5R9-6` (‏P16) في `tests/egress/egress-r5-r9-mutations.test.mjs`: السجلُّ المتزامنُ لا يُقيَّدُ فيه شيء، وخطأُ السجلِّ عندَ `egress.sent` يُبتلَع — كلتاهما تُرسِبُ `R5R9-6`.
+  8. **دمجٌ ثانٍ لرأسِ التكامل `6c3842de` (‏بعدَ دمجِ `#713`/`#714`؛ `git merge` بلا rebase):** تعارضُ `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` حُلَّ بحجوزِ `WL-702` (‏`WL-697`/`698`/`699`/`701` لطلباتِها المفتوحة، و`WL-683` فجوةٌ دائمة) وحُذِفَ منه حجزُ `WL-700` وحجوزي القديمة؛ ومُدخلاتُ `WL-702`/`WL-703` وسطورُها دخلت كما هي؛ و`docs/ROOT_OF_TRUST.md` ‏333 ملفَّ اختبار؛ وأُعيدَ توليدُ HANDOFF وUNIFIED.
+- **الدليل:**
+  - **لا تغييرَ شفرة، فلا أحمرَ قبلَه:** المعيارُ مستوفىً على `5715c8fe` منذُ `WL-691`؛ والشاهدُ أنّ القياسَ يرى العيبَ الأصليَّ طفرةُ «قيدُ المحاولةِ محذوف» (‏شكلُ ما قبلَ `WL-691`) التي يرسبُ عليها `R5R9-1` و`R5R9-2` ×3.
+  - `tests/egress/egress-r5-r9-closure.test.mjs` ⇐ 8/8.
+  - `tests/egress/egress-r5-r9-mutations.test.mjs` ⇐ 11/11 بعدَ N-4 (‏ضابطٌ وعشرُ طفراتٍ تسقطُ كلُّها).
+  - `tests/egress/egress-r5-r9-mutations.test.mjs` ⇐ 9/9: ضابطٌ ينجح، ويرسبُ الاختبارُ المسمّى على كلٍّ من: حذفِ قيدِ المحاولة، ونقلِه بعدَ النقل، وتركِ انتظارِه (‏M1)، وتمريرِه بـ`append` المؤجَّلِ لا `appendSealed` (‏B1)، وابتلاعِ فشلِ ختمِه، وإسقاطِ `afterAttempt`، ومعرِّفٍ غريبٍ في `egress.sent`، و`egress.sent` قبلَ النقل.
+  - `tests/egress` كلُّه بلا تغيير؛ `npm run guard:project-state` ⇐ 0.
+- **ما لم يتمَّ ولماذا:** **حدودٌ معلنةٌ لا تمنعُ المعيارَ وتنتقلُ شرطاً لتركيبِ `LIVE-81` (‏`WL-701`):** الخاتمتانِ عبرَ `append` غيرِ المنتظَر (‏`R5R9-4`: فشلُ ختمِ `egress.sent` يظهرُ في `flush` لا في `send`، والمحاولةُ شاهدةٌ)؛ وفي `R5R9-6` يتلقّى المُنادي خطأَ السجلِّ بعدَ نقلٍ ناجح؛ وكشفُ المصرِفِ المؤجَّلِ بشكلِ السجلّ (‏N-2). والتركيبُ الإنتاجيُّ نفسُه (‏`sealedAudit` فوقَ السجلِّ المختومِ في جذرِ التركيب) من `LIVE-81` بمدخلاتِ المالك. `EGRESS-R8` لا يُمَسّ.
+- **الأثرُ على المساراتِ الأخرى:** `WL-698` يُصحِّحُ نصَّ الصفَّين نفسَيهما بقوسِ الدمج — تعارضٌ نصّيٌّ متوقَّعٌ يُحَلُّ بالدمجِ لا بإعادةِ الكتابة، وقوسُ `WL-700` يُضافُ إلى قوسِه لا يحلُّ محلَّه. غيرُ متأثِّرٍ: `docs/CURRENT_STATE.md` — لا يُمَسُّ كودُ إنتاجٍ ولا جذرُ ثقةٍ ولا مسارُ عمل؛ والإضافةُ اختباران. وغيرُ متأثِّرٍ: `docs/EXECUTION_MATRIX.md` — لقطةٌ مؤرَّخة، وصفُّ ف4 «مدمج» لا يتغيّر.
+- **الترقيم:** `WL-700`؛ `WL-697`…`WL-699` و`WL-701` و`WL-689` فجواتٌ محجوزة، و`WL-683` فجوةٌ دائمة (‏`WL-693`…`WL-696` و`WL-702`/`WL-703` دُمِجَت؛ و`WL-700` خرجَ من الفجواتِ بمُدخلتِه هذه). والمُدخلةُ تحتَ `WL-703`/`WL-702` لأنّ الترتيبَ تنازليٌّ بالمعرِّف (‏`R6`).
+- **الديون:** `EGRESS-R5` و`EGRESS-R9` مفتوحان بمعيارٍ مقيسٍ بانتظارِ الدمجِ وCI على الشجرةِ المدموجةِ والمراجعةِ المستقلّة؛ §8 بعدَ الدمجِ ‏78 صفّاً، `C = 17`. `EGRESS-R8` مفتوح. `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-700-egress-r5-r9-closure`.
+- **الملفات المتأثرة:**
+  - `tests/egress/egress-r5-r9-closure.test.mjs`
+  - `tests/egress/egress-r5-r9-mutations.test.mjs`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `PROJECT_STATUS.md`
 ### [2026-12-12] — WL-696 — **إغلاقُ `DRILL-O3` و`DRILL-O6` بدفعةِ إغلاقٍ منفصلةٍ بعدَ دمجِ `#710` وتشغيلاتِ CI والمراجعةِ المستقلّة** (‏لا يُغلَقُ دَينٌ في دفعةِ التنفيذِ نفسِها)
 
 - **المنفِّذ:** Perplexity Computer، ضمنَ أمرِ استلامِ مشروعِ XUUX ومتابعةِ `WL-694`؛ الصفّانِ مفوَّضانِ للمنفِّذِ إصلاحاً، والحكمُ لغيرِه.

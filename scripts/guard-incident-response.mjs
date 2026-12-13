@@ -76,6 +76,12 @@
  *        وفي الملفَّين ما لا تبلغُه القوائمُ من قيمةٍ مستورَدةٍ مأذونة؛ (٥) الأثرَ المبنيَّ `.mjs`: يُقرأُ مصدرُه `.mts`
  *        ويُفترَضُ الأثرُ مطابقاً له (‏`tsc` في CI)، والمنفَّذُ وقتَ التشغيلِ هو المبنيّ (‏F-5). والضمانُ الوقتيُّ أنّ المُبلِّغَ يُركَّبُ بلا نقطةِ تسليمٍ والمُرسِلَ المحقونَ
  *        يرفضُ ويُعَدُّ (‏`senderCalls` في اختبارِ المنفِّذ).
+ *   R14: (‏`WL-703`، منقولٌ من `#711`) **هويّةُ المناوبِ في العقدِ المُلتزَم**: مخطَّطُ
+ *        `config/schemas/incident-drill.schema.json` يشترطُ لـ`staffing.onCall[].person` النمطَ المثبَّتَ `^person:[^\s:]+$` حرفيّاً
+ *        (‏`R14/SCHEMA`)، وكلُّ `person` في `config/incident-drill.yaml` المُلتزَمِ إمّا `null` وإمّا يطابقُ نمطَ المخطَّط
+ *        (‏`R14/PATTERN`) ولا يحوي `test-fixture` (‏`R14/FIXTURE`) — فتثبيتُ الاختبارِ
+ *        `person:test-fixture-not-a-person-<role>` يطابقُ النمطَ ولا يمرُّ لو التُزِمَ خطأً. **حدٌّ معلَن:** النمطُ
+ *        يقيسُ الشكلَ لا أنّ المعرِّفَ لشخصٍ حقيقيّ؛ والتسميةُ مدخلُ المالك (‏م8).
  *
  * **حدٌّ معلَن أول:** الحاجزُ يقرأ النصَّ والوثيقةَ ولا يرفع تنبيهاً ولا يقيس
  * مهلةً؛ ومعيارُ القبولِ («تمرين: تنبيهٌ ⇒ استجابةٌ ⇒ تقريرُ مراجعةٍ موثَّق»)
@@ -789,6 +795,66 @@ if (policy !== null) {
   }
 }
 
+// ── R14: هويّةُ المناوبِ في العقدِ المُلتزَم (‏WL-703، منقولٌ من #711) ──
+// النمطُ مثبَّتٌ حرفيّاً (‏مراجعةُ `#714` N-1): بادئةٌ ولاحقةٌ وحدَهما تقبلانِ «^person:|.*$».
+const PERSON_PATTERN_PINNED = '^person:[^\\s:]+$';
+{
+  /** @type {RegExp | null} */
+  let personPattern = null;
+  try {
+    const schema = JSON.parse(readOrEmpty('config/schemas/incident-drill.schema.json') || 'null');
+    const person =
+      schema?.properties?.staffing?.properties?.onCall?.items?.properties?.person ?? null;
+    const variants = Array.isArray(person?.anyOf) ? person.anyOf : person ? [person] : [];
+    const patterns = variants
+      .filter((/** @type {{ type?: string }} */ v) => v.type === 'string')
+      .map((/** @type {{ pattern?: string }} */ v) => v.pattern);
+    const allowsNull = variants.some((/** @type {{ type?: string }} */ v) => v.type === 'null');
+    if (
+      patterns.length === 1 &&
+      patterns[0] === PERSON_PATTERN_PINNED &&
+      variants.length === patterns.length + (allowsNull ? 1 : 0)
+    ) {
+      personPattern = new RegExp(patterns[0], 'u');
+    }
+  } catch {
+    personPattern = null;
+  }
+  if (personPattern === null) {
+    violations.push(
+      'R14/SCHEMA: مخطَّطُ عقدِ التمرينِ لا يشترطُ لـstaffing.onCall[].person النمطَ المثبَّتَ «^person:[^\\s:]+$» حرفيّاً — وأيُّ نصٍّ غيرِ فارغٍ يصيرُ مناوباً مسمّىً.',
+    );
+  }
+  const drill = (() => {
+    try {
+      return /** @type {unknown} */ (YAML.parse(readOrEmpty('config/incident-drill.yaml')));
+    } catch {
+      return null;
+    }
+  })();
+  const onCall = /** @type {{ staffing?: { onCall?: unknown } } | null} */ (drill)?.staffing
+    ?.onCall;
+  if (!Array.isArray(onCall) || onCall.length === 0) {
+    violations.push('R14/PATTERN: config/incident-drill.yaml بلا staffing.onCall يُقرأ.');
+  } else {
+    onCall.forEach((/** @type {{ contact?: unknown, person?: unknown }} */ row, index) => {
+      const where = `staffing.onCall[${index}].person (‏${String(row?.contact)})`;
+      const person = row?.person;
+      if (person === null) return;
+      if (typeof person === 'string' && person.toLowerCase().includes('test-fixture')) {
+        violations.push(
+          `R14/FIXTURE: ${where} في العقدِ المُلتزَمِ يحوي «test-fixture» — تثبيتُ اختبارٍ لا مناوب، والتسميةُ مدخلُ المالك.`,
+        );
+      }
+      if (typeof person !== 'string' || personPattern === null || !personPattern.test(person)) {
+        violations.push(
+          `R14/PATTERN: ${where} = ${JSON.stringify(person)} لا يطابقُ نمطَ معرِّفِ الشخص — null حتى يُسمّيه المالك.`,
+        );
+      }
+    });
+  }
+}
+
 if (violations.length > 0) {
   console.error('⛔ حاجز مسار الاستجابة للحوادث رفض:');
   for (const violation of violations) console.error(`   • ${violation}`);
@@ -804,5 +870,5 @@ const guaranteeCount = policy === null ? 0 : policy.guarantees.length;
 const sectionCount = policy === null ? 0 : policy.review.requiredSections.length;
 const endpointCount = policy === null ? 0 : (policy.delivery?.endpoints?.length ?? 0);
 console.log(
-  `✅ حاجز مسار الاستجابة للحوادث: ${ruleCount} قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و${severityCount} درجاتٍ، و${shiftCount} شِفتاً، و${tierCount} مرتبةً، و${sectionCount} أقسامًا، و${codeCount} رمزَ رفضٍ، و${guaranteeCount} ضماناتٍ، و${endpointCount} نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما ${drillClosure.size} وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد).`,
+  `✅ حاجز مسار الاستجابة للحوادث: ${ruleCount} قواعدَ تنبيهٍ كلٌّ مربوطةٌ، و${severityCount} درجاتٍ، و${shiftCount} شِفتاً، و${tierCount} مرتبةً، و${sectionCount} أقسامًا، و${codeCount} رمزَ رفضٍ، و${guaranteeCount} ضماناتٍ، و${endpointCount} نقاطَ تسليمٍ مُعلَنةٌ، والمسار يقرأ الحكمَ ولا يقيس ولا يستورد، والساعة مُمرّرةٌ ولا مؤقِّتَ يعمل بنفسِهِ، ومنفِّذُ التمرينِ ومكتبتُه باستيراداتٍ من قائمةٍ بيضاءَ وإغلاقُهما ${drillClosure.size} وحدةً بلا وحدةِ شبكةٍ ولا استيرادٍ ديناميكيٍّ (‏R13، فحصٌ ساكنٌ بأفضلِ جهد)، والمناوبونَ في العقدِ المُلتزَمِ null أو بنمطِ person: بلا تثبيتِ اختبار (‏R14).`,
 );
