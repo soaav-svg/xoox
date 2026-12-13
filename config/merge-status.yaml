@@ -733,3 +733,8 @@ merges:
     branch: wl-705-drill-review-n2-n4
     merge_commit: 2fdb900b80f49b1ab6f4b37984c8350d5f36d71f
     merged_at: 2026-12-13
+  - wl: WL-700
+    pr: 704
+    branch: wl-700-egress-r5-r9-closure
+    merge_commit: 1fd0b50615c11d4e0b0f19d030febe7dffa53a41
+    merged_at: 2026-12-13
