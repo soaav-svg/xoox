@@ -358,12 +358,16 @@ test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدمو
     assert.equal(one(id).length, 1, id);
     assert.equal(one(id)[0]?.closed, false, `${id} يبقى مفتوحاً`);
   }
-  for (const id of ['LIVE-83', 'LIVE-84']) {
+  // ‏`LIVE-84` انتقلَ إلى `B` في `WL-699` (‏`#707`: التنقيحُ مُنفَّذٌ في طلبٍ مدموج)، و`LIVE-83` باقٍ `A`.
+  for (const [id, cls] of /** @type {const} */ ([
+    ['LIVE-83', 'A'],
+    ['LIVE-84', 'B'],
+  ])) {
     assert.equal(one(id).length, 1, `${id} مقيَّدٌ مرّةً واحدة`);
     const matrix = read(manifest.debtRegister)
       .split('\n')
       .filter((l) => l.startsWith(`| \`${id}\` |`) && / \| [A-F] \|$/u.test(l));
     assert.equal(matrix.length, 1, `${id} صفٌّ واحدٌ في §8`);
-    assert.match(matrix[0] ?? '', / \| A \|$/u, `${id} صنفُه A`);
+    assert.match(matrix[0] ?? '', new RegExp(` \\| ${cls} \\|$`, 'u'), `${id} صنفُه ${cls}`);
   }
 });
