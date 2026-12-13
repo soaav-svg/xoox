@@ -171,6 +171,73 @@ const MULTI_KEYS = new Set(['Environment', 'LoadCredentialEncrypted', 'SystemCal
 const EXEC_START = '/usr/bin/node /opt/xuux/scripts/production-entry.mjs';
 const ACCOUNT = /^[a-z_][a-z0-9_-]*$/;
 
+// R9 (‏مراجعةُ `#714` C-2): قسمُ [Service] بلقطةٍ قانونيّةٍ حرفيّة — القائمةُ تحصرُ المفاتيحَ والقيمُ
+// تُحصَرُ هنا: لا `NODE_OPTIONS`/`LD_PRELOAD`/`PATH` يحمِّلُ شيفرةً من دليلِ الحالة، ولا إضعافَ تقويةٍ بقيمةٍ
+// (‏`SystemCallFilter` أو `ProtectProc` أو عائلاتُ المقابس). تغييرُ الوحدةِ يُغيِّرُ هذه اللقطةَ عمداً ويُراجَع.
+/** @type {Record<string, string[]>} */
+const CANONICAL_SERVICE = {
+  Type: ['simple'],
+  User: ['xuux'],
+  Group: ['xuux'],
+  WorkingDirectory: ['/opt/xuux'],
+  ExecStart: ['/usr/bin/node /opt/xuux/scripts/production-entry.mjs'],
+  Environment: [
+    'NODE_ENV=production',
+    'STATE_ENV=production',
+    'XUUX_STATE_ROOT=/var/lib/xuux',
+    'XUUX_FACTOR_SECRETS=credential-dir',
+    'XUUX_PKCS11_PIN_FILE=%d/xuux-pkcs11-pin',
+  ],
+  EnvironmentFile: ['/etc/xuux/production.env'],
+  UnsetEnvironment: ['XUUX_PKCS11_PIN NODE_OPTIONS NODE_PATH LD_PRELOAD LD_LIBRARY_PATH LD_AUDIT'],
+  LoadCredentialEncrypted: [
+    'xuux-pkcs11-pin:/etc/credstore.encrypted/xuux-pkcs11-pin',
+    'KING_FACTOR_CONSOLE_PRIMARY:/etc/credstore.encrypted/KING_FACTOR_CONSOLE_PRIMARY',
+  ],
+  StateDirectory: ['xuux'],
+  StateDirectoryMode: ['0700'],
+  UMask: ['0077'],
+  KillSignal: ['SIGTERM'],
+  KillMode: ['mixed'],
+  TimeoutStopSec: ['30'],
+  Restart: ['on-failure'],
+  RestartSec: ['5'],
+  NoNewPrivileges: ['yes'],
+  CapabilityBoundingSet: [''],
+  AmbientCapabilities: [''],
+  ProtectSystem: ['strict'],
+  ProtectHome: ['yes'],
+  PrivateTmp: ['yes'],
+  ProtectKernelTunables: ['yes'],
+  ProtectKernelModules: ['yes'],
+  ProtectKernelLogs: ['yes'],
+  ProtectControlGroups: ['yes'],
+  ProtectClock: ['yes'],
+  ProtectHostname: ['yes'],
+  ProtectProc: ['invisible'],
+  ProcSubset: ['pid'],
+  RestrictSUIDSGID: ['yes'],
+  RestrictRealtime: ['yes'],
+  RestrictNamespaces: ['yes'],
+  LockPersonality: ['yes'],
+  RemoveIPC: ['yes'],
+  RestrictAddressFamilies: ['AF_UNIX AF_INET AF_INET6'],
+  SystemCallArchitectures: ['native'],
+  SystemCallFilter: [
+    '@system-service',
+    '~@privileged @resources @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap',
+  ],
+};
+// مفاتيحُ تُحمِّلُ شيفرةً أو تُبدِّلُ مسارَها؛ لا تُعلَنُ في مثالِ البيئة، و`UnsetEnvironment=` يُسقِطُها.
+const CODE_LOADING_ENV = [
+  'XUUX_PKCS11_PIN',
+  'NODE_OPTIONS',
+  'NODE_PATH',
+  'LD_PRELOAD',
+  'LD_LIBRARY_PATH',
+  'LD_AUDIT',
+];
+
 /**
  * يُعيدُ قائمةَ الخروقات؛ الفارغةُ قبول.
  * @param {string} unitText
@@ -225,8 +292,19 @@ function checkUnit(unitText, envText) {
     if (!/^[A-Z][A-Z0-9_]*=[^\s"'\\]*$/.test(line))
       v.push(`R3 سطرُ Environment ليس إسناداً واحداً صريحاً: ${line}`);
   // يُطبَّقُ بعدَ Environment= وEnvironmentFile=: لا PIN من البيئةِ ولو كُتبَ في ملفِّ العقدة.
-  if (!(svc.get('UnsetEnvironment') ?? []).join(' ').split(/\s+/).includes('XUUX_PKCS11_PIN'))
-    v.push('R3 UnsetEnvironment لا يُسقِطُ XUUX_PKCS11_PIN');
+  const unset = (svc.get('UnsetEnvironment') ?? []).join(' ').split(/\s+/);
+  for (const k of CODE_LOADING_ENV)
+    if (!unset.includes(k)) v.push(`R3 UnsetEnvironment لا يُسقِطُ ${k}`);
+  for (const k of env.keys())
+    if (CODE_LOADING_ENV.includes(k) || k === 'PATH' || k.startsWith('LD_'))
+      v.push(`R3 مفتاحٌ يُحمِّلُ شيفرةً في مثالِ البيئة: ${k}`);
+  // R9: اللقطةُ القانونيّة.
+  const keys = new Set([...Object.keys(CANONICAL_SERVICE), ...svc.keys()]);
+  for (const k of keys) {
+    const want = JSON.stringify(CANONICAL_SERVICE[k] ?? null);
+    const got = JSON.stringify(svc.get(k) ?? null);
+    if (want !== got) v.push(`R9 [Service] ${k}=${got} يخالفُ اللقطةَ القانونيّة ${want}`);
+  }
   const envPairs = (svc.get('Environment') ?? []).map((/** @type {string} */ s) => {
     const eq = s.indexOf('=');
     return /** @type {[string, string]} */ ([s.slice(0, eq), s.slice(eq + 1)]);
@@ -395,6 +473,33 @@ const MUTATIONS = [
   ['R3 بلا UnsetEnvironment', (u) => u.replace(/^UnsetEnvironment=.*\n/m, ''), (e) => e],
   ['R8 User مُسنَدٌ مرّتين', (u) => u.replace(/^User=xuux$/m, 'User=xuux\nUser=root'), (e) => e],
   ['R8 قسمٌ إضافيّ', (u) => `${u}\n[Socket]\nListenStream=80\n`, (e) => e],
+  // مراجعةُ `#714` C-2: قيمٌ تُحمِّلُ شيفرةً أو تُضعِفُ التقويةَ بلا مفتاحٍ جديد.
+  ...[
+    ['Environment=NODE_ENV=production', 'Environment=NODE_OPTIONS=--require=/var/lib/xuux/x.js'],
+    ['Environment=NODE_ENV=production', 'Environment=LD_PRELOAD=/var/lib/xuux/x.so'],
+    ['Environment=NODE_ENV=production', 'Environment=PATH=/var/lib/xuux/bin'],
+    [
+      'SystemCallFilter=~@privileged',
+      'SystemCallFilter=@privileged @mount\nSystemCallFilter=~@privileged',
+    ],
+    ['ProtectKernelLogs=yes', 'ProtectKernelLogs=no'],
+    ['ProtectProc=invisible', 'ProtectProc=default'],
+    [
+      'RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6',
+      'RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_PACKET AF_NETLINK',
+    ],
+    ['SystemCallArchitectures=native', 'SystemCallArchitectures=native x86'],
+    ['/etc/credstore.encrypted/xuux-pkcs11-pin', '/etc/credstore.encrypted/../xuux/pin'],
+    ['UnsetEnvironment=XUUX_PKCS11_PIN NODE_OPTIONS', 'UnsetEnvironment=XUUX_PKCS11_PIN'],
+  ].map(
+    ([from, to]) =>
+      /** @type {[string, (u: string) => string, (e: string) => string]} */ ([
+        `R9 ${to}`,
+        (u) => u.replace(/** @type {string} */ (from), /** @type {string} */ (to)),
+        (e) => e,
+      ]),
+  ),
+  ['R3 NODE_OPTIONS في مثالِ البيئة', (u) => u, (e) => `${e}NODE_OPTIONS=\n`],
 ];
 
 for (const [name, mu, me] of MUTATIONS) {
