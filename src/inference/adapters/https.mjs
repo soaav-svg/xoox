@@ -557,21 +557,24 @@ async function sendThroughGate(egress, call) {
       envelope: call.envelope,
     });
   } catch (error) {
-    if (error instanceof EgressError) {
-      const transport = error.code === 'EGRESS_TRANSPORT_FAILED';
+    // `LIVE-90` (‏`WL-699`): «المسمّى» بالعلامةِ لا بـ`instanceof` (‏يُزوِّرُه `Object.create` وينادي فخَّ وكيل)، ونصُّه
+    // يُقرأُ من وصفِ الخاصّيّةِ الذاتيّة. وما سواه رميٌ خامٌّ من داخلِ البوابة (‏مصنِّفٌ، نقطةُ تفويض، سجلّ) نصُّه قد يحملُ
+    // سرّاً غيرَ المفتاحِ أو تفصيلاً داخليّاً، فلا يُنسَخُ ولو حُجِبَ منه المفتاح.
+    const named = EgressError.namedText(error);
+    if (named !== null) {
+      const transport = named.code === 'EGRESS_TRANSPORT_FAILED';
       throw new InferenceAdapterError(
         transport ? ADAPTER_ERRORS.TRANSPORT_FAILED : ADAPTER_ERRORS.EGRESS_REFUSED,
         transport
-          ? `نداءُ المزوّدِ فشلَ في النقلِ: ${redact(error.message, call.secret)}`
-          : `بوابةُ الخروجِ رفضت نداءَ المزوّدِ «${call.provider}» برمزِ ${error.code}: ${redact(error.message, call.secret)}`,
-        { adapterId: call.adapterId, egressCode: error.code, destination: egress.destination },
+          ? `نداءُ المزوّدِ فشلَ في النقلِ: ${redact(named.text, call.secret)}`
+          : `بوابةُ الخروجِ رفضت نداءَ المزوّدِ «${call.provider}» برمزِ ${named.code}: ${redact(named.text, call.secret)}`,
+        { adapterId: call.adapterId, egressCode: named.code, destination: egress.destination },
       );
     }
-    const failure = /** @type {Error} */ (error);
     throw new InferenceAdapterError(
       ADAPTER_ERRORS.TRANSPORT_FAILED,
-      `نداءُ المزوّدِ فشلَ في النقلِ: ${redact(String(failure?.message ?? failure), call.secret)}`,
-      { adapterId: call.adapterId, cause: redact(String(failure?.name ?? 'Error'), call.secret) },
+      'نداءُ المزوّدِ فشلَ في النقلِ: خطأٌ غيرُ مسمّى من بوابةِ الخروج (‏نصُّه محجوبٌ، LIVE-90)',
+      { adapterId: call.adapterId, cause: 'unnamed' },
     );
   }
   const result = /** @type {{ status?: unknown, text?: unknown, overflow?: unknown } | null} */ (

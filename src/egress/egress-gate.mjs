@@ -230,6 +230,29 @@ export class EgressError extends Error {
   }
 
   /**
+   * `LIVE-90` (‏`WL-699`): القراءةُ الآمنةُ لخطأٍ عندَ حدٍّ متّجهٍ إلى الخارج (‏نتيجةُ قناةِ إشعار، خطأُ مُوائمِ استدلال).
+   * المسمّى (‏بالعلامةِ لا بالشكل) يُقرأُ رمزُه ونصُّه من **وصفِ الخاصّيّةِ الذاتيّة** — لا يُنادى `getter` ولا فخُّ
+   * وكيل؛ وما سواه `null`: نصُّه خامٌّ قد يحملُ سرّاً أو تفصيلاً داخليّاً (‏مسارَ ملفّ، نصَّ قاعدة)، فلا يُنسَخ.
+   * **حدٌّ معلَن:** نصُّ المسمّى نفسُه قد يحملُ نصّاً خامّاً غيرَ ترويسةٍ في المسارِ غيرِ المتزامن (‏`LIVE-89`).
+   * @param {unknown} candidate
+   * @returns {{ code: string, text: string } | null}
+   */
+  static namedText(candidate) {
+    if (!EgressError.isNamed(candidate)) return null;
+    try {
+      const own = (/** @type {string} */ key) => {
+        const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);
+        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;
+      };
+      const code = own('code');
+      const text = own('message');
+      return code === null || text === null ? null : { code, text };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * @param {string} code
    * @param {string} message
    * @param {Record<string, unknown>} [detail]

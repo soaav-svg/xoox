@@ -68,7 +68,9 @@ export function bundleWithTestDestination() {
  * `requestFn` (‏إن مُرِّر) يُلَفُّ كذلك، فلا يُعَدُّ نقلٌ لم يصل إلى المِقبس. وناقلٌ مزيَّفٌ غيرُ مختومٍ
  * (‏`transport`: دالّةٌ يكتبُها الاختبارُ ولا تفتحُ مِقبساً) يُلَفُّ كما كان، فيُسجَّلُ السجلُّ الذي تلقّاه.
  *
- * @param {{ uri: string, caFile?: string, destination?: string, registered?: boolean, requestFn?: typeof httpsRequest, timeoutMs?: number, transport?: (record: any) => Promise<unknown>, actor?: import('../../src/policy/model.mjs').PolicyActor }} options
+ * و`classifier` (‏`LIVE-90`، `WL-699`) يُمرَّرُ إلى البوابةِ كما هو — لقياسِ رميٍ خامٍّ من داخلِها قبلَ النقل.
+ *
+ * @param {{ uri: string, caFile?: string, destination?: string, registered?: boolean, requestFn?: typeof httpsRequest, timeoutMs?: number, transport?: (record: any) => Promise<unknown>, actor?: import('../../src/policy/model.mjs').PolicyActor, classifier?: import('../../src/egress/egress-gate.mjs').EgressClassifier }} options
  */
 export function egressBindingFor(options) {
   const destination = options.destination ?? TEST_EGRESS_DESTINATION;
@@ -117,6 +119,7 @@ export function egressBindingFor(options) {
   const gate = createEgressGate({
     enforcementPoint,
     log,
+    ...(options.classifier === undefined ? {} : { classifier: options.classifier }),
     destinations:
       options.registered === false
         ? []

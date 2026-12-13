@@ -16,19 +16,36 @@
      - **N-2:** البصمةُ `messageHmac` (‏`HMAC-SHA256` بمفتاحِ `randomBytes(32)` للعمليّة) لا `sha256` عارية — d02 استرجعَ رقماً من أربعِ خاناتٍ من `sha256` في 14 ms. **حدٌّ معلَن:** تطابقٌ داخلَ العمليّةِ وحدَها.
      - **N-3/N-4:** دَينٌ جديدٌ `LIVE-89` (‏`A`) بمعيارٍ مقيس — المسارُ غيرُ المتزامنِ مقيسٌ يُسرِّبُ (‏`docs/decisions/WL-699-probes/live89-measure.mjs.txt` وخرجُه: `clientHasSecret=true, ledgerHasSecret=true`)، و`TICKET_INVALID` ينسخُ نصَّ `verify` (‏نصوصٌ ثابتةٌ اليومَ، فلا تسرّبَ مقيساً).
      - الاختبارات: `L84-4أ` (‏الوكيل)، و`L84-4ب` (‏الصنف)، و`L84-4ج` (‏الرمز، و`getter` لا يُنادى)، و`L84-4د` (‏العلامة: المزوَّرُ لا يُسمّى والفرعيُّ الحقيقيُّ يُسمّى)؛ و`L84-1ب` صارَ للـ`HMAC`. وأربعُ طفراتٍ جديدة: `instanceof` غيرُ المحروس، والصنفُ من `constructor.name`، والرمزُ بنمطٍ مفتوح، والبصمةُ `sha256` عارية.
+  5. **بعدَ دمجِ رأسِ التكاملِ (‏`b8a8ae2c`، تعارضاتُ ملفّاتِ الذاكرةِ بالاتّحاد) — ثلاثةُ أشطر:**
+     - **سببُ رسوبِ CI (‏التشغيلة `48979903490`، «بقيت 1 مدخلة في /tmp»):** المدخلةُ `runc-process4066858910` — ملفُّ مواصفةِ العمليّةِ العابرُ الذي يكتبُه `runc` في `/tmp` المضيفِ عندَ كلِّ `docker exec`، وهنا فحوصُ صحّةِ خدمةِ `postgres` (‏`--health-interval 5s`)؛ لقطةُ `ls` الواحدةُ سابقَته. فليسَ تسرّباً من اختبار، ولفُّ موضعِ إنشاءٍ بـ`registerTmpRoot` لا ينطبق (‏لا موضعَ إنشاءٍ في الشيفرة). الإصلاحُ سببٌ جذريٌّ لا استثناءُ اسم: `scripts/ci-tmp-inventory.mjs` يأخذُ لقطتَين بينهما `--settle-ms` ويعدُّ الباقيَ في الاثنتَين وليسَ في `before` (‏بلا قائمةِ أسماءٍ مستثناة، إلّا `.xuux-tmp-*` كما كان)، وخطوةُ «مقايسة /tmp» في `.github/workflows/ci.yml` تنادِيه بـ`--settle-ms 3000`. `tests/tooling/ci-tmp-inventory.test.mjs` ‏8/8: `TI-1`…`TI-5` وثلاثُ طفرات (‏لقطةٌ واحدة، استثناءُ اسمِ `runc`، خروجٌ بـ0 على باقٍ) — فالجذرُ الباقي حقّاً، بأيِّ اسمٍ كان، يُسقِطُ الخطوة.
+     - **`LIVE-90` (‏دَينٌ جديد، `B`) — فحصُ حدودِ الخطأِ المتّجهةِ للخارج:** قناتا Telegram والبريد نسختا `error.message` الخامَّ لأيِّ رميٍ من البوابةِ إلى `failureReason` (‏يُقيَّدُ في `notification.dispatched` ويُعادُ للمُنادي)، والبريدُ قرأَ `'code' in error` فيُفلِتُ فخُّ وكيل؛ ومُوائمُ الاستدلالِ سمّى بـ`instanceof EgressError` وأبقى نصَّ غيرِ المسمّى خامّاً محجوباً منه `call.secret` وحدَه. أُضيفَ `EgressError.namedText(e)` (‏`src/egress/egress-gate.mjs`): للمسمّى بالعلامةِ وحدَه، يقرأُ `code` و`message` من وصفِ الخاصّيّةِ الذاتيّة (‏لا `getter` ولا فخَّ وكيل)، وإلّا `null`؛ فالقناتانِ والمُوائمُ ينسخونَ المسمّى ونصّاً ثابتاً لما سواه (‏`cause: 'unnamed'` في المُوائم). سلكُ HTTP نظيف (‏`src/transport/server.mjs` و`problem.mjs` رمزٌ ونصٌّ ثابت). والباقي غيرُ المصلَحِ مُعلَنٌ في صفِّ `LIVE-90` (‏المُوزِّع، الرميُ الخامُّ من داخلِ البوابة، `inference-gate`، `api/gateway`، الكونسول).
+     - **اختباران عُدِّلا لسببٍ مقيسٍ لا إضعافاً:** `tests/notifications/r5-b-04-email-egress.test.mjs` — محاكاةُ البوابةِ صارت ترمي `EgressError` المسمّى كما ترمي البوابةُ الحقيقيّة (‏`Error` عاديٌّ بخاصّيّةِ `code` صارَ غيرَ مسمّى عمداً)، والتأكيداتُ كما هي؛ و`tests/egress/egress-r8-sealed-transport.test.mjs` (‏`R8-7`) — يُطابَقُ المسارُ النسبيُّ لسجلِّ المعالِجات لا المطلق، إذ رسبَ في نسخةٍ جذرُها `/…/egress` بلا عيب.
+     - **الترقيم:** حُذِفَت فجواتُ `WL-693`…`WL-696` من `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` بعدَ دمجِ مدخلاتِها؛ و`WL-697`/`WL-698` باقيتانِ محجوزتَين.
 - **الدليل:**
   - `tests/egress/live84-sync-throw-redaction.test.mjs` ⇐ 9/9 بعدُ، و1/9 قبلُ (‏`L84-3` الضابط). وبعدَ المراجعة ⇐ 13/13 على الرأسِ الجديد، و3/13 على `9d6a9f2a` (‏`L84-1ج` و`L84-2` و`L84-3`؛ والراسبةُ: `L84-4أ`…`L84-4د` بالعيبِ نفسِه، و`L84-1`/`L84-1ب` بحقلِ `messageHmac`).
   - `tests/egress/live84-mutations.test.mjs` ⇐ 8/8: ضابطٌ نظيف، وكلُّ طفرةٍ يرسبُ عليها اختبارُها المسمّى وينجحُ غيرُه. وبعدَ المراجعة ⇐ 12/12 (‏ضابطٌ وإحدى عشرةَ طفرة).
   - مسابيرُ المراجعةِ على الرأسِ الجديد: d03 ⇐ `clientHasSecret=false` و`egress.attempted` ثمّ `egress.refused`؛ وd01 ⇐ كلُّ الصورِ المتزامنةِ بلا سرٍّ (‏`jsonBodyConstructor` ⇐ `Other`، و`className` ⇐ `Error`، و`errCodePattern` ⇐ `OTHER`، و`spoofNamed` بلا سبب)، و`asyncNonHeader` يُسرِّبُ كما هو (‏`LIVE-89`).
   - `tests/egress` و`tests/inference` و`tests/notifications` ⇐ 195 ناجحاً، 0 راسب، وتخطّيانِ بيئيّانِ سابقان؛ و`tests/time/attested-clock.test.mjs` ⇐ 8/8؛ و`npm run guard:inference` نظيف.
+  - بعدَ الدمجِ (‏البند 5): `tests/egress/live90-outward-boundaries.test.mjs` ⇐ 6/6 بعدُ و1/6 قبلُ (‏`V90-6` الضابط)؛ `tests/egress/live90-mutations.test.mjs` ⇐ 7/7 (‏ضابطٌ وستُّ طفرات)؛ `tests/tooling/ci-tmp-inventory.test.mjs` ⇐ 8/8؛ و`tests/egress` و`tests/inference` و`tests/notifications` و`ci-gates` ⇐ 245 ناجحاً بعدَ تعديلِ الاختبارَين، 0 راسب، وتخطّيانِ بيئيّان.
 - **ما لم يتمَّ ولماذا:** (‏تصحيحٌ بعدَ المراجعة: (١) و(٢) صارا صفَّ `LIVE-89` بمعيارٍ مقيس، و(٣) عولجَ بـ`HMAC`.) (١) رسالةُ الخطأِ **غيرِ المتزامن** في `fail()` بالناقلِ تُحجَبُ منها قيمُ الترويساتِ وحدَها (‏خارجَ معيارِ الصفّ؛ لا يُوسَّعُ النطاق)؛ (٢) رسالةُ «تذكرة القرار غير مقبولة» تنسخُ نصَّ خطأِ `verify` (‏داخليٌّ من نقطةِ التفويض، خارجَ الناقل)؛ (٣) البصمةُ لنصٍّ قصيرٍ متوقَّعٍ تُخمَّن — للمطابقةِ لا للكتمان، والسجلُّ داخليّ.
-- **الأثر:** لا ينقلُ خطأُ ناقلٍ خامٌّ سرّاً إلى المُنادي ولا إلى السجلِّ المختوم؛ والتشخيصُ الداخليُّ يُبقي التمييزَ بينَ الأعطالِ بلا نصّ. غيرُ متأثِّرٍ: `docs/CURRENT_STATE.md` — لم يُمَسَّ `src/production/**` ولا `src/root-of-trust/**` ولا `scripts/production-entry.mjs` ولا سيرُ عمل.
-- **الترقيم:** `WL-699` التالي؛ `WL-693`…`WL-698` محجوزةٌ مُعلَنة، و`WL-689`/`WL-683` باقيتانِ محجوزتَين.
-- **الديون:** `LIVE-84` من `A` إلى `B` بقوسٍ مؤرَّخٍ في الجدولَين (‏`A = 1`، `B = 4`)؛ لا إغلاق. وبعدَ المراجعة: قوسُ تصحيحٍ في صفِّ `LIVE-84`، و**دخلَ `LIVE-89` (‏`A`)**، فصارت §8 ‏74 صفّاً و`A = 2`، والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs` معه. `RISK-0054 = NO-GO`.
+- **الأثر:** لا ينقلُ خطأُ ناقلٍ خامٌّ سرّاً إلى المُنادي ولا إلى السجلِّ المختوم؛ والتشخيصُ الداخليُّ يُبقي التمييزَ بينَ الأعطالِ بلا نصّ. غيرُ متأثِّرٍ: `docs/CURRENT_STATE.md` — لم يُمَسَّ `src/production/**` ولا `src/root-of-trust/**` ولا `scripts/production-entry.mjs`؛ وتعديلُ `.github/workflows/ci.yml` (‏البند 5) يُغيِّرُ طريقةَ قياسِ خطوةِ `/tmp` لا بوابةً ولا قدرةً تشغيليّة.
+- **الترقيم:** `WL-699` التالي؛ `WL-693`…`WL-698` كانت محجوزةً مُعلَنة، وبعدَ الدمجِ (‏البند 5) بقيت `WL-697`/`WL-698` وحدَهما، و`WL-689`/`WL-683` باقيتانِ محجوزتَين.
+- **الديون:** `LIVE-84` من `A` إلى `B` بقوسٍ مؤرَّخٍ في الجدولَين (‏`A = 1`، `B = 4`)؛ لا إغلاق. وبعدَ المراجعة: قوسُ تصحيحٍ في صفِّ `LIVE-84`، و**دخلَ `LIVE-89` (‏`A`)**، فصارت §8 ‏74 صفّاً و`A = 2`، والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs` معه. وبعدَ دمجِ التكامل: 79 صفّاً؛ ثمّ **دخلَ `LIVE-90` (‏`B`)** فصارت **80 صفّاً و`B = 7`**، وثابتا `R12` (‏80، والطفرةُ 80→81) معه؛ ولا إغلاق. `RISK-0054 = NO-GO`.
 - **الـcommit:** على الفرع `wl-699-live84-sync-throw-redaction`.
 - **الملفات المتأثرة:**
   - `src/egress/egress-gate.mjs`
   - `tests/egress/live84-sync-throw-redaction.test.mjs`
+  - `.github/workflows/ci.yml`
+  - `scripts/ci-tmp-inventory.mjs`
+  - `tests/tooling/ci-tmp-inventory.test.mjs`
+  - `src/notifications/channels/telegram-bot.mjs`
+  - `src/notifications/channels/email.mjs`
+  - `src/inference/adapters/https.mjs`
+  - `tests/helpers/inference-egress.mjs`
+  - `tests/egress/live90-outward-boundaries.test.mjs`
+  - `tests/egress/live90-mutations.test.mjs`
+  - `tests/notifications/r5-b-04-email-egress.test.mjs`
+  - `tests/egress/egress-r8-sealed-transport.test.mjs`
   - `tests/egress/live84-mutations.test.mjs`
   - `tests/tooling/guard-doc-counts.test.mjs`
   - `docs/reviews/WL-699/security-9d6a9f2a.md`
