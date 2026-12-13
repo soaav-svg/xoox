@@ -77,7 +77,7 @@
  *        ويُفترَضُ الأثرُ مطابقاً له (‏`tsc` في CI)، والمنفَّذُ وقتَ التشغيلِ هو المبنيّ (‏F-5). والضمانُ الوقتيُّ أنّ المُبلِّغَ يُركَّبُ بلا نقطةِ تسليمٍ والمُرسِلَ المحقونَ
  *        يرفضُ ويُعَدُّ (‏`senderCalls` في اختبارِ المنفِّذ).
  *   R14: (‏`WL-703`، منقولٌ من `#711`) **هويّةُ المناوبِ في العقدِ المُلتزَم**: مخطَّطُ
- *        `config/schemas/incident-drill.schema.json` يشترطُ لـ`staffing.onCall[].person` نمطاً يبدأُ بـ`^person:`
+ *        `config/schemas/incident-drill.schema.json` يشترطُ لـ`staffing.onCall[].person` النمطَ المثبَّتَ `^person:[^\s:]+$` حرفيّاً
  *        (‏`R14/SCHEMA`)، وكلُّ `person` في `config/incident-drill.yaml` المُلتزَمِ إمّا `null` وإمّا يطابقُ نمطَ المخطَّط
  *        (‏`R14/PATTERN`) ولا يحوي `test-fixture` (‏`R14/FIXTURE`) — فتثبيتُ الاختبارِ
  *        `person:test-fixture-not-a-person-<role>` يطابقُ النمطَ ولا يمرُّ لو التُزِمَ خطأً. **حدٌّ معلَن:** النمطُ
@@ -796,6 +796,8 @@ if (policy !== null) {
 }
 
 // ── R14: هويّةُ المناوبِ في العقدِ المُلتزَم (‏WL-703، منقولٌ من #711) ──
+// النمطُ مثبَّتٌ حرفيّاً (‏مراجعةُ `#714` N-1): بادئةٌ ولاحقةٌ وحدَهما تقبلانِ «^person:|.*$».
+const PERSON_PATTERN_PINNED = '^person:[^\\s:]+$';
 {
   /** @type {RegExp | null} */
   let personPattern = null;
@@ -810,9 +812,7 @@ if (policy !== null) {
     const allowsNull = variants.some((/** @type {{ type?: string }} */ v) => v.type === 'null');
     if (
       patterns.length === 1 &&
-      typeof patterns[0] === 'string' &&
-      patterns[0].startsWith('^person:') &&
-      patterns[0].endsWith('$') &&
+      patterns[0] === PERSON_PATTERN_PINNED &&
       variants.length === patterns.length + (allowsNull ? 1 : 0)
     ) {
       personPattern = new RegExp(patterns[0], 'u');
@@ -822,7 +822,7 @@ if (policy !== null) {
   }
   if (personPattern === null) {
     violations.push(
-      'R14/SCHEMA: مخطَّطُ عقدِ التمرينِ لا يشترطُ لـstaffing.onCall[].person نمطاً واحداً يبدأُ بـ«^person:» وينتهي بـ«$» — وأيُّ نصٍّ غيرِ فارغٍ يصيرُ مناوباً مسمّىً.',
+      'R14/SCHEMA: مخطَّطُ عقدِ التمرينِ لا يشترطُ لـstaffing.onCall[].person النمطَ المثبَّتَ «^person:[^\\s:]+$» حرفيّاً — وأيُّ نصٍّ غيرِ فارغٍ يصيرُ مناوباً مسمّىً.',
     );
   }
   const drill = (() => {

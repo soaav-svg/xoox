@@ -111,6 +111,66 @@ const REQUIRED_HARDENING = {
   StateDirectoryMode: '0700',
 };
 
+// R8 (‏مراجعةُ `#714` C-1): قائمةُ سماحٍ مغلقة — كلُّ مفتاحٍ خارجَها يُرفَض، فلا تفتحُ
+// `ReadWritePaths=` أو `BindPaths=` كتابةً على جذرِ الثقةِ أو الـcredstore، ولا تُدخِلُ
+// `ExecStartPre=+` أو `SupplementaryGroups=` أو `PassEnvironment=` صلاحيةً أو سرّاً من باب.
+const ALLOWED_KEYS = {
+  Unit: [
+    'Description',
+    'Documentation',
+    'After',
+    'Wants',
+    'StartLimitIntervalSec',
+    'StartLimitBurst',
+  ],
+  Service: [
+    'Type',
+    'User',
+    'Group',
+    'WorkingDirectory',
+    'ExecStart',
+    'Environment',
+    'EnvironmentFile',
+    'UnsetEnvironment',
+    'LoadCredentialEncrypted',
+    'StateDirectory',
+    'StateDirectoryMode',
+    'UMask',
+    'KillSignal',
+    'KillMode',
+    'TimeoutStopSec',
+    'Restart',
+    'RestartSec',
+    'NoNewPrivileges',
+    'CapabilityBoundingSet',
+    'AmbientCapabilities',
+    'ProtectSystem',
+    'ProtectHome',
+    'PrivateTmp',
+    'ProtectKernelTunables',
+    'ProtectKernelModules',
+    'ProtectKernelLogs',
+    'ProtectControlGroups',
+    'ProtectClock',
+    'ProtectHostname',
+    'ProtectProc',
+    'ProcSubset',
+    'RestrictSUIDSGID',
+    'RestrictRealtime',
+    'RestrictNamespaces',
+    'LockPersonality',
+    'RemoveIPC',
+    'RestrictAddressFamilies',
+    'SystemCallArchitectures',
+    'SystemCallFilter',
+  ],
+  Install: ['WantedBy'],
+};
+// مفاتيحُ متعدّدةُ القيمِ بطبعِها؛ وما سواها يظهرُ مرّةً واحدة (‏إسنادٌ ثانٍ يُبدِّلُ الأوّلَ صامتاً).
+const MULTI_KEYS = new Set(['Environment', 'LoadCredentialEncrypted', 'SystemCallFilter']);
+const EXEC_START = '/usr/bin/node /opt/xuux/scripts/production-entry.mjs';
+const ACCOUNT = /^[a-z_][a-z0-9_-]*$/;
+
 /**
  * يُعيدُ قائمةَ الخروقات؛ الفارغةُ قبول.
  * @param {string} unitText
@@ -130,23 +190,43 @@ function checkUnit(unitText, envText) {
   }
   const svc = unit.get('Service');
   if (!svc) return ['قسمُ [Service] غائب'];
+  for (const [section, keys] of unit) {
+    const allowed = /** @type {Record<string, string[]>} */ (ALLOWED_KEYS)[section];
+    if (!allowed) {
+      v.push(`R8 قسمٌ غيرُ مسموح: [${section}]`);
+      continue;
+    }
+    for (const [k, vals] of keys) {
+      if (!allowed.includes(k)) v.push(`R8 مفتاحٌ غيرُ مسموحٍ في [${section}]: ${k}`);
+      if (!MULTI_KEYS.has(k) && vals.length !== 1)
+        v.push(`R8 ${k} مُسنَدٌ ${vals.length} مرّات (‏المطلوبُ مرّةً واحدة)`);
+    }
+  }
   const one = (/** @type {string} */ k) => (svc.get(k) ?? []).at(-1);
 
   // م6: حسابٌ مخصَّصٌ ثابتٌ ليس root.
   const user = one('User');
-  if (!user || user === 'root' || user === '0')
-    v.push(`R1 User=${user ?? '∅'} ليس حساباً مخصَّصاً`);
+  if (!user || user === 'root' || !ACCOUNT.test(user))
+    v.push(`R1 User=${user ?? '∅'} ليس حساباً مخصَّصاً باسم (‏لا root ولا UID رقميّ)`);
   if (one('DynamicUser') === 'yes') v.push('R1 DynamicUser يناقضُ UID الثابتَ في م6');
   const group = one('Group');
-  if (!group || group === 'root' || group === '0') v.push(`R1 Group=${group ?? '∅'}`);
+  if (!group || group === 'root' || !ACCOUNT.test(group)) v.push(`R1 Group=${group ?? '∅'}`);
 
   // نقطةُ الدخولِ الحقيقيّةُ الموجودةُ في المستودع.
   const exec = one('ExecStart') ?? '';
-  if (!/\/scripts\/production-entry\.mjs$/.test(exec)) v.push(`R2 ExecStart=${exec}`);
+  // حرفيّاً: بادئةُ «+» أو «!» تُسقِطُ User= والسياج، فلا يُقبَلُ إلا السطرُ المثبَّت.
+  if (exec !== EXEC_START) v.push(`R2 ExecStart=${exec} (‏المطلوبُ ${EXEC_START} حرفيّاً)`);
   if (!existsSync(join(ROOT, 'scripts/production-entry.mjs')))
     v.push('R2 scripts/production-entry.mjs غائب');
 
   // البيئة: لا سرَّ، وكلُّ مفتاحٍ يُقرأُ فعلاً في الشيفرة.
+  // إسنادٌ واحدٌ لكلِّ سطرٍ بلا اقتباسٍ ولا مسافة: «Environment=A=1 B=2» يُدخِلُ مفتاحاً خفيّاً.
+  for (const line of svc.get('Environment') ?? [])
+    if (!/^[A-Z][A-Z0-9_]*=[^\s"'\\]*$/.test(line))
+      v.push(`R3 سطرُ Environment ليس إسناداً واحداً صريحاً: ${line}`);
+  // يُطبَّقُ بعدَ Environment= وEnvironmentFile=: لا PIN من البيئةِ ولو كُتبَ في ملفِّ العقدة.
+  if (!(svc.get('UnsetEnvironment') ?? []).join(' ').split(/\s+/).includes('XUUX_PKCS11_PIN'))
+    v.push('R3 UnsetEnvironment لا يُسقِطُ XUUX_PKCS11_PIN');
   const envPairs = (svc.get('Environment') ?? []).map((/** @type {string} */ s) => {
     const eq = s.indexOf('=');
     return /** @type {[string, string]} */ ([s.slice(0, eq), s.slice(eq + 1)]);
@@ -280,6 +360,41 @@ const MUTATIONS = [
   ],
   ['R7 ProtectSystem', (u) => u.replace(/^ProtectSystem=strict$/m, 'ProtectSystem=full'), (e) => e],
   ['R7 UMask', (u) => u.replace(/^UMask=0077$/m, 'UMask=0022'), (e) => e],
+  // مراجعةُ `#714` C-1: طفراتُ المراجعِ العشرُ كلُّها تُرفَض.
+  ...[
+    'ReadWritePaths=/opt/xuux',
+    'BindPaths=/var/lib/xuux:/opt/xuux/src/root-of-trust',
+    'ReadWritePaths=/etc/credstore.encrypted',
+    'ExecStartPre=+/bin/true',
+    'SupplementaryGroups=root',
+    'PassEnvironment=XUUX_PKCS11_PIN',
+    'EnvironmentFile=/etc/xuux/extra.env',
+  ].map(
+    (line) =>
+      /** @type {[string, (u: string) => string, (e: string) => string]} */ ([
+        `R8 ${line}`,
+        (u) => u.replace(/^UMask=0077$/m, `$&\n${line}`),
+        (e) => e,
+      ]),
+  ),
+  [
+    'R2 ExecStart=+ يتجاوزُ User والسياج',
+    (u) => u.replace(/^ExecStart=\//m, 'ExecStart=+/'),
+    (e) => e,
+  ],
+  [
+    'R3 إسنادٌ ثانٍ في سطرِ Environment',
+    (u) =>
+      u.replace(
+        /^Environment=NODE_ENV=production$/m,
+        'Environment=NODE_ENV=production XUUX_PKCS11_PIN=1234',
+      ),
+    (e) => e,
+  ],
+  ['R1 User=00 (‏UID رقميٌّ = root)', (u) => u.replace(/^User=xuux$/m, 'User=00'), (e) => e],
+  ['R3 بلا UnsetEnvironment', (u) => u.replace(/^UnsetEnvironment=.*\n/m, ''), (e) => e],
+  ['R8 User مُسنَدٌ مرّتين', (u) => u.replace(/^User=xuux$/m, 'User=xuux\nUser=root'), (e) => e],
+  ['R8 قسمٌ إضافيّ', (u) => `${u}\n[Socket]\nListenStream=80\n`, (e) => e],
 ];
 
 for (const [name, mu, me] of MUTATIONS) {

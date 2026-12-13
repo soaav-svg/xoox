@@ -37,6 +37,8 @@ Environment=XUUX_STATE_ROOT=/var/lib/xuux
 Environment=XUUX_FACTOR_SECRETS=credential-dir
 Environment=XUUX_PKCS11_PIN_FILE=%d/xuux-pkcs11-pin
 EnvironmentFile=/etc/xuux/production.env
+# يُطبَّقُ بعدَ كلِّ ما سبق (‏مراجعةُ #714 N-2): لا PIN من البيئةِ ولو وُضعَ في ملفِّ العقدةِ خطأً؛ الـPIN ملفٌّ في %d وحدَه.
+UnsetEnvironment=XUUX_PKCS11_PIN
 
 # الأسرارُ: ملفّاتُ اعتمادٍ مشفَّرةٌ تُفَكُّ إلى `$CREDENTIALS_DIRECTORY` (‏%d) لهذه الخدمةِ وحدَها.
 # اسمُ اعتمادِ العاملِ الثاني = `factorRef` في `config/king-authentication.yaml`.

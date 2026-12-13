@@ -121,6 +121,13 @@ const CASES = [
     schemaWith('^person:[^\\s:]+'),
     /R14\/SCHEMA/u,
   ],
+  [
+    'R14-M7',
+    'مخطَّطٌ ببديلٍ يفتحُ النمط «^person:|.*$» (‏مراجعةُ #714 N-1)',
+    SCHEMA,
+    schemaWith('^person:|.*$'),
+    /R14\/SCHEMA/u,
+  ],
 ];
 
 for (const [id, name, rel, fn, expected] of CASES) {
