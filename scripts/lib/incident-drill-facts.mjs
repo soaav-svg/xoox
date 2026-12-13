@@ -54,6 +54,47 @@ export const VERDICT_DRILLED = 'incident:drilled';
 export const VERDICT_PRECONDITION_MISSING = 'incident:precondition-missing';
 export const VERDICT_FAILED = 'incident:failed';
 
+/**
+ * رمزُ فشلِ أثرٍ **بعدَ** قيدِ الحكمِ في الدفتر (‏`DRILL-REVIEW/N3`): الحكمُ مُقيَّدٌ فلا يُلحَقُ بعدَه
+ * `refused` يناقضُه؛ والخروجُ `79` لأنَّ أثراً تقرؤه الأدواتُ (‏آخرُ تمرينٍ أو التقرير) لم يُكتَب.
+ */
+export const INCIDENT_DRILL_POST_COMMIT = 'INCIDENT_DRILL_POST_COMMIT';
+
+/** فشلُ أثرٍ بعدَ قيدِ الحكم؛ لا يُقيَّدُ رفضاً في الدفتر. */
+export class IncidentDrillPostCommitError extends Error {
+  /**
+   * @param {string} message
+   * @param {unknown} cause
+   */
+  constructor(message, cause) {
+    super(message, { cause });
+    this.name = 'IncidentDrillPostCommitError';
+    this.code = INCIDENT_DRILL_POST_COMMIT;
+  }
+}
+
+/** @type {Set<string>} */
+const NAMED_CODES = new Set(Object.values(INCIDENT_DRILL_ERRORS));
+
+/**
+ * الرفضُ من الخطأ (‏`O-3`، و`DRILL-REVIEW/N4`): المسمّى `78` **ورمزُه داخلَ `INCIDENT_DRILL_ERRORS`**،
+ * وما سواه — ولو كان `IncidentDrillError` برمزٍ خارجَ المجموعة — داخليٌّ `79`.
+ *
+ * @param {unknown} error
+ * @param {string} ledgerPath
+ */
+export function refusalFor(error, ledgerPath) {
+  const named = error instanceof IncidentDrillError && NAMED_CODES.has(error.code);
+  const exitCode = named ? 78 : 79;
+  return {
+    code: named ? /** @type {IncidentDrillError} */ (error).code : INCIDENT_DRILL_INTERNAL,
+    verdict: named ? VERDICT_PRECONDITION_MISSING : VERDICT_FAILED,
+    exitCode,
+    message: error instanceof Error ? error.message : String(error),
+    ledgerPath,
+  };
+}
+
 /** خطأُ شرطٍ مسبقٍ مُسمّى. */
 export class IncidentDrillError extends Error {
   /**
@@ -425,12 +466,31 @@ export async function runIncidentDrill({ contract, policies, eventLogFile }) {
       `السجلُّ الدائمُ للتمرينِ لا يُفتَح (${errorCode(error) || 'بلا رمز'}): ${errorText(error)}`,
     );
   }
-  // `WL-695` (‏O-4): السجلُّ يُغلَقُ في `finally` فيُفلَتُ قفلُه `events.log.lock` بعدَ كلِّ حكمٍ وبعدَ كلِّ رمي.
+  // `WL-695` (‏O-4): السجلُّ يُغلَقُ بعدَ كلِّ حكمٍ وبعدَ كلِّ رمي فيُفلَتُ قفلُه `events.log.lock`.
+  // `WL-703` (‏`DRILL-O4/CLOSE-THROW`، الشطرُ المفوَّض): إغلاقٌ يرمي **لا يحجبُ** خطأَ الجسمِ الأصليّ — يبقى هو
+  // المرميَّ ويُرفَقُ به خطأُ الإغلاقِ في `closeError` (‏غيرِ معدود)؛ وبعدَ جسمٍ ناجحٍ يرمي الإغلاقُ نفسُه فلا يُعلَنُ
+  // حكمٌ على سجلٍّ لم يُغلَقْ سليماً (‏فشلٌ مغلق). وتحريرُ القفلِ حينَ يرمي `closeSync` شطرٌ في
+  // `src/root-of-trust/persistent-log.mts` المحميّ، بقرارِ المالك.
+  /** @type {Awaited<ReturnType<typeof runIncidentDrill>>} */
+  let result;
   try {
-    return await runDrillOnLog({ contract, policies, eventLogFile, log });
-  } finally {
-    log.close();
+    result = await runDrillOnLog({ contract, policies, eventLogFile, log });
+  } catch (error) {
+    try {
+      log.close();
+    } catch (closeError) {
+      if (error !== null && typeof error === 'object') {
+        Object.defineProperty(error, 'closeError', {
+          value: closeError,
+          enumerable: false,
+          configurable: true,
+        });
+      }
+    }
+    throw error;
   }
+  log.close();
+  return result;
 }
 
 /**

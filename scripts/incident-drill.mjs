@@ -19,8 +19,8 @@ import { fileURLToPath } from 'node:url';
 
 import {
   INCIDENT_DRILL_ERRORS,
-  INCIDENT_DRILL_INTERNAL,
   IncidentDrillError,
+  IncidentDrillPostCommitError,
   VERDICT_DRILLED,
   VERDICT_FAILED,
   VERDICT_PRECONDITION_MISSING,
@@ -29,13 +29,13 @@ import {
   exitCodeFor,
   loadDrillPolicies,
   loadIncidentDrillContract,
+  refusalFor,
   runIncidentDrill,
   unstaffedRoles,
   writeLastDrill,
 } from './lib/incident-drill-facts.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PRECONDITION_EXIT = 78;
 const FAILED_EXIT = 79;
 
 const USAGE = `الاستعمال:
@@ -120,27 +120,6 @@ function fallbackLedgerPath() {
 }
 
 /**
- * حكمُ الرفضِ يُشتَقُّ من رمزِ الخروجِ ولا يُختارُ قبلَه: 79 ⇒ `incident:failed`، و78 ⇒
- * `incident:precondition-missing`. والخطأُ غيرُ المسمّى رمزُه `INCIDENT_DRILL_INTERNAL` لا
- * `INCIDENT_DRILL_CONFIG_INVALID` — فالقيدُ لا يقولُ «عقدٌ فاسد» عن عطبٍ ليس في العقد (‏O-3).
- *
- * @param {unknown} error
- * @param {string} ledgerPath
- * @returns {{ code: string, verdict: string, exitCode: number, message: string, ledgerPath: string }}
- */
-export function refusalFor(error, ledgerPath) {
-  const named = error instanceof IncidentDrillError;
-  const exitCode = named ? PRECONDITION_EXIT : FAILED_EXIT;
-  return {
-    code: named ? error.code : INCIDENT_DRILL_INTERNAL,
-    verdict: exitCode === FAILED_EXIT ? VERDICT_FAILED : VERDICT_PRECONDITION_MISSING,
-    exitCode,
-    message: error instanceof Error ? error.message : String(error),
-    ledgerPath,
-  };
-}
-
-/**
  * @param {ReturnType<typeof refusalFor>} refusal
  * @returns {void}
  */
@@ -173,6 +152,11 @@ async function main() {
       ledgerPath = path_;
     });
   } catch (error) {
+    if (error instanceof IncidentDrillPostCommitError) {
+      // الحكمُ مُقيَّدٌ في الدفتر؛ لا `refused` يناقضُه (‏`DRILL-REVIEW/N3`).
+      process.stderr.write(`❌ [${error.code}] ${error.message}\n`);
+      return FAILED_EXIT;
+    }
     const refusal = refusalFor(error, ledgerPath);
     recordRefusal(refusal);
     return refusal.exitCode;
@@ -225,22 +209,39 @@ async function drill(onLedgerPath) {
     notifications: outcome.notifications,
     staffing: { ownerInput: contract.staffing.ownerInput, unstaffed },
   };
-  fs.writeFileSync(paths.report, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-  appendDrillEvent(paths, {
-    type: contract.ledger.completedEvent,
-    at,
-    detail: {
-      verdict,
-      exitCode,
-      runId,
-      scenarios: outcome.scenarios.map((scenario) => scenario.id),
-      alerts: outcome.alerts,
-      failures: outcome.failures.map((failure) => `${failure.scenario}/${failure.step}`),
-      notifications: outcome.notifications,
-      staffing: { unstaffed },
-    },
-  });
-  writeLastDrill(paths, { verdict, exitCode, at, runId, alerts: outcome.alerts });
+  // `DRILL-REVIEW/N2`: التقريرُ يُكتَبُ مؤقّتاً ولا يظهرُ باسمِه إلا بعدَ قيدِ الحكمِ في الدفتر —
+  // فإن تعذّرَ القيدُ لم يبقَ تقريرٌ يقولُ حكماً غيرَ رمزِ الخروج.
+  const pendingReport = `${paths.report}.pending`;
+  try {
+    fs.writeFileSync(pendingReport, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+    appendDrillEvent(paths, {
+      type: contract.ledger.completedEvent,
+      at,
+      detail: {
+        verdict,
+        exitCode,
+        runId,
+        scenarios: outcome.scenarios.map((scenario) => scenario.id),
+        alerts: outcome.alerts,
+        failures: outcome.failures.map((failure) => `${failure.scenario}/${failure.step}`),
+        notifications: outcome.notifications,
+        staffing: { unstaffed },
+      },
+    });
+  } catch (error) {
+    fs.rmSync(pendingReport, { force: true });
+    throw error;
+  }
+  // بعدَ القيد: الحكمُ مُلتزَم، وفشلُ أثرٍ هنا لا يُقيَّدُ رفضاً يناقضُه (‏`DRILL-REVIEW/N3`).
+  try {
+    fs.renameSync(pendingReport, paths.report);
+    writeLastDrill(paths, { verdict, exitCode, at, runId, alerts: outcome.alerts });
+  } catch (error) {
+    throw new IncidentDrillPostCommitError(
+      `الحكمُ ${verdict} مُقيَّدٌ في الدفتر (‏المرجع)، وتعذّرت كتابةُ أثرِه بعدَه — قد يبقى ${pendingReport}: ${error instanceof Error ? error.message : String(error)}`,
+      error,
+    );
+  }
 
   if (options.json) {
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);

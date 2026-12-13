@@ -19,6 +19,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const TARGET = path.join(ROOT, 'tests', 'incident-response', 'incident-drill-log-close.test.mjs');
 const SCRIPT = path.join('scripts', 'lib', 'incident-drill-facts.mjs');
 
+// `WL-703`: مواضعُ الطفراتِ تبعت شكلَ الإغلاقِ الجديد (‏إغلاقٌ على طريقِ الرمي في `catch` وعلى طريقِ النجاحِ بعدَه —
+// `DRILL-O4/CLOSE-THROW`) بالمعنى نفسِه: الأولى تنزعُ الإغلاقَين، والثانيةُ تُبقي طريقَ النجاحِ وحدَه.
+const CATCH_CLOSE = [
+  '    try {\n      log.close();\n    } catch (closeError) {\n',
+  '    try {\n      // لا إغلاق\n    } catch (closeError) {\n',
+];
+const SUCCESS_CLOSE = ['  log.close();\n  return result;\n', '  // لا إغلاق\n  return result;\n'];
 /**
  * @typedef {{ name: string, expect: string[], edits: Array<[string, string]> }} Mutant
  * @type {Mutant[]}
@@ -27,17 +34,15 @@ const MUTANTS = [
   {
     name: 'السجلُّ لا يُغلَق (‏الشكلُ قبلَ الإصلاح)',
     expect: ['O4-1', 'O4-2', 'O4-3', 'O4-4'],
-    edits: [['  } finally {\n    log.close();\n  }\n', '  } finally {\n    // لا إغلاق\n  }\n']],
+    edits: [
+      /** @type {[string, string]} */ (CATCH_CLOSE),
+      /** @type {[string, string]} */ (SUCCESS_CLOSE),
+    ],
   },
   {
-    name: 'الإغلاقُ على طريقِ النجاحِ وحدَه لا في finally',
+    name: 'الإغلاقُ على طريقِ النجاحِ وحدَه لا على طريقِ الرمي',
     expect: ['O4-4'],
-    edits: [
-      [
-        '    return await runDrillOnLog({ contract, policies, eventLogFile, log });\n  } finally {\n    log.close();\n  }\n',
-        '    const result = await runDrillOnLog({ contract, policies, eventLogFile, log });\n    log.close();\n    return result;\n  } finally {\n    // لا إغلاق\n  }\n',
-      ],
-    ],
+    edits: [/** @type {[string, string]} */ (CATCH_CLOSE)],
   },
 ];
 
