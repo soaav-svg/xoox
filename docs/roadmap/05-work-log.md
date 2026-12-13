@@ -5,7 +5,7 @@
 - **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج؛ `DOC-20` **مفتوحٌ** حتى الدمجِ وCI والمراجعةِ المستقلّة. `RISK-0054 = NO-GO`.
 - **ما تمَّ فعلاً:**
   1. **إعادةُ القياسِ قبلَ التعديل** على `eff6b8b1`: `git hash-object version.json` = `35075925027cab26315e80a1297f0d1a035cd0e2` و`sha256sum` = `5bcc7da10ce01689f23fa77c068d359e34e73d4cc693ec030b9d46844176d159` — مطابقانِ للبصمتَينِ التاريخيّتَينِ في م8 (‏`350759…` و`5bcc7d…`)، فجازَ التطبيق.
-  2. `version.json`: نصُّ `stage` و`completion.gate` صارَ إحالةً إلى `docs/CURRENT_STATE.md` و`npm run guard:progress` و`npm run guard:doc-counts` بلا أرقامٍ منسوخة (‏النصُّ نفسُه المقترحُ في `#697` مع تبديلِ المعرِّفِ إلى `WL-702`)؛ البصمةُ الجديدة `9afe6183f480fc078b830d175f00d5cab809a2f2`. `version` و`percent` و`basis` و`versioning` و`rule` لم تتغيّر.
+  2. `version.json`: نصُّ `stage` و`completion.gate` صارَ إحالةً إلى `docs/CURRENT_STATE.md` و`npm run guard:progress` و`npm run guard:doc-counts` بلا أرقامٍ منسوخة (‏النصُّ نفسُه المقترحُ في `#697` مع تبديلِ المعرِّفِ إلى `WL-702`)؛ البصمةُ الجديدة `9afe6183f480fc078b830d175f00d5cab809a2f2` (‏`sha256sum` = `666772486429813be2d5d8439e8a685fd7e5badaedd4fd6a4643a98d566fbdfa`). `version` و`percent` و`basis` و`versioning` و`rule` لم تتغيّر.
   3. **`completion.last_entry` باقٍ `WL-092`، وليس ذلك توسيعاً ولا نقصاً من القرار:** م8 يشترطُ القبولَ بنجاحِ `guard:progress`، و`guard:progress` (‏R3) يشترطُ للحقلِ صفّاً قائماً في §2.9.1، و`guard:version` (‏R4) يشترطُ صيغةَ `WL-###`. فالحقلُ نفسُه مقيسٌ بالحارسِ (‏آخرُ مُدخلةٍ غيّرتِ العدّاد)، وتحويلُه نصَّ إحالةٍ يُسقِطُ شرطَ القبول. ولم يُعدَّل أيُّ حارس.
   4. `tests/sim/tpm-ceremony-guard.test.mjs`: إذنٌ مسمّى `WL702_OWNER_AUTHORIZED` **بملفٍّ واحدٍ** `version.json` مربوطٌ بالبصمةِ `9afe6183` لا بالمسار — لازمٌ لأنّ `version.json` في `NAMED_PROTECTED`، ولا يُضعِفُ غيرَه. وأُضيفَ إلى سلسلةِ القبول.
   5. ذاكرةُ المشروعِ الإلزاميّةُ (‏`guard:project-state`): هذه المُدخلة، وسطرُ `PROJECT_STATUS.md`، وصفُّ `DOC-20` في §4.6، وإعلانُ الفجواتِ `WL-697`–`WL-701` (‏محجوزةٌ لطلباتٍ مفتوحة) وتحويلُ `WL-683` فجوةً دائمةً في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`، وتوليدُ `docs/HANDOFF.md` و`docs/roadmap/UNIFIED_DEBT_REGISTER.md` بأمرَيهما.
@@ -16,11 +16,13 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيفرةَ ولا عقدَ تغيّر؛ يتغيّرُ نصُّ حقلَينِ سرديَّينِ وإذنُ بصمةٍ واحد.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك، والحقلانِ يُحيلانِ إليه ولا يُغيّرانِه.
 - **الترقيم:** `WL-702`؛ و`WL-697`–`WL-701` محجوزةٌ للطلباتِ المفتوحةِ `#706` و`#703` و`#707` و`#704` و`#705`، و`WL-683` فجوةٌ دائمةٌ (‏`#697` يُغلَقُ بلا دمج).
-- **الديون:** `DOC-20` منفَّذٌ غيرُ مغلق.
+- **الديون:** `DOC-20` منفَّذٌ غيرُ مغلق؛ صنفُه في §8 من `C` إلى `B` (‏`C = 16`، `B = 6`) لأنَّ مانعَه — حظرُ تعديلِ `version.json` — رفعَه قرارُ المالكِ م8 والإصلاحُ في طلبٍ مفتوح (‏شرطُ المراجعةِ المستقلّة C-1).
+- **ملاحظةُ المراجعة N-1:** النصُّ الجديدُ في `completion.gate` لا يشرحُ أنَّ `last_entry = WL-092` «آخرُ مُدخلةٍ غيّرتِ العدّاد»؛ الشرحُ هنا وفي البندِ ٣، ولم يُوسَّعْ `version.json` بعدَ قياسِ بصمتِه المأذونة.
 - **الـcommit:** على الفرع `wl-702-m8-version-json-references`.
 - **الملفات المتأثرة:**
   - `version.json`
   - `tests/sim/tpm-ceremony-guard.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
   - `PROJECT_STATUS.md`
   - `docs/roadmap/06-debt-register.md`
   - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
