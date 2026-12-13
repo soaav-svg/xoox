@@ -425,12 +425,31 @@ export async function runIncidentDrill({ contract, policies, eventLogFile }) {
       `السجلُّ الدائمُ للتمرينِ لا يُفتَح (${errorCode(error) || 'بلا رمز'}): ${errorText(error)}`,
     );
   }
-  // `WL-695` (‏O-4): السجلُّ يُغلَقُ في `finally` فيُفلَتُ قفلُه `events.log.lock` بعدَ كلِّ حكمٍ وبعدَ كلِّ رمي.
+  // `WL-695` (‏O-4): السجلُّ يُغلَقُ بعدَ كلِّ حكمٍ وبعدَ كلِّ رمي فيُفلَتُ قفلُه `events.log.lock`.
+  // `WL-703` (‏`DRILL-O4/CLOSE-THROW`، الشطرُ المفوَّض): إغلاقٌ يرمي **لا يحجبُ** خطأَ الجسمِ الأصليّ — يبقى هو
+  // المرميَّ ويُرفَقُ به خطأُ الإغلاقِ في `closeError` (‏غيرِ معدود)؛ وبعدَ جسمٍ ناجحٍ يرمي الإغلاقُ نفسُه فلا يُعلَنُ
+  // حكمٌ على سجلٍّ لم يُغلَقْ سليماً (‏فشلٌ مغلق). وتحريرُ القفلِ حينَ يرمي `closeSync` شطرٌ في
+  // `src/root-of-trust/persistent-log.mts` المحميّ، بقرارِ المالك.
+  /** @type {Awaited<ReturnType<typeof runIncidentDrill>>} */
+  let result;
   try {
-    return await runDrillOnLog({ contract, policies, eventLogFile, log });
-  } finally {
-    log.close();
+    result = await runDrillOnLog({ contract, policies, eventLogFile, log });
+  } catch (error) {
+    try {
+      log.close();
+    } catch (closeError) {
+      if (error !== null && typeof error === 'object') {
+        Object.defineProperty(error, 'closeError', {
+          value: closeError,
+          enumerable: false,
+          configurable: true,
+        });
+      }
+    }
+    throw error;
   }
+  log.close();
+  return result;
 }
 
 /**
