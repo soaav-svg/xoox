@@ -142,10 +142,10 @@
 
 - `tests/notifications/live81-telegram-composition.test.mjs` — هويّةُ مالكٍ ⇒ `NotificationDispatcher` ⇒ `TelegramBotChannel` ⇒
   `EgressGate` الحقيقيّة ⇒ `createHttpsEgressTransport` المختوم ⇒ خادمُ `https` محلّيٌّ بديلٌ لـBot API، والسجلُّ
-  `PersistentEventLog` بـ`sealedAudit`. على `5715c8fe`: ‏1/5 (‏`TG-1`…`TG-4` حمراء، و`TG-5` حدٌّ مقيس). بعدَ الإصلاح ‏6/6، ثمّ 9/9 بعدَ المراجعةِ المستقلّة
+  `PersistentEventLog` بـ`sealedAudit`. على `5715c8fe`: ‏1/5 (‏`TG-1`…`TG-4` حمراء، و`TG-5` حدٌّ مقيس). بعدَ الإصلاح ‏6/6، ثمّ 9/9 بعدَ المراجعةِ المستقلّة، ثمّ 10/10 بـ`TG-10` (‏لا مُحصِّلَ يُنادى في سببِ فشلِ النقل)
   (‏`TG-7`/`TG-8` ‏200+`ok:false` و4xx+`ok:true` ⇒ `failed`، و`TG-9` حدُّ `LIVE-93`، و`TG-3` يطابقُ `attemptId` بقيدِ المحاولة،
   و`TG-1` يؤكّدُ `Content-Type`).
-- `tests/notifications/live81-telegram-composition-mutations.test.mjs` — ضابطٌ وتسعُ طفراتٍ في القناةِ تسقطُ كلُّها (‏أربعٌ منها من المراجعة: R2 ‏`attemptId`، وR3 ‏«ما دونَ 500»، وR5 ‏الجسمُ مُهمَل، وC-4 ‏`Content-Type`).
+- `tests/notifications/live81-telegram-composition-mutations.test.mjs` — ضابطٌ وإحدى عشرةَ طفرةً في القناةِ تسقطُ كلُّها (‏أربعٌ منها من المراجعة: R2 ‏`attemptId`، وR3 ‏«ما دونَ 500»، وR5 ‏الجسمُ مُهمَل، وC-4 ‏`Content-Type`؛ واثنتانِ من التحقّقِ المستقلّ: `ownValue` ⇒ `target[key]` بـtry/catch وبدونه، يُسقِطُهما `TG-10`).
 - `tests/notifications/live81-owner-inputs-fail-closed.test.mjs` — ع-١٢ لكلِّ فئة؛ قبلَ إصلاحِ `LIVE-92` ‏9/11 (‏`FC-7`/`FC-7b` حمراء،
   `docs/external-review/evidence/wl701-live92-chat-id-2026-12-13/red-before-fix.tap`)، وبعدَه 11/11.
 - `tests/notifications/live81-owner-inputs-fail-closed-mutations.test.mjs` — ضابطٌ وأربعُ طفراتٍ في فحصِ المعرِّفِ تسقطُ كلُّها.

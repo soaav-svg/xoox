@@ -31,7 +31,7 @@ import { createServer } from 'node:https';
 import os from 'node:os';
 import path from 'node:path';
 
-import { createEgressGate } from '../../src/egress/egress-gate.mjs';
+import { createEgressGate, EgressError } from '../../src/egress/egress-gate.mjs';
 import { createHttpsEgressTransport } from '../../src/egress/https-transport.mjs';
 import { NotificationDispatcher } from '../../src/notifications/dispatcher.mjs';
 import { TelegramBotChannel } from '../../src/notifications/channels/telegram-bot.mjs';
@@ -462,5 +462,103 @@ test('TG-9 (حدٌّ مقيس، LIVE-93): الرمزُ في مسارِ `uri` ي�
     } finally {
       await server.close();
     }
+  }
+});
+
+/**
+ * ‏`TG-10` (‏الملاحظةُ غيرُ الحاجبةِ في مراجعةِ `#705`، التعليق 7669101866): قراءةُ `detail` و`afterAttempt` و`attemptId`
+ * في سببِ فشلِ النقلِ **لا تنادي مُحصِّلاً** — لا على الخطأ، ولا على `detail`، ولا فخَّ `get` في وكيل. قبلَه كانت دعوى
+ * «لا مُحصِّل» في `ownValue` غيرَ مقيسة: استبدالُ قراءةِ الوصفِ بـ`target[key]` (‏بـtry/catch أو بدونه) نجا.
+ * البوابةُ هنا بديلُ اختبارٍ يرمي `EgressError` حقيقيّاً — الموضوعُ مسارُ `catch` في القناةِ لا البوابة.
+ */
+test('TG-10: سببُ فشلِ النقلِ يُقرأُ أوصافاً ذاتيّةً — لا مُحصِّلَ يُنادى على الخطأِ ولا على `detail` ولا فخَّ وكيل', async () => {
+  let calls = 0;
+  const spy = (/** @type {unknown} */ value) => () => {
+    calls += 1;
+    return value;
+  };
+  const transportFailed = () =>
+    new EgressError('EGRESS_TRANSPORT_FAILED', 'EGRESS_TRANSPORT_FAILED: انقطعَ الردّ', {});
+
+  // (أ) `detail` مُحصِّلٌ ذاتيٌّ على الخطأ؛ (ب) `afterAttempt`/`attemptId` مُحصِّلانِ ذاتيّانِ على `detail`؛
+  // (ج) `detail` وكيلٌ فخُّه `get` يُحصي ويرمي؛ (د) صنفٌ فرعيٌّ يُعرِّفُ `get detail` على نموذجِه.
+  const accessorDetail = transportFailed();
+  Object.defineProperty(accessorDetail, 'detail', {
+    get: spy({ afterAttempt: true, attemptId: 'att-from-getter' }),
+    configurable: true,
+  });
+  const accessorFields = transportFailed();
+  Object.defineProperty(accessorFields, 'detail', {
+    value: Object.defineProperties(
+      {},
+      {
+        afterAttempt: { get: spy(true), enumerable: true },
+        attemptId: { get: spy('att-from-getter'), enumerable: true },
+      },
+    ),
+  });
+  const proxied = transportFailed();
+  Object.defineProperty(proxied, 'detail', {
+    value: new Proxy(
+      { afterAttempt: true, attemptId: 'att-from-proxy' },
+      {
+        get() {
+          calls += 1;
+          throw new Error('فخُّ get نُودي');
+        },
+      },
+    ),
+  });
+  // المُنشئُ يُسنِدُ `detail`؛ فالمُحصِّلُ والمُعيِّنُ على النموذجِ ولا تُنشأُ خاصّيّةٌ ذاتيّة.
+  class GetterDetailError extends EgressError {}
+  Object.defineProperty(/** @type {object} */ (GetterDetailError.prototype), 'detail', {
+    get() {
+      calls += 1;
+      return { afterAttempt: true, attemptId: 'att-from-subclass' };
+    },
+    set(/** @type {unknown} */ _value) {},
+  });
+  const subclassed = new GetterDetailError(
+    'EGRESS_TRANSPORT_FAILED',
+    'EGRESS_TRANSPORT_FAILED: انقطعَ الردّ',
+    {},
+  );
+
+  // الوكيلُ بلا فخِّ `getOwnPropertyDescriptor` يُمرِّرُ وصفَ البياناتِ من هدفِه، فيُقرأُ — والمقيسُ أنّ فخَّ `get` لا يُنادى.
+  const PLAIN =
+    'EGRESS_TRANSPORT_FAILED (afterAttempt=false): EGRESS_TRANSPORT_FAILED: انقطعَ الردّ';
+  for (const [label, error, expected] of /** @type {Array<[string, unknown, string]>} */ ([
+    ['مُحصِّلُ detail', accessorDetail, PLAIN],
+    ['مُحصِّلا الحقلَين', accessorFields, PLAIN],
+    [
+      'فخُّ وكيل',
+      proxied,
+      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=att-from-proxy؛ ربّما وصلت الرسالة): EGRESS_TRANSPORT_FAILED: انقطعَ الردّ',
+    ],
+    ['صنفٌ فرعيّ', subclassed, PLAIN],
+  ])) {
+    calls = 0;
+    const channel = TelegramBotChannel({
+      getToken: () => TEST_ONLY_TOKEN,
+      egressGate: /** @type {any} */ ({
+        async send() {
+          throw error;
+        },
+      }),
+      actor: minister(),
+    });
+    const result = await channel.send(
+      {
+        ownerId: 'owner:test-only',
+        channel: 'telegram_bot',
+        subject: 'تمرين',
+        body: 'رسالةُ تركيبٍ للاختبار',
+        sentAtMs: 1_700_000_000_000,
+      },
+      TEST_ONLY_CHAT,
+    );
+    assert.equal(calls, 0, `${label}: نُودي مُحصِّلٌ ${calls} مرّة`);
+    assert.equal(result.state, 'failed', label);
+    assert.equal(result.failureReason, expected, label);
   }
 });

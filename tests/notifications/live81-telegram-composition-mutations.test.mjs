@@ -75,6 +75,26 @@ const MUTANTS = [
     expect: ['TG-1'],
     edits: [["envelope: { headers: { 'content-type': 'application/json' } },", '']],
   },
+  {
+    name: '`ownValue` يقرأُ `target[key]` لا وصفَ الخاصّيّةِ الذاتيّة (‏ملاحظةُ مراجعةِ `#705`، بـtry/catch)',
+    expect: ['TG-10'],
+    edits: [
+      [
+        "const d = Reflect.getOwnPropertyDescriptor(target, key);\n    return d !== undefined && 'value' in d ? d.value : undefined;",
+        'return /** @type {any} */ (target)[key];',
+      ],
+    ],
+  },
+  {
+    name: '`ownValue` يقرأُ `target[key]` بلا try/catch (‏ملاحظةُ مراجعةِ `#705`)',
+    expect: ['TG-10'],
+    edits: [
+      [
+        "  try {\n    const d = Reflect.getOwnPropertyDescriptor(target, key);\n    return d !== undefined && 'value' in d ? d.value : undefined;\n  } catch {\n    return undefined;\n  }",
+        '  return /** @type {any} */ (target)[key];',
+      ],
+    ],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار: الشفرةُ (‏بمبنيِّها) والإعدادُ والمساندُ، و`node_modules` رابطاً. */
@@ -105,7 +125,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('TG-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 9$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 10$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {
