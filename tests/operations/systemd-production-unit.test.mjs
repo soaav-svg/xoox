@@ -189,7 +189,9 @@ const CANONICAL_SERVICE = {
     'XUUX_PKCS11_PIN_FILE=%d/xuux-pkcs11-pin',
   ],
   EnvironmentFile: ['/etc/xuux/production.env'],
-  UnsetEnvironment: ['XUUX_PKCS11_PIN NODE_OPTIONS NODE_PATH LD_PRELOAD LD_LIBRARY_PATH LD_AUDIT'],
+  UnsetEnvironment: [
+    'XUUX_PKCS11_PIN NODE_OPTIONS NODE_PATH NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS LD_PRELOAD LD_LIBRARY_PATH LD_AUDIT',
+  ],
   LoadCredentialEncrypted: [
     'xuux-pkcs11-pin:/etc/credstore.encrypted/xuux-pkcs11-pin',
     'KING_FACTOR_CONSOLE_PRIMARY:/etc/credstore.encrypted/KING_FACTOR_CONSOLE_PRIMARY',
@@ -228,11 +230,28 @@ const CANONICAL_SERVICE = {
     '~@privileged @resources @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap',
   ],
 };
+// ‏`WL-705` (‏مراجعةُ `#714` N-1): [Unit] و[Install] بلقطتِهما أيضاً — لا `Wants=` لوحدةٍ غريبة.
+/** @type {Record<string, Record<string, string[]>>} */
+const CANONICAL_OTHER = {
+  Unit: {
+    Description: ['XUUX sovereign production entrypoint (root of trust + door)'],
+    Documentation: ['file:///opt/xuux/operations/systemd/README.md'],
+    After: ['network-online.target'],
+    Wants: ['network-online.target'],
+    StartLimitIntervalSec: ['300'],
+    StartLimitBurst: ['3'],
+  },
+  Install: {
+    WantedBy: ['multi-user.target'],
+  },
+};
 // مفاتيحُ تُحمِّلُ شيفرةً أو تُبدِّلُ مسارَها؛ لا تُعلَنُ في مثالِ البيئة، و`UnsetEnvironment=` يُسقِطُها.
 const CODE_LOADING_ENV = [
   'XUUX_PKCS11_PIN',
   'NODE_OPTIONS',
   'NODE_PATH',
+  'NODE_TLS_REJECT_UNAUTHORIZED',
+  'NODE_EXTRA_CA_CERTS',
   'LD_PRELOAD',
   'LD_LIBRARY_PATH',
   'LD_AUDIT',
@@ -296,8 +315,22 @@ function checkUnit(unitText, envText) {
   for (const k of CODE_LOADING_ENV)
     if (!unset.includes(k)) v.push(`R3 UnsetEnvironment لا يُسقِطُ ${k}`);
   for (const k of env.keys())
-    if (CODE_LOADING_ENV.includes(k) || k === 'PATH' || k.startsWith('LD_'))
+    // ‏`WL-705` (‏N-2): كلُّ `NODE_*` لا اثنانِ منه — `NODE_EXTRA_CA_CERTS` يوسّعُ مخزنَ الثقة.
+    if (
+      CODE_LOADING_ENV.includes(k) ||
+      k === 'PATH' ||
+      k.startsWith('LD_') ||
+      k.startsWith('NODE_')
+    )
       v.push(`R3 مفتاحٌ يُحمِّلُ شيفرةً في مثالِ البيئة: ${k}`);
+  for (const [section, want] of Object.entries(CANONICAL_OTHER)) {
+    const got = unit.get(section) ?? new Map();
+    for (const k of new Set([...Object.keys(want), ...got.keys()])) {
+      const w = JSON.stringify(want[k] ?? null);
+      const g = JSON.stringify(got.get(k) ?? null);
+      if (w !== g) v.push(`R9 [${section}] ${k}=${g} يخالفُ اللقطةَ القانونيّة ${w}`);
+    }
+  }
   // R9: اللقطةُ القانونيّة.
   const keys = new Set([...Object.keys(CANONICAL_SERVICE), ...svc.keys()]);
   for (const k of keys) {
@@ -500,6 +533,23 @@ const MUTATIONS = [
       ]),
   ),
   ['R3 NODE_OPTIONS في مثالِ البيئة', (u) => u, (e) => `${e}NODE_OPTIONS=\n`],
+  ['R3 NODE_EXTRA_CA_CERTS في مثالِ البيئة', (u) => u, (e) => `${e}NODE_EXTRA_CA_CERTS=\n`],
+  [
+    'R3 NODE_TLS_REJECT_UNAUTHORIZED في مثالِ البيئة',
+    (u) => u,
+    (e) => `${e}NODE_TLS_REJECT_UNAUTHORIZED=\n`,
+  ],
+  [
+    'R9 Wants= لوحدةٍ غريبة',
+    (u) => u.replace(/^Wants=network-online\.target$/m, 'Wants=network-online.target evil.service'),
+    (e) => e,
+  ],
+  [
+    'R9 [Install] مُبدَّل',
+    (u) => u.replace(/^WantedBy=multi-user\.target$/m, 'WantedBy=default.target'),
+    (e) => e,
+  ],
+  ['R3 Unset بلا NODE_EXTRA_CA_CERTS', (u) => u.replace(' NODE_EXTRA_CA_CERTS', ''), (e) => e],
 ];
 
 for (const [name, mu, me] of MUTATIONS) {

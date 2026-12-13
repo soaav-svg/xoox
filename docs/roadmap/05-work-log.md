@@ -1,3 +1,43 @@
+### [2026-12-13] — WL-705 — **`DRILL-REVIEW/N2`–`N4`: تقريرُ التمرينِ لا يظهرُ قبلَ قيدِ حكمِه، ولا `refused` بعدَ الالتزام، والرمزُ المسمّى داخلَ مجموعتِه — مُصلَحٌ مقيسٌ بطفرات، غيرُ مدموج، والصفوفُ غيرُ مغلقة**
+
+- **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
+- **المسار والخطوة:** الفرعُ `wl-705-drill-review-n2-n4` من رأسِ `WL-703` (‏`16897c63`، الطلبُ `#714` المفتوح) — مكدَّسٌ فوقَه. `main` و`#545` لم يُمسّا.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج؛ الصفوفُ الثلاثةُ **مفتوحةٌ** حتى الدمجِ وCI والمراجعةِ المستقلّة. `RISK-0054 = NO-GO`.
+- **ما تمَّ فعلاً:**
+  1. **N2:** `scripts/incident-drill.mjs` يكتبُ التقريرَ `report.json.pending` ثمّ يُلحِقُ قيدَ الحكم، ولا يُسمّيه `report.json` إلا بعدَ نجاحِ القيد؛ فإن تعذّرَ القيدُ حُذِفَ المؤقَّتُ ورُفِضَ التمرينُ `79` بلا تقريرٍ يقولُ حكماً آخر.
+  2. **N3:** فشلُ أثرٍ بعدَ القيد (‏تسميةُ التقريرِ أو `writeLastDrill`) يرمي `IncidentDrillPostCommitError` برمزِ `INCIDENT_DRILL_POST_COMMIT`، فيخرجُ `79` ولا يُلحَقُ `refused` يناقضُ `completed` المُقيَّد.
+  3. **N4:** `refusalFor` انتقلَ إلى `scripts/lib/incident-drill-facts.mjs` (‏قابلاً للاختبارِ بلا تشغيلِ المنفِّذ) ويشترطُ للمسمّى أن يكونَ رمزُه داخلَ `INCIDENT_DRILL_ERRORS`؛ وما سواه `INCIDENT_DRILL_INTERNAL` ‏`79` `incident:failed`.
+  4. **ملاحظتا المراجعةِ النهائيّةِ لـ`#714` غيرُ الحاجبتَين:** N-1 [Unit] و[Install] بلقطةٍ قانونيّةٍ كـ[Service] (‏`Wants=… evil.service` يُرفَض)؛ N-2 `UnsetEnvironment=` يُسقِطُ `NODE_TLS_REJECT_UNAUTHORIZED` و`NODE_EXTRA_CA_CERTS` أيضاً، ومثالُ البيئةِ يرفضُ كلَّ `NODE_*` — خمسُ طفراتٍ جديدة، والحارسُ 50/50.
+  5. **شرطُ مراجعةِ `#715` (‏C-1) وملاحظاتُها:** معنى `79` في `config/incident-drill.yaml` و`docs/INCIDENT_RESPONSE.md` يشملُ الآنَ «تعذّرُ كتابةِ أثرٍ بعدَ قيدِ الحكم — الدفترُ المرجع» (‏`INCIDENT_DRILL_POST_COMMIT`)؛ وكتابةُ `report.json.pending` داخلَ `try` فلا يبقى جزءٌ منه بجانبِ `refused`، ورسالةُ `POST_COMMIT` تُسمّي ما قد يبقى؛ و`N3-1` يؤكّدُ أنّ الحكمَ المُقيَّدَ غيرُ `79`؛ وسطرٌ في `operations/systemd/README.md` عن المفاتيحِ غيرِ المسمّاةِ في `UnsetEnvironment=`. **حدٌّ معلَن:** `.pending` قد يبقى بعدَ SIGKILL أو فشلِ التسمية، ولا يقرؤه شيء.
+  6. ذاكرةُ المشروع: هذه المُدخلة، وسطرُ `PROJECT_STATUS.md`، والصفوفُ الثلاثةُ في §4.6 بمذكّرةٍ مؤرَّخة، وفي §8 من `A` إلى `B` (‏الإصلاحُ في طلبٍ مفتوح، سابقةُ `LIVE-77`): `A = 2` و`B = 7`؛ و`WL-704` محجوزٌ في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`؛ و`docs/ROOT_OF_TRUST.md` ‏333 ملفَّ اختبار.
+- **الدليل:**
+  - `tests/incident-response/incident-drill-review-n2-n4.test.mjs` ‏4/4 على عمليّةٍ ابنةٍ حقيقيّةٍ والأثرُ من القرص (‏الدفترُ مجلَّدٌ ⇒ N2؛ وآخرُ تمرينٍ مجلَّدٌ ⇒ N3).
+  - `tests/incident-response/incident-drill-review-n2-n4-mutations.test.mjs` ‏4/4: الضابطُ ينجح، والطفراتُ الثلاثُ (‏التقريرُ باسمِه قبلَ القيد؛ `refused` بعدَ الالتزام؛ لا فحصَ للعضويّة) تُسقِطُ `N2-1` و`N3-1` و`N4-1`.
+  - `tests/incident-response/` كلُّه 68/68 بعدَ `npm run build`؛ lint وtypecheck نظيفان.
+- **ما لم يتمَّ ولماذا:** لا إغلاقَ للصفوفِ في هذه الدفعة؛ الإغلاقُ خطوةٌ منفصلةٌ بعدَ الدمجِ وCI والمراجعةِ المستقلّة.
+- **الأثرُ على المساراتِ الأخرى:** يتغيّرُ ترتيبُ كتابةِ أثرِ التمرينِ المحلّيِّ ورمزُ رفضٍ جديدٌ واحد؛ لا عقدَ ولا ملفَّ محميّاً.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الترقيم:** `WL-705`؛ و`WL-704` محجوزٌ لـ`LIVE-83`.
+- **الديون:** `DRILL-REVIEW/N2`–`N4` من `A` إلى `B`، غيرُ مغلقة.
+- **الـcommit:** على الفرع `wl-705-drill-review-n2-n4`.
+- **الملفات المتأثرة:**
+  - `scripts/incident-drill.mjs`
+  - `scripts/lib/incident-drill-facts.mjs`
+  - `tests/incident-response/incident-drill-review-n2-n4.test.mjs`
+  - `tests/incident-response/incident-drill-review-n2-n4-mutations.test.mjs`
+  - `operations/systemd/xuux-production.service`
+  - `config/incident-drill.yaml`
+  - `docs/INCIDENT_RESPONSE.md`
+  - `operations/systemd/README.md`
+  - `tests/operations/systemd-production-unit.test.mjs`
+  - `PROJECT_STATUS.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/HANDOFF.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/ROOT_OF_TRUST.md`
+
 ### [2026-12-13] — WL-703 — **قالبُ وحدةِ systemd الإنتاجيّة (‏م3/م6) وحارسُه، ونقلُ الحاجزِ `R14` من `#711`، والشطرُ المفوَّضُ من `DRILL-O4/CLOSE-THROW`، وإغلاقُ `DRILL-O2` و`DRILL-O4` بدليلٍ مُثلَّث، وتسجيلُ `ROT-PIN-ENV`**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
