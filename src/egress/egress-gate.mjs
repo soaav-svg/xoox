@@ -33,7 +33,7 @@
  *     وهو منفَّذٌ في WL-024. الحاجز هنا تنظيميٌّ في الشيفرة لا حاجز نواة.
  */
 
-import { randomUUID } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { loadClassificationLattice } from '../data/classification.mjs';
 import { isProductionRuntime } from '../root-of-trust/production-boot.mjs';
 import { reportAwaitingSeal } from '../governance/quarantine.mjs';
@@ -71,7 +71,187 @@ export const EGRESS_ERRORS = Object.freeze({
 const UNCONFIRMED_FLOOR = 'internal';
 
 /** خطأ مُسمّى: البوابات والأتمتة تقرأ الرمز، والنص العربي للقارئ البشري. */
+/**
+ * `LIVE-84` (‏`WL-699`، مراجعةُ `9d6a9f2a` R-1): أصنافُ الأخطاءِ المدمجةُ **قائمةٌ مغلقة**؛ يُعرَفُ الصنفُ بهويّةِ
+ * نموذجٍ في سلسلةِ الكائنِ لا بقراءةِ `constructor.name` منه (‏اسمٌ ذاتيٌّ في جسمِ JSON مرميٍّ أو صنفٌ اسمُه هو
+ * السرّ). وما سواها `Other`. والأدواتُ ملتقَطةٌ عندَ التحميل.
+ * @type {ReadonlyArray<[object, string]>}
+ */
+const BUILTIN_ERROR_CLASSES = Object.freeze(
+  /** @type {Array<[object, string]>} */ ([
+    [TypeError.prototype, 'TypeError'],
+    [RangeError.prototype, 'RangeError'],
+    [SyntaxError.prototype, 'SyntaxError'],
+    [ReferenceError.prototype, 'ReferenceError'],
+    [EvalError.prototype, 'EvalError'],
+    [URIError.prototype, 'URIError'],
+    [AggregateError.prototype, 'AggregateError'],
+    ...(typeof globalThis.DOMException === 'function'
+      ? /** @type {Array<[object, string]>} */ ([
+          [globalThis.DOMException.prototype, 'DOMException'],
+        ])
+      : []),
+    [Error.prototype, 'Error'],
+  ]),
+);
+const getPrototypeOf = Reflect.getPrototypeOf;
+const getOwnPropertyDescriptor = Reflect.getOwnPropertyDescriptor;
+
+/**
+ * `LIVE-84` (‏R-2): رموزُ أخطاءِ Node التي يُتوقَّعُ أن يرميَها عميلُ `https` — **قائمةٌ صريحةٌ مغلقة** لا نمط؛ وما
+ * سواها `OTHER` (‏فلا يعبرُ `ERR_AKIAIOSFODNN7EXAMPLE`).
+ */
+const KNOWN_TRANSPORT_CODES = new Set([
+  'ECONNREFUSED',
+  'ECONNRESET',
+  'ECONNABORTED',
+  'ETIMEDOUT',
+  'EPIPE',
+  'EHOSTUNREACH',
+  'ENETUNREACH',
+  'ENOTFOUND',
+  'EAI_AGAIN',
+  'EADDRNOTAVAIL',
+  'ABORT_ERR',
+  'CERT_HAS_EXPIRED',
+  'DEPTH_ZERO_SELF_SIGNED_CERT',
+  'SELF_SIGNED_CERT_IN_CHAIN',
+  'UNABLE_TO_VERIFY_LEAF_SIGNATURE',
+  'ERR_TLS_CERT_ALTNAME_INVALID',
+  'ERR_TLS_HANDSHAKE_TIMEOUT',
+  'ERR_SSL_WRONG_VERSION_NUMBER',
+  'ERR_SOCKET_CONNECTION_TIMEOUT',
+  'ERR_INVALID_ARG_TYPE',
+  'ERR_INVALID_ARG_VALUE',
+  'ERR_INVALID_URL',
+  'ERR_INVALID_HTTP_TOKEN',
+  'ERR_INVALID_CHAR',
+  'ERR_HTTP_INVALID_HEADER_VALUE',
+  'ERR_HTTP_HEADERS_SENT',
+  'ERR_UNESCAPED_CHARACTERS',
+  'ERR_STREAM_DESTROYED',
+  'ERR_STREAM_WRITE_AFTER_END',
+]);
+
+/**
+ * مفتاحُ بصمةِ النصِّ لكلِّ عمليّة (‏N-2): `HMAC` لا `sha256` عارية، فلا تُعكَسُ البصمةُ خارجَ العمليّةِ بالتجريب
+ * لنصٍّ قليلِ الإنتروبيا (‏مسبارُ `d02`: رقمٌ من أربعِ خاناتٍ استُرجِعَ من `sha256` في 14 ms). المفتاحُ لا يغادرُ
+ * الوحدة. **حدٌّ معلَن:** البصمةُ تُطابِقُ تكرارَ النصِّ نفسِه داخلَ العمليّةِ وحدَها لا عبرَ العمليّات.
+ */
+const DIAGNOSTIC_KEY = randomBytes(32);
+
+/**
+ * `LIVE-84` (‏`WL-699`): تشخيصٌ آمنٌ لخطأِ ناقلٍ **غيرِ مسمّى** (‏ليس `EgressError`) — يُقيَّدُ في سجلِّ الرفضِ
+ * وحدَه ولا يُعادُ إلى المُنادي. لا يحملُ النصَّ الخامّ ولا قيمةً يختارُها الرامي: الصنفُ من قائمةٍ مغلقةٍ بهويّةِ
+ * النموذج (‏وإلّا `Other`، أو `typeof` لغيرِ الكائن)، والرمزُ من قائمةٍ صريحةٍ مغلقة (‏وإلّا `OTHER`)، والنصُّ
+ * بصمةُ `HMAC` بمفتاحٍ للعمليّة. **وهي كلّيّة:** كلُّ قراءةٍ انعكاسيّةٍ محروسة (‏وكيلٌ يرمي فخُّه، `getter` يرمي)،
+ * فلا ترمي أبداً ولا تُسقِطُ الرفض.
+ * @param {unknown} error
+ * @returns {{ errorClass: string, errorCode: string | null, messageHmac: string }}
+ */
+function transportFailureDiagnostic(error) {
+  /** @type {string} */
+  let errorClass = typeof error;
+  /** @type {string | null} */
+  let errorCode = null;
+  /** @type {string} */
+  let text;
+  const isObject = (error !== null && typeof error === 'object') || typeof error === 'function';
+  try {
+    if (isObject) {
+      errorClass = 'Other';
+      let proto = getPrototypeOf(/** @type {object} */ (error));
+      for (let depth = 0; proto !== null && depth < 16; depth++) {
+        const hit = BUILTIN_ERROR_CLASSES.find(([p]) => p === proto);
+        if (hit) {
+          errorClass = hit[1];
+          break;
+        }
+        proto = getPrototypeOf(proto);
+      }
+    }
+  } catch {
+    errorClass = 'unreadable';
+  }
+  try {
+    if (isObject) {
+      // خاصّيّةٌ ذاتيّةٌ بقيمةٍ لا مُحصِّل: لا يُنادى `getter` يختارُه الرامي.
+      const desc = getOwnPropertyDescriptor(/** @type {object} */ (error), 'code');
+      if (desc && 'value' in desc && desc.value !== undefined) {
+        errorCode =
+          typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)
+            ? desc.value
+            : 'OTHER';
+      }
+    }
+  } catch {
+    errorCode = 'OTHER';
+  }
+  try {
+    if (isObject) {
+      const desc = getOwnPropertyDescriptor(/** @type {object} */ (error), 'message');
+      text = desc && 'value' in desc && typeof desc.value === 'string' ? desc.value : '';
+    } else {
+      text = typeof error === 'symbol' ? String(error.description ?? '') : String(error);
+    }
+  } catch {
+    text = '';
+  }
+  /** @type {string} */
+  let messageHmac;
+  try {
+    messageHmac = createHmac('sha256', DIAGNOSTIC_KEY)
+      .update(text, 'utf8')
+      .digest('hex')
+      .slice(0, 16);
+  } catch {
+    messageHmac = '';
+  }
+  return { errorClass, errorCode, messageHmac };
+}
+
 export class EgressError extends Error {
+  /**
+   * علامةٌ خاصّة (‏`LIVE-84`، مراجعةُ `9d6a9f2a` B-1/N-1): «مسمّى» = بناه هذا المُنشئ. `#named in e` لا ينادي فخاخَ
+   * وكيل (‏`Proxy`) ولا تُزوِّرُه `Object.create(EgressError.prototype)`، بخلافِ `instanceof`.
+   */
+  #named = true;
+
+  /**
+   * @param {unknown} candidate
+   * @returns {candidate is EgressError}
+   */
+  static isNamed(candidate) {
+    try {
+      return typeof candidate === 'object' && candidate !== null && #named in candidate;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * `LIVE-90` (‏`WL-699`): القراءةُ الآمنةُ لخطأٍ عندَ حدٍّ متّجهٍ إلى الخارج (‏نتيجةُ قناةِ إشعار، خطأُ مُوائمِ استدلال).
+   * المسمّى (‏بالعلامةِ لا بالشكل) يُقرأُ رمزُه ونصُّه من **وصفِ الخاصّيّةِ الذاتيّة** — لا يُنادى `getter` ولا فخُّ
+   * وكيل؛ وما سواه `null`: نصُّه خامٌّ قد يحملُ سرّاً أو تفصيلاً داخليّاً (‏مسارَ ملفّ، نصَّ قاعدة)، فلا يُنسَخ.
+   * **حدٌّ معلَن:** نصُّ المسمّى نفسُه قد يحملُ نصّاً خامّاً غيرَ ترويسةٍ في المسارِ غيرِ المتزامن (‏`LIVE-89`).
+   * @param {unknown} candidate
+   * @returns {{ code: string, text: string } | null}
+   */
+  static namedText(candidate) {
+    if (!EgressError.isNamed(candidate)) return null;
+    try {
+      const own = (/** @type {string} */ key) => {
+        const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);
+        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;
+      };
+      const code = own('code');
+      const text = own('message');
+      return code === null || text === null ? null : { code, text };
+    } catch {
+      return null;
+    }
+  }
+
   /**
    * @param {string} code
    * @param {string} message
@@ -483,10 +663,16 @@ export class EgressGate {
    * قبلَ رفعِ الرفض، فلا يُرَدُّ الإبلاغُ على الحاجبِ الإنتاجيِّ ولا يحلُّ محلَّ الرفضِ الأصليّ.
    * يُعيدُ الخطأَ المُسمّى ولا يرميه، والمُنادي يرميه (‏`throw await this.#refuse(…)`)، كي يبقى
    * الرفضُ `throw` ظاهراً في موضعِه ويُضيِّقُ النوعَ بعدَه.
+   * @param {Record<string, unknown>} [ledgerOnly] حقائقُ للسجلِّ وحدَه لا تُعادُ إلى المُنادي (‏`LIVE-84`)
    * @returns {Promise<EgressError>}
    */
-  async #refuse(code, message, facts) {
-    this.#log.append('egress.refused', facts.actorId, { code, reason: message, ...facts });
+  async #refuse(code, message, facts, ledgerOnly = {}) {
+    this.#log.append('egress.refused', facts.actorId, {
+      code,
+      reason: message,
+      ...facts,
+      ...ledgerOnly,
+    });
     if (this.#quarantine !== null) {
       await reportAwaitingSeal(this.#quarantine, {
         kind: 'egress-refused',
@@ -672,14 +858,27 @@ export class EgressGate {
         ...(envelope === undefined ? {} : { envelope }),
       });
     } catch (error) {
+      // `LIVE-84` (‏`WL-699`): نصُّ الخطأِ يُنسَخُ للسببِ **المسمّى** وحدَه — `EgressError` يبنيه الناقلُ
+      // ويحجبُ فيه قيمَ الترويسات. وما سواه (‏`requestFn` يرمي متزامناً، ناقلٌ خامٌّ يرمي) نصُّه خامٌّ قد
+      // يحملُ سرّاً أو عنواناً، فلا يبلغُ نصَّ الرفضِ ولا قيدَه ولا سببَه؛ ويُقيَّدُ عنه تشخيصٌ آمنٌ للسجلِّ وحدَه.
+      // B-1 (‏مراجعةُ `9d6a9f2a`): الكتلةُ **كلّيّة** — لا قراءةَ انعكاسيّةً بلا حراسة (‏`instanceof` ينادي فخَّ
+      // `getPrototypeOf` لوكيلٍ يرمي فيخرجُ خطأٌ خامٌّ ويبقى `egress.attempted` بلا قيدِ رفض). «المسمّى» بالعلامةِ
+      // الخاصّة، ونصُّه يُقرأُ محروساً، وقيدُ الرفضِ يُكتَبُ دائماً.
+      // C-1 (‏مراجعةُ `#707`): نصُّ المسمّى يُقرأُ بـ`EgressError.namedText` — من **وصفِ الخاصّيّةِ الذاتيّة**، فلا
+      // يُنادى `get message()` لصنفٍ فرعيٍّ ولا مُحصِّلٌ ذاتيّ. والمسمّى الذي لا يُقرأُ نصُّه وصفاً ذاتيّاً يُعامَلُ
+      // معاملةَ غيرِ المسمّى: نصٌّ ثابت، وتشخيصٌ للسجلِّ وحدَه، ولا `cause`.
+      const safe = EgressError.namedText(error);
+      const named = safe !== null;
+      const namedText = named ? safe.text : null;
       const refusal = await this.#refuse(
         EGRESS_ERRORS.TRANSPORT_FAILED,
-        `فشل النقل إلى ${destination.id}: ${error instanceof Error ? error.message : String(error)}`,
+        namedText !== null
+          ? `فشل النقل إلى ${destination.id}: ${namedText}`
+          : `فشل النقل إلى ${destination.id}: خطأُ ناقلٍ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-84)`,
         { ...facts, attemptId, afterAttempt: true },
+        named ? {} : { diagnostic: transportFailureDiagnostic(error) },
       );
-      // سببُ الناقلِ **المُسمّى** وحدَه (‏`EgressError`، مثلاً `EGRESS_HTTPS_INSECURE`) يبقى للمُنادي لا للسجلّ؛
-      // والخطأُ الخامُّ (‏`requestFn` يرمي متزامناً) لا يُعادُ سبباً (‏مراجعةُ `WL-692`، N-a).
-      if (error instanceof EgressError) refusal.cause = error;
+      if (named) refusal.cause = error;
       throw refusal;
     }
 

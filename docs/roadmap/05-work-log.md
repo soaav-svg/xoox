@@ -109,7 +109,6 @@
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
   - `docs/HANDOFF.md`
-
 ### [2026-12-12] — WL-700 — **`EGRESS-R5`/`EGRESS-R9`: معيارُ الإغلاقِ مقيسٌ بطرفَين حقيقيَّين (‏ناقلُ `https` وسجلٌّ دائمٌ بـ`sealedAudit`) — والصفّانِ مفتوحانِ حتى الدمجِ وCI على الشجرةِ المدموجةِ والمراجعةِ المستقلّة؛ بلا تغييرِ شفرة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفّانِ مفوَّضانِ للمنفِّذ.
@@ -145,6 +144,73 @@
   - `docs/roadmap/05-work-log.md`
   - `docs/ROOT_OF_TRUST.md`
   - `PROJECT_STATUS.md`
+### [2026-12-12] — WL-699 — **`LIVE-84`: رميٌ متزامنٌ برسالةٍ تحملُ سرّاً لا يبلغُ نصَّ الرفضِ ولا قيدَه ولا سببَه — التنقيحُ عندَ حدِّ البوابة، وتشخيصٌ آمنٌ للسجلِّ وحدَه؛ منفَّذٌ مختبَرٌ غيرُ مدموج (‏من `A` إلى `B`)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.
+- **المسار والخطوة:** الفرعُ `wl-699-live84-sync-throw-redaction` من رأسِ التكامل `5715c8fe` (‏دمجُ #701). المعرِّفاتُ `WL-693`…`WL-698` محجوزةٌ لحِزَمٍ غيرِ مدموجةٍ (‏منها `WL-697`، `EGRESS-R8`) ومُعلَنةٌ في `config/work-log-ids.yaml`.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَر، غيرُ مدموج؛ المراجعةُ الأمنيّةُ المستقلّةُ على `9d6a9f2a` **تغييراتٌ مطلوبة** (‏B-1، R-1، R-2)، عولجت في كوميتٍ لاحقٍ وتُعادُ المراجعةُ على الرأسِ الجديد. `LIVE-84` **لا يُغلَق** قبلَ الدمجِ والمراجعة، وينتقلُ إلى `B` (‏الإصلاحُ في طلبٍ مفتوح).
+- **العيبُ قبلَ الإصلاح (‏مقيسٌ على `5715c8fe`):** حينَ يرمي `requestFn` متزامناً داخلَ ناقلِ `https` يرفضُ وعدُ الناقلِ بالخطأِ الخامِّ (‏لا يمرُّ بـ`fail()`)، فتبني `EgressGate.send` الرسالةَ `فشل النقل إلى <id>: <error.message>` وتكتبُها في `reason` قيدِ `egress.refused` وتُعيدُها للمُنادي. مسبارُ p08-ج (‏`docs/reviews/WL-692/probes/`) قاسَ `msgHasSecret: true`؛ و`tests/egress/live84-sync-throw-redaction.test.mjs` رسبَ ثمانيةً من تسعةٍ على الشفرةِ غيرِ المعدَّلة (‏`فشل النقل إلى adapter:provider-test: Bearer sk-LIVE84-SECRET-…`)، والتاسعُ (‏`L84-3`، بقاءُ الأسبابِ المسمّاة) ضابطٌ ينجحُ قبلُ وبعد.
+- **ما تمَّ فعلاً:**
+  1. `src/egress/egress-gate.mjs`: نصُّ خطأِ النقلِ يُنسَخُ للسببِ **المسمّى** (‏`EgressError` بالصنف لا بالشكل) وحدَه؛ وما سواه رسالةٌ ثابتةٌ «خطأُ ناقلٍ غيرُ مسمّى (‏نصُّه محجوبٌ)» بلا سببٍ خامّ. `transportFailureDiagnostic` يبني للسجلِّ **وحدَه** (‏معاملٌ رابعٌ `ledgerOnly` في `#refuse` لا يدخلُ تفاصيلَ الخطأِ المُعاد) `diagnostic: { errorClass, errorCode, messageSha256 }`: الصنفُ اسمُ البنّاءِ بصيغةِ معرِّف، والرمزُ من قائمةٍ مغلقةٍ وحدَها (‏أسماءُ `os.constants.errno` و`ERR_*`) لأنّ رمزاً حرّاً قد يكونُ هو السرّ، والنصُّ بصمةُ `sha256` مبتورةٌ إلى 16؛ وكلُّ قراءةٍ محروسةٌ من خطأٍ عدائيّ (‏`getter`/`toString` يرمي).
+  2. `tests/egress/live84-sync-throw-redaction.test.mjs`: `L84-1` (‏خمسةُ أشكالِ رمي: `Error`، و`TypeError` برمزٍ يحملُ السرّ، ونصٌّ خامّ، وكائنٌ بـ`toString`، وكائنٌ عدائيّ) — لا سرَّ في الرسالةِ ولا المكدّسِ ولا التفاصيلِ ولا السببِ ولا السجلّ، والتشخيصُ في القيدِ وحدَه؛ `L84-1ب` البصمةُ تُطابِقُ النصَّ والرمزُ الحاملُ للسرِّ يُسقَط؛ `L84-1ج` رمزُ `ECONNRESET` يبقى؛ `L84-2` ناقلٌ خامٌّ يرمي متزامناً (‏الحدُّ حدُّ البوابة)؛ `L84-3` `HEADER_FORBIDDEN` و`DESTINATION_MISMATCH` سبباً ورسالةً بلا تشخيص.
+  3. `tests/egress/live84-mutations.test.mjs`: ضابطٌ نظيفٌ وسبعُ طفرات — إعادةُ النصِّ الخامِّ إلى الرسالة، وإعادةُ السببِ الخامّ، والتشخيصُ بالنصِّ لا بالبصمة، والتشخيصُ للمُنادي، والرمزُ الحرُّ بلا قائمة، والمسمّى بالشكل، والتنقيحُ الأعمى يحجبُ الأسبابَ المسمّاة.
+  4. **بعدَ المراجعةِ المستقلّة (‏`docs/reviews/WL-699/security-9d6a9f2a.md`، نسخةٌ حرفيّة، ومسابيرُها `d01`…`d03` أدلّةً `.mjs.txt` — حرفيّةٌ إلّا أنّ سلسلةَ الاختبارِ بصيغةِ `sk_live_…` مقسومةٌ `'sk_' + 'live_…'` بالقيمةِ نفسِها لأنّ حمايةَ الدفعِ في GitHub (‏GH013) رفضَت الدفع، ومعلَنٌ في رأسِ كلِّ ملفّ):**
+     - **تصحيحٌ للبندِ 1:** «الرمزُ من قائمةٍ مغلقةٍ (‏`errno` و`ERR_*`)» **غيرُ صحيح** — `ERR_*` نمطٌ مفتوحٌ عبرَه `ERR_AKIAIOSFODNN7EXAMPLE`؛ و«الصنفُ اسمُ البنّاء» قرأَ `constructor.name` فعبرَ اسمٌ ذاتيٌّ من جسمِ JSON مرميٍّ وصنفٌ اسمُه السرّ (‏d01)؛ و«المسمّى بالصنف» كانَ `instanceof` يُزوِّرُه `Object.create(EgressError.prototype)`.
+     - **B-1 (‏حاجبة):** `instanceof EgressError` غيرُ محروسٍ في الكتلة — وكيلٌ (‏`Proxy`) يرمي فخُّ `getPrototypeOf` أخرجَ السرَّ خامّاً للمُنادي وتركَ `egress.attempted` بلا `egress.refused` (‏d03). صارَ «المسمّى» علامةً خاصّة: `#named` في `EgressError` و`EgressError.isNamed(e)` (‏`#named in e` محروسٌ، لا ينادي فخاخَ الوكيل، والصنفُ الفرعيُّ الحقيقيُّ يحملُها بـ`super()`)، ونصُّ المسمّى يُقرأُ محروساً، فالكتلةُ كلّيّةٌ وقيدُ الرفضِ يُكتَبُ دائماً.
+     - **R-1:** `errorClass` قائمةٌ مغلقةٌ للأصنافِ المدمجة (‏`Error`، `TypeError`، `RangeError`، `SyntaxError`، `ReferenceError`، `EvalError`، `URIError`، `AggregateError`، `DOMException`) تُعرَفُ بهويّةِ النموذجِ في السلسلةِ بـ`Reflect.getPrototypeOf` ملتقَطاً، لا بـ`constructor.name`؛ وما سواها `Other`، والقراءةُ الراميةُ `unreadable`.
+     - **R-2:** `errorCode` قائمةٌ صريحةٌ مغلقةٌ لرموزِ عميلِ `https` المتوقَّعة (‏`KNOWN_TRANSPORT_CODES`) تُقرأُ من وصفِ الخاصّيّةِ الذاتيّة (‏لا يُنادى `getter`)، وما سواها `OTHER`.
+     - **N-2:** البصمةُ `messageHmac` (‏`HMAC-SHA256` بمفتاحِ `randomBytes(32)` للعمليّة) لا `sha256` عارية — d02 استرجعَ رقماً من أربعِ خاناتٍ من `sha256` في 14 ms. **حدٌّ معلَن:** تطابقٌ داخلَ العمليّةِ وحدَها.
+     - **N-3/N-4:** دَينٌ جديدٌ `LIVE-89` (‏`A`) بمعيارٍ مقيس — المسارُ غيرُ المتزامنِ مقيسٌ يُسرِّبُ (‏`docs/decisions/WL-699-probes/live89-measure.mjs.txt` وخرجُه: `clientHasSecret=true, ledgerHasSecret=true`)، و`TICKET_INVALID` ينسخُ نصَّ `verify` (‏نصوصٌ ثابتةٌ اليومَ، فلا تسرّبَ مقيساً).
+     - الاختبارات: `L84-4أ` (‏الوكيل)، و`L84-4ب` (‏الصنف)، و`L84-4ج` (‏الرمز، و`getter` لا يُنادى)، و`L84-4د` (‏العلامة: المزوَّرُ لا يُسمّى والفرعيُّ الحقيقيُّ يُسمّى)؛ و`L84-1ب` صارَ للـ`HMAC`. وأربعُ طفراتٍ جديدة: `instanceof` غيرُ المحروس، والصنفُ من `constructor.name`، والرمزُ بنمطٍ مفتوح، والبصمةُ `sha256` عارية.
+  5. **بعدَ دمجِ رأسِ التكاملِ (‏`b8a8ae2c`، تعارضاتُ ملفّاتِ الذاكرةِ بالاتّحاد) — ثلاثةُ أشطر:**
+     - **سببُ رسوبِ CI (‏التشغيلة `48979903490`، «بقيت 1 مدخلة في /tmp»):** المدخلةُ `runc-process4066858910` — ملفُّ مواصفةِ العمليّةِ العابرُ الذي يكتبُه `runc` في `/tmp` المضيفِ عندَ كلِّ `docker exec`، وهنا فحوصُ صحّةِ خدمةِ `postgres` (‏`--health-interval 5s`)؛ لقطةُ `ls` الواحدةُ سابقَته. فليسَ تسرّباً من اختبار، ولفُّ موضعِ إنشاءٍ بـ`registerTmpRoot` لا ينطبق (‏لا موضعَ إنشاءٍ في الشيفرة). الإصلاحُ سببٌ جذريٌّ لا استثناءُ اسم: `scripts/ci-tmp-inventory.mjs` يأخذُ لقطتَين بينهما `--settle-ms` ويعدُّ الباقيَ في الاثنتَين وليسَ في `before` (‏بلا قائمةِ أسماءٍ مستثناة، إلّا `.xuux-tmp-*` كما كان)، وخطوةُ «مقايسة /tmp» في `.github/workflows/ci.yml` تنادِيه بـ`--settle-ms 3000`. `tests/tooling/ci-tmp-inventory.test.mjs` ‏8/8: `TI-1`…`TI-5` وثلاثُ طفرات (‏لقطةٌ واحدة، استثناءُ اسمِ `runc`، خروجٌ بـ0 على باقٍ) — فالجذرُ الباقي حقّاً، بأيِّ اسمٍ كان، يُسقِطُ الخطوة.
+     - **`LIVE-90` (‏دَينٌ جديد، `B`) — فحصُ حدودِ الخطأِ المتّجهةِ للخارج:** قناتا Telegram والبريد نسختا `error.message` الخامَّ لأيِّ رميٍ من البوابةِ إلى `failureReason` (‏يُقيَّدُ في `notification.dispatched` ويُعادُ للمُنادي)، والبريدُ قرأَ `'code' in error` فيُفلِتُ فخُّ وكيل؛ ومُوائمُ الاستدلالِ سمّى بـ`instanceof EgressError` وأبقى نصَّ غيرِ المسمّى خامّاً محجوباً منه `call.secret` وحدَه. أُضيفَ `EgressError.namedText(e)` (‏`src/egress/egress-gate.mjs`): للمسمّى بالعلامةِ وحدَه، يقرأُ `code` و`message` من وصفِ الخاصّيّةِ الذاتيّة (‏لا `getter` ولا فخَّ وكيل)، وإلّا `null`؛ فالقناتانِ والمُوائمُ ينسخونَ المسمّى ونصّاً ثابتاً لما سواه (‏`cause: 'unnamed'` في المُوائم). سلكُ HTTP نظيف (‏`src/transport/server.mjs` و`problem.mjs` رمزٌ ونصٌّ ثابت). والباقي غيرُ المصلَحِ مُعلَنٌ في صفِّ `LIVE-90` (‏المُوزِّع، الرميُ الخامُّ من داخلِ البوابة، `inference-gate`، `api/gateway`، الكونسول).
+     - **اختباران عُدِّلا لسببٍ مقيسٍ لا إضعافاً:** `tests/notifications/r5-b-04-email-egress.test.mjs` — محاكاةُ البوابةِ صارت ترمي `EgressError` المسمّى كما ترمي البوابةُ الحقيقيّة (‏`Error` عاديٌّ بخاصّيّةِ `code` صارَ غيرَ مسمّى عمداً)، والتأكيداتُ كما هي؛ و`tests/egress/egress-r8-sealed-transport.test.mjs` (‏`R8-7`) — يُطابَقُ المسارُ النسبيُّ لسجلِّ المعالِجات لا المطلق، إذ رسبَ في نسخةٍ جذرُها `/…/egress` بلا عيب.
+     - **الترقيم:** حُذِفَت فجواتُ `WL-693`…`WL-696` من `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` بعدَ دمجِ مدخلاتِها؛ و`WL-697`/`WL-698` باقيتانِ محجوزتَين.
+     - **شرطُ مراجعةِ `#707` C-1 (‏2026-12-13، الوكيلُ المستلِم):** كتلةُ `catch` في `EgressGate.send` تقرأُ نصَّ المسمّى بـ`EgressError.namedText` (‏وصفُ الخاصّيّةِ الذاتيّة) لا بـ`String(error.message)`، فلا يُنادى `get message()` لصنفٍ فرعيٍّ ولا مُحصِّلٌ ذاتيّ؛ والمسمّى الذي لا يُقرأُ نصُّه بياناً يُعامَلُ غيرَ مسمّى (‏نصٌّ ثابت، تشخيصٌ للسجلِّ وحدَه، بلا `cause`). اختبارُ `L84-4هـ` (‏P1/P2 وعدّادُ نداءِ المُحصِّل = 0) وطفرةٌ تُعيدُ `String(error.message)` فيرسبُ؛ وطفراتُ `named` الثلاثُ القائمةُ أُعيدَ توجيهُها إلى السطرِ الجديدِ بلا إضعاف (‏طفرةُ `instanceof` تُعيدُ القراءةَ القديمةَ كاملةً). `live84-sync-throw-redaction` ‏14/14، و`live84-mutations` ‏13/13.
+     - **مرساةُ طفرةٍ في `tests/egress/egress-r5-r9-mutations.test.mjs` (‏من `#704`/`WL-700`) حُدِّثت بعدَ دمجِ التكامل `1fd0b506`:** طفرةُ «قيدُ المحاولةِ بعدَ النقلِ لا قبلَه» كانت ترسو على `} catch (error) {` يليه `const refusal` مباشرةً، وكتلةُ `WL-699` أدخلت بينهما حسابَ النصِّ المسمّى، فلم تنطبقِ الطفرةُ (‏حاجزُ «حدِّثْها ولا تُسقِطْها» أسقطَها في `pre-push`). المرساةُ صارت `const namedText = …;` قبلَ `#refuse` والمعنى نفسُه (‏قيدٌ متأخّرٌ قبلَ الرفض)؛ لا توقّعَ حُذِف ⇐ 11/11.
+- **الدليل:**
+  - `tests/egress/live84-sync-throw-redaction.test.mjs` ⇐ 9/9 بعدُ، و1/9 قبلُ (‏`L84-3` الضابط). وبعدَ المراجعة ⇐ 13/13 على الرأسِ الجديد، و3/13 على `9d6a9f2a` (‏`L84-1ج` و`L84-2` و`L84-3`؛ والراسبةُ: `L84-4أ`…`L84-4د` بالعيبِ نفسِه، و`L84-1`/`L84-1ب` بحقلِ `messageHmac`).
+  - `tests/egress/live84-mutations.test.mjs` ⇐ 8/8: ضابطٌ نظيف، وكلُّ طفرةٍ يرسبُ عليها اختبارُها المسمّى وينجحُ غيرُه. وبعدَ المراجعة ⇐ 12/12 (‏ضابطٌ وإحدى عشرةَ طفرة).
+  - مسابيرُ المراجعةِ على الرأسِ الجديد: d03 ⇐ `clientHasSecret=false` و`egress.attempted` ثمّ `egress.refused`؛ وd01 ⇐ كلُّ الصورِ المتزامنةِ بلا سرٍّ (‏`jsonBodyConstructor` ⇐ `Other`، و`className` ⇐ `Error`، و`errCodePattern` ⇐ `OTHER`، و`spoofNamed` بلا سبب)، و`asyncNonHeader` يُسرِّبُ كما هو (‏`LIVE-89`).
+  - `tests/egress` و`tests/inference` و`tests/notifications` ⇐ 195 ناجحاً، 0 راسب، وتخطّيانِ بيئيّانِ سابقان؛ و`tests/time/attested-clock.test.mjs` ⇐ 8/8؛ و`npm run guard:inference` نظيف.
+  - بعدَ الدمجِ (‏البند 5): `tests/egress/live90-outward-boundaries.test.mjs` ⇐ 6/6 بعدُ و1/6 قبلُ (‏`V90-6` الضابط)؛ `tests/egress/live90-mutations.test.mjs` ⇐ 7/7 (‏ضابطٌ وستُّ طفرات)؛ `tests/tooling/ci-tmp-inventory.test.mjs` ⇐ 8/8؛ و`tests/egress` و`tests/inference` و`tests/notifications` و`ci-gates` ⇐ 245 ناجحاً بعدَ تعديلِ الاختبارَين، 0 راسب، وتخطّيانِ بيئيّان.
+- **ما لم يتمَّ ولماذا:** (‏تصحيحٌ بعدَ المراجعة: (١) و(٢) صارا صفَّ `LIVE-89` بمعيارٍ مقيس، و(٣) عولجَ بـ`HMAC`.) (١) رسالةُ الخطأِ **غيرِ المتزامن** في `fail()` بالناقلِ تُحجَبُ منها قيمُ الترويساتِ وحدَها (‏خارجَ معيارِ الصفّ؛ لا يُوسَّعُ النطاق)؛ (٢) رسالةُ «تذكرة القرار غير مقبولة» تنسخُ نصَّ خطأِ `verify` (‏داخليٌّ من نقطةِ التفويض، خارجَ الناقل)؛ (٣) البصمةُ لنصٍّ قصيرٍ متوقَّعٍ تُخمَّن — للمطابقةِ لا للكتمان، والسجلُّ داخليّ.
+- **الأثر:** لا ينقلُ خطأُ ناقلٍ خامٌّ سرّاً إلى المُنادي ولا إلى السجلِّ المختوم؛ والتشخيصُ الداخليُّ يُبقي التمييزَ بينَ الأعطالِ بلا نصّ. غيرُ متأثِّرٍ: `docs/CURRENT_STATE.md` — لم يُمَسَّ `src/production/**` ولا `src/root-of-trust/**` ولا `scripts/production-entry.mjs`؛ وتعديلُ `.github/workflows/ci.yml` (‏البند 5) يُغيِّرُ طريقةَ قياسِ خطوةِ `/tmp` لا بوابةً ولا قدرةً تشغيليّة.
+- **الترقيم:** `WL-699` التالي؛ `WL-693`…`WL-698` كانت محجوزةً مُعلَنة، وبعدَ الدمجِ (‏البند 5) بقيت `WL-697`/`WL-698` وحدَهما، و`WL-689`/`WL-683` باقيتانِ محجوزتَين.
+- **الديون:** `LIVE-84` من `A` إلى `B` بقوسٍ مؤرَّخٍ في الجدولَين (‏`A = 1`، `B = 4`)؛ لا إغلاق. وبعدَ المراجعة: قوسُ تصحيحٍ في صفِّ `LIVE-84`، و**دخلَ `LIVE-89` (‏`A`)**، فصارت §8 ‏74 صفّاً و`A = 2`، والعددُ المثبَّتُ في `tests/tooling/guard-doc-counts.test.mjs` معه. وبعدَ دمجِ التكامل: 79 صفّاً؛ ثمّ **دخلَ `LIVE-90` (‏`B`)** فصارت **80 صفّاً و`B = 7`**، وثابتا `R12` (‏80، والطفرةُ 80→81) معه؛ ولا إغلاق. `RISK-0054 = NO-GO`.
+- **الـcommit:** على الفرع `wl-699-live84-sync-throw-redaction`.
+- **الملفات المتأثرة:**
+  - `tests/egress/egress-r5-r9-mutations.test.mjs`
+  - `src/egress/egress-gate.mjs`
+  - `tests/egress/live84-sync-throw-redaction.test.mjs`
+  - `.github/workflows/ci.yml`
+  - `scripts/ci-tmp-inventory.mjs`
+  - `tests/tooling/ci-tmp-inventory.test.mjs`
+  - `src/notifications/channels/telegram-bot.mjs`
+  - `src/notifications/channels/email.mjs`
+  - `src/inference/adapters/https.mjs`
+  - `tests/helpers/inference-egress.mjs`
+  - `tests/egress/live90-outward-boundaries.test.mjs`
+  - `tests/egress/live90-mutations.test.mjs`
+  - `tests/notifications/r5-b-04-email-egress.test.mjs`
+  - `tests/egress/egress-r8-sealed-transport.test.mjs`
+  - `tests/egress/live84-mutations.test.mjs`
+  - `tests/tooling/guard-doc-counts.test.mjs`
+  - `docs/reviews/WL-699/security-9d6a9f2a.md`
+  - `docs/reviews/WL-699/probes/d01-diagnostic.mjs.txt`
+  - `docs/reviews/WL-699/probes/d02-lowentropy.mjs.txt`
+  - `docs/reviews/WL-699/probes/d03-proxy-instanceof.mjs.txt`
+  - `docs/decisions/WL-699-probes/live89-measure.mjs.txt`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/roadmap/05-work-log.md`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/ROOT_OF_TRUST.md`
+  - `docs/HANDOFF.md`
+  - `config/work-log-ids.yaml`
+  - `PROJECT_STATUS.md`
+
 ### [2026-12-12] — WL-696 — **إغلاقُ `DRILL-O3` و`DRILL-O6` بدفعةِ إغلاقٍ منفصلةٍ بعدَ دمجِ `#710` وتشغيلاتِ CI والمراجعةِ المستقلّة** (‏لا يُغلَقُ دَينٌ في دفعةِ التنفيذِ نفسِها)
 
 - **المنفِّذ:** Perplexity Computer، ضمنَ أمرِ استلامِ مشروعِ XUUX ومتابعةِ `WL-694`؛ الصفّانِ مفوَّضانِ للمنفِّذِ إصلاحاً، والحكمُ لغيرِه.

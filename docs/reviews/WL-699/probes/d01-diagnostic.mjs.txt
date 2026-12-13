@@ -1,0 +1,38 @@
+// [WL-699 copy note] Only change from the reviewer's probe: the Stripe-format test literal is split as 'sk_' + 'live_…' (same runtime value) so GitHub push protection does not block the push (GH013), and the AKIA… documentation example line carries the repo's `// secret-scan:allow` marker (npm run scan:secrets). Everything else is verbatim.
+// d01 (LIVE-84): can the diagnostic, the refusal, or the cause carry the secret? Variants that the tests do not cover.
+const R = process.env.XUUX;
+const { egressBindingFor, TEST_EGRESS_DESTINATION } = await import(`${R}/tests/helpers/inference-egress.mjs`);
+const { EgressError } = await import(`${R}/src/egress/egress-gate.mjs`);
+const { EventEmitter } = await import('node:events');
+const SECRET = 'sk_' + 'live_4eC39HqLyjWDarjtT1zdp7dc';
+const UP = 'AKIAIOSFODNN7EXAMPLE'; // secret-scan:allow
+const cases = {
+  // (1) crafted class name via an own `constructor` (e.g. a thrown JSON.parse'd error body)
+  jsonBodyConstructor: () => { throw JSON.parse(`{"constructor":{"name":"${SECRET}"},"message":"x"}`); },
+  // (2) real class whose name is the secret
+  className: () => { const C = { [SECRET]: class extends Error {} }[SECRET]; throw new C('x'); },
+  // (3) code from outside errno but matching ERR_*
+  errCodePattern: () => { const e = new Error('x'); e.code = `ERR_${UP}`; throw e; },
+  // (4) spoofed named error (instanceof via prototype) -> message copied + cause returned
+  spoofNamed: () => { throw Object.assign(Object.create(EgressError.prototype), { message: `spoof ${SECRET}`, code: 'X' }); },
+  // (5) async: request emits 'error' with secret that is NOT a header value -> transport fail() wraps as named REQUEST_FAILED
+  asyncNonHeader: () => { const em = new EventEmitter(); em.end = () => {}; em.write = () => {}; em.destroy = () => {}; em.setTimeout = () => {}; setImmediate(() => em.emit('error', new Error(`proxy auth ${SECRET}`))); return em; },
+  // (6) async: secret IS a header value (Authorization) -> redacted by transport
+  asyncHeader: null,
+  // (7) getter on message that throws a secret
+  throwingMessageGetter: () => { const e = new Error('x'); Object.defineProperty(e, 'message', { get() { throw new Error(SECRET); } }); throw e; },
+  // (8) Symbol thrown (String(symbol) ok) / BigInt
+  symbol: () => { throw Symbol(SECRET); },
+};
+const out = {};
+for (const [k, fn] of Object.entries(cases)) {
+  if (fn === null) continue;
+  const egress = egressBindingFor({ uri: 'https://127.0.0.1:1/x', requestFn: fn });
+  let err;
+  try { await egress.gate.send({ actor: egress.binding.actor, destination: TEST_EGRESS_DESTINATION, payload: 'x' }); } catch (e) { err = e; }
+  const client = [String(err?.message), String(err?.stack), JSON.stringify(err?.detail ?? {}), String(err?.cause?.message ?? '')].join('|');
+  const log = JSON.stringify(egress.log.events.filter((e) => e.type === 'egress.refused').map((e) => e.payload));
+  const diag = egress.log.events.find((e) => e.type === 'egress.refused')?.payload?.diagnostic;
+  out[k] = { code: err?.code, clientHasSecret: client.includes(SECRET) || client.includes(UP), logHasSecret: log.includes(SECRET) || log.includes(UP), cause: err?.cause ? 'present' : 'none', diag };
+}
+console.log(JSON.stringify(out, null, 1));

@@ -14,6 +14,7 @@
 // تُعاد نتيجةُ فشلٍ بلا نقل.
 
 import { createNotificationResult } from '../dispatcher.mjs';
+import { EgressError } from '../../egress/egress-gate.mjs';
 
 /**
  * موصلُ Telegram Bot — يُرسِلُ رسالةً عبرَ Telegram Bot API.
@@ -112,7 +113,9 @@ export function TelegramBotChannel(deps) {
             maskedDestination: maskChatId(destination),
             state: 'failed',
             attemptedAtMs: message.sentAtMs,
-            failureReason: `EGRESS_REFUSED: ${error instanceof Error ? error.message : String(error)}`,
+            // `LIVE-90` (‏`WL-699`): نتيجةُ القناةِ تُقيَّدُ وتُعادُ، فلا يُنسَخُ إليها إلا نصُّ الخطأِ **المسمّى** (‏بالعلامة،
+            // بقراءةٍ لا تنادي `getter` ولا فخَّ وكيل). وما سواه — رميٌ خامٌّ من داخلِ البوابةِ أو من تحليلِ الردّ — نصُّه محجوب.
+            failureReason: telegramFailureReason(error),
           });
         }
       }
@@ -130,6 +133,18 @@ export function TelegramBotChannel(deps) {
       });
     },
   });
+}
+
+/**
+ * `LIVE-90` (‏`WL-699`): سببُ الفشلِ من الخطأِ المسمّى وحدَه؛ وما سواه محجوب.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function telegramFailureReason(error) {
+  const named = EgressError.namedText(error);
+  return named !== null
+    ? `EGRESS_REFUSED (${named.code}): ${named.text}`
+    : 'EGRESS_REFUSED: خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)';
 }
 
 /**
