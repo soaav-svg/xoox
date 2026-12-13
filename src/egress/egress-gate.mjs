@@ -141,6 +141,44 @@ const KNOWN_TRANSPORT_CODES = new Set([
 const DIAGNOSTIC_KEY = randomBytes(32);
 
 /**
+ * `LIVE-89` (‏`WL-707`): رموزُ رفضِ `EnforcementPoint.verify` — **قائمةٌ صريحةٌ مغلقة**؛ نصُّ رفضِ `TICKET_INVALID`
+ * يحملُ الرمزَ إن كانَ منها، وما سواه نصٌّ ثابت. فلا ينسخُ الرفضُ نصَّ خطأٍ حرّاً من نقطةِ التفويض (‏هشاشةٌ لا تسرّبٌ
+ * مقيسٌ اليوم، والقائمةُ تُغلِقُها). والنصُّ يُقرأُ من وصفِ الخاصّيّةِ الذاتيّة، فلا يُنادى مُحصِّل.
+ */
+const KNOWN_VERIFY_CODES = new Set([
+  'AUTHORIZATION_DECISION_MISSING',
+  'AUTHORIZATION_DECISION_MALFORMED',
+  'AUTHORIZATION_DECISION_FORGED',
+  'AUTHORIZATION_DECISION_REUSED',
+  'AUTHORIZATION_DECISION_EXPIRED',
+  'AUTHORIZATION_DECISION_MISMATCH',
+  'ROYAL_COMMAND_MISMATCH',
+]);
+
+/**
+ * @param {unknown} error
+ * @returns {string}
+ */
+function verifyRefusalCode(error) {
+  try {
+    if ((error !== null && typeof error === 'object') || typeof error === 'function') {
+      const desc = getOwnPropertyDescriptor(/** @type {object} */ (error), 'message');
+      if (
+        desc &&
+        'value' in desc &&
+        typeof desc.value === 'string' &&
+        KNOWN_VERIFY_CODES.has(desc.value)
+      ) {
+        return desc.value;
+      }
+    }
+  } catch {
+    // قراءةٌ محروسة: وكيلٌ يرمي فخُّه يُعامَلُ كغيرِ المعروف.
+  }
+  return 'UNRECOGNIZED';
+}
+
+/**
  * `LIVE-84` (‏`WL-699`): تشخيصٌ آمنٌ لخطأِ ناقلٍ **غيرِ مسمّى** (‏ليس `EgressError`) — يُقيَّدُ في سجلِّ الرفضِ
  * وحدَه ولا يُعادُ إلى المُنادي. لا يحملُ النصَّ الخامّ ولا قيمةً يختارُها الرامي: الصنفُ من قائمةٍ مغلقةٍ بهويّةِ
  * النموذج (‏وإلّا `Other`، أو `typeof` لغيرِ الكائن)، والرمزُ من قائمةٍ صريحةٍ مغلقة (‏وإلّا `OTHER`)، والنصُّ
@@ -149,7 +187,7 @@ const DIAGNOSTIC_KEY = randomBytes(32);
  * @param {unknown} error
  * @returns {{ errorClass: string, errorCode: string | null, messageHmac: string }}
  */
-function transportFailureDiagnostic(error) {
+export function transportFailureDiagnostic(error) {
   /** @type {string} */
   let errorClass = typeof error;
   /** @type {string | null} */
@@ -828,7 +866,7 @@ export class EgressGate {
     } catch (error) {
       throw await this.#refuse(
         EGRESS_ERRORS.TICKET_INVALID,
-        `تذكرة القرار غير مقبولة: ${error instanceof Error ? error.message : String(error)}`,
+        `تذكرة القرار غير مقبولة: ${verifyRefusalCode(error)}`,
         facts,
       );
     }

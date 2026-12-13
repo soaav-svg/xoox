@@ -1,3 +1,36 @@
+### [2026-12-13] — WL-707 — **`LIVE-89`: فشلُ `https` غيرُ المتزامنِ لا يحملُ نصَّ خطئِه الخامَّ، ورسالةُ `TICKET_INVALID` من قائمةٍ مغلقةٍ لرموزِ `verify` — مُصلَحٌ مقيسٌ بطفرات، غيرُ مدموج**
+
+- **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
+- **المسار والخطوة:** الفرعُ `wl-707-live89-async-redaction` من رأسِ التكاملِ `65f3e0c8` (‏دمجُ `#703`). `main` و`#545` لم يُمسّا، ولا ملفَّ محميّاً.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج؛ `LIVE-89` **مفتوحٌ** حتى الدمجِ وCI والمراجعةِ المستقلّة. `RISK-0054 = NO-GO`.
+- **ما تمَّ فعلاً:**
+  1. **(١) المسارُ غيرُ المتزامن:** `fail()` في `src/egress/https-transport.mjs` يُبقي الخطأَ المسمّى (‏`EGRESS_HEADER_FORBIDDEN` وأخواتِه والمهلة) بـ`EgressError.isNamed` المحروس — لا `instanceof` الذي يستدعي فخَّ الوكيل — ويلفُّ ما سواه برمزِه المسمّى ورمزِ Node من القائمةِ المغلقة (‏`transportFailureDiagnostic` صارَ مُصدَّراً من `egress-gate.mjs`) ونصٍّ ثابتٍ «نصُّ الخطأِ [محجوب]»، والتفصيلُ `{ destination, errorCode? }` بلا نصٍّ خامّ.
+  2. **(٢) `TICKET_INVALID`:** رسالتُه `تذكرة القرار غير مقبولة: <رمز>` والرمزُ من `KNOWN_VERIFY_CODES` (‏`AUTHORIZATION_DECISION_MISSING`/`MALFORMED`/`FORGED`/`REUSED`/`EXPIRED`/`MISMATCH` و`ROYAL_COMMAND_MISMATCH`، مطابقةٌ لمواضعِ الرميِ في `src/policy/enforcement-point.mjs` اليومَ) يُقرأُ بواصفِ الخاصيّةِ الذاتيّةِ محروساً، وإلّا `UNRECOGNIZED`.
+  3. ذاكرةُ المشروع: هذه المُدخلة، وسطرُ `PROJECT_STATUS.md`، ومذكّرةٌ مؤرَّخةٌ في صفِّ `LIVE-89` في §4.6، وفي §8 من `A` إلى `B` (‏سابقةُ `LIVE-77`): `A = 3` و`B = 10` والعددُ 82 كما هو؛ وعددُ ملفّاتِ الاختبارِ 344 في `docs/ROOT_OF_TRUST.md`؛ و`WL-706` محجوزٌ لدفعةِ الإغلاقِ (‏`config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`).
+- **الدليل:**
+  - `tests/egress/live89-async-redaction.test.mjs` ‏7/7 بعدَ الإصلاح، و5 منها ترسبُ على `65f3e0c8` (‏`L89-4` المهلةُ المسمّاة و`L89-6` الرمزُ المعروفُ ضابطان).
+  - `tests/egress/live89-mutations.test.mjs` ‏8/8: الضابطُ ينجح، وسبعُ طفراتٍ (‏النصُّ الخامُّ في الرسالة؛ النصُّ الخامُّ في التفصيل؛ رمزُ Node بلا قائمة؛ `instanceof` بدلَ `isNamed`؛ نصُّ `verify` الخامّ؛ رمزُ `verify` بلا قائمة؛ قائمةٌ تنقصُ رمزاً) كلٌّ تُسقِطُ اختبارَها المسمّى وينجحُ غيرُه.
+  - المسبارُ `docs/decisions/WL-699-probes/live89-measure.mjs.txt` ⇐ `clientHasSecret=false, ledgerHasSecret=false`.
+  - `tests/egress/` و`tests/inference/` و`tests/notifications/` و`tests/policy/` و`tests/data/` ‏457/457؛ و`eslint` و`tsc` و`prettier --check` نظيفة.
+- **ما لم يتمَّ ولماذا:** لا إغلاقَ في هذه الدفعة. وإن أدخلَ `#706` (‏`EGRESS-R8`) فحصَ نقطةِ تنفيذٍ أصيلة، فقد يلزمُ تكييفُ النقطةِ الوهميّةِ في `L89-5`/`L89-7` عندَ مزامنتِه.
+- **الأثرُ على المساراتِ الأخرى:** نصُّ رفضِ النقلِ غيرِ المسمّى ورفضِ التذكرةِ يتغيّر؛ الرموزُ لا تتغيّر. لا عقدَ ولا ملفَّ محميّاً.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الترقيم:** `WL-707`؛ و`WL-706` محجوزٌ لدفعةِ الإغلاق، و`WL-704` لـ`LIVE-83`.
+- **الديون:** `LIVE-89` من `A` إلى `B`، غيرُ مغلق.
+- **الـcommit:** على الفرع `wl-707-live89-async-redaction`.
+- **الملفات المتأثرة:**
+  - `src/egress/egress-gate.mjs`
+  - `src/egress/https-transport.mjs`
+  - `tests/egress/live89-async-redaction.test.mjs`
+  - `tests/egress/live89-mutations.test.mjs`
+  - `PROJECT_STATUS.md`
+  - `docs/roadmap/06-debt-register.md`
+  - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+  - `docs/HANDOFF.md`
+  - `config/work-log-ids.yaml`
+  - `docs/audit/work-log-id-map.md`
+  - `docs/ROOT_OF_TRUST.md`
+
 ### [2026-12-13] — WL-705 — **`DRILL-REVIEW/N2`–`N4`: تقريرُ التمرينِ لا يظهرُ قبلَ قيدِ حكمِه، ولا `refused` بعدَ الالتزام، والرمزُ المسمّى داخلَ مجموعتِه — مُصلَحٌ مقيسٌ بطفرات، غيرُ مدموج، والصفوفُ غيرُ مغلقة**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).

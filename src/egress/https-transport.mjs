@@ -34,7 +34,7 @@ import { checkServerIdentity } from 'node:tls';
 
 import { secureClientOptions } from '../transport/tls.mjs';
 
-import { EgressError, sealEgressTransport } from './egress-gate.mjs';
+import { EgressError, sealEgressTransport, transportFailureDiagnostic } from './egress-gate.mjs';
 
 /** سقفُ الردِّ الصلبُ للناقل؛ والمُنادي يُخفِّضُه ولا يرفعُه. */
 export const EGRESS_HTTPS_MAX_RESPONSE_BYTES = 1_048_576;
@@ -234,20 +234,24 @@ export function createHttpsEgressTransport(options = {}) {
       };
       const done = once(resolve);
       const fail = once((/** @type {unknown} */ error) => {
-        if (error instanceof EgressError) {
+        if (EgressError.isNamed(error)) {
           reject(error);
           return;
         }
-        const failure = /** @type {Error & { code?: unknown }} */ (error);
+        // `LIVE-89` (‏`WL-707`): خطأُ `https` غيرُ المتزامن (‏حدثُ `error` من الطلبِ أو الردّ) نصُّه خامٌّ يختارُه
+        // العميلُ أو الوكيلُ أو الخادم — قد يحملُ سرّاً ليس قيمةَ ترويسة (‏`proxy auth <مفتاح>`). فلا يُنسَخُ نصُّه:
+        // الرسالةُ رمزُ الناقلِ ورمزُ Node من قائمةٍ صريحةٍ مغلقة (‏وإلّا `OTHER`)، والتفصيلُ تشخيصٌ آمنٌ (‏صنفٌ
+        // ورمزٌ وبصمةُ `HMAC` للعمليّة) يُطابِقُ التكرارَ ولا يحملُ النصّ. وحجبُ الترويساتِ باقٍ دفاعاً ثانياً.
+        const diagnostic = transportFailureDiagnostic(error);
         const code = EGRESS_HTTPS_ERRORS.REQUEST_FAILED;
         reject(
           new EgressError(
             code,
             redactHeaderValues(
-              `${code}: ${String(failure?.message ?? failure)}${typeof failure?.code === 'string' ? ` (${failure.code})` : ''}`,
+              `${code}: فشلَ طلبُ https (${diagnostic.errorCode ?? 'بلا رمز'}) — نصُّ الخطأِ [محجوب]`,
               headers,
             ),
-            { destination: destination.id },
+            { destination: destination.id, ...diagnostic },
           ),
         );
       });
