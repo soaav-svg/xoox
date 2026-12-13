@@ -94,6 +94,8 @@ test('N3-1: آخرُ تمرينٍ يتعذّرُ بعدَ قيدِ completed ⇒
   );
   assert.equal(body.verdict, events[0].detail.verdict);
   assert.equal(body.exitCode, events[0].detail.exitCode);
+  // خروجُ العمليّةِ 79 والحكمُ المُقيَّدُ غيرُه (‏78 بالعقدِ الحقيقيِّ اليوم): الدفترُ المرجع.
+  assert.notEqual(events[0].detail.exitCode, 79);
 });
 
 test('N4-1: IncidentDrillError برمزٍ خارجَ INCIDENT_DRILL_ERRORS ⇒ داخليٌّ 79 incident:failed', () => {

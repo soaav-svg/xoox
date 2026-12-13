@@ -8,7 +8,8 @@
   2. **N3:** فشلُ أثرٍ بعدَ القيد (‏تسميةُ التقريرِ أو `writeLastDrill`) يرمي `IncidentDrillPostCommitError` برمزِ `INCIDENT_DRILL_POST_COMMIT`، فيخرجُ `79` ولا يُلحَقُ `refused` يناقضُ `completed` المُقيَّد.
   3. **N4:** `refusalFor` انتقلَ إلى `scripts/lib/incident-drill-facts.mjs` (‏قابلاً للاختبارِ بلا تشغيلِ المنفِّذ) ويشترطُ للمسمّى أن يكونَ رمزُه داخلَ `INCIDENT_DRILL_ERRORS`؛ وما سواه `INCIDENT_DRILL_INTERNAL` ‏`79` `incident:failed`.
   4. **ملاحظتا المراجعةِ النهائيّةِ لـ`#714` غيرُ الحاجبتَين:** N-1 [Unit] و[Install] بلقطةٍ قانونيّةٍ كـ[Service] (‏`Wants=… evil.service` يُرفَض)؛ N-2 `UnsetEnvironment=` يُسقِطُ `NODE_TLS_REJECT_UNAUTHORIZED` و`NODE_EXTRA_CA_CERTS` أيضاً، ومثالُ البيئةِ يرفضُ كلَّ `NODE_*` — خمسُ طفراتٍ جديدة، والحارسُ 50/50.
-  5. ذاكرةُ المشروع: هذه المُدخلة، وسطرُ `PROJECT_STATUS.md`، والصفوفُ الثلاثةُ في §4.6 بمذكّرةٍ مؤرَّخة، وفي §8 من `A` إلى `B` (‏الإصلاحُ في طلبٍ مفتوح، سابقةُ `LIVE-77`): `A = 2` و`B = 7`؛ و`WL-704` محجوزٌ في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`؛ و`docs/ROOT_OF_TRUST.md` ‏333 ملفَّ اختبار.
+  5. **شرطُ مراجعةِ `#715` (‏C-1) وملاحظاتُها:** معنى `79` في `config/incident-drill.yaml` و`docs/INCIDENT_RESPONSE.md` يشملُ الآنَ «تعذّرُ كتابةِ أثرٍ بعدَ قيدِ الحكم — الدفترُ المرجع» (‏`INCIDENT_DRILL_POST_COMMIT`)؛ وكتابةُ `report.json.pending` داخلَ `try` فلا يبقى جزءٌ منه بجانبِ `refused`، ورسالةُ `POST_COMMIT` تُسمّي ما قد يبقى؛ و`N3-1` يؤكّدُ أنّ الحكمَ المُقيَّدَ غيرُ `79`؛ وسطرٌ في `operations/systemd/README.md` عن المفاتيحِ غيرِ المسمّاةِ في `UnsetEnvironment=`. **حدٌّ معلَن:** `.pending` قد يبقى بعدَ SIGKILL أو فشلِ التسمية، ولا يقرؤه شيء.
+  6. ذاكرةُ المشروع: هذه المُدخلة، وسطرُ `PROJECT_STATUS.md`، والصفوفُ الثلاثةُ في §4.6 بمذكّرةٍ مؤرَّخة، وفي §8 من `A` إلى `B` (‏الإصلاحُ في طلبٍ مفتوح، سابقةُ `LIVE-77`): `A = 2` و`B = 7`؛ و`WL-704` محجوزٌ في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`؛ و`docs/ROOT_OF_TRUST.md` ‏333 ملفَّ اختبار.
 - **الدليل:**
   - `tests/incident-response/incident-drill-review-n2-n4.test.mjs` ‏4/4 على عمليّةٍ ابنةٍ حقيقيّةٍ والأثرُ من القرص (‏الدفترُ مجلَّدٌ ⇒ N2؛ وآخرُ تمرينٍ مجلَّدٌ ⇒ N3).
   - `tests/incident-response/incident-drill-review-n2-n4-mutations.test.mjs` ‏4/4: الضابطُ ينجح، والطفراتُ الثلاثُ (‏التقريرُ باسمِه قبلَ القيد؛ `refused` بعدَ الالتزام؛ لا فحصَ للعضويّة) تُسقِطُ `N2-1` و`N3-1` و`N4-1`.
@@ -25,6 +26,8 @@
   - `tests/incident-response/incident-drill-review-n2-n4.test.mjs`
   - `tests/incident-response/incident-drill-review-n2-n4-mutations.test.mjs`
   - `operations/systemd/xuux-production.service`
+  - `config/incident-drill.yaml`
+  - `docs/INCIDENT_RESPONSE.md`
   - `operations/systemd/README.md`
   - `tests/operations/systemd-production-unit.test.mjs`
   - `PROJECT_STATUS.md`

@@ -212,8 +212,8 @@ async function drill(onLedgerPath) {
   // `DRILL-REVIEW/N2`: التقريرُ يُكتَبُ مؤقّتاً ولا يظهرُ باسمِه إلا بعدَ قيدِ الحكمِ في الدفتر —
   // فإن تعذّرَ القيدُ لم يبقَ تقريرٌ يقولُ حكماً غيرَ رمزِ الخروج.
   const pendingReport = `${paths.report}.pending`;
-  fs.writeFileSync(pendingReport, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   try {
+    fs.writeFileSync(pendingReport, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
     appendDrillEvent(paths, {
       type: contract.ledger.completedEvent,
       at,
@@ -238,7 +238,7 @@ async function drill(onLedgerPath) {
     writeLastDrill(paths, { verdict, exitCode, at, runId, alerts: outcome.alerts });
   } catch (error) {
     throw new IncidentDrillPostCommitError(
-      `الحكمُ ${verdict} مُقيَّدٌ في الدفتر، وتعذّرت كتابةُ أثرِه بعدَه: ${error instanceof Error ? error.message : String(error)}`,
+      `الحكمُ ${verdict} مُقيَّدٌ في الدفتر (‏المرجع)، وتعذّرت كتابةُ أثرِه بعدَه — قد يبقى ${pendingReport}: ${error instanceof Error ? error.message : String(error)}`,
       error,
     );
   }
