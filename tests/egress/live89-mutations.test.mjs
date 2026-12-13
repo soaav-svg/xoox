@@ -35,8 +35,8 @@ const MUTANTS = [
     expect: ['L89-1'],
     edits: [
       [
-        '{ destination: destination.id, ...diagnostic },',
-        '{ destination: destination.id, ...diagnostic, raw: String(/** @type {any} */ (error)?.message) },',
+        '{ destination: destination.id, errorCode: diagnostic.errorCode },',
+        '{ destination: destination.id, errorCode: diagnostic.errorCode, raw: String(/** @type {any} */ (error)?.message) },',
       ],
     ],
   },
@@ -84,6 +84,34 @@ const MUTANTS = [
     file: GATE,
     expect: ['L89-7'],
     edits: [["  'ROYAL_COMMAND_MISMATCH',\n]);", ']);']],
+  },
+  {
+    name: 'القائمةُ المغلقةُ تُستبدَلُ بنمطِ رمز (‏N-2 من مراجعةِ `#716`)',
+    file: GATE,
+    expect: ['L89-5'],
+    edits: [[/KNOWN_VERIFY_CODES\.has\(desc\.value\)/u, '/^[A-Z][A-Z0-9_]*$/u.test(desc.value)']],
+  },
+  {
+    name: 'رمزُ `verify` يُقرأُ بالمُحصِّلِ لا بالوصفِ الذاتيّ (‏N-3 من مراجعةِ `#716`)',
+    file: GATE,
+    expect: ['L89-8'],
+    edits: [
+      [
+        "const desc = getOwnPropertyDescriptor(/** @type {object} */ (error), 'message');",
+        'const desc = { value: /** @type {any} */ (error).message };',
+      ],
+    ],
+  },
+  {
+    name: 'التفصيلُ للمُنادي يحملُ التشخيصَ كاملاً (‏N-1 من مراجعةِ `#716`)',
+    file: HTTPS,
+    expect: ['L89-2'],
+    edits: [
+      [
+        '{ destination: destination.id, errorCode: diagnostic.errorCode },',
+        '{ destination: destination.id, ...diagnostic },',
+      ],
+    ],
   },
 ];
 

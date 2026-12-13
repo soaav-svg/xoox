@@ -106,7 +106,11 @@ test('L89-2: رمزُ Node المعروفُ يبقى للتشخيص، والرم
   assert.match(known.caught.message, /ECONNRESET/u, 'الرمزُ المعروفُ ظاهر');
   assert.ok(!view(known.caught).includes(SECRET));
   assert.equal(known.caught.cause?.detail?.errorCode, 'ECONNRESET');
-  assert.equal(typeof known.caught.cause?.detail?.messageHmac, 'string', 'بصمةٌ للمطابقةِ لا نصّ');
+  // N-1 (‏مراجعةُ `#716`): لا بصمةَ ولا صنفَ في التفصيلِ الذي يبلغُ المُنادي — الرمزُ وحدَه.
+  assert.deepEqual(Object.keys(known.caught.cause?.detail ?? {}).sort(), [
+    'destination',
+    'errorCode',
+  ]);
 
   const forged = await sendWithAsyncError(() =>
     Object.assign(new Error('x'), { code: `ERR_${SECRET}` }),
@@ -217,6 +221,10 @@ test('L89-5: خطأُ `verify` بنصٍّ حرٍّ يحملُ سرّاً ⇒ `TI
     () => {
       throw SECRET;
     },
+    // N-2 (‏مراجعةُ `#716`): نصٌّ حرٌّ بشكلِ الرمز (‏أحرفٌ كبيرةٌ وبادئةٌ معروفة) ليسَ في القائمة.
+    () => {
+      throw new Error(`AUTHORIZATION_DECISION_${SECRET.toUpperCase().replace(/[^A-Z0-9]/gu, '_')}`);
+    },
     () => {
       throw new Proxy(new Error('x'), {
         getOwnPropertyDescriptor() {
@@ -231,7 +239,8 @@ test('L89-5: خطأُ `verify` بنصٍّ حرٍّ يحملُ سرّاً ⇒ `TI
       (/** @type {any} */ error) =>
         error.code === EGRESS_ERRORS.TICKET_INVALID &&
         error.message.includes('UNRECOGNIZED') &&
-        !view(error).includes(SECRET),
+        !view(error).includes(SECRET) &&
+        !view(error).includes(SECRET.toUpperCase().replace(/[^A-Z0-9]/gu, '_')),
     );
     assert.ok(!JSON.stringify(log.events).includes(SECRET), 'لا سرَّ في السجلّ');
     assert.equal(transported(), 0, 'لا نقلَ بعدَ رفضِ التذكرة');
@@ -248,6 +257,25 @@ test('L89-6: رمزُ `verify` المعروفُ يبقى في نصِّ `TICKET_I
       error.code === EGRESS_ERRORS.TICKET_INVALID &&
       error.message.includes('AUTHORIZATION_DECISION_EXPIRED'),
   );
+});
+
+test('L89-8: رمزُ `verify` يُقرأُ بوصفِ الخاصّيّةِ الذاتيّة — `get message` لا يُنادى ولو أعادَ رمزاً معروفاً (‏N-3 من مراجعةِ `#716`)', async () => {
+  let called = 0;
+  const thrown = Object.defineProperty(new Error('x'), 'message', {
+    get() {
+      called += 1;
+      return 'AUTHORIZATION_DECISION_EXPIRED';
+    },
+  });
+  const { gate } = gateWithVerify(() => {
+    throw thrown;
+  });
+  await assert.rejects(
+    gate.send({ actor: minister(), destination: TEST_EGRESS_DESTINATION, payload: 'x' }),
+    (/** @type {any} */ error) =>
+      error.code === EGRESS_ERRORS.TICKET_INVALID && error.message.includes('UNRECOGNIZED'),
+  );
+  assert.equal(called, 0, 'المُحصِّلُ نُودي');
 });
 
 test('L89-7: القائمةُ المغلقةُ تطابقُ رموزَ الرميِ في `EnforcementPoint.verify` بالقياس (‏لا تنجرف)', () => {

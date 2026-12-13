@@ -251,7 +251,8 @@ export function createHttpsEgressTransport(options = {}) {
               `${code}: فشلَ طلبُ https (${diagnostic.errorCode ?? 'بلا رمز'}) — نصُّ الخطأِ [محجوب]`,
               headers,
             ),
-            { destination: destination.id, ...diagnostic },
+            // N-1 (‏مراجعةُ `#716`): للمُنادي رمزُ Node من القائمةِ المغلقةِ وحدَه — لا الصنفُ ولا بصمةُ `HMAC` (‏مطابقةُ نصَّين).
+            { destination: destination.id, errorCode: diagnostic.errorCode },
           ),
         );
       });
