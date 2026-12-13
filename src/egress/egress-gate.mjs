@@ -864,16 +864,12 @@ export class EgressGate {
       // B-1 (‏مراجعةُ `9d6a9f2a`): الكتلةُ **كلّيّة** — لا قراءةَ انعكاسيّةً بلا حراسة (‏`instanceof` ينادي فخَّ
       // `getPrototypeOf` لوكيلٍ يرمي فيخرجُ خطأٌ خامٌّ ويبقى `egress.attempted` بلا قيدِ رفض). «المسمّى» بالعلامةِ
       // الخاصّة، ونصُّه يُقرأُ محروساً، وقيدُ الرفضِ يُكتَبُ دائماً.
-      const named = EgressError.isNamed(error);
-      /** @type {string | null} */
-      let namedText = null;
-      if (named) {
-        try {
-          namedText = String(/** @type {EgressError} */ (error).message);
-        } catch {
-          namedText = null;
-        }
-      }
+      // C-1 (‏مراجعةُ `#707`): نصُّ المسمّى يُقرأُ بـ`EgressError.namedText` — من **وصفِ الخاصّيّةِ الذاتيّة**، فلا
+      // يُنادى `get message()` لصنفٍ فرعيٍّ ولا مُحصِّلٌ ذاتيّ. والمسمّى الذي لا يُقرأُ نصُّه وصفاً ذاتيّاً يُعامَلُ
+      // معاملةَ غيرِ المسمّى: نصٌّ ثابت، وتشخيصٌ للسجلِّ وحدَه، ولا `cause`.
+      const safe = EgressError.namedText(error);
+      const named = safe !== null;
+      const namedText = named ? safe.text : null;
       const refusal = await this.#refuse(
         EGRESS_ERRORS.TRANSPORT_FAILED,
         namedText !== null

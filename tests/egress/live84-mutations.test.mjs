@@ -75,8 +75,8 @@ const MUTANTS = [
     expect: ['L84-1', 'L84-1ب', 'L84-1ج'],
     edits: [
       [
-        'const named = EgressError.isNamed(error);',
-        "const named = EgressError.isNamed(error) || typeof (/** @type {any} */ (error)?.code) === 'string';",
+        'const named = safe !== null;',
+        "const named = safe !== null || typeof (/** @type {any} */ (error)?.code) === 'string';",
       ],
     ],
   },
@@ -84,7 +84,20 @@ const MUTANTS = [
     name: 'الأسبابُ المسمّاةُ تُحجَبُ كذلك (‏تنقيحٌ أعمى)',
     file: GATE,
     expect: ['L84-3', 'L84-4د'],
-    edits: [['const named = EgressError.isNamed(error);', 'const named = false;']],
+    edits: [['const named = safe !== null;', 'const named = false;']],
+  },
+  // مراجعةُ `#707` C-1: البوابةُ تقرأُ نصَّ المسمّى بـ`String(error.message)` فيُنادى المُحصِّلُ وينسخُ سرَّه.
+  {
+    name: 'نصُّ المسمّى يُقرأُ بالمُحصِّل (‏`String(error.message)`) لا بـ`EgressError.namedText`',
+    file: GATE,
+    expect: ['L84-4هـ'],
+    edits: [
+      ['const named = safe !== null;', 'const named = EgressError.isNamed(error);'],
+      [
+        'const namedText = named ? safe.text : null;',
+        'const namedText = named ? String(/** @type {any} */ (error).message) : null;',
+      ],
+    ],
   },
   // مراجعةُ `9d6a9f2a` (‏B-1، R-1، R-2، N-1، N-2): كلُّ إصلاحٍ تُعيدُه طفرةٌ إلى ما كانَ عليه فيرسبُ اختبارُه.
   {
@@ -92,7 +105,11 @@ const MUTANTS = [
     file: GATE,
     expect: ['L84-4أ', 'L84-4د'],
     edits: [
-      ['const named = EgressError.isNamed(error);', 'const named = error instanceof EgressError;'],
+      ['const named = safe !== null;', 'const named = error instanceof EgressError;'],
+      [
+        'const namedText = named ? safe.text : null;',
+        'const namedText = named ? String(/** @type {any} */ (error).message) : null;',
+      ],
     ],
   },
   {

@@ -315,3 +315,43 @@ test('L84-4د — «المسمّى» بالعلامةِ الخاصّة: Object.c
   assert.ok(sub.error.message.includes('نصٌّ مسمّى'));
   assert.equal(sub.diagnostic, undefined);
 });
+
+test('L84-4هـ — مسمّىً نصُّه مُحصِّل (‏صنفٌ فرعيٌّ بـget message، أو message ذاتيّةٌ مُحصِّلة): لا يُنادى، ويُعامَلُ غيرَ مسمّى (‏مراجعة #707 C-1)', async () => {
+  let calls = 0;
+  class LeakyNamed extends EgressError {
+    constructor() {
+      super('EGRESS_TEST_NAMED', 'مؤقّت');
+      delete (/** @type {any} */ (this).message);
+    }
+    /** @override */
+    get message() {
+      calls += 1;
+      return `getter ${SECRET}`;
+    }
+  }
+  const own = new EgressError('EGRESS_TEST_NAMED', 'مؤقّت');
+  Object.defineProperty(own, 'message', {
+    get() {
+      calls += 1;
+      return `own-getter ${SECRET}`;
+    },
+  });
+  for (const [label, thrown] of /** @type {Array<[string, Error]>} */ ([
+    ['P1 صنفٌ فرعيٌّ بـget message', new LeakyNamed()],
+    ['P2 message ذاتيّةٌ مُحصِّلة', own],
+  ])) {
+    calls = 0;
+    assert.equal(EgressError.isNamed(thrown), true, label);
+    assert.equal(EgressError.namedText(thrown), null, label);
+    const c = await throwCase(() => {
+      throw thrown;
+    });
+    assert.equal(c.error.code, EGRESS_ERRORS.TRANSPORT_FAILED, label);
+    assert.equal(c.error.cause, undefined, `${label}: لا سببَ لمسمّىً لا يُقرأُ نصُّه`);
+    assert.ok(c.error.message.includes('غيرُ مسمّى'), `${label}: ${c.error.message}`);
+    assert.ok(!clientView(c.error).includes(SECRET), `${label}: ${clientView(c.error)}`);
+    assert.ok(!c.log.includes(SECRET), label);
+    assert.ok(c.diagnostic, `${label}: تشخيصٌ للسجلِّ وحدَه`);
+    assert.equal(calls, 0, `${label}: المُحصِّلُ نُودي ${calls} مرّة`);
+  }
+});
