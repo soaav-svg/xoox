@@ -138,7 +138,9 @@ async function botApiDouble(mode) {
           response.end('{"ok":true,"result":{"message_id":44}}');
         } else if (mode === 'not-ok-200') {
           response.writeHead(200, { 'content-type': 'application/json' });
-          response.end('{"ok":false,"error_code":400,"description":"Bad Request: TEST-ONLY body says not ok"}');
+          response.end(
+            '{"ok":false,"error_code":400,"description":"Bad Request: TEST-ONLY body says not ok"}',
+          );
         } else if (mode === 'not-ok') {
           response.writeHead(400, { 'content-type': 'application/json' });
           response.end('{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}');
@@ -434,7 +436,11 @@ test('TG-9 (حدٌّ مقيس، LIVE-93): الرمزُ في مسارِ `uri` ي�
       const label = `${mode}/${wire}`;
       assert.equal(server.received.length, wire, label);
       if (wire > 0) {
-        assert.equal(server.received[0]?.url, `/bot${TOKEN_IN_PATH}/sendMessage`, `${label}: الرمزُ لم يصلْ في المسار`);
+        assert.equal(
+          server.received[0]?.url,
+          `/bot${TOKEN_IN_PATH}/sendMessage`,
+          `${label}: الرمزُ لم يصلْ في المسار`,
+        );
       }
       const carrying = events
         .filter((e) => JSON.stringify(e.data).includes(TOKEN_IN_PATH))
@@ -445,8 +451,14 @@ test('TG-9 (حدٌّ مقيس، LIVE-93): الرمزُ في مسارِ `uri` ي�
         expected.length > 0,
         `${label}: بايتاتُ الملفّ`,
       );
-      assert.ok(!JSON.stringify(result).includes(TOKEN_IN_PATH), `${label}: الرمزُ في نتيجةِ القناة`);
-      assert.ok(!String(result.failureReason ?? '').includes(TOKEN_IN_PATH), `${label}: الرمزُ في السبب`);
+      assert.ok(
+        !JSON.stringify(result).includes(TOKEN_IN_PATH),
+        `${label}: الرمزُ في نتيجةِ القناة`,
+      );
+      assert.ok(
+        !String(result.failureReason ?? '').includes(TOKEN_IN_PATH),
+        `${label}: الرمزُ في السبب`,
+      );
     } finally {
       await server.close();
     }
