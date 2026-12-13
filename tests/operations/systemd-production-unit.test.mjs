@@ -18,31 +18,44 @@ const ROOT = new URL('../../', import.meta.url).pathname;
 const UNIT_PATH = join(ROOT, 'operations/systemd/xuux-production.service');
 const ENV_PATH = join(ROOT, 'operations/systemd/xuux-production.env.example');
 
-/** يحلّلُ ملفَّ وحدةٍ إلى أقسامٍ ومفاتيحَ متعدّدةِ القيم. */
+/**
+ * يحلّلُ ملفَّ وحدةٍ إلى أقسامٍ ومفاتيحَ متعدّدةِ القيم.
+ * @param {string} text
+ * @returns {Map<string, Map<string, string[]>>}
+ */
 function parseUnit(text) {
+  /** @type {Map<string, Map<string, string[]>>} */
   const sections = new Map();
+  /** @type {string | null} */
   let current = null;
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     if (line === '' || line.startsWith('#') || line.startsWith(';')) continue;
     const sec = /^\[(.+)\]$/.exec(line);
     if (sec) {
-      current = sec[1];
-      if (!sections.has(current)) sections.set(current, new Map());
+      const name = /** @type {string} */ (sec[1]);
+      current = name;
+      if (!sections.has(name)) sections.set(name, new Map());
       continue;
     }
     const eq = line.indexOf('=');
     if (current === null || eq < 1) throw new Error(`سطرٌ غيرُ مفهوم: ${line}`);
     const key = line.slice(0, eq);
     const value = line.slice(eq + 1);
-    const map = sections.get(current);
-    if (!map.has(key)) map.set(key, []);
-    map.get(key).push(value);
+    const map = /** @type {Map<string, string[]>} */ (sections.get(current));
+    const list = map.get(key) ?? [];
+    list.push(value);
+    map.set(key, list);
   }
   return sections;
 }
 
+/**
+ * @param {string} text
+ * @returns {Map<string, string>}
+ */
 function parseEnvFile(text) {
+  /** @type {Map<string, string>} */
   const out = new Map();
   for (const raw of text.split('\n')) {
     const line = raw.trim();
@@ -54,6 +67,11 @@ function parseEnvFile(text) {
   return out;
 }
 
+/**
+ * @param {string} dir
+ * @param {string[]} [acc]
+ * @returns {string[]}
+ */
 function walk(dir, acc = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -71,7 +89,7 @@ const FACTOR_REFS = [
   ...readFileSync(join(ROOT, 'config/king-authentication.yaml'), 'utf8').matchAll(
     /^\s*factorRef:\s*([A-Z0-9_]+)\s*$/gm,
   ),
-].map((m) => m[1]);
+].map((m) => /** @type {string} */ (m[1]));
 
 /** متغيّراتٌ سرّيّةٌ لا تُوضَعُ في البيئةِ أبداً (‏`XUUX_FACTOR_SECRETS` مُحدِّدُ مصدرٍ لا سرّ، و`*_FILE` مسار). */
 const SECRET_ENV = /^(.*_(SECRET|PASSWORD|PASSPHRASE|PRIVATE_KEY|PIN|API_KEY))$/;
@@ -93,8 +111,14 @@ const REQUIRED_HARDENING = {
   StateDirectoryMode: '0700',
 };
 
-/** يُعيدُ قائمةَ الخروقات؛ الفارغةُ قبول. */
+/**
+ * يُعيدُ قائمةَ الخروقات؛ الفارغةُ قبول.
+ * @param {string} unitText
+ * @param {string} envText
+ * @returns {string[]}
+ */
 function checkUnit(unitText, envText) {
+  /** @type {string[]} */
   const v = [];
   let unit;
   let env;
@@ -102,11 +126,11 @@ function checkUnit(unitText, envText) {
     unit = parseUnit(unitText);
     env = parseEnvFile(envText);
   } catch (e) {
-    return [`تحليل: ${e.message}`];
+    return [`تحليل: ${e instanceof Error ? e.message : String(e)}`];
   }
   const svc = unit.get('Service');
   if (!svc) return ['قسمُ [Service] غائب'];
-  const one = (k) => (svc.get(k) ?? []).at(-1);
+  const one = (/** @type {string} */ k) => (svc.get(k) ?? []).at(-1);
 
   // م6: حسابٌ مخصَّصٌ ثابتٌ ليس root.
   const user = one('User');
@@ -123,9 +147,9 @@ function checkUnit(unitText, envText) {
     v.push('R2 scripts/production-entry.mjs غائب');
 
   // البيئة: لا سرَّ، وكلُّ مفتاحٍ يُقرأُ فعلاً في الشيفرة.
-  const envPairs = (svc.get('Environment') ?? []).map((s) => {
+  const envPairs = (svc.get('Environment') ?? []).map((/** @type {string} */ s) => {
     const eq = s.indexOf('=');
-    return [s.slice(0, eq), s.slice(eq + 1)];
+    return /** @type {[string, string]} */ ([s.slice(0, eq), s.slice(eq + 1)]);
   });
   const declared = new Map([...envPairs, ...env]);
   for (const [k] of declared) {
@@ -150,9 +174,9 @@ function checkUnit(unitText, envText) {
   if ((svc.get('SetCredential') ?? []).length > 0)
     v.push('R6 SetCredential= يضعُ السرَّ نصّاً في الوحدة');
   const creds = new Map(
-    (svc.get('LoadCredentialEncrypted') ?? []).map((s) => {
+    (svc.get('LoadCredentialEncrypted') ?? []).map((/** @type {string} */ s) => {
       const c = s.indexOf(':');
-      return [s.slice(0, c), s.slice(c + 1)];
+      return /** @type {[string, string]} */ ([s.slice(0, c), s.slice(c + 1)]);
     }),
   );
   for (const [name, path] of creds) {
@@ -166,7 +190,8 @@ function checkUnit(unitText, envText) {
     if (!creds.has(ref)) v.push(`R6 factorRef بلا اعتمادٍ مشفَّر: ${ref}`);
   const pinFile = /^%d\/([A-Za-z0-9_.-]+)$/.exec(declared.get('XUUX_PKCS11_PIN_FILE') ?? '');
   if (!pinFile) v.push('R6 XUUX_PKCS11_PIN_FILE ليس داخلَ دليلِ الاعتماد %d');
-  else if (!creds.has(pinFile[1])) v.push(`R6 ملفُّ الـPIN بلا اعتمادٍ مشفَّر: ${pinFile[1]}`);
+  else if (!creds.has(/** @type {string} */ (pinFile[1])))
+    v.push(`R6 ملفُّ الـPIN بلا اعتمادٍ مشفَّر: ${pinFile[1]}`);
 
   // التقوية.
   for (const [k, want] of Object.entries(REQUIRED_HARDENING)) {
@@ -192,6 +217,7 @@ test('WL-703: كلُّ factorRef معلَنٌ وله اعتمادٌ مشفَّر
     assert.match(UNIT, new RegExp(`^LoadCredentialEncrypted=${ref}:`, 'm'));
 });
 
+/** @type {Array<[string, (u: string) => string, (e: string) => string]>} */
 const MUTATIONS = [
   ['R1 root', (u) => u.replace(/^User=xuux$/m, 'User=root'), (e) => e],
   ['R1 بلا User', (u) => u.replace(/^User=xuux\n/m, ''), (e) => e],
