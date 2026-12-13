@@ -32,8 +32,10 @@ import { parse } from 'yaml';
 import {
   evaluateProjectState,
   parseManifest,
+  parseWorkLog,
   renderHandoff,
   verifyHistoryPreserved,
+  verifyMergeStatus,
   verifyRestorations,
 } from './lib/project-state.mjs';
 
@@ -92,6 +94,63 @@ function loadManifest() {
   }
 }
 
+const MERGE_STATUS = 'config/merge-status.yaml';
+
+/**
+ * WL-698 (‏`DOC-35`): إعلانُ الدمجِ مُتحقَّقاً منه مقابلَ Git — الملخّصُ يعرضُ ما مرَّ التحقّقَ وحدَه، والحاجزُ
+ * يرفضُ ما لم يمرّ (‏`PS14`/`PS15`). ملفٌّ غائبٌ ⇒ لا إعلان (‏فيظهرُ «—» لا «مدموج»).
+ *
+ * @param {import('./lib/project-state.mjs').ProjectStateManifest} manifest
+ */
+function mergeStatus(manifest) {
+  const file = path.join(repoRoot, MERGE_STATUS);
+  /** @type {unknown} */
+  let raw = null;
+  if (existsSync(file)) {
+    try {
+      raw = parse(readHead(MERGE_STATUS)) ?? {};
+    } catch (error) {
+      raw = { malformed: error instanceof Error ? error.message : String(error) };
+    }
+  }
+  /** @type {Map<string, string>} */
+  const ancestors = new Map();
+  /** ‏تاريخُ كوميتِ الدمجِ بالتوقيتِ العالميّ (‏R-4) — من وقتِ المُثبِّت `%ct` لا من نصِّ الإعلان. @type {Map<string, string>} */
+  const days = new Map();
+  if (raw !== null) {
+    for (const line of git(['log', '--format=%H%x09%ct%x09%s', 'HEAD']).split('\n')) {
+      const [sha, ct, ...subject] = line.split('\t');
+      if (sha === undefined || ct === undefined || subject.length === 0) continue;
+      ancestors.set(sha, subject.join('\t'));
+      days.set(sha, new Date(Number(ct) * 1000).toISOString().slice(0, 10));
+    }
+  }
+  const workLog = existsSync(path.join(repoRoot, manifest.workLog))
+    ? readHead(manifest.workLog)
+    : '';
+  const debt = existsSync(path.join(repoRoot, manifest.debtRegister))
+    ? readHead(manifest.debtRegister)
+    : '';
+  return verifyMergeStatus({
+    raw,
+    workLogIds: new Set(parseWorkLog(workLog).map((e) => e.id)),
+    ancestors,
+    exists: (sha) =>
+      spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: repoRoot }).status === 0,
+    // ‏C-2: السجلُّ كما في شجرةِ كوميتِ الدمجِ نفسِه، لا كما في الرأس.
+    workLogAt: (sha) => {
+      const run = spawnSync('git', ['show', `${sha}:${manifest.workLog}`], {
+        cwd: repoRoot,
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+      });
+      return run.status === 0 ? run.stdout : null;
+    },
+    commitDay: (sha) => days.get(sha) ?? null,
+    debtRegister: debt,
+  });
+}
+
 /**
  * @param {import('./lib/project-state.mjs').ProjectStateManifest} manifest
  * @returns {string}
@@ -111,6 +170,7 @@ function handoffText(manifest) {
     debtRegister: optionalText(manifest.debtRegister),
     externalReview: reviewText === '' ? null : parse(reviewText),
     version: versionText === '' ? null : JSON.parse(versionText),
+    mergeStatus: mergeStatus(manifest).merges,
   });
 }
 
@@ -376,6 +436,8 @@ const violations = [
   ...result.violations,
   ...(layer?.violations ?? []),
 ];
+const merges = mergeStatus(manifest);
+violations.push(...merges.violations);
 const handoffPath = path.join(repoRoot, manifest.handoff);
 const expectedHandoff = handoffText(manifest);
 if (!existsSync(handoffPath) || readFileSync(handoffPath, 'utf8') !== expectedHandoff) {
@@ -420,6 +482,12 @@ console.log(
   `  تنفيذيٌّ: ${result.executive.length} · ذاكرةٌ: ${result.memory.length} · مُدخلاتٌ جديدةٌ: ${
     result.newEntries.join(' ') || '—'
   } · القاعدةُ ${result.triggered ? 'مُطلَقةٌ' : 'غيرُ مُطلَقةٍ (لا تغييرَ حاملاً للحالة)'}`,
+);
+
+console.log(
+  `  الدمجُ المُعلَنُ (‏\`${MERGE_STATUS}\`): ${merges.merges.length} متحقَّقٌ سلفاً للرأس${
+    merges.violations.length > 0 ? ` · ${merges.violations.length} مخالفة` : ''
+  }`,
 );
 
 /** @type {string[]} */
