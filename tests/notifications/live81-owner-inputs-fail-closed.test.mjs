@@ -246,7 +246,7 @@ test('FC-6 (‏م5، notifications): رمزُ البوتِ غائب ⇒ `not_con
   }
 });
 
-test('FC-7 (‏م6، LIVE-90): معرِّفُ المحادثةِ غائبٌ أو فاسد ⇒ `not_configured` برمزِ `TELEGRAM_CHAT_ID_INVALID` قبلَ قراءةِ الرمزِ والبوابة', async () => {
+test('FC-7 (‏م6، LIVE-92): معرِّفُ المحادثةِ غائبٌ أو فاسد ⇒ `not_configured` برمزِ `TELEGRAM_CHAT_ID_INVALID` قبلَ قراءةِ الرمزِ والبوابة', async () => {
   for (const chat of ['', '   ', 'abc', '@channel', '12a', '١٢٣', ' 123 ', '123\n']) {
     const { gate, spy } = spyGate();
     let tokenReads = 0;

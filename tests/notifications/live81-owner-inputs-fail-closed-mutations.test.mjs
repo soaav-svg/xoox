@@ -1,5 +1,5 @@
 /**
- * ‏`LIVE-90` (‏`WL-701`) — قياسُ عقدِ «الغيابُ رفضٌ» بالطفرات: كلُّ طفرةٍ في `src/notifications/channels/telegram-bot.mjs`
+ * ‏`LIVE-92` (‏`WL-701`) — قياسُ عقدِ «الغيابُ رفضٌ» بالطفرات: كلُّ طفرةٍ في `src/notifications/channels/telegram-bot.mjs`
  * تُعيدُ في نسخةٍ مؤقّتةٍ من الشجرةِ قبولَ معرِّفِ محادثةٍ غائبٍ أو فاسد، ثمّ يُشغَّلُ
  * `live81-owner-inputs-fail-closed.test.mjs` عليها **ويجبُ أن يرسبَ الاختبارُ المسمّى**. والشجرةُ غيرُ المطفَّرةِ
  * تنجحُ في النسخةِ نفسِها. ولا تُمَسُّ ملفّاتُ المستودع (‏سابقةُ `live81-telegram-composition-mutations.test.mjs`).

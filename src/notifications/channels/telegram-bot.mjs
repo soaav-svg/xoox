@@ -26,7 +26,7 @@ const TELEGRAM_CHAT_ID_RE = /^-?\d+$/;
  *
  * @param {{
  *   getToken: () => string | undefined,
- *   egressGate?: { send: (request: { actor: { id: string }, destination: string, payload: string, classification: string, context: Record<string, unknown> }) => Promise<{ bytes: number, destination: string, policyId: string | null, result: unknown }> } | null,
+ *   egressGate?: { send: (request: { actor: { id: string }, destination: string, payload: string, classification: string, context: Record<string, unknown>, envelope?: { headers?: Record<string, string> } }) => Promise<{ bytes: number, destination: string, policyId: string | null, result: unknown }> } | null,
  *   actor?: { id: string },
  * }} deps
  */
@@ -41,7 +41,7 @@ export function TelegramBotChannel(deps) {
      * @returns {Promise<import('../dispatcher.mjs').NotificationResult>}
      */
     async send(message, destination) {
-      // ‏`LIVE-90` (‏`WL-701`): معرِّفُ المحادثةِ مدخلُ مالكٍ (‏م6)، وغيابُه أو فسادُه رفضٌ صريحٌ قبلَ قراءةِ
+      // ‏`LIVE-92` (‏`WL-701`): معرِّفُ المحادثةِ مدخلُ مالكٍ (‏م6)، وغيابُه أو فسادُه رفضٌ صريحٌ قبلَ قراءةِ
       // الرمزِ وقبلَ البوابة — لا خروجَ بوجهةٍ فارغة. والصيغةُ صيغةُ `owner-identity` نفسُها (‏`TELEGRAM_CHAT_RE`).
       if (typeof destination !== 'string' || !TELEGRAM_CHAT_ID_RE.test(destination)) {
         return createNotificationResult({
@@ -51,7 +51,7 @@ export function TelegramBotChannel(deps) {
           state: 'not_configured',
           attemptedAtMs: message.sentAtMs,
           failureReason:
-            'TELEGRAM_CHAT_ID_INVALID: معرِّفُ المحادثةِ غائبٌ أو ليس بصيغةِ أرقام — مرفوضٌ قبلَ البوابة (LIVE-90)',
+            'TELEGRAM_CHAT_ID_INVALID: معرِّفُ المحادثةِ غائبٌ أو ليس بصيغةِ أرقام — مرفوضٌ قبلَ البوابة (LIVE-92)',
         });
       }
       const token = deps.getToken();
@@ -86,6 +86,10 @@ export function TelegramBotChannel(deps) {
             payload,
             classification: 'internal',
             context: { channel: 'telegram_bot', chatId: destination },
+            // ‏`WL-701` (‏مراجعةُ `#705`، C-4): الجسمُ JSON، وBot API لا يقبلُ إلا أربعَ طرقٍ لتمريرِ المعاملات
+            // (‏منها `application/json`)؛ والناقلُ لا يضعُ `Content-Type` من نفسِه. فالترويسةُ في الظرف (‏ليست من
+            // `EGRESS_HTTPS_FORBIDDEN_HEADERS`، وتُقاسُ مع الحمولة) ويؤكّدُها `TG-1` على السلك.
+            envelope: { headers: { 'content-type': 'application/json' } },
           });
           const data = readBotApiResult(egressResult.result);
           if (data !== null) {

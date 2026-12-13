@@ -49,6 +49,27 @@ const MUTANTS = [
     expect: ['TG-4'],
     edits: [["code.startsWith('EGRESS_') ? ` (${code})` : ''", "''"]],
   },
+  // ‏مراجعةُ `#705` (‏R2/R3/R5 نجت، C-5) و C-4:
+  {
+    name: 'معرِّفُ المحاولةِ يسقطُ من سببِ فشلِ النقل (‏R2)',
+    expect: ['TG-3'],
+    edits: [['? `, attemptId=${failure.detail.attemptId}`', "? ''"]],
+  },
+  {
+    name: 'النجاحُ «ما دونَ 500» لا 2xx (‏R3)',
+    expect: ['TG-8'],
+    edits: [['reply.status >= 200 && reply.status < 300', 'reply.status < 500']],
+  },
+  {
+    name: 'الجسمُ يُهمَلُ وتُقرأُ الحالةُ وحدَها (‏R5)',
+    expect: ['TG-7'],
+    edits: [['ok: data.ok === true && reply.status', 'ok: reply.status']],
+  },
+  {
+    name: 'الطلبُ يخرجُ بلا `Content-Type: application/json` (‏C-4)',
+    expect: ['TG-1'],
+    edits: [["envelope: { headers: { 'content-type': 'application/json' } },", '']],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار: الشفرةُ (‏بمبنيِّها) والإعدادُ والمساندُ، و`node_modules` رابطاً. */
@@ -79,7 +100,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('TG-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 6$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 9$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

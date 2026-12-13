@@ -106,7 +106,9 @@ function onDisk(file) {
  * خادمٌ محلّيٌّ يتظاهرُ بشكلِ ردِّ Bot API (‏لا Telegram): `ok` يردُّ `{ok:true,result:{message_id:42}}`،
  * و`not-ok` يردُّ 400 بـ`{ok:false,description}`، و`destroy` يقطعُ المِقبسَ بعدَ استلامِ الجسم.
  * و`ok-5xx` يردُّ 502 بجسمِ `ok: true` (‏وسيطٌ يُعيدُ جسماً قديماً): الحالةُ لا الجسمُ وحدَه.
- * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx'} mode
+ * و`ok-4xx` يردُّ 403 بجسمِ `ok: true`، و`not-ok-200` يردُّ 200 بجسمِ `ok: false` (‏مراجعةُ `#705`، C-5): كلٌّ من
+ * الشرطَين وحدَه لا يكفي.
+ * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200'} mode
  */
 async function botApiDouble(mode) {
   /** @type {Array<{ url: string, headers: import('node:http').IncomingHttpHeaders, body: string }>} */
@@ -131,6 +133,12 @@ async function botApiDouble(mode) {
         } else if (mode === 'ok-5xx') {
           response.writeHead(502, { 'content-type': 'application/json' });
           response.end('{"ok":true,"result":{"message_id":43}}');
+        } else if (mode === 'ok-4xx') {
+          response.writeHead(403, { 'content-type': 'application/json' });
+          response.end('{"ok":true,"result":{"message_id":44}}');
+        } else if (mode === 'not-ok-200') {
+          response.writeHead(200, { 'content-type': 'application/json' });
+          response.end('{"ok":false,"error_code":400,"description":"Bad Request: TEST-ONLY body says not ok"}');
         } else if (mode === 'not-ok') {
           response.writeHead(400, { 'content-type': 'application/json' });
           response.end('{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}');
@@ -149,6 +157,8 @@ async function botApiDouble(mode) {
   const port = typeof address === 'object' && address !== null ? address.port : 0;
   return {
     uri: `https://127.0.0.1:${port}/sendMessage`,
+    /** شكلُ Bot API الحقيقيّ (‏`/bot<token>/METHOD`) برمزِ اختبار — لقياسِ `LIVE-93`. @param {string} token */
+    uriWithToken: (token) => `https://127.0.0.1:${port}/bot${token}/sendMessage`,
     received,
     close: async () => {
       for (const socket of sockets) socket.destroy();
@@ -234,6 +244,12 @@ test('TG-1: إرسالٌ ناجحٌ عبرَ الناقلِ الحقيقيّ ي�
     const events = await settle(chain);
     assert.equal(server.received.length, 1, 'البديلُ لم يستلمِ الطلب');
     assert.equal(JSON.parse(server.received[0]?.body ?? '{}').chat_id, TEST_ONLY_CHAT);
+    // ‏C-4: Bot API لا يقبلُ جسمَ JSON إلا بـ`application/json`؛ والبديلُ لا يفحصُ، فالتأكيدُ هنا على السلك.
+    assert.match(
+      String(server.received[0]?.headers['content-type'] ?? ''),
+      /^application\/json\b/u,
+      'الطلبُ خرجَ بلا `Content-Type: application/json`',
+    );
     assert.deepEqual(
       events.map((e) => e.type).filter((t) => t.startsWith('egress.')),
       ['egress.attempted', 'egress.sent'],
@@ -280,6 +296,13 @@ test('TG-3: فشلُ النقلِ بعدَ قيدِ المحاولةِ `EGRESS_T
       /afterAttempt/u,
       'لا يُعلَنُ أنّ الرسالةَ ربّما وصلت',
     );
+    // ‏C-5: معرِّفُ المحادثةِ في السببِ هو معرِّفُ قيدِ `egress.attempted` نفسُه — الربطُ بينَ القيدَين وعدٌ في الوثيقة.
+    const attempted = events.find((e) => e.type === 'egress.attempted');
+    assert.equal(typeof attempted?.data.attemptId, 'string');
+    assert.ok(
+      String(result.failureReason).includes(`attemptId=${attempted?.data.attemptId}`),
+      `معرِّفُ المحاولةِ في السببِ لا يطابقُ قيدَ الخروج: ${result.failureReason}`,
+    );
   } finally {
     await server.close();
   }
@@ -309,7 +332,7 @@ test('TG-4: رفضُ البوابةِ قبلَ النقلِ يبقى `EGRESS_REF
   }
 });
 
-test('TG-5 (حدٌّ مقيس): رمزُ البوتِ لا يخرجُ ولا يُكتَب — فالقناةُ على هذا الناقلِ لا تملكُ أن تُوثِّقَ نفسَها — ومعرِّفُ المحادثةِ مُقنَّع', async () => {
+test('TG-5 (حدٌّ مقيس): القناةُ لا تبلغُ Telegram الحقيقيّ — لا تضعُ الرمزَ في الطلبِ أصلاً، فلا تملكُ أن تُوثِّقَ نفسَها (‏`LIVE-93`) — ومعرِّفُ المحادثةِ مُقنَّع', async () => {
   // Bot API يطلبُ الرمزَ في مسارِ العنوان (‏`/bot<token>/sendMessage`)، والبوابةُ تكتبُ `uri` الجهةِ في
   // `egress.attempted`/`egress.sent`. فلا موضعَ للرمزِ اليومَ إلا عنوانُ الجهة — أي السجلّ. هذا عقدُ ربطٍ
   // مفتوحٌ (‏`docs/decisions/WL-701-live-81-composition-contracts.md`، ع-٤) لا يُحَلُّ بتخمين.
@@ -342,5 +365,90 @@ test('TG-6: حالةُ 5xx بجسمِ `ok: true` لا تُقرأُ `sent` — ا
     assert.equal(result.providerMessageId, null);
   } finally {
     await server.close();
+  }
+});
+
+test('TG-7: ردُّ 200 بجسمِ `ok: false` لا يُقرأُ `sent` — الجسمُ شرطٌ مع الحالة (‏C-5)', async () => {
+  const server = await botApiDouble('not-ok-200');
+  try {
+    const chain = compose(server.uri);
+    const result = await dispatch(chain);
+    await settle(chain);
+    assert.equal(server.received.length, 1);
+    assert.equal(result.state, 'failed');
+    assert.equal(result.providerMessageId, null);
+    assert.match(String(result.failureReason), /not ok/u);
+  } finally {
+    await server.close();
+  }
+});
+
+test('TG-8: ردُّ 4xx بجسمِ `ok: true` لا يُقرأُ `sent` — النجاحُ 2xx لا «ما دونَ 500» (‏C-5)', async () => {
+  const server = await botApiDouble('ok-4xx');
+  try {
+    const chain = compose(server.uri);
+    const result = await dispatch(chain);
+    await settle(chain);
+    assert.equal(server.received.length, 1);
+    assert.equal(result.state, 'failed');
+    assert.equal(result.providerMessageId, null);
+  } finally {
+    await server.close();
+  }
+});
+
+/**
+ * ‏`LIVE-93` (‏حدٌّ مقيس، مراجعةُ `#705` C-3): Bot API يطلبُ الرمزَ في مسارِ العنوان، ولا موضعَ له اليومَ إلا `uri` الجهة،
+ * والبوابةُ تكتبُ `uri` في قيودِ `egress.*` في السجلِّ الإلحاقيِّ المختوم. **هذا الاختبارُ يُثبِتُ العيبَ كما هو** (‏الرمزُ
+ * يصلُ السلكَ **ويُكتَبُ** في `egress.attempted`/`egress.sent`)، ولا يُثبِتُ إصلاحاً. ومعيارُ الإغلاقِ في صفِّ `LIVE-93`
+ * عكسُه: الرمزُ على السلكِ وغائبٌ عن كلِّ قيدٍ وعن بايتاتِ الملفِّ وعن `failureReason` في مساراتِ النجاحِ والرفضِ و`afterAttempt`.
+ * فإن أُصلِحَ العيبُ رسبَ هذا الاختبارُ فيُقلَبُ تأكيدُه ويُغلَقُ الصفّ — لا يُحذَف.
+ */
+test('TG-9 (حدٌّ مقيس، LIVE-93): الرمزُ في مسارِ `uri` يصلُ السلكَ ويُكتَبُ في `egress.attempted`/`egress.sent` — لا في قيدِ الإشعارِ ولا في النتيجة', async () => {
+  // شكلُ رمزِ بوتٍ (‏أرقامٌ ثمّ `:`) بقيمةِ اختبارٍ صريحة — لا رمزٌ حقيقيّ.
+  const TOKEN_IN_PATH = '000000:TEST-ONLY-NOT-A-BOT-TOKEN';
+  /** @type {Array<{ mode: 'ok' | 'destroy', body: string, wire: number, carrying: string[] }>} */
+  const paths = [
+    // نجاح: الرمزُ في قيدَي المحاولةِ والإرسال.
+    { mode: 'ok', body: 'تمرين', wire: 1, carrying: ['egress.attempted', 'egress.sent'] },
+    // ‏`afterAttempt`: في قيدِ المحاولة؛ و`egress.refused` اليومَ بلا `uri`.
+    { mode: 'destroy', body: 'تمرين', wire: 1, carrying: ['egress.attempted'] },
+    // رفضٌ قبلَ النقل (‏حمولةٌ فوقَ الحدّ): لا سلكَ ولا قيدَ يحملُه.
+    { mode: 'ok', body: 'x'.repeat(8192), wire: 0, carrying: [] },
+  ];
+  for (const { mode, body, wire, carrying: expected } of paths) {
+    const server = await botApiDouble(mode);
+    try {
+      const chain = compose(server.uriWithToken(TOKEN_IN_PATH));
+      const result = await chain.dispatcher.dispatch(
+        {
+          ownerId: chain.identity.ownerId,
+          channel: 'telegram_bot',
+          subject: 'تمرين',
+          body,
+          sentAtMs: 1_700_000_000_000,
+        },
+        chain.identity.identityValue,
+      );
+      const events = await settle(chain);
+      const label = `${mode}/${wire}`;
+      assert.equal(server.received.length, wire, label);
+      if (wire > 0) {
+        assert.equal(server.received[0]?.url, `/bot${TOKEN_IN_PATH}/sendMessage`, `${label}: الرمزُ لم يصلْ في المسار`);
+      }
+      const carrying = events
+        .filter((e) => JSON.stringify(e.data).includes(TOKEN_IN_PATH))
+        .map((e) => e.type);
+      assert.deepEqual(carrying, expected, `${label}: القيودُ الحاملةُ للرمز`);
+      assert.equal(
+        fs.readFileSync(chain.file, 'utf8').includes(TOKEN_IN_PATH),
+        expected.length > 0,
+        `${label}: بايتاتُ الملفّ`,
+      );
+      assert.ok(!JSON.stringify(result).includes(TOKEN_IN_PATH), `${label}: الرمزُ في نتيجةِ القناة`);
+      assert.ok(!String(result.failureReason ?? '').includes(TOKEN_IN_PATH), `${label}: الرمزُ في السبب`);
+    } finally {
+      await server.close();
+    }
   }
 });

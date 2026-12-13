@@ -68,7 +68,8 @@
 - **ع-٢ شكلُ نتيجةِ الناقل.** الناقلُ الوحيدُ في `src/` (‏`createHttpsEgressTransport`) يُرجِعُ `{ status, text, overflow }`.
   **قناةُ Telegram كانت تنتظرُ `{ ok }` كائناً**، فكلُّ إرسالٍ ناجحٍ يُقيَّدُ `failed` «نتيجة غير متوقعة» وسجلُّ
   الخروجِ يقولُ `egress.sent` (‏`TG-1`، أحمرُ على `5715c8fe`). **الحالة: أُصلِحَ في هذا الطلب، وصفُّ `LIVE-85` مفتوحٌ حتى الدمجِ والمراجعة** (‏حلُّ `text`، والنجاحُ حالةٌ 2xx
-  و`ok: true` معاً، `TG-6`). وقناةُ البريدِ تنتظرُ `{ messageId }` — ولا ناقلَ SMTP في `src/` أصلاً (‏ع-٦).
+  و`ok: true` معاً، `TG-6`/`TG-7`/`TG-8`). والجسمُ JSON بترويسةِ `Content-Type: application/json` في الظرف (‏الناقلُ لا
+  يضعُها، وBot API يشترطُها لجسمِ JSON؛ `TG-1` يؤكّدُها على السلك — المراجعةُ المستقلّة C-4). وقناةُ البريدِ تنتظرُ `{ messageId }` — ولا ناقلَ SMTP في `src/` أصلاً (‏ع-٦).
 - **ع-٣ دلالةُ الفشل.** رفضُ البوابةِ قبلَ النقلِ غيرُ فشلِ النقلِ بعدَ قيدِ المحاولة (‏`afterAttempt: true` —
   ربّما وصلت). **قناةُ Telegram كانت تَسِمُ الاثنين `EGRESS_REFUSED`** (‏`TG-3`، أحمر). **الحالة: أُصلِحَ في هذا الطلب، وصفُّ `LIVE-86` مفتوحٌ حتى الدمجِ والمراجعة** — `EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=…؛ ربّما وصلت الرسالة)`
   والرفضُ `EGRESS_REFUSED (<الرمز>)` (‏`TG-4`). **باقٍ:** قناةُ البريدِ تُفرِّقُ منذُ 2026-10-17 لكن بلا
@@ -76,10 +77,13 @@
   عملانِ صغيرانِ بلا أسرار (‏§5).
 - **ع-٤ رمزُ بوتِ Telegram — عقدٌ مفتوحٌ لا يُحَلُّ بتخمين.** Bot API يطلبُ الرمزَ في **مسارِ العنوان**
   (‏`/bot<token>/sendMessage`)، والبوابةُ تكتبُ `uri` الجهةِ في `egress.attempted`/`egress.sent`، والناقلُ لا يقبلُ إلا
-  ترويساتٍ في الظرف. فالقناةُ تقرأُ `getToken()` ولا تملكُ أن تُمرِّرَه (‏`TG-5` يقيسُ أنّه لا يخرجُ ولا يُكتَب).
+  ترويساتٍ في الظرف. فالقناةُ تقرأُ `getToken()` ولا تملكُ أن تُمرِّرَه (‏`TG-5`: القناةُ لا تبلغُ Telegram الحقيقيّ — حدٌّ مقيس).
   فتركيبُ Telegram اليومَ إمّا يكتبُ الرمزَ في السجلِّ المختوم (‏إن وُضِعَ في `uri`) وإمّا لا يُوثِّقُ نفسَه. **ما يلزم:**
   قدرةٌ في الناقلِ لجزءِ مسارٍ سرّيٍّ يُحَلُّ من مخزنِ الأسرارِ وقتَ النقلِ ويُحجَبُ في كلِّ أثر — تغييرٌ في `src/egress`
   يُنسَّقُ مع `WL-697` (‏جذرُ الإصدار)، لا يُكتَبُ هنا. ومسجَّلٌ عقداً مفتوحاً في قوسِ `LIVE-81`، وأُبلِغَ به منفِّذُ `WL-697`.
+  **وبعدَ المراجعةِ المستقلّة (‏C-3): دَينٌ مستقلٌّ `LIVE-93` (‏عالية، كامن)**، و`TG-9` يقيسُه على البوابةِ والناقلِ الحقيقيَّين:
+  الرمزُ في مسارِ `uri` يصلُ السلكَ ويُكتَبُ في `egress.attempted`/`egress.sent` وبايتاتِ الملفّ، لا في قيدِ الإشعارِ ولا
+  `failureReason`. ومقترَحٌ مسجَّلٌ معه: البوابةُ ترفضُ `uri` جهةٍ مسارُه `/bot\d+:/` برمزٍ مسمّى.
 - **ع-٥ الفاعلُ والسياسة.** فاعلُ القناتَين الافتراضيُّ `system:notifications` (‏Telegram بلا دور، والبريدُ `role: system`)،
   وسياسةُ `pol:egress-approved-destinations` تعتمدُ `federation:audit-mirror` و`federation:archive` وحدَهما. فأيُّ
   فاعلٍ يخرجُ باسمِ الإشعاراتِ وإلى أيِّ جهةٍ **قرارُ سياسةٍ للمالك** (‏م7). الاختبارُ يُضيفُ `telegram-api` في نسخةٍ
@@ -91,7 +95,8 @@
   تُعلِنانِ `internal`. أيُّ تصنيفٍ لمحتوى التنبيهِ مسموحٌ بخروجِه قرارُ حوكمةِ البيانات.
 - **ع-٨ قيدُ المُرسِل.** `NotificationDispatcher` يُنادي `audit.append` بلا انتظار. على `sealedAudit` بعدَ فشلِ ختمٍ
   يرمي `append` متزامناً فيرفضُ `dispatch` **بعدَ** أن أرسلت القناة (‏نظيرُ `R5R9-6`). ويُكتَبُ `messageSubject` في
-  القيد — فالعنوانُ لا يحملُ بياناتٍ حسّاسة، أو يُقنَّع. ومعرِّفُ المحادثةِ مُقنَّعٌ في كلِّ قيد (‏`TG-5`).
+  القيد — فالعنوانُ لا يحملُ بياناتٍ حسّاسة، أو يُقنَّع. ومعرِّفُ المحادثةِ مُقنَّعٌ في كلِّ قيد (‏`TG-5`). و`failureReason` يُكتَبُ في قيدِ المُرسِلِ أيضاً، فنصُّه
+  لا يحملُ ما لا يُكتَب (‏`TG-9`: لا رمز).
 - **ع-٩ مستهلِكُ الإشعارات.** `incident-response` له `Notifier` بعقدِه (‏`sender.send(url, method, payload)` ⇒
   `{ status, delivered }`) لا `NotificationDispatcher`. فالتركيبُ يحتاجُ مُوائماً بينهما يحوِّلُ نقطةَ التسليمِ إلى
   هويّةِ مالكٍ وقناة. والمُوائمُ نفسُه بلا أسرار (‏§5)، وما يربطُه بأشخاصٍ (‏م8) للمالك.
@@ -105,7 +110,7 @@
   (‏`FC-1`)، والبوابةُ غائبةٌ ⇒ `INFERENCE_ADAPTER_EGRESS_GATE_REQUIRED` (‏`FC-2`)؛ م7 سجلُّ الجهاتِ ⇒ `EGRESS_DESTINATION_UNKNOWN`
   و0 اتّصال (‏`FC-3`)، وجهةٌ بلا إذنٍ في `config/policies.yaml` ⇒ رفضٌ و0 اتّصال (‏`FC-4`)؛ والإنتاجُ بلا مُصنِّفٍ ⇒
   `EGRESS_CLASSIFIER_REQUIRED_IN_PRODUCTION` (‏`FC-5`)؛ م5 رمزُ البوت ⇒ `not_configured` (‏`FC-6`)؛ م6 معرِّفُ المحادثة ⇒
-  `TELEGRAM_CHAT_ID_INVALID` (‏`FC-7`، **كانَ يخرجُ بوجهةٍ فارغة — `LIVE-90`، أُصلِح**) وصيغتُه تطابقُ `owner-identity`
+  `TELEGRAM_CHAT_ID_INVALID` (‏`FC-7`، **كانَ يخرجُ بوجهةٍ فارغة — `LIVE-92`، أُصلِح**) وصيغتُه تطابقُ `owner-identity`
   (‏`FC-7b`)؛ م4 إعدادُ SMTP ⇒ `not_configured` (‏`FC-8`)؛ وهويّةٌ بلا قيمةٍ أو موافقةٍ لا تُسلَّم (‏`FC-8b`). **وحدٌّ
   مقيس:** `NotificationDispatcher` يُبنى بلا سجلٍّ ويُرسِلُ بلا أثر (‏`FC-9` — `LIVE-91`، مفتوح، مع ط-٣). وم8 (‏المناوبون)
   مقيسٌ قبلاً: `person: null` ⇒ رمزُ الخروجِ 78 في منفِّذِ التمرين (‏`WL-687`/`WL-696`).
@@ -127,7 +132,7 @@
 | ط-٣ | قيدُ المُرسِلِ بـ`appendSealed` منتظَراً أو صريحِ الحدّ (‏ع-٨) | `src/notifications/dispatcher.mjs` | مفتوح |
 | ط-٤ | مُوائمُ `Notifier` ⇒ `NotificationDispatcher` باختبارِ تركيبٍ وبدائلَ صريحة (‏ع-٩) | `src/incident-response/` أو `src/notifications/` | مفتوح |
 | ط-٥ | جزءُ مسارٍ سرّيٌّ في الناقل (‏ع-٤)، وناقلُ SMTP إن قُرِّر (‏ع-٦) | `src/egress/` — **بالتنسيقِ مع `WL-697`** | مفتوح، تصميم |
-| ط-٦ | الغيابُ رفضٌ لكلِّ مدخلِ مالك (‏ع-١٢)، وفحصُ معرِّفِ المحادثة (‏`LIVE-90`) | `src/notifications/channels/telegram-bot.mjs`، `tests/notifications/live81-owner-inputs-fail-closed*.test.mjs` | **هذا الطلب** (‏`WL-701`) |
+| ط-٦ | الغيابُ رفضٌ لكلِّ مدخلِ مالك (‏ع-١٢)، وفحصُ معرِّفِ المحادثة (‏`LIVE-92`) | `src/notifications/channels/telegram-bot.mjs`، `tests/notifications/live81-owner-inputs-fail-closed*.test.mjs` | **هذا الطلب** (‏`WL-701`) |
 
 ولا شيءَ منها يُركِّبُ وحدةً في مسارٍ يُشغَّل: التركيبُ في جذرٍ محميٍّ بإذنِ المالكِ وبمدخلاتِه.
 
@@ -135,8 +140,10 @@
 
 - `tests/notifications/live81-telegram-composition.test.mjs` — هويّةُ مالكٍ ⇒ `NotificationDispatcher` ⇒ `TelegramBotChannel` ⇒
   `EgressGate` الحقيقيّة ⇒ `createHttpsEgressTransport` المختوم ⇒ خادمُ `https` محلّيٌّ بديلٌ لـBot API، والسجلُّ
-  `PersistentEventLog` بـ`sealedAudit`. على `5715c8fe`: ‏1/5 (‏`TG-1`…`TG-4` حمراء، و`TG-5` حدٌّ مقيس). بعدَ الإصلاح ‏6/6.
-- `tests/notifications/live81-telegram-composition-mutations.test.mjs` — ضابطٌ وخمسُ طفراتٍ في القناةِ تسقطُ كلُّها.
-- `tests/notifications/live81-owner-inputs-fail-closed.test.mjs` — ع-١٢ لكلِّ فئة؛ قبلَ إصلاحِ `LIVE-90` ‏9/11 (‏`FC-7`/`FC-7b` حمراء،
-  `docs/external-review/evidence/wl701-live90-chat-id-2026-12-13/red-before-fix.tap`)، وبعدَه 11/11.
+  `PersistentEventLog` بـ`sealedAudit`. على `5715c8fe`: ‏1/5 (‏`TG-1`…`TG-4` حمراء، و`TG-5` حدٌّ مقيس). بعدَ الإصلاح ‏6/6، ثمّ 9/9 بعدَ المراجعةِ المستقلّة
+  (‏`TG-7`/`TG-8` ‏200+`ok:false` و4xx+`ok:true` ⇒ `failed`، و`TG-9` حدُّ `LIVE-93`، و`TG-3` يطابقُ `attemptId` بقيدِ المحاولة،
+  و`TG-1` يؤكّدُ `Content-Type`).
+- `tests/notifications/live81-telegram-composition-mutations.test.mjs` — ضابطٌ وتسعُ طفراتٍ في القناةِ تسقطُ كلُّها (‏أربعٌ منها من المراجعة: R2 ‏`attemptId`، وR3 ‏«ما دونَ 500»، وR5 ‏الجسمُ مُهمَل، وC-4 ‏`Content-Type`).
+- `tests/notifications/live81-owner-inputs-fail-closed.test.mjs` — ع-١٢ لكلِّ فئة؛ قبلَ إصلاحِ `LIVE-92` ‏9/11 (‏`FC-7`/`FC-7b` حمراء،
+  `docs/external-review/evidence/wl701-live92-chat-id-2026-12-13/red-before-fix.tap`)، وبعدَه 11/11.
 - `tests/notifications/live81-owner-inputs-fail-closed-mutations.test.mjs` — ضابطٌ وأربعُ طفراتٍ في فحصِ المعرِّفِ تسقطُ كلُّها.
