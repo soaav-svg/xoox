@@ -115,10 +115,14 @@ function mergeStatus(manifest) {
   }
   /** @type {Map<string, string>} */
   const ancestors = new Map();
+  /** ‏تاريخُ كوميتِ الدمجِ بالتوقيتِ العالميّ (‏R-4) — من وقتِ المُثبِّت `%ct` لا من نصِّ الإعلان. @type {Map<string, string>} */
+  const days = new Map();
   if (raw !== null) {
-    for (const line of git(['log', '--format=%H%x09%s', 'HEAD']).split('\n')) {
-      const tab = line.indexOf('\t');
-      if (tab > 0) ancestors.set(line.slice(0, tab), line.slice(tab + 1));
+    for (const line of git(['log', '--format=%H%x09%ct%x09%s', 'HEAD']).split('\n')) {
+      const [sha, ct, ...subject] = line.split('\t');
+      if (sha === undefined || ct === undefined || subject.length === 0) continue;
+      ancestors.set(sha, subject.join('\t'));
+      days.set(sha, new Date(Number(ct) * 1000).toISOString().slice(0, 10));
     }
   }
   const workLog = existsSync(path.join(repoRoot, manifest.workLog))
@@ -133,6 +137,16 @@ function mergeStatus(manifest) {
     ancestors,
     exists: (sha) =>
       spawnSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd: repoRoot }).status === 0,
+    // ‏C-2: السجلُّ كما في شجرةِ كوميتِ الدمجِ نفسِه، لا كما في الرأس.
+    workLogAt: (sha) => {
+      const run = spawnSync('git', ['show', `${sha}:${manifest.workLog}`], {
+        cwd: repoRoot,
+        encoding: 'utf8',
+        maxBuffer: 256 * 1024 * 1024,
+      });
+      return run.status === 0 ? run.stdout : null;
+    },
+    commitDay: (sha) => days.get(sha) ?? null,
     debtRegister: debt,
   });
 }

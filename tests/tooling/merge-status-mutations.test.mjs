@@ -1,6 +1,6 @@
 /**
  * `DOC-35` (‏`WL-698`) — قياسُ حاجزِ حالةِ الدمجِ بالطفرات: كلُّ طفرةٍ تُعيدُ ثغرةً بعينِها في نسخةٍ مؤقّتةٍ من
- * الشجرة، ثمّ يُشغَّلُ `merge-status.test.mjs` (‏MS-1…MS-4، بلا MS-5 الذي يقرأُ وثائقَ المستودع) عليها، **ويجبُ أن
+ * الشجرة، ثمّ يُشغَّلُ `merge-status.test.mjs` (‏MS-1…MS-4 وMS-6، بلا MS-5 الذي يقرأُ وثائقَ المستودع) عليها، **ويجبُ أن
  * يرسبَ الاختبارُ المسمّى**. والشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخةِ نفسِها، وإلّا كانَ الرسوبُ من النسخِ لا من
  * الطفرة. ولا تُمَسُّ ملفّاتُ المستودع.
  */
@@ -95,6 +95,36 @@ const MUTANTS = [
     edits: [['const merge = mergedBy.get(entry.id);', 'const merge = undefined;']],
   },
   {
+    name: 'C-2: لا يُتحقَّقُ أنّ كوميتَ الدمجِ حملَ مُدخلتَه',
+    file: LIB,
+    expect: ['MS-4', 'MS-6'],
+    edits: [["if (!heading.test(input.workLogAt(sha) ?? '')) {", 'if (false) {']],
+  },
+  {
+    name: 'C-2: ذكرُ المُدخلةِ في المتنِ يكفي (‏لا عنوانُ ###)',
+    file: LIB,
+    expect: ['MS-6'],
+    edits: [['`^###[^\\\\n]*—\\\\s*${wl}\\\\s*—`', '`—\\\\s*${wl}\\\\s*—`']],
+  },
+  {
+    name: 'C-2: السجلُّ يُقرَأُ من الرأسِ لا من شجرةِ كوميتِ الدمج',
+    file: GUARD,
+    expect: ['MS-4'],
+    edits: [['`${sha}:${manifest.workLog}`', '`HEAD:${manifest.workLog}`']],
+  },
+  {
+    name: 'R-2: أيُّ مالكٍ في عنوانِ الدمجِ يُقبَل',
+    file: LIB,
+    expect: ['MS-6'],
+    edits: [['from ${MERGE_OWNER}/${branch.replace', 'from [^/\\\\s]+/${branch.replace']],
+  },
+  {
+    name: 'R-4: `merged_at` لا يُقارَنُ بتاريخِ كوميتِ الدمج',
+    file: LIB,
+    expect: ['MS-6'],
+    edits: [['if (day !== mergedAt) {', 'if (false) {']],
+  },
+  {
     name: 'الحاجزُ لا يرفعُ مخالفاتِ الدمج',
     file: GUARD,
     expect: ['MS-4'],
@@ -118,7 +148,7 @@ function copyTree() {
 function runTarget(dir) {
   const r = spawnSync(
     process.execPath,
-    ['--test', '--test-reporter=tap', '--test-name-pattern=^MS-[1-4]:', TARGET],
+    ['--test', '--test-reporter=tap', '--test-name-pattern=^MS-[1-46]:', TARGET],
     { cwd: dir, encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined } },
   );
   return { status: r.status, out: `${r.stdout}\n${r.stderr}` };
@@ -127,7 +157,7 @@ function runTarget(dir) {
 test('MS-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 4$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 5$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

@@ -1292,13 +1292,21 @@ export function clipFallback(text, n, ctx = {}) {
  * @typedef {{ wl: string, pr: number, branch: string, mergeCommit: string }} MergeClaim
  */
 
+/**
+ * مالكُ المستودعِ في عنوانِ دمجِ GitHub (‏مراجعةُ `#703` R-2): «Merge pull request #N from ovvvog/‹الفرع›» —
+ * لا أيُّ مالك، فدمجُ طلبٍ من نسخةٍ أخرى بالعنوانِ نفسِه شكلاً لا يُقبَل.
+ */
+export const MERGE_OWNER = 'ovvvog';
+
 /** عباراتُ «لم يُدمَج بعد» التي يُطالَبُ بعدَها بتصحيحٍ حينَ يُعلَنُ الدمج (‏`PS15`). */
 const UNMERGED_PHRASE = /غير\s+(?:ال)?مدموج|بانتظار\s+الدمج|حت[ىي]\s+الدمج|عند\s+الدمج/gu;
 
 /**
  * يتحقّقُ من إعلانِ الدمجِ مقابلَ Git: كلُّ دمجٍ مُدّعىً كوميتٌ موجودٌ **سلفٌ للرأس** عنوانُه
  * «Merge pull request #<pr> from <مالك>/<الفرع>» (‏عنوانُ GitHub لدمجِ الطلب)، لمُدخلةٍ في السجلّ، بلا تكرار
- * (‏`PS14`). ثمّ كلُّ صفِّ دَينٍ غيرِ مُغلَقٍ (‏§4 و§8) يقولُ «غيرُ مدموج» عن مُدخلةٍ مُعلَنٍ دمجُها يجبُ أن يحملَ
+ * (‏`PS14`). **و**عنوانُ المُدخلةِ `### … — <wl> —` موجودٌ في `docs/roadmap/05-work-log.md` **داخلَ شجرةِ كوميتِ الدمج**
+ * (‏مراجعةُ `#703` C-2: الصفُّ يُربَطُ بالمُدخلةِ التي حملَها الدمجُ لا بطلبٍ صحيحٍ وحدَه — `PS14/MERGE-WL-NOT-IN-MERGE`)،
+ * و`merged_at` هو تاريخُ كوميتِ الدمجِ بالتوقيتِ العالميّ (‏R-4، `PS14/MERGE-DATE`). ثمّ كلُّ صفِّ دَينٍ غيرِ مُغلَقٍ (‏§4 و§8) يقولُ «غيرُ مدموج» عن مُدخلةٍ مُعلَنٍ دمجُها يجبُ أن يحملَ
  * **بعدَ العبارةِ** بصمةَ كوميتِ دمجِها (‏ثمانيةُ محارف) — تصحيحٌ مؤرَّخٌ مُلحَقٌ لا إعادةُ كتابة (‏`PS15`).
  * والمُدخلةُ المعنيّةُ بالعبارةِ: مُدخلةُ ترويسةِ التحديثِ التي هي فيها (‏`**[\`WL-NNN\`…`)، وإلّا أقربُ مُدخلةٍ قبلَها.
  *
@@ -1310,6 +1318,8 @@ const UNMERGED_PHRASE = /غير\s+(?:ال)?مدموج|بانتظار\s+الدم�
  *   workLogIds: ReadonlySet<string>,
  *   ancestors: ReadonlyMap<string, string>,
  *   exists: (sha: string) => boolean,
+ *   workLogAt: (sha: string) => string | null,
+ *   commitDay: (sha: string) => string | null,
  *   debtRegister: string,
  * }} input
  * @returns {{ merges: MergeClaim[], violations: Violation[] }}
@@ -1337,6 +1347,7 @@ export function verifyMergeStatus(input) {
     const pr = e['pr'];
     const branch = e['branch'];
     const sha = e['merge_commit'];
+    const mergedAt = e['merged_at'];
     if (
       typeof wl !== 'string' ||
       !/^WL-\d{3}$/u.test(wl) ||
@@ -1346,7 +1357,9 @@ export function verifyMergeStatus(input) {
       typeof branch !== 'string' ||
       !/^[\w./-]+$/u.test(branch) ||
       typeof sha !== 'string' ||
-      !/^[0-9a-f]{40}$/u.test(sha)
+      !/^[0-9a-f]{40}$/u.test(sha) ||
+      typeof mergedAt !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(mergedAt)
     ) {
       bad(
         'PS14/MERGE-STATUS-MALFORMED',
@@ -1375,13 +1388,31 @@ export function verifyMergeStatus(input) {
       continue;
     }
     const want = new RegExp(
-      `^Merge pull request #${pr} from [^/\\s]+/${branch.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}$`,
+      `^Merge pull request #${pr} from ${MERGE_OWNER}/${branch.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}$`,
       'u',
     );
     if (!want.test(subject.trim())) {
       bad(
         'PS14/MERGE-SUBJECT',
-        `\`${wl}\`: عنوانُ \`${sha.slice(0, 8)}\` «${subject.trim()}» لا يطابقُ «Merge pull request #${pr} from …/${branch}».`,
+        `\`${wl}\`: عنوانُ \`${sha.slice(0, 8)}\` «${subject.trim()}» لا يطابقُ «Merge pull request #${pr} from ${MERGE_OWNER}/${branch}».`,
+      );
+      continue;
+    }
+    // ‏C-2 (‏مراجعةُ `#703`): الدمجُ حملَ المُدخلةَ نفسَها — عنوانُها في السجلِّ داخلَ شجرةِ كوميتِ الدمج.
+    const heading = new RegExp(`^###[^\\n]*—\\s*${wl}\\s*—`, 'mu');
+    if (!heading.test(input.workLogAt(sha) ?? '')) {
+      bad(
+        'PS14/MERGE-WL-NOT-IN-MERGE',
+        `\`${wl}\` ⇐ \`#${pr}\`: لا عنوانَ «### … — ${wl} —» في \`docs/roadmap/05-work-log.md\` داخلَ شجرةِ \`${sha.slice(0, 8)}\` — الطلبُ لم يحملْ هذه المُدخلة.`,
+      );
+      continue;
+    }
+    // ‏R-4: `merged_at` تاريخُ كوميتِ الدمجِ (‏UTC)، لا نصٌّ حرّ.
+    const day = input.commitDay(sha);
+    if (day !== mergedAt) {
+      bad(
+        'PS14/MERGE-DATE',
+        `\`${wl}\` ⇐ \`#${pr}\`: \`merged_at: ${mergedAt}\` وتاريخُ \`${sha.slice(0, 8)}\` (‏UTC) ${day ?? 'غيرُ مقروء'}.`,
       );
       continue;
     }

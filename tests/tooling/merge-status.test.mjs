@@ -57,7 +57,7 @@ test('MS-1: الملخّصُ يعرضُ حالةَ الدمجِ المُعلَن
 
 test('MS-2: verifyMergeStatus: سلفٌ بعنوانٍ مطابقٍ يمرّ، وكلُّ ادّعاءٍ غيرِ متحقَّقٍ يُرفَضُ برمزِه', () => {
   assert.equal(typeof projectState.verifyMergeStatus, 'function', 'verifyMergeStatus غائبة');
-  const ancestors = new Map([[SHA_A, 'Merge pull request #950 from o/wl-900-x']]);
+  const ancestors = new Map([[SHA_A, 'Merge pull request #950 from ovvvog/wl-900-x']]);
   const exists = (/** @type {string} */ sha) => sha === SHA_A || sha === SHA_B;
   const run = (/** @type {unknown} */ raw) =>
     projectState.verifyMergeStatus({
@@ -65,9 +65,17 @@ test('MS-2: verifyMergeStatus: سلفٌ بعنوانٍ مطابقٍ يمرّ، �
       workLogIds: new Set(['WL-900', 'WL-901']),
       ancestors,
       exists,
+      workLogAt: (sha) => (sha === SHA_A ? LOG : null),
+      commitDay: (sha) => (sha === SHA_A ? '2026-01-03' : null),
       debtRegister: '',
     });
-  const good = { wl: 'WL-900', pr: 950, branch: 'wl-900-x', merge_commit: SHA_A };
+  const good = {
+    wl: 'WL-900',
+    pr: 950,
+    branch: 'wl-900-x',
+    merge_commit: SHA_A,
+    merged_at: '2026-01-03',
+  };
   const ok = run({ version: 1, merges: [good] });
   assert.deepEqual(ok.violations, []);
   assert.equal(ok.merges.length, 1);
@@ -94,10 +102,12 @@ test('MS-2: verifyMergeStatus: سلفٌ بعنوانٍ مطابقٍ يمرّ، �
 });
 
 test('MS-3: PS15: صفٌّ غيرُ مُغلَقٍ يقولُ «غيرُ مدموج» عن مُدخلةٍ مُعلَنٍ دمجُها بلا بصمةِ الدمجِ بعدَه يُرفَض', () => {
-  const ancestors = new Map([[SHA_A, 'Merge pull request #950 from o/wl-900-x']]);
+  const ancestors = new Map([[SHA_A, 'Merge pull request #950 from ovvvog/wl-900-x']]);
   const raw = {
     version: 1,
-    merges: [{ wl: 'WL-900', pr: 950, branch: 'wl-900-x', merge_commit: SHA_A }],
+    merges: [
+      { wl: 'WL-900', pr: 950, branch: 'wl-900-x', merge_commit: SHA_A, merged_at: '2026-01-03' },
+    ],
   };
   const header = '| المعرّف | الوصف | المعيار | المالك |\n| --- | --- | --- | --- |\n';
   const verify = (/** @type {string} */ body) =>
@@ -107,6 +117,8 @@ test('MS-3: PS15: صفٌّ غيرُ مُغلَقٍ يقولُ «غيرُ مدم�
         workLogIds: new Set(['WL-900']),
         ancestors,
         exists: () => true,
+        workLogAt: () => LOG,
+        commitDay: () => '2026-01-03',
         debtRegister: `# س\n\n${header}${body}\n`,
       })
       .violations.map((v) => v.code);
@@ -226,19 +238,30 @@ test('MS-4: الحاجزُ عمليّةً: دمجٌ حقيقيٌّ سلفٌ يم
   write(root, 'src/app.mjs', 'export const v = 2;\n');
   git(root, ['commit', '-qam', 'work']);
   git(root, ['checkout', '-q', 'main']);
-  git(root, ['merge', '-q', '--no-ff', 'wl-001-x', '-m', 'Merge pull request #5 from o/wl-001-x']);
+  git(root, [
+    'merge',
+    '-q',
+    '--no-ff',
+    'wl-001-x',
+    '-m',
+    'Merge pull request #5 from ovvvog/wl-001-x',
+  ]);
   const merged = git(root, ['rev-parse', 'HEAD']).trim();
   // ‏كوميتٌ بالعنوانِ نفسِه على فرعٍ جانبيٍّ لم يُدمَج.
   git(root, ['checkout', '-qb', 'side']);
-  git(root, ['commit', '-q', '--allow-empty', '-m', 'Merge pull request #5 from o/wl-001-x']);
+  git(root, ['commit', '-q', '--allow-empty', '-m', 'Merge pull request #5 from ovvvog/wl-001-x']);
   const unmerged = git(root, ['rev-parse', 'HEAD']).trim();
   git(root, ['checkout', '-q', 'main']);
   git(root, ['checkout', '-qb', 'work']);
-  const declare = (/** @type {string} */ sha) => {
+  const day = (/** @type {string} */ sha) =>
+    new Date(Number(git(root, ['show', '-s', '--format=%ct', sha]).trim()) * 1000)
+      .toISOString()
+      .slice(0, 10);
+  const declare = (/** @type {string} */ sha, wl = 'WL-001') => {
     write(
       root,
       'config/merge-status.yaml',
-      `version: 1\nmerges:\n  - wl: WL-001\n    pr: 5\n    branch: wl-001-x\n    merge_commit: ${sha}\n`,
+      `version: 1\nmerges:\n  - wl: ${wl}\n    pr: 5\n    branch: wl-001-x\n    merge_commit: ${sha}\n    merged_at: ${day(sha)}\n`,
     );
     write(
       root,
@@ -263,6 +286,51 @@ test('MS-4: الحاجزُ عمليّةً: دمجٌ حقيقيٌّ سلفٌ يم
   const bad = guard(root);
   assert.equal(bad.status, 1, bad.out);
   assert.match(bad.out, /PS14\/MERGE-NOT-ANCESTOR/u);
+  // ‏C-2 (‏مراجعةُ `#703`): `WL-002` في سجلِّ الرأسِ لا في شجرةِ كوميتِ الدمج ⇒ الطلبُ لم يحملْها.
+  declare(merged, 'WL-002');
+  const foreign = guard(root);
+  assert.equal(foreign.status, 1, foreign.out);
+  assert.match(foreign.out, /PS14\/MERGE-WL-NOT-IN-MERGE: `WL-002` ⇐ `#5`/u);
+});
+
+test('MS-6: مراجعةُ `#703` — C-2: المُدخلةُ في سجلِّ كوميتِ الدمجِ نفسِه؛ R-2: المالكُ ovvvog؛ R-4: `merged_at` تاريخُ الدمج', () => {
+  // ‏إعادةُ إنتاجِ `#573`: الطلبُ حملَ `WL-556` لا `WL-557`، فصفُّ `WL-557 ⇐ #573` يُرفَض.
+  const at573 =
+    '# سجل\n\n### [2026-11-17] — WL-556 — **تدقيق**\n\nيُكمِلُه — WL-557 — لاحقاً (‏ذكرٌ في المتن لا عنوان).\n';
+  const row = {
+    wl: 'WL-556',
+    pr: 573,
+    branch: 'wl-557-audit-advisories',
+    merge_commit: SHA_A,
+    merged_at: '2026-11-17',
+  };
+  const run = (
+    /** @type {Record<string, unknown>} */ entry,
+    /** @type {string | null} */ log = at573,
+    subject = 'Merge pull request #573 from ovvvog/wl-557-audit-advisories',
+  ) =>
+    projectState
+      .verifyMergeStatus({
+        raw: { version: 1, merges: [entry] },
+        workLogIds: new Set(['WL-556', 'WL-557']),
+        ancestors: new Map([[SHA_A, subject]]),
+        exists: () => true,
+        workLogAt: (sha) => (sha === SHA_A ? log : null),
+        commitDay: (sha) => (sha === SHA_A ? '2026-11-17' : null),
+        debtRegister: '',
+      })
+      .violations.map((v) => v.code);
+  assert.deepEqual(run(row), []);
+  assert.deepEqual(run({ ...row, wl: 'WL-557' }), ['PS14/MERGE-WL-NOT-IN-MERGE']);
+  assert.deepEqual(run(row, null), ['PS14/MERGE-WL-NOT-IN-MERGE'], 'سجلٌّ غيرُ مقروءٍ ⇒ رفض');
+  // ‏R-2: طلبٌ من مالكٍ آخرَ بالفرعِ نفسِه.
+  assert.deepEqual(run(row, at573, 'Merge pull request #573 from fork/wl-557-audit-advisories'), [
+    'PS14/MERGE-SUBJECT',
+  ]);
+  // ‏R-4: تاريخٌ غيرُ تاريخِ كوميتِ الدمج، أو غائب.
+  assert.deepEqual(run({ ...row, merged_at: '2026-11-18' }), ['PS14/MERGE-DATE']);
+  const { merged_at: _drop, ...undated } = row;
+  assert.deepEqual(run(undated), ['PS14/MERGE-STATUS-MALFORMED']);
 });
 
 test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدموجَين ويظهرانِ في الملخّص، والصفوفُ المعنيّةُ على حالِها الصحيح', () => {

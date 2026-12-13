@@ -4,7 +4,9 @@
 # يقولُ «غيرُ مدموج» عن `WL-691`/`WL-692` بعدَ دمجِ `#700`/`#701`. وهذا الملفُّ يُعلِنُ الدمجَ ولا يُعدِّلُ مُدخلة.
 #
 # **ما يتحقّقُ منه `npm run guard:project-state` (‏`PS14`):** كلُّ `merge_commit` بأربعين محرفاً كوميتٌ **سلفٌ للرأس**
-# عنوانُه حرفيّاً «Merge pull request #<pr> from <المالك>/<branch>»، و`wl` له مُدخلةٌ في السجلّ، ولا يتكرّرُ الزوج.
+# عنوانُه حرفيّاً «Merge pull request #<pr> from ovvvog/<branch>» (‏المالكُ مُثبَّت — مراجعةُ `#703` R-2)، و`wl` له مُدخلةٌ
+# في السجلّ، ولا يتكرّرُ الزوج؛ **و**عنوانُ `### … — <wl> —` موجودٌ في `docs/roadmap/05-work-log.md` داخلَ شجرةِ كوميتِ
+# الدمجِ نفسِه (‏C-2 — فصفٌّ يربطُ مُدخلةً بطلبٍ لم يحملْها يُرفَض)؛ و`merged_at` تاريخُ كوميتِ الدمجِ بالتوقيتِ العالميّ (‏R-4).
 # **و`PS15`:** صفُّ دَينٍ غيرُ مُغلَقٍ يقولُ «غيرُ مدموج»/«بانتظارِ الدمج»/«حتّى الدمج»/«عندَ الدمج» عن مُدخلةٍ مُعلَنةٍ
 # هنا يجبُ أن يحملَ بعدَ العبارةِ بصمةَ دمجِها (‏8 محارف) — تصحيحاً مؤرَّخاً مُلحَقاً.
 #
@@ -126,7 +128,7 @@ merges:
     branch: wl-555-db-fence-split
     merge_commit: 76906c7ab57b0c0239e562c309ea0bd5b2256304
     merged_at: 2026-11-17
-  - wl: WL-557
+  - wl: WL-556
     pr: 573
     branch: wl-557-audit-advisories
     merge_commit: a6f19185a255b08e54aaaad4623bece61950e995
@@ -696,3 +698,38 @@ merges:
     branch: wl-692-egress-r8-sealed-transport
     merge_commit: 5715c8feaee42f8fb5a7b234992dfe5ffb65c7a7
     merged_at: 2026-12-12
+  - wl: WL-693
+    pr: 702
+    branch: wl-693-o2-r13-network-imports
+    merge_commit: 085cdb8230854bdca86a6c91f36f7b8314b2a1b6
+    merged_at: 2026-12-12
+  - wl: WL-695
+    pr: 708
+    branch: wl-695-o4-drill-log-close
+    merge_commit: eff6b8b17d48648904d80b0660e6a59f7dac5e30
+    merged_at: 2026-12-12
+  - wl: WL-694
+    pr: 710
+    branch: wl-694-o3-o6-drill-hardening
+    merge_commit: 114ffd63e2f167e5d48c40939d76c333c3bec13d
+    merged_at: 2026-12-12
+  - wl: WL-696
+    pr: 712
+    branch: wl-696-o3-o6-closure
+    merge_commit: ef9718b9a7abadb9e41d52c6555f01fb37ab0b88
+    merged_at: 2026-12-12
+  - wl: WL-702
+    pr: 713
+    branch: wl-702-m8-version-json-references
+    merge_commit: ef3b2a10c81f749689889d97446fa31dde3d02c0
+    merged_at: 2026-12-13
+  - wl: WL-703
+    pr: 714
+    branch: wl-703-systemd-production-unit
+    merge_commit: 6c3842de84981cfa58b018bbb62073eac4ff9f0a
+    merged_at: 2026-12-13
+  - wl: WL-705
+    pr: 715
+    branch: wl-705-drill-review-n2-n4
+    merge_commit: 2fdb900b80f49b1ab6f4b37984c8350d5f36d71f
+    merged_at: 2026-12-13
