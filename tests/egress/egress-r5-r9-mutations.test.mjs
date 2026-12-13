@@ -99,6 +99,27 @@ const MUTANTS = [
       ],
     ],
   },
+  {
+    // ‏N-4 (‏مراجعةُ `WL-700`): طفرةٌ مخصّصةٌ لـP16 — السجلُّ المتزامنُ بلا `appendSealed` لا يُقيَّدُ له شيءٌ قبلَ النقل.
+    name: 'السجلُّ المتزامنُ (‏بلا `appendSealed`) لا يُكتَبُ فيه قيدُ المحاولة (‏P16)',
+    expect: ['R5R9-6'],
+    edits: [['          }\n        : log;', '          }\n        : { append: () => undefined };']],
+  },
+  {
+    // ‏N-4: والحدُّ المعلَنُ لـP16 — خطأُ السجلِّ عندَ الخاتمةِ يبلغُ المُنادي ولا يُبتلَعُ فيُعلَنَ نجاحٌ بلا خاتمة.
+    name: 'خطأُ السجلِّ عندَ `egress.sent` يُبتلَعُ فيُعلَنُ نجاحٌ بلا خاتمة (‏P16)',
+    expect: ['R5R9-6'],
+    edits: [
+      [
+        "    this.#log.append('egress.sent', actorId, {",
+        "    try { this.#log.append('egress.sent', actorId, {",
+      ],
+      [
+        '      attemptsInWindow: attempts,\n    });\n    return {',
+        '      attemptsInWindow: attempts,\n    }); } catch { /* مبتلَع */ }\n    return {',
+      ],
+    ],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار: الشفرةُ (‏بمبنيِّها) والإعدادُ والمساندُ، و`node_modules` رابطاً. */
