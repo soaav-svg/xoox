@@ -167,7 +167,7 @@ test('السجلُّ الحقيقيُّ: كلُّ تأجيلٍ موقوتٌ وو
 
 test('الموعدُ مطبوعٌ في التقريرِ لا مدفونٌ في سجلٍّ', () => {
   const report = fs.readFileSync(path.join(ROOT, 'docs/READINESS_REPORT.md'), 'utf8');
-  for (const needle of ['المراجعةُ القادمةُ', 'READINESS_DEFERRAL_REVIEW_OVERDUE', '2026-12-17']) {
+  for (const needle of ['المراجعةُ القادمةُ', 'READINESS_DEFERRAL_REVIEW_OVERDUE', '2027-03-14']) {
     assert.ok(report.includes(needle), `التقريرُ لا يذكرُ «${needle}»`);
   }
 });
@@ -178,9 +178,10 @@ test('مُطفَرةٌ في السجلِّ: حذفُ موعدِ تأجيلٍ ي�
   assert.equal(clean.status, 0, `الحاجزُ رفضَ السجلَّ الأصلَ:\n${clean.stderr}`);
   try {
     // وتيرةٌ تُطال بيدٍ خارجَ سياسةِ سلطتِها — أخطرُ من حذفٍ ظاهرٍ.
+    // يُطابَقُ التاريخُ بنمطٍ لا بقيمةٍ: كلُّ مراجعةٍ فعليّةٍ تغيّرُه (‏WL-709).
     const mutated = original.replace(
-      "    recheck:\n      cadence: P1M\n      lastReviewedOn: '2026-11-28'",
-      "    recheck:\n      cadence: P3M\n      lastReviewedOn: '2026-11-28'",
+      / {4}recheck:\n {6}cadence: P1M\n {6}lastReviewedOn: '(\d{4}-\d{2}-\d{2})'/u,
+      "    recheck:\n      cadence: P3M\n      lastReviewedOn: '$1'",
     );
     assert.notEqual(mutated, original, 'المُطفَرةُ لم تُطبَّق — فالاختبارُ لا يقيسُ شيئاً');
     fs.writeFileSync(DEFERRALS, mutated);
