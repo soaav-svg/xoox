@@ -16,7 +16,8 @@
 // حدٌّ يُصرَّحُ به ولا يُخفى: التوقيعُ الملكيُّ البرمجيُّ (`KingIdentity`) يبقى
 // ممنوعاً في الإنتاج، فمفتاحُ F06 هنا يخدمُ التثبيتَ وتوجيهاتِ الإيقافِ فقط.
 
-import { join } from 'node:path';
+import { closeSync, fsyncSync, openSync, readFileSync, renameSync, writeSync } from 'node:fs';
+import { dirname, isAbsolute, join } from 'node:path';
 import { DEFAULT_ANCHOR_INTERVAL_MS } from './anchor.mjs';
 import type { AnchorRecord, AnchorStore, AnchorableLog } from './anchor.mjs';
 import { CommandLedger } from './command-ledger.mjs';
@@ -106,6 +107,7 @@ export const ProductionRuntimeErrorCodes = [
   // إفسادُ الجسمِ لا يُسقِطُ الشاهدَ بل يردُّ الإقلاعَ.
   'PRODUCTION_LEDGER_WITNESS_UNREADABLE',
   'PRODUCTION_QUARANTINE_WITNESS_UNREADABLE',
+  'PRODUCTION_AGENT_WITNESS_UNREADABLE',
   'PRODUCTION_GRANTS_WITNESS_UNREADABLE',
   // `S13` (الجولةُ السادسةُ، `WL-237`): جذرٌ قائمٌ — أي بيانٌ مختومٌ كانَ على
   // القرصِ قبلَ هذا الإقلاعِ — بلا سجلِّ وقائعَ أو بلا رأسِه. غيابُ الشاهدِ
@@ -133,9 +135,48 @@ export const ProductionRuntimeErrorCodes = [
    */
   'FRESHNESS_NV_BINDING_INVALID',
   'FRESHNESS_NV_BINDING_MISMATCH',
+  // `WL-673` (‏`LIVE-68`، `WL-664/T1`): مسارُ حدِّ القارئِ ليس مطلقاً.
+  'HALT_READER_FLOOR_PATH_INVALID',
 ] as const;
 
 export type ProductionRuntimeErrorCode = (typeof ProductionRuntimeErrorCodes)[number];
+
+/**
+ * `WL-673` (‏`LIVE-68`، `WL-664/T1`): ينشرُ حدَّ العهدِ لملفِّ القارئ (‏`XUUX_HALT_EPOCH_FLOOR`) ذرّيّاً:
+ * ملفٌّ مؤقّتٌ بجوارِه ثمّ `fsync` ثمّ `rename` ثمّ `fsync` للمجلّد. **ولا يُخفِّضُ أبداً:** قيمةٌ قائمةٌ
+ * أعلى أو مساويةٌ تُترَك. وملفٌّ تالفٌ (‏غيرُ رقميّ) يُستبدَلُ بالحدِّ المركَّبِ من الشاهدَين المختومَين —
+ * فالجذرُ يعرفُ الحدَّ ولا يرثُه من الملفّ. وكلُّ خطأِ قرصٍ غيرُ الغيابِ يُرفَع.
+ * @param path - مسارٌ مطلقٌ لملفِّ الحدّ
+ * @param value - الحدُّ المركَّب
+ * @param durable - مزامنةُ القرص
+ */
+function publishHaltReaderFloor(path: string, value: number, durable: boolean): void {
+  let current = -1;
+  try {
+    const raw = readFileSync(path, 'utf8').trim();
+    if (/^[0-9]+$/u.test(raw)) current = Number.parseInt(raw, 10);
+  } catch (error) {
+    if ((error as { code?: string }).code !== 'ENOENT') throw error;
+  }
+  if (current >= value) return;
+  const tmp = `${path}.${process.pid}.${Date.now()}.tmp`;
+  const fd = openSync(tmp, 'wx', 0o644);
+  try {
+    writeSync(fd, `${value}\n`);
+    if (durable) fsyncSync(fd);
+  } finally {
+    closeSync(fd);
+  }
+  renameSync(tmp, path);
+  if (durable) {
+    const dirFd = openSync(dirname(path), 'r');
+    try {
+      fsyncSync(dirFd);
+    } finally {
+      closeSync(dirFd);
+    }
+  }
+}
 
 /** خطأُ المصنع: رسالتُه رمزُه. */
 export class ProductionRuntimeError extends Error {
@@ -910,10 +951,28 @@ export async function createProductionRootOfTrust(
     // أرضيّةٌ مركَّبةٌ: أعلى الشاهدين. ولا تُخترَعُ هنا «عدّادٌ رتيبٌ» ثالثٌ في
     // ملفٍّ على القرصِ — ذاك ممنوعٌ نصّاً في `docs/adr/0006-…`؛ وإنّما يُقرأُ
     // شاهدٌ قائمٌ أصلاً في جذرِ الثقة.
-    const epochFloor: HaltEpochFloor = {
-      read: (): number => Math.max(manifestHaltFloor.read(), witnessedHaltEpoch),
-      raise: (value: number): void => manifestHaltFloor.raise(value),
+    // `WL-673` (‏`LIVE-68`، `WL-664/T1`): العاملُ القارئُ يقرأُ حدَّ العهدِ من ملفِّ
+    // `XUUX_HALT_EPOCH_FLOOR` (‏`WL-664`) ولم يكن يكتبُه مكوّن — فكان المشغّلُ يحفظُه بيده، وملفٌّ
+    // متأخّرٌ عن العهدِ يتركُ القارئَ يقرأُ محوَ الثلاثيّةِ عندَ عهدٍ أدنى. الآنَ تنشرُه عمليّةُ الجذرِ
+    // نفسُها من الحدِّ المركَّبِ (‏البيانُ المختومُ وشاهدُ السجلّ): عندَ الإقلاعِ وعندَ كلِّ رفع، **قبلَ**
+    // نشرِ التوجيه (‏`#writeEpoch` يرفعُ الحدَّ قبلَ النشر). والنشرُ لا يُخفِّضُ أبداً، وفشلُه يُرفَعُ:
+    // رفعٌ لم يُنشَرْ للقارئِ لا يُتجاوَزُ صامتاً. وغيابُ المتغيّرِ يُبقي السلوكَ كما كان.
+    const readerFloorPath = (env['XUUX_HALT_EPOCH_FLOOR'] ?? '').trim();
+    if (readerFloorPath !== '' && !isAbsolute(readerFloorPath)) {
+      throw new ProductionRuntimeError('HALT_READER_FLOOR_PATH_INVALID', 'XUUX_HALT_EPOCH_FLOOR');
+    }
+    const composedFloor = (): number => Math.max(manifestHaltFloor.read(), witnessedHaltEpoch);
+    const publishReaderFloor = (): void => {
+      if (readerFloorPath !== '') publishHaltReaderFloor(readerFloorPath, composedFloor(), fsync);
     };
+    const epochFloor: HaltEpochFloor = {
+      read: composedFloor,
+      raise: (value: number): void => {
+        manifestHaltFloor.raise(value);
+        publishReaderFloor();
+      },
+    };
+    publishReaderFloor();
     // مفتاحُ الإيقافِ يأخذُ موقّعَ F06 نفسَه: التوجيهُ قرارٌ ملكيٌّ، ومصدرُه
     // مفتاحُ المملكةِ لا مفتاحُ الدفتر.
     // والسجلُّ المختومُ يُوصَلُ بمسارَيه غيرِ المتزامنين وحدَهما (‏`logAsync`):
@@ -1250,6 +1309,106 @@ export async function quarantineFromSealedLog(
   }
   return [...current.values()];
 }
+/** وكيلٌ مُعادُ بناؤُهُ من السجلِّ المختومِ (`WL-665`، `LIVE-26`). */
+export interface WitnessedAgent {
+  id: string;
+  name: string;
+  role: string;
+  owner: string;
+  kind: 'human' | 'service' | 'autonomous';
+  capabilities: string[];
+  certificate: object;
+  state: 'active' | 'suspended' | 'quarantined' | 'revoked' | 'retired';
+  reason: string | null;
+}
+
+const AGENT_TRANSITIONS = new Set(['active', 'suspended', 'quarantined', 'revoked', 'retired']);
+const AGENT_PUNITIVE = new Set(['suspended', 'quarantined', 'revoked']);
+const AGENT_KINDS = new Set(['human', 'service', 'autonomous']);
+
+/**
+ * يعيدُ بناءَ سجلِّ الوكلاءِ من السجلِّ المختومِ (`WL-665`، `LIVE-26`).
+ *
+ * **الدافعةُ:** سجلُّ الوكلاءِ في التركيبِ الإنتاجيِّ كانَ مستودعاً في الذاكرةِ، فكلُّ وكيلٍ
+ * وحالتُه تُمحى بإعادةِ التشغيلِ ويُرَدُّ طلبُه `IDENTITY_UNKNOWN` (‏مقيسٌ في `WL-305`).
+ * والقرارُ: **السجلُّ المختومُ هو المخزنُ** — كلُّ تسجيلٍ وانتقالٍ قيدٌ مختومٌ مرتَّبٌ أصلاً
+ * تحتَ الكاتبِ الواحدِ وبصمةِ الحالةِ، فلا ملفَّ حالةٍ ثانٍ يُحمى ولا قاعدةَ يكتبُ فيها
+ * غيرُ الجذرِ. وهو ما فعلَه الحجرُ (`quarantineFromSealedLog`) والمنحُ (`grantsFromSealedLog`).
+ *
+ * **مُغلَقٌ لا متساهلٌ:** قيدُ تسجيلٍ ناقصُ الحقولِ (‏ومنه قيودُ ما قبلَ `WL-665` بلا شهادة)
+ * أو انتقالٌ لوكيلٍ لم يُسجَّلْ أو عقابيٌّ بلا سببٍ أو تسجيلٌ مكرَّرٌ للمعرّفِ نفسِه ⇒
+ * `PRODUCTION_AGENT_WITNESS_UNREADABLE` يُوقِفُ الإقلاعَ — لا وكيلٌ يُفترَضُ نشطاً من شاهدٍ
+ * لا يُقرأ. والترتيبُ ترتيبُ السجلِّ: آخرُ انتقالٍ هو الحالة.
+ */
+export async function agentsFromSealedLog(log: PersistentEventLog): Promise<WitnessedAgent[]> {
+  const agents = new Map<string, WitnessedAgent>();
+  const fail = (event: unknown): never => {
+    throw new ProductionRuntimeError(
+      'PRODUCTION_AGENT_WITNESS_UNREADABLE',
+      String((event as { id?: unknown }).id ?? ''),
+    );
+  };
+  for (const event of log.events) {
+    const type = (event as { type?: unknown }).type;
+    if (typeof type !== 'string' || !type.startsWith('agent.')) continue;
+    const suffix = type.slice('agent.'.length);
+    if (suffix !== 'registered' && !AGENT_TRANSITIONS.has(suffix)) continue;
+    let body: unknown;
+    try {
+      body = log.sealed ? await log.openEvent(event) : (event as { data?: unknown }).data;
+    } catch {
+      fail(event);
+    }
+    const record = (body ?? {}) as Record<string, unknown>;
+    const id = record['id'];
+    if (typeof id !== 'string' || id === '') fail(event);
+    const agentId = id as string;
+    if (suffix === 'registered') {
+      const { name, role, owner, kind, capabilities, certificate } = record;
+      if (
+        agents.has(agentId) ||
+        typeof name !== 'string' ||
+        name === '' ||
+        typeof role !== 'string' ||
+        role === '' ||
+        typeof owner !== 'string' ||
+        owner === '' ||
+        typeof kind !== 'string' ||
+        !AGENT_KINDS.has(kind) ||
+        !Array.isArray(capabilities) ||
+        !capabilities.every((c) => typeof c === 'string') ||
+        typeof certificate !== 'object' ||
+        certificate === null
+      ) {
+        fail(event);
+      }
+      agents.set(agentId, {
+        id: agentId,
+        name: name as string,
+        role: role as string,
+        owner: owner as string,
+        kind: kind as WitnessedAgent['kind'],
+        capabilities: [...(capabilities as string[])],
+        certificate: certificate as object,
+        state: 'active',
+        reason: null,
+      });
+      continue;
+    }
+    const current = agents.get(agentId);
+    if (current === undefined) fail(event);
+    const reason = record['reason'];
+    const hasReason = typeof reason === 'string' && reason.trim() !== '';
+    if (AGENT_PUNITIVE.has(suffix) && !hasReason) fail(event);
+    const agent = current as WitnessedAgent;
+    // الملغى لا يعودُ (‏`REVOKED_AGENT_IMMUTABLE` في `transition`): شاهدٌ يقولُ غيرَه مُزوَّر.
+    if (agent.state === 'revoked' && suffix !== 'revoked') fail(event);
+    agent.state = suffix as WitnessedAgent['state'];
+    agent.reason = hasReason ? (reason as string) : null;
+  }
+  return [...agents.values()];
+}
+
 /** شاهدُ منحٍ مُعادُ بناؤُهُ من السجلِّ المختومِ: قيدُ الشاهدِ لكلِّ معرفِ منحٍ. */
 export interface WitnessedCapabilityGrant {
   granted: {

@@ -7,7 +7,8 @@
 //        لا تُثبَتُ ملكيّتُها؛ والتوقّفُ لا يُعلَنُ بلا قرينةٍ.
 //   (ب) دورةُ حياةِ سياقِ الردّ (ResponseContext): إزالةٌ مسمّاةٌ عندَ إثباتِ انتهاءِ العمرِ (تحريرٌ مؤكَّدٌ،
 //        غيابٌ مُثبَتٌ بجردٍ قرائيّ، استهلاكُ جلسةِ السياسةِ)؛ لا وراثةَ لمقابضَ أُعيدَ استخدامُها؛ والسياقُ
-//        المفقودُ لا يتحوّلُ قبولًا افتراضيًّا (رفضٌ مسمّى: RESPONSE_CREATION_PARENT_UNKNOWN للفحصِ وRESPONSE_POLICY_CONTEXT_UNKNOWN لفحوصِ الجلساتِ).
+//        المفقودُ لا يتحوّلُ قبولًا افتراضيًّا (رفضٌ مسمّى مقيسٌ في CTX: RESPONSE_CREATION_PARENT_UNKNOWN للفحصِ، وRESPONSE_POLICY_CONTEXT_UNKNOWN
+//        لردِّ PolicySigned الحقيقيِّ بعدَ استهلاكِ جلسةِ السياسةِ — WL-656).
 //   (ج) قرارُ المالكِ (more=0): الإبقاءُ على السلوكِ الحاليّ مع توثيقِ حدِّهِ — الردُّ الصحيحُ البنيةِ الذي
 //        يُعلنُ more=0 نهايةُ جردٍ بحسبِ العقدِ لا برهانَ خلوٍّ: فهرسٌ حقيقيٌّ يُحجبُ من الصفحاتِ والبروفةُ
 //        تكتملُ، والجردُ المباشرُ يُثبتُ وجودَهُ بعدَها.
@@ -21,7 +22,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawn as spawnChild, spawnSync } from 'node:child_process';
-import { writeFileSync, unlinkSync, mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { writeFileSync, unlinkSync, mkdtempSync, rmSync, existsSync, readFileSync, mkdirSync, chmodSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import {
   startSim as startSimShared,
@@ -394,6 +395,15 @@ simPwshTest('CTX: فقدُ ردِّ التحريرِ وإثباتُ الغياب
     // الحالةُ 4: جلسةُ السياسةِ تُستهلَكُ بالأمرِ المُفوِّزِ الناجحِ (قياسٌ مباشرٌ فوريّ) ثمّ يزولُ سياقُها.
     assert.match(line('policy-session:'), /known=True type=1/);
     assert.match(line('consumed:'), /sessionGoneImmediately=True contextRemoved=True/);
+    // WL-656 (LIVE-52 الشقّ 2، LIVE-50): ردُّ PolicySigned الحقيقيُّ (تذكرةٌ بـexpiration سالب) يُقبَلُ والجلسةُ معروفة،
+    // ويُرفَضُ بالاسمِ نفسِه بعدَ استهلاكِها وزوالِ سياقِها — قياسٌ لا استنتاج.
+    const pol = line('consumed-policy-response:');
+    assert.match(pol, /before=ACCEPT /, 'the real policy response is accepted while the session context is known: ' + pol);
+    assert.match(
+      pol,
+      /after=REJECT RESPONSE_POLICY_CONTEXT_UNKNOWN: session 0x03[0-9a-f]{6} at expiration=-600$/i,
+      'the same response after consumption is rejected by name, not default-accepted: ' + pol,
+    );
   });
 });
 
@@ -446,8 +456,8 @@ simPwshTest('CTX2: فقدُ ردِّ التحريرِ داخلَ البروفة�
 // المقيسةُ: المحاكي نفسُه يُثبتُ أنّ الجلسةَ كانت محمّلةً ثمّ زالت باستهلاكِها، والنواةُ في المسارِ الإنتاجيِّ
 // (StageS2Validation → SessionConsumed) أزالت سياقَها — contextGone تُشتقُّ من الخرائطِ (Knows) بعدَ الإزالةِ لا من
 // تجاورِ نصٍّ، فحذفُ _ctx.EndOfLife من SessionConsumed يُسقطُ هذا الاختبار (قيسَ بالطفرةِ في WL-421). حدُّه: يقيسُ
-// الإزالةَ لا الرفضَ — رفضُ ردِّ سياسةٍ لاحقٍ على المقبضِ المستهلكِ (RESPONSE_POLICY_CONTEXT_UNKNOWN عبرَ
-// TrySessionType) مستنتَجٌ من الشيفرةِ وغيرُ مقيسٍ هنا.
+// الإزالةَ لا الرفضَ — ورفضُ ردِّ سياسةٍ لاحقٍ على المقبضِ المستهلكِ (RESPONSE_POLICY_CONTEXT_UNKNOWN عبرَ
+// TrySessionType) مقيسٌ في CTX (‏`consumed-policy-response`، WL-656) لا هنا.
 simPwshTest('SC1: SessionConsumed في المسارِ الحقيقيِّ — المحاكي يُثبتُ الاستهلاكَ والسياقُ يُزالُ', () => {
   withSim((s) => {
     const o = fault(s, 'consumed-session-witness');
@@ -485,6 +495,22 @@ simPwshTest('M0: more=0 يُنهي الجردَ بحسبِ العقدِ لا ب�
   });
 });
 
+// M0b (WL-656، LIVE-51 — WL418-grok_4_7-02): M0 لا يعزلُ فرعَ more == 0 (الصفحةُ بعدَ الحجبِ فارغةٌ فيتحقّقُ
+// n == 0 معَه). هنا فهرسانِ حقيقيّانِ يُحجَبُ ثانيهما فتبقى الصفحةُ غيرَ فارغةٍ و more=0 كما ردَّ المحاكي، فلا يوقفُ
+// الجردَ إلّا فرعُ more == 0: يُؤكَّدُ ألّا تُطلَبَ صفحةُ جردِ NV تاليةٌ قطّ. قرارُ المالكِ في more=0 (R3-A-01) لا يتغيّر.
+simPwshTest('M0b: صفحةٌ غيرُ فارغةٍ بـmore=0 تُنهي الجردَ بفرعِ more == 0 وحدَه — لا طلبَ صفحةٍ تالية', () => {
+  withSim((s) => {
+    const o = fault(s, 'inventory-more0-nonempty');
+    const r = o.report;
+    assert.equal(r.status, 'COMPLETE', r.failure || JSON.stringify(r).slice(0, 400));
+    assert.ok(Number(o.fault.changes) >= 1, 'the hiding rewrite must have engaged');
+    assert.ok(Number(r.facts['baseline.nvHandles']) >= 1, 'the page after hiding is non-empty (the kept index is seen)');
+    assert.equal(Number(o.fault.nvFollowUpPages), 0, 'no next NV inventory page is requested after more=0');
+    const nvAfter = list(o.nvAfter).map((h) => h.toLowerCase());
+    assert.ok(nvAfter.includes('0x01000001') && nvAfter.includes('0x01000003'), JSON.stringify(o.nvAfter));
+  });
+});
+
 // ── (د) حاجزُ ملكيّةِ مجالِ المالكِ (قرارُ المالكِ المحافِظ: عتبةُ فهرسٍ واحدٍ) ──
 
 simPwshTest('NV1: فهرسٌ داخلَ مجالِ المالكِ قبلَ البروفةِ يُوقفُها مسمّىً بلا أيِّ أمرٍ مُغيِّرٍ ولا حذفٍ', () => {
@@ -502,6 +528,9 @@ simPwshTest('NV1: فهرسٌ داخلَ مجالِ المالكِ قبلَ ال�
       !r.steps.some((x) => STATE_CHANGING.has(x.commandCode)),
       'no state-changing command before the named failure',
     );
+    // WL-656 (LIVE-49): النصُّ لا يدّعي إرسالًا لم يقع — كانَ يقولُ «already sent» والقائمةُ فارغة.
+    assert.doesNotMatch(r.failure, /already sent/, 'must not claim a send that did not happen');
+    assert.match(r.failure, /; no state-changing command was sent in this run/);
     // الفهرسُ لم يُحذَفْ (تنظيفُ ما لا يُثبَتُ ملكُهُ ممنوعٌ):
     const nvAfter = list(o.nvAfter).map((h) => h.toLowerCase());
     assert.ok(nvAfter.includes('0x01807777'), 'planted owner-range index must survive untouched');
@@ -524,6 +553,9 @@ simPwshTest('NV2: فهرسٌ من طرفٍ ثالثٍ يظهرُ بعدَ خطِ
       !r.steps.some((x) => STATE_CHANGING.has(x.commandCode)),
       'no state-changing command before the named failure',
     );
+    // WL-656 (LIVE-49): النصُّ لا يدّعي إرسالًا لم يقع — كانَ يقولُ «already sent» والقائمةُ فارغة.
+    assert.doesNotMatch(r.failure, /already sent/, 'must not claim a send that did not happen');
+    assert.match(r.failure, /; no state-changing command was sent in this run/);
     const nvAfter = list(o.nvAfter).map((h) => h.toLowerCase());
     assert.ok(nvAfter.includes('0x01807777'), 'the third-party index must not be deleted by the rehearsal');
     // الحاجزُ قامَ بعدَ جردٍ كاملٍ لخطِّ الأساسِ (قياسُ more يُوثَّقُ في الحقائقِ):
@@ -579,6 +611,71 @@ simTest('R2-01: محاكٍ حيٌّ بهويّةٍ غيرِ مقروءةٍ يُ�
       try { killSim(launchedPid, { dir: a.dir }); } catch { /* زالت سلفًا */ }
     }
   }
+});
+
+// R2-01k (WL-656، LIVE-52 الشقّ 3): مالكٌ حيٌّ غيرُ مقروءٍ **من النواة** لا بحقنِ قارئ — عمليّةٌ تحملُ مسارَ الحالةِ
+// ثمّ تمحو منطقةَ وسائطِها (‏process.title = ''، كما يفعلُ setproctitle) فيقرأُ /proc/<pid>/cmdline أصفاراً وهي حيّةٌ
+// ليست زومبي ولا خيطَ نواة. stopSim لا يُعلِنُ التوقّفَ ولا يحذفُ المجلّدَ ولا يُشيرُ إليها؛ وبعدَ إنهائِها بمقبضِ
+// الابنِ نفسِه يُعلَنُ التوقّفُ ويُحذَف.
+// ‏`WL-662` البند 1: كانَ «لم يُشَر إليها» يقرأُ `child.exitCode/signalCode` متزامناً بعدَ stopSim — والزائفُ يتجاهلُ SIGTERM،
+// والحقلانِ لا يتحدّثانِ إلّا في دورةِ حدثٍ لاحقة ⇒ التوكيدُ فارغٌ لـSIGTERM ولـSIGKILL معاً (‏طفرتانِ تمرّانِ عليه).
+// الآن الزائفُ يسجّلُ كلَّ إشارةٍ قابلةٍ للالتقاط، ويُجيبُ نداءً على stdin بما رآه — بعدَ \`setImmediate\` مضاعف، وإشارةٌ
+// أُرسِلَت **قبلَ** النداءِ (‏stopSim متزامن) جاهزةٌ في الاستطلاعِ نفسِه فيُعالَجُ معالِجُها قبلَ الردّ. وSIGKILL يمنعُ الردَّ فيسبقُه الخروج.
+const R201K_SIGNALS = ['SIGTERM', 'SIGINT', 'SIGHUP', 'SIGQUIT', 'SIGUSR1', 'SIGUSR2'];
+simTest('R2-01k: مالكٌ حيٌّ سطرُ أوامرِه فارغٌ من النواة ⇒ لا توقّفَ ولا حذفَ ولا إشارة', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'xuux-wl416-r201k-'));
+  const fakeScript = join(dir, 'fake-swtpm.js');
+  const blanked = join(dir, 'blanked');
+  writeFileSync(
+    fakeScript,
+    `const seen = []; for (const s of ${JSON.stringify(R201K_SIGNALS)}) process.on(s, () => seen.push(s));` +
+      ` process.title = ''; require('node:fs').writeFileSync(${JSON.stringify(blanked)}, '1');` +
+      " process.stdin.on('data', () => setImmediate(() => setImmediate(() => process.stdout.write(JSON.stringify(seen) + '\\n'))));" +
+      ' setTimeout(() => {}, 60000);',
+  );
+  const child = spawnChild(process.execPath, [fakeScript, '--tpmstate', `dir=${dir}`], {
+    stdio: ['pipe', 'pipe', 'ignore'],
+    argv0: 'swtpm',
+  });
+  const exited = new Promise((resolve) => child.once('exit', (code, signal) => resolve({ code, signal })));
+  /** سجلُّ الإشاراتِ من الزائفِ نفسِه، أو خروجُه (‏SIGKILL) — أيُّهما أوّلاً، بحدٍّ لا يُعلِّقُ الحزمة. */
+  const signalsSeen = () =>
+    new Promise((resolve, reject) => {
+      let buf = '';
+      const onData = (c) => {
+        buf += c;
+        const i = buf.indexOf('\n');
+        if (i >= 0) done(() => resolve(JSON.parse(buf.slice(0, i))));
+      };
+      const timer = setTimeout(() => done(() => reject(new Error('no reply from the fake within 10s'))), 10_000);
+      const done = (fn) => {
+        clearTimeout(timer);
+        child.stdout.off('data', onData);
+        fn();
+      };
+      child.stdout.setEncoding('utf8');
+      child.stdout.on('data', onData);
+      exited.then((e) => done(() => reject(new Error('the unreadable owner died: ' + JSON.stringify(e)))));
+      child.stdin.write('ping\n');
+    });
+  try {
+    for (let i = 0; i < 250 && !existsSync(blanked); i++) await new Promise((r) => setTimeout(r, 20));
+    assert.ok(existsSync(blanked), 'the owner must have blanked its argument area');
+    assert.deepEqual(await signalsSeen(), [], 'control: the reply channel works and nothing was signalled yet');
+    const raw = readFileSync(`/proc/${child.pid}/cmdline`);
+    assert.ok(raw.length > 0 && raw.every((b) => b === 0), 'kernel reports an all-NUL command line');
+    const stat = readFileSync(`/proc/${child.pid}/stat`, 'utf8');
+    assert.notEqual(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[0], 'Z', 'the owner is alive, not a zombie');
+    assert.deepEqual(discoverSimPids(dir), [], 'identity is unreadable: no proven owner');
+    assert.equal(stopSim({ pid: child.pid, dir }), false, 'an unreadable live owner is not declared stopped');
+    assert.equal(stateDirExists(dir), true, 'the state dir is kept');
+    assert.deepEqual(await signalsSeen(), [], 'the unreadable process received no signal (neither catchable nor SIGKILL)');
+  } finally {
+    child.kill('SIGKILL');
+    await exited;
+  }
+  assert.equal(stopSim({ pid: child.pid, dir }), true, 'after the owner is gone the stop is proven');
+  assert.equal(stateDirExists(dir), false);
 });
 
 // R2-02: تغيّرُ الهويّةِ بينَ SIGTERM والتصعيدِ (إعادةُ استخدامِ PID لعمليّةٍ أخرى) — لا يصلُ SIGKILLُ
@@ -665,6 +762,9 @@ simPwshTest('NV3: فهرسٌ يظهرُ بعدَ اجتيازِ الحاجزِ �
       !r.steps.some((x) => STATE_CHANGING.has(x.commandCode)),
       'no state-changing command before the named failure',
     );
+    // WL-656 (LIVE-49): النصُّ لا يدّعي إرسالًا لم يقع — كانَ يقولُ «already sent» والقائمةُ فارغة.
+    assert.doesNotMatch(r.failure, /already sent/, 'must not claim a send that did not happen');
+    assert.match(r.failure, /; no state-changing command was sent in this run/);
     const nvAfter = list(o.nvAfter).map((h) => h.toLowerCase());
     assert.ok(nvAfter.includes('0x01807777'), 'third-party index must survive untouched');
     assert.match(r.facts['nvOwnershipGuard.unresolvedIndices'] || '', /0x01807777/i);
@@ -1052,6 +1152,14 @@ for (const [id, mode, haltedCc, haltedName] of [
       assert.match(r.failure, /^NV_INDEX_UNATTRIBUTABLE_OWNER_REVIEW_REQUIRED/);
       assert.match(r.failure, haltedName, 'the halt names the command it stopped: ' + (r.failure || '').slice(0, 400));
       assert.doesNotMatch(r.failure, /halted before any state-changing command/, 'must not claim nothing was sent');
+      // WL-656 (LIVE-49): العددُ المذكورُ في النصِّ هو عددُ الأوامرِ المغيِّرةِ المرسَلةِ قبلَ الإيقافِ فعلًا.
+      const sentBefore = r.steps.filter(
+        (x) => x.stage !== 'cleanup' && x.stage !== 'post-run' && STATE_CHANGING.has(x.commandCode),
+      ).length;
+      assert.ok(sentBefore > 0, 'a state-changing command precedes the halt in ' + mode);
+      const claimed = /; (\d+) state-changing command\(s\) were already sent in this run/.exec(r.failure || '');
+      assert.ok(claimed, 'the halt states how many state-changing commands were sent: ' + (r.failure || '').slice(0, 400));
+      assert.equal(Number(claimed[1]), sentBefore, 'the stated count is the measured count');
       assert.ok(!r.steps.some((x) => x.commandCode === haltedCc), 'the next state-changing command is not sent');
       const allowedAfter = new Set(['0x00000165', '0x00000122']); // تحريرُ مواردِ هذا التشغيلِ المثبتةِ وحدَها
       const mutatingAfter = r.steps
@@ -1068,11 +1176,26 @@ for (const [id, mode, haltedCc, haltedName] of [
 // WL-421 (WL420-gpt_6_1_sol-02): حارسُ تنظيفٍ لاختباراتِ الرجوعِ. كلُّ مسارِ حالةٍ يُسجَّلُ فورَ معرفتِه، وبعدَ
 // الجسمِ — نجحَ أو رمى — يُنهى كلُّ مالكٍ مثبَتِ الهويّةِ (killSim: هويّةٌ قبلَ الإشارة) ويُحذفُ المجلّدُ إن خلا.
 // خطأُ الجسمِ الأصليُّ يُعادُ رميُه (مع ذكرِ أيِّ يتيمٍ تعذّرَ إنهاؤه)، وعندَ نجاحِه يُشترطُ ألّا يبقى يتيم.
-function cleanupOwned(dir) {
+// WL-656 (LIVE-48 — WL422-gpt_6_1_sol-01): كانَ rmSync خارجَ أيِّ التقاطٍ، فخطأُ تنظيفٍ (EACCES حقيقيّ) يحلُّ محلَّ خطأِ
+// الجسم. الآنَ كلُّ عمليّةِ تنظيفٍ تُلتقَطُ ويستمرُّ تنظيفُ الباقي، ويبقى خطأُ الجسمِ هو المرميَّ وأخطاءُ التنظيفِ مُرفَقةٌ به
+// (‏cleanupErrors والرسالة)؛ وبلا خطأِ جسمٍ يُرمى خطأُ التنظيفِ نفسُه (AggregateError) فلا ينجحُ اختبارٌ لم يُنظِّف.
+function cleanupOwned(dir, errors) {
   if (!dir) return []; // لا يُشترَطُ بقاءُ المجلّد: تنفيذٌ معيبٌ قد يحذفُه ومالكُه حيٌّ — الاكتشافُ بسطرِ الأوامر
-  for (const p of discoverSimPids(dir)) killSim(p, { dir });
+  for (const p of discoverSimPids(dir)) {
+    try {
+      killSim(p, { dir });
+    } catch (e) {
+      errors.push(e);
+    }
+  }
   const left = discoverSimPids(dir);
-  if (left.length === 0) rmSync(dir, { recursive: true, force: true });
+  if (left.length === 0) {
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch (e) {
+      errors.push(e);
+    }
+  }
   return left;
 }
 function withCleanupGuard(body) {
@@ -1086,14 +1209,95 @@ function withCleanupGuard(body) {
   } catch (e) {
     err = e;
   }
-  const leftovers = [...dirs].flatMap((d) => cleanupOwned(d));
+  const cleanupErrors = [];
+  const leftovers = [...dirs].flatMap((d) => cleanupOwned(d, cleanupErrors));
   if (err) {
     if (leftovers.length > 0) err.message += ' | orphan swtpm left after cleanup: ' + JSON.stringify(leftovers);
+    if (cleanupErrors.length > 0) {
+      err.message += ' | cleanup errors: ' + cleanupErrors.map((e) => `${e.code ?? e.name}: ${e.message}`).join('; ');
+      err.cleanupErrors = cleanupErrors;
+    }
     throw err;
   }
+  if (cleanupErrors.length > 0) throw new AggregateError(cleanupErrors, 'cleanup failed after a passing body');
   assert.deepEqual(leftovers, [], 'no orphan swtpm after the test');
   for (const d of dirs) assert.deepEqual(discoverSimPids(d), [], 'no live owner of ' + d);
 }
+
+// L10 (WL-656، LIVE-48): EACCES حقيقيٌّ في التنظيف (‏مجلّدٌ فرعيٌّ 0500 فيه ملفّ، لغيرِ root) — الملتقَطُ خطأُ الجسمِ
+// الأصليّ وخطأُ التنظيفِ مُرفَقٌ به، والمحاكي أُنهيَ فلا يتيم. كانَ يُرمى EACCES بدلَ خطأِ الجسم (‏caughtOriginal=false).
+const isRoot = typeof process.getuid === 'function' && process.getuid() === 0;
+// ‏`WL-662` البند 2: كانَ L10 **يُتخطّى** تحتَ root (‏root تتجاوزُ أذوناتِ المجلّد) فتُشغَّلُ الحزمةُ خضراءَ بلا هذا التوكيد.
+// الآن تحتَ root يُعادُ تشغيلُ **الاختبارِ نفسِه** بهويّةٍ غيرِ مميَّزة (‏`setpriv` إلى مالكِ الشجرة، أو nobody) حيثُ EACCES حقيقيّ، ويُشترَطُ
+// أن يمرَّ فيه مرّةً بلا تخطٍّ ولا رسوب. تعذُّرُ خفضِ الصلاحيّاتِ رسوبٌ لا تخطٍّ.
+function l10Body() {
+    const s = startSim();
+    const locked = join(s.dir, 'locked');
+    mkdirSync(locked);
+    writeFileSync(join(locked, 'f'), 'x');
+    chmodSync(locked, 0o500);
+    let caught = null;
+    let liveAfterGuard;
+    try {
+      withCleanupGuard((track) => {
+        track(s.dir);
+        throw new Error('BODY-ORIGINAL');
+      });
+    } catch (e) {
+      caught = e;
+    } finally {
+      liveAfterGuard = discoverSimPids(s.dir);
+      chmodSync(locked, 0o700);
+      for (const p of discoverSimPids(s.dir)) killSim(p, { dir: s.dir });
+      rmSync(s.dir, { recursive: true, force: true });
+    }
+    assert.ok(caught, 'the guard must rethrow');
+    assert.match(caught.message, /^BODY-ORIGINAL/, 'the caught error is the body error: ' + caught.message);
+    assert.ok(Array.isArray(caught.cleanupErrors) && caught.cleanupErrors.some((e) => e.code === 'EACCES'), caught.message);
+    assert.match(caught.message, /cleanup errors: EACCES/);
+    assert.doesNotMatch(caught.message, /orphan swtpm/, 'the owned simulator was terminated before the failed removal');
+    assert.deepEqual(liveAfterGuard, [], 'no live swtpm owns the state dir after the guard');
+    assert.equal(stateDirExists(s.dir), false);
+}
+test(
+  'L10: خطأُ تنظيفٍ حقيقيٌّ (EACCES) لا يحجبُ خطأَ الجسمِ الأصليّ ولا يتركُ يتيماً',
+  { skip: !sim ? 'swtpm/XUUX_TPM_SIM unavailable' : false },
+  () => {
+    if (!isRoot) return l10Body();
+    // ‏مالكُ ملفِّ الاختبارِ (‏غيرُ root يقرأُ الشجرةَ؛ ومالكُ المجلّدِ لا يتجاوزُ 0500 فـEACCES حقيقيّ) — وإلّا nobody.
+    const st = statSync(fileURLToPath(import.meta.url));
+    const [uid, gid] = st.uid === 0 ? [65534, 65534] : [st.uid, st.gid];
+    const r = spawnSync(
+      'setpriv',
+      [
+        `--reuid=${uid}`,
+        `--regid=${gid}`,
+        '--clear-groups',
+        process.execPath,
+        '--test',
+        '--test-reporter=tap',
+        '--test-name-pattern=^L10:',
+        fileURLToPath(import.meta.url),
+      ],
+      {
+        encoding: 'utf8',
+        // ‏‏`NODE_TEST_CONTEXT` الموروثُ يجعلُ node يرفضُ التشغيلَ المتداخل («run() is being called recursively») — يُنزَع.
+        env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT')), HOME: tmpdir() },
+        timeout: 90_000,
+      },
+    );
+    const out = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
+    assert.equal(r.error, undefined, `setpriv تعذّر: ${r.error?.message}`);
+    assert.equal(r.status, 0, 'L10 بهويّةٍ غيرِ مميَّزةٍ رسبَ أو تعذّر:\n' + out);
+    assert.match(out, /^# pass 1$/m, out);
+    // ‏البقيّةُ «تُتخطّى» لعدمِ مطابقةِ النمط؛ أمّا L10 نفسُه فـ`ok` بلا `# SKIP`.
+    const l10 = out.split('\n').filter((l) => /^(not )?ok \d+ - L10:/u.test(l));
+    assert.equal(l10.length, 1, out);
+    assert.match(l10[0] ?? '', /^ok /u, out);
+    assert.doesNotMatch(l10[0] ?? '', /# SKIP/u, out);
+    assert.match(out, /^# fail 0$/m, out);
+  },
+);
 
 // L7a (WL418-grok_4_7-01): ملفُّ PID يحملُ رقمًا لا يملكُ مسارَ الحالةِ بعدَ الجاهزيّةِ ⇒ لا يُسلَّمُ الرقمُ (كانَ
 // يُسلَّمُ فيقيسُ stopSim عمليّةً أخرى ويحذفُ المجلّدَ ويتركُ المالكَ حيًّا) — يُعاملُ كمحاولةٍ لم تُسلَّم.

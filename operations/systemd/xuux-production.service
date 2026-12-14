@@ -1,0 +1,87 @@
+# operations/systemd/xuux-production.service — قالبُ وحدةِ systemd لنقطةِ الدخولِ الإنتاجيّة (‏WL-703)
+#
+# قالبٌ يُراجَعُ ويُثبَّتُ بيدِ المالكِ على عقدتِه؛ **لا يُنشَرُ آليّاً ولا يحملُ سرّاً ولا قيمةً تشغيليّة.**
+# يُنفِّذُ قرارَي المالك:
+#   م3 (‏LIVE-80 = B): أسرارُ العاملِ الثاني ملفُّ اعتمادٍ تديرُه systemd، بتفضيلِ LoadCredentialEncrypted.
+#   م6 (‏LIVE-75 = س1): حسابٌ مخصَّصٌ محدودُ الصلاحيّاتِ ليس root، وتشغيلٌ ومراقبةٌ عبرَ systemd.
+#
+# **ما على المالكِ قبلَ التثبيت (‏لا يُختلَقُ هنا شيء):**
+#   1. إنشاءُ الحسابِ الثابتِ `xuux` (‏UID ثابتٌ غيرُ صفريّ) ومجموعتِه.
+#   2. توليدُ كلِّ سرٍّ على العقدةِ وتشفيرُه بـ`systemd-creds encrypt` (‏مربوطاً بـTPM العقدةِ إن وُجد)،
+#      ووضعُه في `/etc/credstore.encrypted/` بالأسماءِ أدناه. الأسرارُ لا تمرُّ بهذا المستودع.
+#   3. ملءُ `/etc/xuux/production.env` من `xuux-production.env.example` بقيمِ العقدةِ الحقيقيّة.
+# وبلا ذلك يرفضُ المُشغِّلُ الإقلاعَ مغلقاً (‏كما يفعلُ اليوم: لا backend حداثةٍ مدعومٌ بعد — ش1/C1–C10).
+#
+# **حدٌّ معلَن:** هذا القالبُ لا يُثبِتُ أنّ العقدةَ مؤهَّلة، ولا يحلُّ محلَّ متطلّباتِ العتاد (‏RISK-0054 = NO-GO).
+
+[Unit]
+Description=XUUX sovereign production entrypoint (root of trust + door)
+Documentation=file:///opt/xuux/operations/systemd/README.md
+After=network-online.target
+Wants=network-online.target
+# فشلٌ مغلقٌ متكرّرٌ لا يُعادُ بلا حدّ: يتوقّفُ ويُنبِّهُ المراقبة.
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=xuux
+Group=xuux
+WorkingDirectory=/opt/xuux
+ExecStart=/usr/bin/node /opt/xuux/scripts/production-entry.mjs
+
+# الإعدادُ غيرُ السرّيِّ من ملفِّ العقدة؛ والسرُّ لا يُوضَعُ في Environment= ولا EnvironmentFile= أبداً.
+Environment=NODE_ENV=production
+Environment=STATE_ENV=production
+Environment=XUUX_STATE_ROOT=/var/lib/xuux
+Environment=XUUX_FACTOR_SECRETS=credential-dir
+Environment=XUUX_PKCS11_PIN_FILE=%d/xuux-pkcs11-pin
+EnvironmentFile=/etc/xuux/production.env
+# يُطبَّقُ بعدَ كلِّ ما سبق (‏مراجعةُ #714 N-2 وC-2): لا PIN من البيئةِ ولو وُضعَ في ملفِّ العقدةِ خطأً (‏الـPIN ملفٌّ في %d وحدَه)،
+# ولا مفتاحَ يُحمِّلُ شيفرةً من دليلِ الحالةِ القابلِ للكتابةِ في عمليّةِ جذرِ الثقة.
+UnsetEnvironment=XUUX_PKCS11_PIN NODE_OPTIONS NODE_PATH NODE_TLS_REJECT_UNAUTHORIZED NODE_EXTRA_CA_CERTS LD_PRELOAD LD_LIBRARY_PATH LD_AUDIT
+
+# الأسرارُ: ملفّاتُ اعتمادٍ مشفَّرةٌ تُفَكُّ إلى `$CREDENTIALS_DIRECTORY` (‏%d) لهذه الخدمةِ وحدَها.
+# اسمُ اعتمادِ العاملِ الثاني = `factorRef` في `config/king-authentication.yaml`.
+LoadCredentialEncrypted=xuux-pkcs11-pin:/etc/credstore.encrypted/xuux-pkcs11-pin
+LoadCredentialEncrypted=KING_FACTOR_CONSOLE_PRIMARY:/etc/credstore.encrypted/KING_FACTOR_CONSOLE_PRIMARY
+
+# الحالةُ الدائمة: دليلٌ تملكُه الخدمةُ وحدَها.
+StateDirectory=xuux
+StateDirectoryMode=0700
+UMask=0077
+
+# الإيقافُ المنظَّم: المُشغِّلُ يُغلِقُ البابَ ثمّ النظامَ عندَ SIGTERM.
+KillSignal=SIGTERM
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+
+# التقوية: لا صلاحيّاتٍ إضافيّة، ولا كتابةَ خارجَ دليلِ الحالة.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RemoveIPC=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources @mount @debug @cpu-emulation @obsolete @raw-io @reboot @swap
+
+[Install]
+WantedBy=multi-user.target

@@ -18,6 +18,8 @@
  * @module lib/project-state
  */
 
+import { Parser as CommonMarkParser } from 'commonmark';
+
 /**
  * @typedef {{ path: string, role?: string, affectedBy?: string[] }} MemoryEntry
  * @typedef {{
@@ -975,6 +977,477 @@ export function evaluateProjectState(input) {
   return { violations, triggered, executive, memory, newEntries: entries.map((e) => e.id) };
 }
 
+const ASCII_PUNCT = /[!-/:-@[-`{-~]/u;
+
+/**
+ * يُقطِّعُ النصَّ وحداتٍ سطريّةً بدلالةِ CommonMark لما يعنينا (‏`DOC-32`، `WL-619`): الهروبُ `\\x` لعلامةِ ترقيمٍ
+ * وحدةٌ واحدة؛ وسلسلةُ backtick بطولِ `k` تفتحُ كوداً **لا يُغلِقُه إلّا** أوّلُ سلسلةٍ بعدَها بطولِ `k` نفسِه
+ * (‏ولا هروبَ داخلَ الكود)، وإلّا فهي حرفيّة؛ وسلسلةُ `*` وحدةٌ لا تُقسَم.
+ * @param {string} text
+ * @returns {Array<{ kind: 'text' | 'escape' | 'code' | 'ticks' | 'stars', start: number, end: number, k?: number, inner?: number, close?: number }>}
+ */
+export function tokenizeInline(text) {
+  /** @type {Array<{ kind: 'text' | 'escape' | 'code' | 'ticks' | 'stars', start: number, end: number, k?: number, inner?: number, close?: number }>} */
+  const out = [];
+  const runEnd = (/** @type {number} */ i, /** @type {string} */ ch) => {
+    let j = i;
+    while (text[j] === ch) j += 1;
+    return j;
+  };
+  let i = 0;
+  while (i < text.length) {
+    const ch = text[i];
+    if (ch === '\\' && i + 1 < text.length && ASCII_PUNCT.test(text[i + 1] ?? '')) {
+      out.push({ kind: 'escape', start: i, end: i + 2 });
+      i += 2;
+    } else if (ch === '`') {
+      const j = runEnd(i, '`');
+      const k = j - i;
+      let m = j;
+      let close = -1;
+      while (m < text.length) {
+        if (text[m] !== '`') {
+          m += 1;
+          continue;
+        }
+        const e = runEnd(m, '`');
+        if (e - m === k) {
+          close = m;
+          break;
+        }
+        m = e;
+      }
+      if (close === -1) {
+        out.push({ kind: 'ticks', start: i, end: j, k });
+        i = j;
+      } else {
+        out.push({ kind: 'code', start: i, end: close + k, k, inner: j, close });
+        i = close + k;
+      }
+    } else if (ch === '*') {
+      const j = runEnd(i, '*');
+      out.push({ kind: 'stars', start: i, end: j });
+      i = j;
+    } else {
+      let j = i + 1;
+      while (j < text.length && !'\\`*'.includes(text[j] ?? '')) j += 1;
+      out.push({ kind: 'text', start: i, end: j });
+      i = j;
+    }
+  }
+  return out;
+}
+
+const commonMark = new CommonMarkParser();
+
+/**
+ * ‏`DOC-32` (‏`WL-649`، P4 ومراجعة D1): ما يُقَصُّ يُعرَضُ **سطريّاً** — خليّةُ جدولٍ في §1 أو بعدَ نصٍّ في سطرِ قائمة — فعلامةُ
+ * بدايةِ كتلةٍ (‏`#`، `>`، `- `، `1.`، سياجُ كود، كتلةُ HTML) تُعرَضُ هناك حرفاً أو HTML سطريّاً. ومحلِّلُ مستندٍ كاملٍ يقرؤها كتلة:
+ * سياجٌ في أوّلِ العنوانِ جعلَ الظاهرَ كوداً كتليّاً فارغاً، وتعليقُ HTML في أوّلِه جعلَه كتلةَ HTML بلا نصّ. يُسبَقُ المصدرُ
+ * للقياسِ وحدَه بفراغٍ غيرِ منكسر (‏U+00A0): ليس فراغاً بادئاً عندَ CommonMark فلا تبدأُ كتلة، وهو «فراغُ يونيكود» في قواعدِ
+ * التوكيد كبدايةِ السطر — ثمّ يُحذَفُ من الملمح. **`cell`:** في خليّةِ جدولِ GFM يصيرُ `\|` حرفَ `|` قبلَ التحليلِ السطريّ
+ * (‏حتى داخلَ الكود)، والعنوانُ يُهرَّبُ `|`ه قبلَ القصّ.
+ */
+const INLINE_SENTINEL = '\u00a0';
+
+/** @typedef {{ cell?: boolean }} ClipContext */
+
+/** رمزٌ (‏ما بينَ فراغَين) يربطُه GitHub آليّاً أو قد يربطُه إن قُصَّ: بريدٌ و`mailto:` و`https?://` و`www.` (‏و`:` عامّةً). */
+const LINKISH = /[@:]|www\./u;
+
+/**
+ * ‏`DOC-32` (‏`WL-649`): ما يجعلُ مرشَّحاً أميناً في CommonMark غيرَ أمينٍ حينَ يعرضُه GitHub (‏GFM) — **رفضٌ محافظ لا نمذجة**:
+ * (١) `<` — HTML خامٌّ يُفتَحُ ولا يُغلَق؛ (٢) أيُّ `~` — GFM يشطبُ بـ`~` و`~~` بقواعدِ جوارٍ لا يعرفُها CommonMark؛ (٣) قطعٌ
+ * داخلَ رمزٍ فيه `@` أو `:` أو `www.` — GitHub يربطُ البادئةَ إلى **هدفٍ آخر** (‏مقيس: `see https://example.` ⇒
+ * ‏`href="https://example"`، و`foo@example.c` ⇒ ‏`mailto:foo@example.c`). المرشَّحُ الخطِرُ يُرفَضُ فيأخذُ الاحتياط.
+ * @param {string} orig @param {string} candidate @param {number} cut
+ * @returns {boolean}
+ */
+export function gfmHazard(orig, candidate, cut) {
+  if (/[<~]/u.test(candidate)) return true;
+  if (
+    cut <= 0 ||
+    cut >= orig.length ||
+    /\s/u.test(orig[cut - 1] ?? ' ') ||
+    /\s/u.test(orig[cut] ?? ' ')
+  )
+    return false;
+  let i = cut;
+  while (i > 0 && !/\s/u.test(orig[i - 1] ?? ' ')) i -= 1;
+  let j = cut;
+  while (j < orig.length && !/\s/u.test(orig[j] ?? ' ')) j += 1;
+  return LINKISH.test(orig.slice(i, j));
+}
+
+/**
+ * ‏`DOC-32` (‏`WL-620`): ما يراه القارئ — حرفاً حرفاً — بمحلِّلِ CommonMark الحقيقيّ (‏`commonmark`، لا تقليد).
+ * لكلِّ حرفٍ ظاهرٍ وسمُ تنسيقِه: ‏`s` غامق، `e` مائل، `l` رابط، `i` صورة، `c` كود، `h` HTML خامّ — مجموعةً مرتّبة
+ * (‏`***x***` يُعرَضُ غامقاً مائلاً أيّاً كانَ ترتيبُ التداخل). الكتلُ (‏فقرة، عنوان…) لا تُوسَم.
+ * @param {string} md @param {ClipContext} [ctx]
+ * @returns {{ text: string[], fmt: string[] }}
+ */
+export function markdownProfile(md, ctx = {}) {
+  /** @type {string[]} */
+  const text = [];
+  /** @type {string[]} */
+  const fmt = [];
+  /** @type {string[]} */
+  const chain = [];
+  const tags = /** @type {Record<string, string>} */ ({
+    strong: 's',
+    emph: 'e',
+    link: 'l',
+    image: 'i',
+  });
+  const src = (ctx.cell === true ? md.replace(/\\\|/gu, '|') : md).replace(/^[ \t]+/u, '');
+  const walker = commonMark.parse(INLINE_SENTINEL + src).walker();
+  for (let ev = walker.next(); ev; ev = walker.next()) {
+    const node = ev.node;
+    const tag = tags[node.type];
+    if (tag !== undefined) {
+      if (ev.entering) chain.push(tag);
+      else chain.pop();
+      continue;
+    }
+    if (!ev.entering) continue;
+    /** @type {string | null} */
+    let lit = null;
+    let own = '';
+    if (node.type === 'text') lit = node.literal;
+    else if (node.type === 'code') [lit, own] = [node.literal, 'c'];
+    else if (node.type === 'html_inline') [lit, own] = [node.literal, 'h'];
+    else if (node.type === 'softbreak' || node.type === 'linebreak') lit = ' ';
+    if (lit === null) continue;
+    const f = [...chain, own].filter(Boolean).sort().join('');
+    for (const ch of lit) {
+      text.push(ch);
+      fmt.push(f);
+    }
+  }
+  // ‏الحارسُ السطريُّ (‏U+00A0) أوّلُ حرفٍ ظاهرٍ دائماً — يُحذَفُ فلا يدخلُ المقارنة.
+  if (text[0] === INLINE_SENTINEL) {
+    text.shift();
+    fmt.shift();
+  }
+  return { text, fmt };
+}
+
+/**
+ * ‏`DOC-32`: هل `clip` قصٌّ أمينٌ لـ`orig`؟ ما يظهرُ من `clip` بادئةٌ لما يظهرُ من `orig` حرفاً حرفاً **بالتنسيقِ نفسِه**
+ * (‏`exact`) أو بتنسيقٍ لا يزيدُ عليه (‏`subset` — مسارُ الاحتياطِ وحدَه). علامةٌ يتيمةٌ تظهرُ حرفاً (‏`*` أو backtick)
+ * لم يكن في الأصلِ هناك، وتوكيدٌ مزاوَجٌ خطأً يُبدِّلُ وسمَ الحرف — فكلاهما يُسقِطُ الفحص.
+ * @param {string} orig @param {string} clip @param {'exact' | 'subset'} [mode] @param {ClipContext} [ctx]
+ * @returns {boolean}
+ */
+export function clipIsFaithful(orig, clip, mode = 'exact', ctx = {}) {
+  const o = markdownProfile(orig, ctx);
+  const c = markdownProfile(clip, ctx);
+  if (c.text.length > o.text.length) return false;
+  for (let i = 0; i < c.text.length; i += 1) {
+    if (c.text[i] !== o.text[i]) return false;
+    const cf = c.fmt[i] ?? '';
+    const of = o.fmt[i] ?? '';
+    if (mode === 'exact' ? cf !== of : ![...cf].every((t) => of.includes(t))) return false;
+  }
+  return true;
+}
+
+/**
+ * بادئةُ المصدرِ عندَ `cut` بلا قسمِ هروبٍ ولا سلسلةٍ ولا زوجٍ بديل؛ والقصُّ داخلَ كودٍ يُغلِقُه بطولِ محدِّدِه (‏`WL-619`).
+ * @param {string} text @param {number} at
+ * @returns {{ prefix: string, guess: string }} البادئةُ وتخمينُ مُغلِقاتِ التوكيد (‏يُتحقَّقُ منه لاحقاً).
+ */
+function clipPrefix(text, at) {
+  const hi = text.charCodeAt(at - 1);
+  const cut = hi >= 0xd800 && hi <= 0xdbff ? at - 1 : at;
+  let s = '';
+  /** @type {string[]} */
+  const stack = [];
+  const toggle = (/** @type {string} */ d) => {
+    if (stack[stack.length - 1] === d) stack.pop();
+    else stack.push(d);
+  };
+  for (const t of tokenizeInline(text)) {
+    if (t.end <= cut) {
+      s += text.slice(t.start, t.end);
+      if (t.kind === 'stars') {
+        let len = t.end - t.start;
+        for (; len >= 2; len -= 2) toggle('**');
+        if (len === 1) toggle('*');
+      }
+      continue;
+    }
+    if (t.kind === 'text') s += text.slice(t.start, cut);
+    else if (t.kind === 'code' && t.inner !== undefined && t.close !== undefined && cut > t.inner) {
+      const inner = text.slice(t.inner, Math.min(cut, t.close)).replace(/`+$/u, '');
+      if (inner.trim() !== '') s += text.slice(t.start, t.inner) + inner + '`'.repeat(t.k ?? 1);
+    }
+    break;
+  }
+  return { prefix: s.replace(/[\s\\]+$/u, ''), guess: stack.reverse().join('') };
+}
+
+/**
+ * ‏`DOC-32`: ذيلٌ مليءٌ بالمُغلِقات. القصُّ «مُغلَقٌ» إن لم يتغيَّرْ عرضُ حروفِه بإلحاقِه — فلا تبقى فيه علامةٌ حرفيّةٌ
+ * يتيمةٌ (‏`**` أو backtick) تُزاوِجُ ما يأتي بعدَها في الخليّةِ نفسِها (‏`…` أو نصُّ عمودٍ مُلصَق).
+ */
+const CLOSURE_PROBE = ' x* x** x*** x` x`` x```';
+
+/** @param {string} clip @param {ClipContext} [ctx] @returns {boolean} */
+export function clipIsClosed(clip, ctx = {}) {
+  const a = markdownProfile(clip, ctx);
+  const b = markdownProfile(clip + CLOSURE_PROBE, ctx);
+  return a.text.every((ch, i) => b.text[i] === ch && b.fmt[i] === a.fmt[i]);
+}
+
+/** مُغلِقاتُ التوكيدِ المُجرَّبةُ بعدَ التخمين (‏عمقُ تداخلٍ حتى ثلاثة: ‏`*` و`**` و`***`…). */
+const CLOSERS = ['', '*', '**', '***', '****', '*****', '******'];
+
+/**
+ * يقصُّ النصَّ عندَ `n` تقريباً ويُبقيه Markdown أميناً (‏`DOC-32`؛ `WL-618` ثمّ `WL-619` ثمّ `WL-620`).
+ * ‏`WL-619` أصلحَ الكودَ والهروبَ والأزواجَ البديلة، وبقيَ التوكيدُ تبديلاً ساذجاً (‏`***x***` والتداخلُ و`*`
+ * داخلَ الكلمة) — فالآن **كلُّ مرشَّحٍ يُحكَمُ عليه بمحلِّلِ CommonMark** (‏`clipIsFaithful`، تطابقٌ تامّ): البادئةُ
+ * الآمنة + تخمينُ المُغلِقات، ثمّ المُغلِقاتُ الأخرى؛ فإن لم يصحَّ شيءٌ رجعَ القصُّ حرفاً حرفاً. ولا يُعادُ نصٌّ لم يجتزْه.
+ * والمرشَّحُ يجبُ أن يكونَ **مُغلَقاً** (‏`clipIsClosed`): لا علامةَ حرفيّةً يتيمةً تُزاوِجُ ما يُلصَقُ بعدَه.
+ * **الاحتياط** (‏إن لم تصحَّ بادئةٌ في نصفِ الحدِّ الأخير): النصُّ الظاهرُ مُطبَّعَ الفراغِ مُهرَّباً بلا تنسيق، بطولٍ ≤ `n`
+ * (‏`clipFallback`) — يُسقِطُ تنسيقاً ولا يُضيفُه. وفي المسارِ الرئيسيّ قد يزيدُ الناتجُ على `n` بطولِ المُغلِقاتِ وحدَها.
+ * @param {string} text @param {number} n @param {ClipContext} [ctx]
+ * @returns {string}
+ */
+export function clipMarkdown(text, n, ctx = {}) {
+  if (text.length <= n) return text;
+  // ‏لا يُرجَعُ أكثرَ من نصفِ الحدّ: بادئةٌ أمينةٌ أقصرُ (‏حتى «**» حرفيّةً) أسوأُ من الاحتياطِ المُهرَّب.
+  for (let cut = n; cut > 0 && cut * 2 >= n; cut -= 1) {
+    const { prefix, guess } = clipPrefix(text, cut);
+    if (prefix === '') continue;
+    for (const closers of [guess, ...CLOSERS.filter((c) => c !== guess)]) {
+      const candidate = prefix + closers;
+      if (
+        markdownProfile(candidate, ctx).text.length > 0 &&
+        clipIsFaithful(text, candidate, 'exact', ctx) &&
+        clipIsClosed(candidate, ctx) &&
+        !gfmHazard(text, candidate, cut)
+      )
+        return candidate;
+    }
+  }
+  return clipFallback(text, n, ctx);
+}
+
+/**
+ * ‏`DOC-32` (‏`WL-630`): النصُّ الظاهرُ مُطبَّعَ الفراغ — كلُّ سلسلةِ فراغٍ (‏ومنها سطرٌ جديدٌ من HTML خامٍّ أو كسرُ سطرٍ
+ * صلب) فراغٌ واحد، ولا فراغَ في الطرفَين. هو ما يَعِدُ به الاحتياط.
+ * ‏`WL-649`: وسومُ HTML الخامُّ (‏`h`) لا تُرى فلا تدخلُه.
+ * @param {string} md @param {ClipContext} [ctx]
+ * @returns {string}
+ */
+export function visibleNormalized(md, ctx = {}) {
+  const p = markdownProfile(md, ctx);
+  return p.text
+    .filter((_, i) => !(p.fmt[i] ?? '').includes('h'))
+    .join('')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * ‏`DOC-32` (‏`WL-630`، من مراجعةِ 2026-11-28): الاحتياطُ بعقدٍ مفحوص — كانَ يُهرِّبُ `n` حرفاً ظاهراً فيبلغُ الطولُ
+ * نحوَ `2n`، وينسخُ سطراً جديداً خامّاً (‏يكسرُ خليّةَ الجدول)، ويبدأُ بفراغٍ يبتلعُه العرض. الآن: **الطولُ ≤ `n`**،
+ * سطرٌ واحد، وما يظهرُ منه بادئةٌ لـ`visibleNormalized(text)` بلا تنسيق. فارغٌ فقط إن كانَ `n` أقلَّ من طولِ
+ * أوّلِ حرفٍ مُهرَّب (‏`n = 1` وأوّلُه علامةُ ترقيم) — والمستدعي يضعُ `—`.
+ * ‏`WL-649` (‏مراجعة D2–D4): **يقفُ قبلَ أوّلِ `~`** — شطبُ GFM يُسقِطُ المحدِّدَ أو يُبقيه بقواعدِ جوارٍ لا يعرفُها CommonMark،
+ * وما قبلَ أوّلِ `~` ظاهرٌ كما هو في الحالَين؛ و**لا يقطعُ رمزاً فيه `@`** (‏الهروبُ لا يمنعُ ربطَ البريدِ في GFM، فبادئتُه تُربَطُ
+ * إلى هدفٍ آخر) — يتراجعُ إلى أوّلِه.
+ * @param {string} text @param {number} n @param {ClipContext} [ctx]
+ * @returns {string}
+ */
+export function clipFallback(text, n, ctx = {}) {
+  const all = [...visibleNormalized(text, ctx)];
+  const tilde = all.indexOf('~');
+  const vis = tilde < 0 ? all : all.slice(0, tilde);
+  let k = 0;
+  let len = 0;
+  for (; k < vis.length; k += 1) {
+    const ch = /** @type {string} */ (vis[k]);
+    const piece = /[!-/:-@[-`{-~]/u.test(ch) ? 2 : ch.length;
+    if (len + piece > n) break;
+    len += piece;
+  }
+  if (k > 0 && k < all.length && all[k] !== ' ' && all[k - 1] !== ' ') {
+    let i = k;
+    while (i > 0 && all[i - 1] !== ' ') i -= 1;
+    let j = k;
+    while (j < all.length && all[j] !== ' ') j += 1;
+    if (all.slice(i, j).includes('@')) k = i;
+  }
+  return vis
+    .slice(0, k)
+    .map((ch) => (/[!-/:-@[-`{-~]/u.test(ch) ? `\\${ch}` : ch))
+    .join('')
+    .trimEnd();
+}
+
+/**
+ * دمجٌ مُعلَنٌ في `config/merge-status.yaml` (‏`WL-698`، `DOC-35`): مُدخلةٌ ⇒ طلبٌ ⇒ كوميتُ الدمج.
+ * @typedef {{ wl: string, pr: number, branch: string, mergeCommit: string }} MergeClaim
+ */
+
+/**
+ * مالكُ المستودعِ في عنوانِ دمجِ GitHub (‏مراجعةُ `#703` R-2): «Merge pull request #N from ovvvog/‹الفرع›» —
+ * لا أيُّ مالك، فدمجُ طلبٍ من نسخةٍ أخرى بالعنوانِ نفسِه شكلاً لا يُقبَل.
+ */
+export const MERGE_OWNER = 'ovvvog';
+
+/** عباراتُ «لم يُدمَج بعد» التي يُطالَبُ بعدَها بتصحيحٍ حينَ يُعلَنُ الدمج (‏`PS15`). */
+const UNMERGED_PHRASE = /غير\s+(?:ال)?مدموج|بانتظار\s+الدمج|حت[ىي]\s+الدمج|عند\s+الدمج/gu;
+
+/**
+ * يتحقّقُ من إعلانِ الدمجِ مقابلَ Git: كلُّ دمجٍ مُدّعىً كوميتٌ موجودٌ **سلفٌ للرأس** عنوانُه
+ * «Merge pull request #<pr> from <مالك>/<الفرع>» (‏عنوانُ GitHub لدمجِ الطلب)، لمُدخلةٍ في السجلّ، بلا تكرار
+ * (‏`PS14`). **و**عنوانُ المُدخلةِ `### … — <wl> —` موجودٌ في `docs/roadmap/05-work-log.md` **داخلَ شجرةِ كوميتِ الدمج**
+ * (‏مراجعةُ `#703` C-2: الصفُّ يُربَطُ بالمُدخلةِ التي حملَها الدمجُ لا بطلبٍ صحيحٍ وحدَه — `PS14/MERGE-WL-NOT-IN-MERGE`)،
+ * و`merged_at` هو تاريخُ كوميتِ الدمجِ بالتوقيتِ العالميّ (‏R-4، `PS14/MERGE-DATE`). ثمّ كلُّ صفِّ دَينٍ غيرِ مُغلَقٍ (‏§4 و§8) يقولُ «غيرُ مدموج» عن مُدخلةٍ مُعلَنٍ دمجُها يجبُ أن يحملَ
+ * **بعدَ العبارةِ** بصمةَ كوميتِ دمجِها (‏ثمانيةُ محارف) — تصحيحٌ مؤرَّخٌ مُلحَقٌ لا إعادةُ كتابة (‏`PS15`).
+ * والمُدخلةُ المعنيّةُ بالعبارةِ: مُدخلةُ ترويسةِ التحديثِ التي هي فيها (‏`**[\`WL-NNN\`…`)، وإلّا أقربُ مُدخلةٍ قبلَها.
+ *
+ * **حدٌّ معلَنٌ:** يقيسُ أنّ الدمجَ المُدّعى وقعَ في Git، ولا يقيسُ أنّ كلَّ دمجٍ وقعَ مُعلَن — فـ«—» في الملخّصِ
+ * «غيرُ مُعلَن» لا «غيرُ مدموج»؛ ولا يحكمُ على صدقِ ما سوى العباراتِ المسمّاة.
+ *
+ * @param {{
+ *   raw: unknown,
+ *   workLogIds: ReadonlySet<string>,
+ *   ancestors: ReadonlyMap<string, string>,
+ *   exists: (sha: string) => boolean,
+ *   workLogAt: (sha: string) => string | null,
+ *   commitDay: (sha: string) => string | null,
+ *   debtRegister: string,
+ * }} input
+ * @returns {{ merges: MergeClaim[], violations: Violation[] }}
+ */
+export function verifyMergeStatus(input) {
+  /** @type {Violation[]} */
+  const violations = [];
+  /** @type {MergeClaim[]} */
+  const merges = [];
+  const bad = (/** @type {string} */ code, /** @type {string} */ message) =>
+    violations.push({ code, message });
+  if (input.raw === null || input.raw === undefined) return { merges, violations };
+  const raw = /** @type {Record<string, unknown>} */ (input.raw);
+  if (typeof raw !== 'object' || raw['version'] !== 1 || !Array.isArray(raw['merges'])) {
+    bad(
+      'PS14/MERGE-STATUS-MALFORMED',
+      '`config/merge-status.yaml`: يلزمُ `version: 1` وقائمةُ `merges`.',
+    );
+    return { merges, violations };
+  }
+  const seen = new Set();
+  for (const item of /** @type {unknown[]} */ (raw['merges'])) {
+    const e = /** @type {Record<string, unknown>} */ (item ?? {});
+    const wl = e['wl'];
+    const pr = e['pr'];
+    const branch = e['branch'];
+    const sha = e['merge_commit'];
+    const mergedAt = e['merged_at'];
+    if (
+      typeof wl !== 'string' ||
+      !/^WL-\d{3}$/u.test(wl) ||
+      typeof pr !== 'number' ||
+      !Number.isInteger(pr) ||
+      pr <= 0 ||
+      typeof branch !== 'string' ||
+      !/^[\w./-]+$/u.test(branch) ||
+      typeof sha !== 'string' ||
+      !/^[0-9a-f]{40}$/u.test(sha) ||
+      typeof mergedAt !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/u.test(mergedAt)
+    ) {
+      bad(
+        'PS14/MERGE-STATUS-MALFORMED',
+        `إعلانٌ معطوب: ${JSON.stringify(item)} — يلزمُ \`wl\` (‏WL-NNN) و\`pr\` و\`branch\` و\`merge_commit\` بأربعين محرفاً.`,
+      );
+      continue;
+    }
+    // ‏مُدخلةٌ قد تُدمَجُ بطلبَين (‏`WL-548`، `WL-557`)؛ والمكرَّرُ الزوجُ نفسُه.
+    if (seen.has(`${wl}#${pr}`)) {
+      bad('PS14/MERGE-DUPLICATE', `\`${wl}\` ⇐ \`#${pr}\` مُعلَنٌ أكثرَ من مرّة.`);
+      continue;
+    }
+    seen.add(`${wl}#${pr}`);
+    if (!input.workLogIds.has(wl)) {
+      bad('PS14/MERGE-UNKNOWN-WL', `\`${wl}\` لا مُدخلةَ له في السجلّ.`);
+      continue;
+    }
+    const subject = input.ancestors.get(sha);
+    if (subject === undefined) {
+      bad(
+        input.exists(sha) ? 'PS14/MERGE-NOT-ANCESTOR' : 'PS14/MERGE-NOT-FOUND',
+        input.exists(sha)
+          ? `\`${wl}\`: \`${sha.slice(0, 8)}\` ليس سلفاً للرأس — الدمجُ المُدّعى لم يبلغْ هذا الفرع.`
+          : `\`${wl}\`: \`${sha.slice(0, 8)}\` لا كوميتَ بهذه البصمة.`,
+      );
+      continue;
+    }
+    const want = new RegExp(
+      `^Merge pull request #${pr} from ${MERGE_OWNER}/${branch.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}$`,
+      'u',
+    );
+    if (!want.test(subject.trim())) {
+      bad(
+        'PS14/MERGE-SUBJECT',
+        `\`${wl}\`: عنوانُ \`${sha.slice(0, 8)}\` «${subject.trim()}» لا يطابقُ «Merge pull request #${pr} from ${MERGE_OWNER}/${branch}».`,
+      );
+      continue;
+    }
+    // ‏C-2 (‏مراجعةُ `#703`): الدمجُ حملَ المُدخلةَ نفسَها — عنوانُها في السجلِّ داخلَ شجرةِ كوميتِ الدمج.
+    const heading = new RegExp(`^###[^\\n]*—\\s*${wl}\\s*—`, 'mu');
+    if (!heading.test(input.workLogAt(sha) ?? '')) {
+      bad(
+        'PS14/MERGE-WL-NOT-IN-MERGE',
+        `\`${wl}\` ⇐ \`#${pr}\`: لا عنوانَ «### … — ${wl} —» في \`docs/roadmap/05-work-log.md\` داخلَ شجرةِ \`${sha.slice(0, 8)}\` — الطلبُ لم يحملْ هذه المُدخلة.`,
+      );
+      continue;
+    }
+    // ‏R-4: `merged_at` تاريخُ كوميتِ الدمجِ (‏UTC)، لا نصٌّ حرّ.
+    const day = input.commitDay(sha);
+    if (day !== mergedAt) {
+      bad(
+        'PS14/MERGE-DATE',
+        `\`${wl}\` ⇐ \`#${pr}\`: \`merged_at: ${mergedAt}\` وتاريخُ \`${sha.slice(0, 8)}\` (‏UTC) ${day ?? 'غيرُ مقروء'}.`,
+      );
+      continue;
+    }
+    merges.push({ wl, pr, branch, mergeCommit: sha });
+  }
+  /** @type {Map<string, MergeClaim[]>} */
+  const merged = new Map();
+  for (const m of merges) merged.set(m.wl, [...(merged.get(m.wl) ?? []), m]);
+  for (const line of String(input.debtRegister).split('\n')) {
+    const first = /^\|\s*(~~)?`([A-Z][A-Z0-9]*(?:[-/.][A-Za-z0-9]+)*)`(~~)?([^|]*)\|/u.exec(line);
+    if (first === null) continue;
+    if (first[1] === '~~' || String(first[4]).includes('🟢')) continue;
+    const text = normalizeArabic(line);
+    for (const phrase of text.matchAll(UNMERGED_PHRASE)) {
+      const at = phrase.index ?? 0;
+      const before = text.slice(0, at);
+      const headerStart = before.lastIndexOf('**[');
+      const header =
+        headerStart === -1 ? null : /^\*\*\[`?(WL-\d{3})`?/u.exec(before.slice(headerStart));
+      const ids = [...before.matchAll(/WL-\d{3}/gu)];
+      const wl = header?.[1] ?? ids[ids.length - 1]?.[0];
+      if (wl === undefined) continue;
+      const claims = merged.get(wl);
+      if (claims === undefined) continue;
+      if (claims.some((c) => text.slice(at).includes(c.mergeCommit.slice(0, 8)))) continue;
+      const claim = /** @type {MergeClaim} */ (claims[claims.length - 1]);
+      bad(
+        'PS15/MERGE-STALE-DEBT',
+        `\`${first[2]}\`: «${phrase[0]}» عن \`${wl}\` وهو مدموجٌ في \`#${claim.pr}\` (‏\`${claim.mergeCommit.slice(0, 8)}\`) — ألحِقْ تصحيحاً مؤرَّخاً بعدَه يذكرُ البصمة.`,
+      );
+    }
+  }
+  return { merges, violations };
+}
+
 /**
  * يُولِّدُ ملخّصَ التسليمِ من مصادرِه وحدَها — نصٌّ حتميٌّ بلا تاريخِ تشغيلٍ ولا Git،
  * فيُقارَنُ بايتاً ببايتٍ ولا يبقى قديماً بصمت.
@@ -986,6 +1459,7 @@ export function evaluateProjectState(input) {
  *   debtRegister: string,
  *   externalReview: { findings?: Array<{ id?: string, status?: string }> } | null,
  *   version: { version?: string, completion?: { percent?: number } } | null,
+ *   mergeStatus?: readonly MergeClaim[],
  * }} sources
  * @returns {string}
  */
@@ -1013,7 +1487,7 @@ export function renderHandoff(sources) {
       .find((l) => /الحالة بعد العمل/u.test(l));
     if (line === undefined) return '—';
     const after = line.split(/الحالة بعد العمل:?\*?\*?:?/u)[1] ?? '';
-    return after.replace(/\s+/gu, ' ').trim().slice(0, 160) || '—';
+    return clipMarkdown(after.replace(/\s+/gu, ' ').trim(), 160) || '—';
   };
 
   const out = [];
@@ -1038,16 +1512,40 @@ export function renderHandoff(sources) {
   } else {
     out.push(`- **آخرُ مُدخلةٍ:** \`${newest.id}\` (${newest.date})`);
     out.push(
-      `- **سطرُ اللوحةِ الأوّلُ:** ${statusLine.replace(/^آخر تحديث:\s*/u, '').slice(0, 400)}`,
+      `- **سطرُ اللوحةِ الأوّلُ:** ${clipMarkdown(statusLine.replace(/^آخر تحديث:\s*/u, ''), 400)}`,
     );
   }
   out.push('');
-  out.push('| المُدخلةُ | التاريخُ | العنوانُ | الحالةُ بعدَ العملِ |');
-  out.push('| --- | --- | --- | --- |');
-  for (const entry of sorted.slice(0, 8)) {
-    const title = entry.title.replace(/\|/gu, '\\|').slice(0, 180);
+  out.push(
+    '> «الحالةُ بعدَ العملِ» سطرُ المُدخلةِ الثابتُ وقتَ كتابتِها (‏المادة 6 تمنعُ تعديلَه)، فلا يُقرأُ منه الدمج.',
+  );
+  out.push(
+    '> **والدمجُ من `config/merge-status.yaml`** (‏`WL-698`): يتحقّقُ الحاجزُ أنّ كلَّ كوميتِ دمجٍ فيه سلفٌ للرأسِ',
+  );
+  out.push(
+    '> بعنوانِ طلبِه (‏`PS14`). و«—» **غيرُ مُعلَن** لا «غيرُ مدموج»: `gh pr list --state merged` هو الحكم.',
+  );
+  out.push('');
+  out.push(
+    '| المُدخلةُ | التاريخُ | العنوانُ | الحالةُ بعدَ العملِ | الدمجُ (‏`config/merge-status.yaml`) |',
+  );
+  out.push('| --- | --- | --- | --- | --- |');
+  /** @type {Map<string, MergeClaim[]>} */
+  const mergedBy = new Map();
+  for (const m of sources.mergeStatus ?? []) mergedBy.set(m.wl, [...(mergedBy.get(m.wl) ?? []), m]);
+  // آخرُ ثماني مُدخلاتٍ على الأقلّ، ولا تسقطُ من الجدولِ مُدخلةٌ جزئيّةٌ (‏🟨) ما دامت في السلسلةِ المتّصلةِ من
+  // الأحدث: عملٌ لم يُغلَق لا يُمحى من الملخّصِ بمجرّدِ قدومِ مُدخلةٍ أحدث (‏WL-540: كان WL-532 يسقط).
+  const partialRun = sorted.findIndex((entry) => !stateOf(entry).startsWith('🟨'));
+  const shown = Math.max(8, partialRun === -1 ? sorted.length : partialRun);
+  for (const entry of sorted.slice(0, shown)) {
+    const title = clipMarkdown(entry.title.replace(/\|/gu, '\\|'), 180, { cell: true }) || '—';
+    const merge = mergedBy.get(entry.id);
+    const mergeCell =
+      merge === undefined
+        ? '—'
+        : `مدموجٌ: ${merge.map((m) => `\`#${m.pr}\` · \`${m.mergeCommit.slice(0, 8)}\``).join('؛ ')}`;
     out.push(
-      `| \`${entry.id}\` | ${entry.date} | ${title} | ${stateOf(entry).replace(/\|/gu, '\\|')} |`,
+      `| \`${entry.id}\` | ${entry.date} | ${title} | ${stateOf(entry).replace(/\|/gu, '\\|')} | ${mergeCell} |`,
     );
   }
   out.push('');
@@ -1070,7 +1568,7 @@ export function renderHandoff(sources) {
         .replace(/\s+/gu, ' ')
         .trim()
         .slice(0, 48) || '—';
-    const key = `${row.section.slice(0, 40)}\u0000${owner}`;
+    const key = `${clipMarkdown(row.section, 40)}\u0000${owner}`;
     const list = groups.get(key) ?? [];
     list.push(row.id);
     groups.set(key, list);

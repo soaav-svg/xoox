@@ -12,7 +12,10 @@
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "pretest": "npm run build",
-    "test": "node --test --test-concurrency=1 --test-timeout=120000 tests/",
+    "fence:audit": "node scripts/fence-lab.mjs audit",
+    "test": "npm run -s test:suite; suite=$?; npm run -s test:backup-restore; br=$?; [ \"$suite\" -eq 0 ] && [ \"$br\" -eq 0 ]",
+    "test:suite": "node --test --test-concurrency=1 --test-timeout=120000 $(find tests -path tests/persistence/backup-restore.test.mjs -prune -o -type f \\( -name '*[._-]test.*js' -o -name 'test-*.*js' -o -name 'test.*js' \\) -print | LC_ALL=C sort)",
+    "test:backup-restore": "node --test --test-concurrency=1 --test-timeout=240000 tests/persistence/backup-restore.test.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -88,6 +91,7 @@
     "recovery:drill": "node scripts/recovery-drill.mjs",
     "chaos:drill": "node scripts/chaos-drill.mjs",
     "emergency:drill": "node scripts/emergency-drill.mjs",
+    "incident:drill": "node scripts/incident-drill.mjs",
     "api:contract": "node scripts/api-contract.mjs",
     "readiness:report": "node scripts/readiness-report.mjs --write",
     "guard:status-freshness": "node scripts/guard-status-freshness.mjs",
@@ -114,15 +118,17 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@types/commonmark": "0.27.10",
     "@types/node": "20.19.43",
     "@types/pg": "8.15.6",
-    "ajv": "8.20.0",
-    "eslint": "10.9.0",
+    "commonmark": "0.31.2",
+    "eslint": "10.15.0",
     "prettier": "3.9.6",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.67.0"
+    "typescript-eslint": "8.73.0"
   },
   "dependencies": {
+    "ajv": "8.20.0",
     "pg": "8.23.0",
     "pkcs11js": "2.1.7",
     "yaml": "2.9.0"

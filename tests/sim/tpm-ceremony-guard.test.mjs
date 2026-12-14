@@ -375,6 +375,76 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
   const WL516_OWNER_AUTHORIZED = new Map(Object.entries({
     'src/root-of-trust/halt-switch.mts': 'b47060cda7ce65c7b1df24c95718dca1ac5c6eb6',
   }));
+  // قرارُ المالكِ (‏2026-11-13 06:06 +03 — **إذنٌ صريحٌ بالفرقِ بعينِهِ**: طُرِحَ الفرقُ على المالكِ ببصمتَيهِ
+  // في `PR #551` فوافقَ صراحةً «نعم، أذنتُ بالفرق كما هو»): استثناءٌ مسمّى مؤرَّخٌ **بملفّينِ** هما موضعا
+  // `LIVE-39`/`D3` في مدخلةِ `WL-534` — `#syncTouched` في `commit-barrier.mts` (‏مزامنةُ كلِّ مسارٍ لُمِسَ
+  // ومجلّداتِه قبلَ S4) و`save` في `src/identity/capability-grant-store.mjs` (‏إغلاقُ تبعياتِ الإقلاع:
+  // مؤقّتٌ فريدٌ يُزامَنُ ثمّ إعادةُ تسميةٍ ثمّ مزامنةُ المجلّد). **وهذا الاستثناءُ لا يُضعِفُ شيئًا آخرَ:**
+  // بقيةُ `src/root-of-trust` و`src/production` والملفاتُ المسماةُ وإغلاقُ تبعياتِ الإقلاعِ ومدخلةُ
+  // `R3-A-01` محميةٌ كما كانتْ، ولا مساسَ لـ`SUPPORTED_FRESHNESS_BACKENDS`. **والاستثناءُ مربوطٌ
+  // بالبصمةِ المعتمدةِ لا بالمسارِ وحدَه:** أيُّ تعديلٍ لاحقٍ — ولو سطرًا — يُخرجُ بصمتَهُ عن هذه فيعودُ محميًّا.
+  const WL534_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/root-of-trust/commit-barrier.mts': '610845c6bf599e274d83629209b158caa260360b',
+    'src/identity/capability-grant-store.mjs': 'af6ce29c1321d5395302b212be81795ea1c9eb5c',
+  }));
+  // قرارُ المالكِ (‏2026-12-02 16:30 +03 — **إذنٌ صريحٌ بالفرقِ بعينِهِ**: طُرِحَ الفرقُ على المالكِ ببصمتَيهِ
+  // (‏`b47060cd` ⇒ `617b2708`) ملفّاً كاملاً قبلَ الدفع، فوافقَ صراحةً «أذنتُ بالفرقين كما هما»): استثناءٌ مسمّى
+  // مؤرَّخٌ **بملفٍّ واحدٍ** هو موضعُ `LIVE-67`…`LIVE-74` في مدخلةِ `WL-663` — قراءةُ السلسلةِ الصارمة، وقفلُ
+  // الإصدار، والحجزُ قبلَ التوقيع، والنشرُ بـCAS، ومسارُ الحاجزِ بمعاملتين. **وهذا الاستثناءُ لا يُضعِفُ شيئًا
+  // آخرَ:** بقيةُ `src/root-of-trust` و`src/production` والملفاتُ المسماةُ وإغلاقُ تبعياتِ الإقلاعِ ومدخلةُ
+  // `R3-A-01` محميةٌ كما كانتْ، ولا مساسَ لـ`SUPPORTED_FRESHNESS_BACKENDS`. **والاستثناءُ مربوطٌ بالبصمةِ
+  // المعتمدةِ لا بالمسارِ وحدَه:** أيُّ تعديلٍ لاحقٍ — ولو سطرًا — يُخرجُ بصمتَهُ عن هذه فيعودُ محميًّا.
+  const WL663_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/root-of-trust/halt-switch.mts': '617b270814c565fd0eb22cfae133cd7a4bcd8170',
+  }));
+  // قرارُ المالكِ (‏2026-12-02 16:30 +03 — **إذنٌ صريحٌ بالفرقِ بعينِهِ**: طُرِحَ الفرقُ على المالكِ ببصماتِه ملفّاً
+  // كاملاً قبلَ الدفع، فوافقَ صراحةً «أذنتُ بالفرقين كما هما»): استثناءٌ مسمّى مؤرَّخٌ **بثلاثةِ ملفّاتٍ** هي موضعُ
+  // `LIVE-26` في مدخلةِ `WL-665` — قيدُ `agent.registered` الكاملُ و`restore()` في `agent-registry.mjs`
+  // (‏`18b1bac4` ⇒ `9dbfbb4b`)، و`agentsFromSealedLog()` في `production-runtime.mts` (‏`3f0f2772` ⇒ `67aa6a5b`)،
+  // والاستعادةُ عندَ الإقلاعِ في `entrypoint.mjs` (‏`b29064d1` ⇒ `aa50a575`). **وهذا الاستثناءُ لا يُضعِفُ شيئًا
+  // آخرَ:** بقيةُ النطاقِ المحميِّ ومدخلةُ `R3-A-01` و`SUPPORTED_FRESHNESS_BACKENDS` كما كانتْ. **والاستثناءُ
+  // مربوطٌ بالبصمةِ المعتمدةِ لا بالمسارِ وحدَه:** أيُّ تعديلٍ لاحقٍ — ولو سطرًا — يُعيدُ الملفَّ محميًّا.
+  const WL665_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/identity/agent-registry.mjs': '9dbfbb4bbdabca1f1f03bd11ce90c84842d72b4f',
+    'src/production/entrypoint.mjs': 'aa50a575ed1d8a7f13234a25a74a27a5d9b2637f',
+    'src/root-of-trust/production-runtime.mts': '67aa6a5b118958f97d2fb1ffdda5d934509ef70d',
+  }));
+  // قرارُ المالكِ م1 (‏`LIVE-68` = س1) في حزمةِ القرارِ `WL-681` (‏§10.4 و§15 الصفّ 1،
+  // `docs/decisions/WL-681-owner-reviewer-decision-package.md`)، وتوجيهُ المالكِ المؤرَّخُ 2026-12-05: إذنٌ صريحٌ
+  // بتطبيقِ `docs/owner-approvals/WL-673-live-68-reader-floor.patch` (‏SHA-256 `e35095ea…b072`) ورقعةِ اختباراتِها
+  // (‏`c08ef1d4…738f`) كما هما. استثناءٌ مسمّى مؤرَّخٌ **بملفٍّ واحدٍ** هو موضعُ `LIVE-68` في مدخلةِ `WL-684` — نشرُ
+  // حدِّ عهدِ القارئِ في `production-runtime.mts` (‏`67aa6a5b` ⇒ `5b6ebe24`). **ولا يمسُّ `halt-switch.mts`**
+  // (‏يبقى على بصمةِ `WL-663`). **وهذا الاستثناءُ لا يُضعِفُ شيئًا آخرَ:** بقيةُ النطاقِ المحميِّ ومدخلةُ `R3-A-01`
+  // و`SUPPORTED_FRESHNESS_BACKENDS` كما كانتْ. **والاستثناءُ مربوطٌ بالبصمةِ المعتمدةِ لا بالمسارِ وحدَه:** أيُّ
+  // تعديلٍ لاحقٍ — ولو سطرًا — يُعيدُ الملفَّ محميًّا، وإرجاعُه إلى `67aa6a5b` رفضٌ لا قبول.
+  const WL684_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/root-of-trust/production-runtime.mts': '5b6ebe245baea7f67e78a90f59fc8b76a34e1736',
+  }));
+  // قرارُ المالكِ م2 (‏ن1) في حزمةِ القرارِ `WL-681` (‏§10.6، `docs/decisions/WL-681-owner-reviewer-decision-package.md`)،
+  // وتوجيهُ المالكِ المؤرَّخُ 2026-12-05 («إذنٌ واحدٌ بخريطةِ بصماتٍ مجمَّعةٍ تضمُّ WL-668 ووصلَ LIVE-80 والديوانَ وفقَ ش3»):
+  // استثناءٌ مسمّى مؤرَّخٌ **بالملفّاتِ السبعةِ** التي يسمّيها هذا الحارسُ عندَ تطبيقِ `WL-668-production-entry-door.patch`
+  // (‏SHA-256 `8f461bdd…`) ثمّ `WL-673-live-80-factor-secrets-wiring.patch` (‏`abf83864…`) ثمّ `WL-673-console-gateway.patch`
+  // (‏`e520a42c…`) — مدخلةُ `WL-688`. `production-runtime.mts` على بصمةِ م1 نفسِها (‏`5b6ebe24`، `WL-684`)، و`db.mjs`
+  // و`factor-secrets-credential-dir.mjs` يدخلانِ الإغلاقَ بلا تغيير. **ولا يمسُّ `halt-switch.mts`** ولا مدخلةَ `R3-A-01`
+  // ولا `SUPPORTED_FRESHNESS_BACKENDS`. **والاستثناءُ مربوطٌ بالبصمةِ المعتمدةِ لا بالمسارِ وحدَه:** أيُّ تعديلٍ لاحقٍ —
+  // ولو سطرًا — يُعيدُ الملفَّ محميًّا.
+  const WL688_OWNER_AUTHORIZED = new Map(Object.entries({
+    'scripts/production-entry.mjs': '361912d0b1aedf99ba67ba0d0eb05b57f7674547',
+    'src/door/production-door.mjs': 'ffce9482e3870e422959582de213f28704f37acb',
+    'src/persistence/db.mjs': '8e543cb45b852da91ea84d4c59cc6682f4d52f94',
+    'src/authn/factor-secrets-credential-dir.mjs': 'a3d215714457387bf3e862e296a4b4595ab77eb8',
+    'src/console/royal-console.mjs': '8317b4a213e9f40121cc641296532a136684c310',
+    'src/transport/problem.mjs': '0ec199998e1d4efa00f9defad0f553983282ff68',
+    'src/root-of-trust/production-runtime.mts': '5b6ebe245baea7f67e78a90f59fc8b76a34e1736',
+  }));
+  // قرارُ المالكِ م8 (‏2026-12-05، «التوجيه السيادي الشامل»: «اعتماد تعديل version.json فقط») — مدخلةُ `WL-702` (‏تحلُّ محلَّ `WL-683`/#697 غيرِ المدموج):
+  // استثناءٌ مسمّى مؤرَّخٌ **بملفٍّ واحد** هو `version.json`، يجعلُ الحقلين `stage` و`completion.gate` إحالةً إلى
+  // `docs/CURRENT_STATE.md` و`guard:progress` لا لقطةً منسوخة (‏`35075925` ⇒ `9afe6183`). و`completion.last_entry`
+  // باقٍ `WL-092` لأنّ `guard:progress` (‏R3) يشترطُ له صفّاً في §2.9.1. **ولا يُضعِفُ شيئاً آخر**، و**مربوطٌ بالبصمةِ
+  // المعتمدةِ لا بالمسارِ وحدَه:** أيُّ تعديلٍ لاحقٍ — ولو حرفاً — يُعيدُ الملفَّ محميّاً.
+  const WL702_OWNER_AUTHORIZED = new Map(Object.entries({
+    'version.json': '9afe6183f480fc078b830d175f00d5cab809a2f2',
+  }));
   const currentBlob = (f) => spawnSync('git', ['hash-object', '--', f], { cwd: root, encoding: 'utf8' }).stdout.trim();
   const PROTECTED_DIRS = ['src/production/', 'src/root-of-trust/'];
   const isProtected = (f) => NAMED_PROTECTED.includes(f) || PROTECTED_DIRS.some((d) => f.startsWith(d)) || closure.has(f);
@@ -415,11 +485,17 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
     assert.equal(after, before, `مدخلةُ ${CONTRACT_ENTRY} في ${CONTRACT_PATH} عُدِّلَتْ في هذه الدفعةِ — هذا خارجَ نطاقِ الدفعةِ (يجوزُ تحديثُ غيرِها من المدخلاتِ)`);
   }
 
-  // القبولُ بالبصمةِ من **أحدثِ إذنٍ مسمّى لكلِّ مسارٍ** (WL-493 ثمّ WL-492 ثمّ WL-491 ثمّ WL-488 ثمّ WL-478 ثمّ WL-465 ثمّ WL-461 ثمّ WL-434): الإذنُ
+  // القبولُ بالبصمةِ من **أحدثِ إذنٍ مسمّى لكلِّ مسارٍ** (WL-688 ثمّ WL-684 ثمّ WL-702 ثمّ WL-665 ثمّ WL-663 ثمّ WL-534 ثمّ WL-516 ثمّ WL-515 ثمّ WL-493 ثمّ WL-492 ثمّ WL-491 ثمّ WL-488 ثمّ WL-478 ثمّ WL-465 ثمّ WL-461 ثمّ WL-434): الإذنُ
   // اللاحقُ يُثبّتُ بصمةً جديدةً فيُلغي حُكمَ البصمةِ الأقدمِ على المسارِ نفسِهِ (إرجاعُ الملفِ
   // إلى بصمةٍ سابقةٍ رفضٌ لا قبولٌ)، والملفاتُ التي لأحدها وحدَه إذنٌ تبقى على بصمتِه.
   const ownerAuthorizedBlob = (f) => {
     const expected =
+      WL688_OWNER_AUTHORIZED.get(f) ??
+      WL684_OWNER_AUTHORIZED.get(f) ??
+      WL702_OWNER_AUTHORIZED.get(f) ??
+      WL665_OWNER_AUTHORIZED.get(f) ??
+      WL663_OWNER_AUTHORIZED.get(f) ??
+      WL534_OWNER_AUTHORIZED.get(f) ??
       WL516_OWNER_AUTHORIZED.get(f) ??
       WL515_OWNER_AUTHORIZED.get(f) ??
       WL493_OWNER_AUTHORIZED.get(f) ??

@@ -80,6 +80,7 @@
 | `STATE_ENV` | `^(development|ci|production)$` | `production` | لا |
 | `NODE_ENV` | `^(development|test|production)$` | `production` | لا |
 | `WEIGHTS_DIR` | مسارٌ مطلقٌ أو نسبيٌّ صريح | لا شيء (اختياريّ) | لا |
+| `XUUX_REAPER_DATABASE_URL` | `^postgres(ql)?://[^\s]+$` (‏peer بلا كلمةِ مرور في الوحدةِ المولَّدة — `WL-559`) | لا شيء (أداةُ الحاصدِ `--role reaper`) | نعم |
 | `XUUX_ROOT_OF_TRUST_MODE` | `^(hsm|software)$` | `production` | لا |
 | `XUUX_PKCS11_MODULE` | مسارٌ مطلق | `production` | لا |
 | `XUUX_PKCS11_MODULE_SHA256` | `^[0-9a-fA-F]{64}$` | `production` | لا |
@@ -96,6 +97,29 @@
 | `XUUX_ANCHOR_STORE` | مسارٌ مطلقٌ أو نسبيٌّ صريح | لا شيء (اختياريّ) | لا |
 | `XUUX_KEYGEN_LOG` | مسارُ ملفٍّ | لا شيء (اختياريّ) | لا |
 | `XUUX_TASK_ID` | معرِّفٌ قصيرٌ بلا فراغات | لا شيء (يُمرَّرُ للعمليّةِ الابنة) | لا |
+| `XUUX_DB_FENCE` | `^(required)?$` | لا شيء (سياجُ القاعدةِ اختياريٌّ — `WL-532`) | لا |
+| `XUUX_FENCE_WORKER_ID` | `^[a-z][a-z0-9]{0,19}$` | لا شيء (لازمٌ مع `XUUX_DB_FENCE=required`) | لا |
+| `XUUX_FENCE_WORKER_KEY` | مسارٌ مطلقٌ لمفتاحِ Ed25519 (‏PKCS#8) — المسارُ لا المفتاح | لا شيء (لازمٌ مع `XUUX_DB_FENCE=required`) | لا |
+| `XUUX_FENCE_ISOLATION` | (‏`WL-533`) `required` ⇒ عزلٌ إلزاميٌّ يفشلُ مغلقاً (‏لا تراجعَ إلى `XUUX_FENCE_WORKER_KEY`، لا NODE_*/LD_*، NoNewPrivs=1 وCapBnd ⊆ 0xc0)؛ `off` أو الغياب ⇒ لا عزل، ومتغيّرُ عزلٍ بلا الوضعِ خطأُ إعداد | لا شيء (العزلُ معطَّل) | لا |
+| `XUUX_FENCE_KEY_FD` | (‏`WL-533`) رقمُ واصفٍ موروثٍ ≥ 3 يحملُ مفتاحَ العامل — الرقمُ لا المفتاح؛ العاملُ يبدأُ بـroot ويقرؤه ويغلقُه ثمّ يُسقِطُ هويّتَه (‏مُقلِعُ `scripts/worker.mjs`). لازمٌ مع `XUUX_FENCE_ISOLATION=required`؛ يُرفَضُ مع `XUUX_FENCE_WORKER_KEY` | لا شيء (العزلُ معطَّل) | لا |
+| `XUUX_FENCE_WORKER_UID` | (‏`WL-533`) UID موجبٌ يُسقِطُ إليه العاملُ المعزول (‏0 مرفوض) | لا شيء (لازمٌ مع `XUUX_FENCE_ISOLATION=required`) | لا |
+| `XUUX_FENCE_WORKER_GID` | (‏`WL-533`) GID موجبٌ أساسيٌّ ومجموعةٌ إضافيّةٌ وحيدة | لا شيء (لازمٌ مع `XUUX_FENCE_ISOLATION=required`) | لا |
+| `XUUX_HALT_EPOCH_FLOOR` | مسارٌ مطلقٌ لحدِّ العهدِ الخارجيّ؛ يقرؤه العاملُ القارئُ لمفتاحِ الإيقافِ بسياجٍ أو بدونه (‏`WL-664`)، وغيابُ الملفِّ أو تلفُه يُقرأُ مغلقاً | لا شيء (لازمٌ مع `XUUX_DB_FENCE=required` **وفي الإنتاجِ للعامل**؛ لا مكوّنَ يكتبُه آليّاً — يحفظُه المشغّلُ ≥ 1 بعدَ أوّلِ توجيه) | لا |
+| `XUUX_PRODUCTION_DOOR` | (‏`WL-668`، `LIVE-79`) وضعُ بابِ الإنتاجِ (‏`src/door/production-door.mjs`): `mutual-tls` وحدَه يفتحُه، وأيُّ قيمةٍ أخرى تُرفَضُ `PRODUCTION_DOOR_MODE_UNSUPPORTED`. يُلزِمُ `STATE_TLS_CERT_FILE` و`STATE_TLS_KEY_FILE` و`STATE_TLS_CA_FILE` و`STATE_API_PORT`. **والبابُ غيرُ موصولٍ بـ`scripts/production-entry.mjs` بعد** (‏فرقٌ محميٌّ ينتظرُ إذنَ المالك) | لا شيء (البابُ مغلق) | لا |
+| `XUUX_PRODUCTION_DOOR_HOST` | (‏`WL-668`) عنوانُ ربطِ بابِ الإنتاج؛ لا افتراضَ له | لا شيء (لازمٌ مع `XUUX_PRODUCTION_DOOR=mutual-tls`) | لا |
+| `XUUX_DOOR_REPOSITORIES` | (‏`WL-668`) مصدرُ مشاهدِ البابِ غيرِ `agents`: `postgres` عبرَ `DATABASE_URL`. ومشهدُ `agents` من سجلِّ الوكلاءِ الإنتاجيِّ دائماً | لا شيء (لازمٌ مع البابِ المفتوح؛ لا سقوطَ إلى ذاكرةٍ فارغة) | لا |
+
+**متغيّراتُ سياجِ القاعدةِ (‏`WL-532`):** الأربعةُ تُقرأُ في `scripts/worker.mjs` و`src/fence/db-fence.mjs` و`src/persistence/db.mjs` حين `XUUX_DB_FENCE=required` وحدَه؛ والغيابُ هو الوضعُ القائمُ بلا سياج، وجعلُ السياجِ إلزاميّاً في الإنتاجِ قرارُ مالكٍ لم يُتَّخَذ.
+
+**إجراءُ احتواءِ الوصولِ عبرَ القواعد (‏`WL-540`، `fence.contain_database_reach()`):** خطوةُ مشغّلٍ صريحة — لا تُنفِّذُها الهجرةُ ولا يُنفِّذُها العامل — تُجرى بعدَ الهجرةِ 0024 و`fence.bootstrap` وقبلَ أوّلِ RESUME، ثمّ بعدَ كلِّ تغييرٍ في قواعدِ العنقود: `CREATE DATABASE` (‏يمنحُ PUBLIC ‏CONNECT وTEMPORARY افتراضاً)، أو استعادةِ قاعدة، أو `ALTER DATABASE … ALLOW_CONNECTIONS true`، أو أيِّ GRANT على قاعدة.
+
+1. **الصلاحية: superuser وحدَه.** الدالّةُ SECURITY INVOKER بلا EXECUTE لأحد، وترفضُ غيرَ superuser (‏XF304)؛ فالجذرُ والسياديُّ وهويّةُ العاملِ يُرفَضون (‏42501). لا يُمنَحُ تنفيذُها لدورٍ آخرَ لتسهيلِ التشغيل.
+2. **الموضع: من داخلِ القاعدةِ المسيَّجةِ نفسِها.** الدالّةُ تستثني `current_database()` وتعملُ على كلِّ قاعدةٍ أخرى ALLOW_CONNECTIONS، فالاتّصالُ يكونُ بالقاعدةِ المسيَّجة: `psql "<وصلةُ superuser إلى القاعدةِ المسيَّجة>" -Atc 'SELECT fence.contain_database_reach()'` (‏قاعدةٌ أخرى لا تحوي مخطّطَ fence فيفشلُ النداء).
+3. **قبلَ التنفيذ — حصرُ مَن يعتمدُ على المنحِ الافتراضيّ.** سحبُ CONNECT وTEMPORARY من PUBLIC يشملُ **كلَّ دورٍ غيرِ فائقٍ** يدخلُ تلك القواعدَ بالمنحِ الافتراضيّ، لا العاملَ وحدَه (‏superuser لا يتأثّر). فتُحصَرُ الأدوارُ التشغيليّةُ والتطبيقاتُ المجاورةُ التي تحتاجُ قاعدةً أخرى — مثلاً مُشغِّلُ `scripts/restore.mjs` إن لم يكن superuser (‏يتّصلُ بقاعدةِ postgres)، وأدواتُ المراقبةِ والنسخ: `SELECT r.rolname, d.datname FROM pg_roles r CROSS JOIN pg_database d WHERE r.rolcanlogin AND NOT r.rolsuper AND d.datallowconn AND d.datname <> current_database() AND has_database_privilege(r.oid, d.oid, 'CONNECT') ORDER BY 1, 2` — وتُمنَحُ صراحةً بأضيقِ ما تحتاج (‏`GRANT CONNECT ON DATABASE <قاعدة> TO <دور>`، وTEMPORARY إن لزمَ وحدَه)، **لا لـPUBLIC ولا لـ`xuux_worker` ولا لدورٍ تَرِثُه هويّةُ العامل** (‏كلُّ ذلك انحرافٌ يمنعُ الإيقافَ وRESUME). المنحُ الصريحُ لدورٍ غيرِ عاملٍ لا يعدُّه الفحصُ انحرافاً (‏مختبَر).
+4. **قراءةُ النتيجة — `unresolved` فارغٌ شرطُ الاكتمال.** تُعيدُ الدالّةُ `{"revoked": [...], "unresolved": [...]}`: `revoked` سجلُّ ما سُحِبَ (‏يُحفَظُ مع سجلِّ التشغيل)، و`unresolved` القواعدُ التي ما زالت هويّةُ العاملِ تصلُها بعدَ السحب — منحٌ موروثٌ عبرَ عضويّةِ دورٍ وسيطٍ لا تسحبُه الدالّةُ منه صامتةً. **`unresolved` غيرُ فارغٍ = الاحتواءُ لم يكتمل**، ولا يُعامَلُ نجاحاً ولا يُصنَّفُ حالةً سليمة: الإيقافُ لا يكتملُ فوقَه (‏DB_NOT_FENCED، تبقى HALT_REQUESTED) وRESUME يُرفَض (‏XF415). العلاجُ قرارُ مشغّل: يُعرَفُ المصدرُ من `SELECT fence.capability_problems()` (‏`worker_database_reach` و`worker_membership`)، فتُزالُ العضويّةُ أو يُسحَبُ المنحُ من الدورِ الوسيط، ثمّ يُعادُ النداءُ حتى `unresolved` = `[]`.
+5. **التحقّقُ قبلَ RESUME:** `SELECT fence.capability_problems()` بلا أيِّ `worker_database_reach`، ثمّ إيقافٌ كاملٌ يكتملُ (‏dbFenced=true)، ثمّ RESUME. والتراجعُ عن السحبِ لا يكونُ بإعادةِ المنحِ لـPUBLIC بل بمنحٍ صريحٍ لكلِّ دورٍ يحتاجه (‏البند 3).
+
+حدّانِ معلنان: GRANT على قاعدةٍ لا تراه مُطلِقاتُ DDL فيمرُّ تحتَ RUNNING بـsuperuser ويُكشَفُ عندَ الانتقالِ لا لحظيّاً؛ وpg_hba يقصرُ العاملَ على قاعدتِه دفاعاً ثانياً في النشر (‏غيرُ مُتحقَّقٍ إنتاجيّاً).
 
 **متغيّراتُ جذرِ الثقةِ (‏`UF-08`):** الاثنتا عشرةَ الأخيرةَ كانت مقروءةً في الكودِ وغيرَ مُعلَنةٍ هنا، فكان فحصُ البيئةِ يردُّ `ENV_VARIABLE_UNDECLARED` على بيئةٍ إنتاجيّةٍ **صحيحةٍ** ويسكتُ في الوقتِ نفسِه عن غيابِ ما يُغلِقُ بابَ الإقلاع. والإعلانُ هنا **لا يُغني عن الإنفاذِ ولا يُخفِّفُه**: إنفاذُ الإنتاجِ في `assertHsmRequiredInProduction` و`Pkcs11HsmProvider.fromEnv`، وهو أضيقُ من هذا الجدولِ لأنّه يُلزِمُ أحدَ بديلَي رمزِ الدخولِ ويُقابِلُ البصمةَ والرقمَ التسلسليَّ وهويةَ الملك.
 

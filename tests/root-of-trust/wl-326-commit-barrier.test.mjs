@@ -17,7 +17,7 @@
 
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { generateKeyPairSync } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import fs, {
   appendFileSync,
   cpSync,
@@ -48,8 +48,10 @@ import {
   stateManifestPath,
   submitRootIntent,
 } from '../../src/root-of-trust/index.mjs';
+import { FileCapabilityGrantStore } from '../../src/identity/capability-grant-store.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
 import { FileStateBoundSocket, bootRoot, makeKeys, royalCommand } from '../helpers/wl-326-root.mjs';
+import { recordSignedEpochs } from '../helpers/wl-663-signed-log.mjs';
 
 const CHILD = fileURLToPath(new URL('../helpers/wl-326-crash-child.mjs', import.meta.url));
 
@@ -1200,6 +1202,171 @@ describe('LIVE-65 — مزامنةُ المجلّدِ تفشلُ مغلقةً و
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// `WL-534` (‏`LIVE-39`، `D3`): الحاجزُ يُزامِنُ كلَّ مسارٍ لُمِسَ ومجلّداتِه حتّى الجذرِ قبلَ S4.
+//
+// العيبُ المقيس: لقطةُ المنحِ (‏`capability-grants.json`، داخلَ بصمةِ الحالةِ منذُ `WL-363`) كانت
+// تُكتَبُ `writeFileSync` + `renameSync` بلا أيِّ مزامنة، والحاجزُ يُقِرُّ بعدَها — فدوامُ منحٍ
+// أو إبطالٍ مُقَرٍّ كان مرهوناً بأنْ تجرَّ مزامنةٌ لاحقةٌ لملفٍّ آخرَ مجلّةَ `ext4` معها. وفقدُ
+// الطاقةِ بعدَ ACK يتركُ بصمةً على القرصِ ≠ البصمةِ المختومة ⇒ إقلاعٌ مرفوضٌ بعدَ إقرار.
+// القياسُ هنا بحاقنِ `LIVE-65` نفسِه (‏تتبُّعُ المقابضِ في `node:fs`)، لا فقدُ طاقةٍ.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** يحفظُ لقطةَ منحٍ داخلَ معاملةِ الحاجزِ كما يفعلُ `grantsTxn` في المدخلِ الإنتاجيّ. */
+async function saveGrants(runtime, root, entries) {
+  const store = new FileCapabilityGrantStore({ filePath: join(root, 'capability-grants.json') });
+  await runtime.commitBarrier.run('grants.persist', async () => {
+    store.save(entries);
+  });
+}
+
+describe('WL-534/LIVE-39 — مزامنةُ ما لُمِسَ قبلَ أن يُشهَدَ عليه', () => {
+  test('النجاح: ملفُّ المنحِ ومجلّدُه يُزامَنانِ بعدَ S3 وقبلَ S4، ثمّ ACK', async () => {
+    await withFaultyRoot(async ({ ws, runtime, trace, faults }) => {
+      const grants = resolve(join(ws.root, 'capability-grants.json'));
+      const root = resolve(ws.root);
+      const synced = [];
+      runtime.commitBarrier.onStage = (name) => {
+        trace.push(name);
+        faults.events.push({ op: 'stage', path: name });
+      };
+      runtime.commitBarrier.onSync = (path, kind) => synced.push(`${kind}:${path}`);
+      await saveGrants(runtime, ws.root, [{ id: 'g-1' }]);
+      assert.deepEqual(trace, ['S2', 'S3', 'S4', 'S5', 'ACK']);
+      assert.deepEqual(
+        synced,
+        [`file:${grants}`, `dir:${root}`],
+        'الملفُّ ثمّ مجلّدُه، مرّةً واحدة',
+      );
+      const seq = faults.events;
+      const at = (name) => seq.findIndex((e) => e.op === 'stage' && e.path === name);
+      const s3 = at('S3');
+      const s4 = at('S4');
+      const fileSync = seq.findIndex(
+        (e, i) => e.op === 'fsync' && !e.isDir && e.path === grants && i > s3 && i < s4,
+      );
+      const dirSync = seq.findIndex(
+        (e, i) => e.op === 'fsync' && e.isDir && e.path === root && i > fileSync && i < s4,
+      );
+      assert.ok(fileSync > s3, 'ملفُّ المنحِ النهائيُّ يُزامَنُ في الحاجزِ قبلَ S4');
+      assert.ok(dirSync > fileSync, 'ومجلّدُه بعدَه وقبلَ S4');
+      // والمخزنُ نفسُه (‏خارجَ الحاجزِ أيضاً): مؤقّتُه الفريدُ يُزامَنُ قبلَ إعادةِ التسمية.
+      assert.ok(
+        seq.some(
+          (e, i) =>
+            e.op === 'fsync' &&
+            !e.isDir &&
+            String(e.path).includes('capability-grants.json.tmp-') &&
+            i < fileSync,
+        ),
+        'مؤقّتُ المخزنِ يُزامَن',
+      );
+      assert.deepEqual(JSON.parse(readFileSync(grants, 'utf8')), [{ id: 'g-1' }]);
+      assert.deepEqual(
+        readdirSync(root).filter((name) => name.includes('capability-grants.json.tmp')),
+        [],
+        'لا مؤقّتَ متروك',
+      );
+    });
+  });
+
+  test('مجلّدٌ جديدٌ متداخلٌ تحتَ الجذر: كلُّ مجلّدٍ حتّى الجذرِ يُزامَنُ، الأعمقُ أوّلاً', async () => {
+    await withFaultyRoot(async ({ ws, runtime }) => {
+      const root = resolve(ws.root);
+      const synced = [];
+      runtime.commitBarrier.onSync = (path, kind) => synced.push(`${kind}:${path}`);
+      const nested = join(root, 'wl534', 'a', 'b', 'note.json');
+      await runtime.commitBarrier.run('wl534.nested', async () => {
+        fs.mkdirSync(dirname(nested), { recursive: true });
+        // كاتبٌ «مهمِل»: لا مزامنةَ لملفٍّ ولا لمجلّد — الحاجزُ وحدَه يضمنُ الدوام.
+        const { beforeDurableWrite } = await import('../../src/root-of-trust/commit-barrier.mjs');
+        beforeDurableWrite(nested, 'replace');
+        writeFileSync(nested, '{}');
+      });
+      assert.deepEqual(synced, [
+        `file:${nested}`,
+        `dir:${join(root, 'wl534', 'a', 'b')}`,
+        `dir:${join(root, 'wl534', 'a')}`,
+        `dir:${join(root, 'wl534')}`,
+        `dir:${root}`,
+      ]);
+    });
+  });
+
+  for (const target of ['file', 'dir']) {
+    test(`سلبيّ: EIO في مزامنةِ ${target === 'file' ? 'ملفِّ المنح' : 'مجلّدِه'} داخلَ الحاجز ⇒ لا S4 ولا ACK، تسييجٌ، والإقلاعُ B2 يُعيدُ ما قبلَها`, async () => {
+      await withFaultyRoot(async ({ ws, keys, runtime, trace, stage, faults }) => {
+        const grants = resolve(join(ws.root, 'capability-grants.json'));
+        await saveGrants(runtime, ws.root, [{ id: 'g-before' }]);
+        trace.length = 0;
+        const rule = faults.fail({
+          op: 'fsync',
+          dir: target === 'dir',
+          code: 'EIO',
+          when: () => stage.current === 'S3',
+          // بعدَ S3 (‏الجسمُ ومزامناتُ المخزنِ نفسِه انتهت) وفي `#syncTouched` حصراً.
+          match: (p, stack) =>
+            p === (target === 'dir' ? resolve(ws.root) : grants) && stack.includes('syncTouched'),
+        });
+        const error = await rejection(() => saveGrants(runtime, ws.root, [{ id: 'g-lost' }]));
+        assert.equal(error.code, 'EIO');
+        assert.equal(rule.hits, 1);
+        assert.ok(trace.includes('S3') && !trace.includes('S4') && !trace.includes('ACK'));
+        const next = await rejection(() => commitCommand(runtime, 'cmd-after-534'));
+        assert.equal(next.code, 'COMMIT_BARRIER_FENCED');
+        faults.restore();
+        await runtime.close().catch(() => {});
+        assert.ok(manifestBody(ws.root).staged, 'staged باقٍ: لم يُقَرَّ');
+        const healthy = await bootRoot(
+          ws.root,
+          keys,
+          new FileStateBoundSocket(ws.socketFile),
+          DURABLE,
+        );
+        try {
+          assert.equal(healthy.freshnessBoot, 'B2');
+          assert.deepEqual(JSON.parse(readFileSync(grants, 'utf8')), [{ id: 'g-before' }]);
+        } finally {
+          await healthy.close();
+        }
+      });
+    });
+  }
+
+  test('خارجَ الحاجز: المخزنُ يُزامِنُ المؤقّتَ والمجلّدَ ومجلّداتِ الإنشاء، وفشلُ مزامنةِ المؤقّتِ لا يُبدِّلُ الملفّ', () => {
+    const base = registerTmpRoot(mkdtempSync(join(tmpdir(), 'wl534-')));
+    const faults = fsFaults();
+    try {
+      const file = join(base, 'x', 'y', 'capability-grants.json');
+      new FileCapabilityGrantStore({ filePath: file }).save([{ id: 'a' }]);
+      const dirs = faults.events.filter((e) => e.op === 'fsync' && e.isDir).map((e) => e.path);
+      assert.deepEqual(dirs, [join(base, 'x', 'y'), join(base, 'x'), resolve(base)]);
+      assert.ok(
+        faults.events.some((e) => e.op === 'fsync' && !e.isDir && String(e.path).includes('.tmp-')),
+      );
+      faults.fail({
+        op: 'fsync',
+        dir: false,
+        code: 'EIO',
+        match: (p) => String(p).includes('.tmp-'),
+      });
+      const error = thrown(() =>
+        new FileCapabilityGrantStore({ filePath: file }).save([{ id: 'b' }]),
+      );
+      assert.equal(error.code, 'EIO');
+      assert.deepEqual(
+        JSON.parse(readFileSync(file, 'utf8')),
+        [{ id: 'a' }],
+        'الملفُّ لم يُستبدَل',
+      );
+      assert.deepEqual(readdirSync(dirname(file)), ['capability-grants.json'], 'لا مؤقّتَ متروك');
+    } finally {
+      faults.restore();
+      rmSync(base, { recursive: true, force: true });
+    }
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // `WL-522` — `LIVE-74` (‏N7) في المختبرِ وحدَه: العبثُ بحالةِ الإيقافِ وقتَ التشغيلِ على
 // الجذرِ الإنتاجيِّ الحقيقيِّ (‏بمقبسِ الاختبار). يثبّتُ اختبارانِ العيبَ القائم (‏الإيقافُ
 // الملكيُّ يُسيَّجُ و`assertOperational` يمرُّ)، ويقيسُ ثالثٌ **قراءةً مغلقةً مختبريّةً**
@@ -1257,19 +1424,13 @@ const LIVE74_TAMPERS = {
     ),
 };
 
-/** العبثُ الذي يمرُّ معه `assertOperational` اليومَ (‏مقيسٌ في `WL-522`). */
-const LIVE74_ASSERT_PASSES = [
-  'history-empty',
-  'history-delete',
-  'history-last-only',
-  'history-mid-delete',
-  'history-mid-corrupt',
-  'history-append-garbage',
-  'history-duplicate-last',
-  'epoch-down',
-  'epoch-delete',
-  'node-foreign',
-];
+/**
+ * العبثُ الذي يمرُّ معه `assertOperational` قبلَ أوّلِ معاملة. كانَ 10/14 في `WL-522`؛ وبعدَ
+ * `WL-663` (‏تحقّقُ السلسلةِ وملفِّ العهدِ وقتَ القراءة) بقيَ واحدٌ: عقدةٌ أجنبيّةٌ في سجلِّ
+ * العُقد — ليست حالةَ الإيقافِ نفسَها، وتُكشَفُ ببصمةِ الحالةِ في أوّلِ معاملةٍ وقتَ التشغيل،
+ * فيُغلِقُ الحاجزُ المُسيَّجُ القراءةَ (‏`HALT_BARRIER_FENCED`). قلبٌ صريحٌ لتوصيفِ `WL-522`.
+ */
+const LIVE74_ASSERT_PASSES = ['node-foreign'];
 
 /**
  * القراءةُ المغلقةُ المختبريّة — **في الاختبارِ وحدَه**، لا تكتبُ شيئًا.
@@ -1304,21 +1465,259 @@ async function bootedWithHistory() {
   return { ws, keys, runtime };
 }
 
+// ── WL-535 (‏`LIVE-39`/`D3`): تدقيقُ الحاجزِ على **كلِّ** كاتبٍ إنتاجيّ ──
+//
+// الادّعاءُ المقيس: في كلِّ معاملةٍ، كلُّ مسارٍ في نطاقِ البصمةِ (‏`productionStateLayout`) تغيّرَ
+// بينَ S2 وS3 — إنشاءً أو تعديلاً أو حذفاً أو إعادةَ تسميةٍ أو مدخلاً جديداً في مجلّد — يُزامِنُه
+// الحاجزُ نفسُه (‏`#syncTouched`) **بعدَ S3 وقبلَ S4**: الملفُّ إن بقي، ثمّ مجلّدُه وكلُّ مجلّدٍ
+// فوقَه حتّى الجذر. والمقارنةُ بلقطتَي القرصِ لا بما يُعلِنُه الكاتب، فكاتبٌ يُغيِّرُ ملفّاً في
+// البصمةِ بلا `beforeDurableWrite` (‏فلا سجلَّ تراجعٍ له ولا مزامنة) يُسقِطُ التدقيقَ باسمِه.
+/** لقطةُ نطاقِ البصمة: مسارٌ ← تجزئةٌ (‏الغائبُ لا يظهر). */
+function layoutSnapshot(layout) {
+  const out = new Map();
+  const digestOf = (p) => {
+    try {
+      return createHash('sha256').update(readFileSync(p)).digest('hex');
+    } catch (error) {
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    }
+  };
+  for (const file of layout.files) {
+    const d = digestOf(file);
+    if (d !== null) out.set(resolve(file), d);
+  }
+  for (const dir of layout.dirs) {
+    let names;
+    try {
+      names = readdirSync(dir);
+    } catch {
+      names = [];
+    }
+    for (const name of names) {
+      const d = digestOf(join(dir, name));
+      if (d !== null) out.set(resolve(join(dir, name)), d);
+    }
+  }
+  return out;
+}
+
+/** المساراتُ التي تغيّرت بينَ لقطتين. */
+function changedPaths(before, after) {
+  const changed = new Set();
+  for (const [p, d] of after) if (before.get(p) !== d) changed.add(p);
+  for (const p of before.keys()) if (!after.has(p)) changed.add(p);
+  return changed;
+}
+
+/**
+ * يُشغِّلُ `body` على جذرٍ إنتاجيٍّ مُزامِنٍ ويُدقِّقُ كلَّ معاملةٍ فيه. يُرجِعُ ما تغيّرَ في كلِّ معاملة.
+ * @returns {Promise<Array<{intent: string, changed: string[]}>>} المعاملاتُ المدقَّقة
+ */
+async function auditBarrier(body, { breakSync = false } = {}) {
+  const ws = workspace();
+  let runtime = null;
+  try {
+    const keys = makeKeys();
+    runtime = await bootRoot(ws.root, keys, new FileStateBoundSocket(ws.socketFile), DURABLE);
+    const root = resolve(ws.root);
+    const layout = productionStateLayout(ws.root, join(ws.root, 'anchors.jsonl'));
+    const audited = [];
+    let current = null;
+    runtime.commitBarrier.onStage = (name, intent) => {
+      if (name === 'S2') current = { intent, before: layoutSnapshot(layout), syncs: [] };
+      else if (name === 'S3' && current) {
+        current.after = layoutSnapshot(layout);
+        current.window = true;
+      } else if (name === 'S4' && current) {
+        current.window = false;
+        const changed = changedPaths(current.before, current.after);
+        const files = new Set(current.syncs.filter((s) => s.kind === 'file').map((s) => s.path));
+        const dirs = new Set(current.syncs.filter((s) => s.kind === 'dir').map((s) => s.path));
+        for (const p of changed) {
+          if (current.after.has(p)) {
+            assert.ok(files.has(p), `${intent}: ${p} تغيّرَ ولم يُزامِنْه الحاجزُ قبلَ S4`);
+          } else {
+            // حُذِفَ: ما يُزامَنُ هو مدخلُه في مجلّدِه — ولا بدَّ أن يكونَ في `touched` ليُسترجَع.
+            assert.ok(files.has(p), `${intent}: ${p} حُذِفَ خارجَ سجلِّ التراجع`);
+          }
+          for (let dir = dirname(p); ; dir = dirname(dir)) {
+            assert.ok(dirs.has(dir), `${intent}: مجلّدُ ${dir} لم يُزامَنْ قبلَ S4 (‏بعدَ ${p})`);
+            if (dir === root) break;
+          }
+        }
+        audited.push({ intent, changed: [...changed].map((p) => p.slice(root.length + 1)).sort() });
+        current = null;
+      }
+    };
+    runtime.commitBarrier.onSync = (path, kind) => {
+      if (breakSync) return;
+      if (current?.window) current.syncs.push({ path, kind });
+    };
+    await body({ ws, keys, runtime });
+    return audited;
+  } finally {
+    await runtime?.close().catch(() => {});
+    ws.cleanup();
+  }
+}
+
+describe('WL-535/LIVE-39 — تدقيقُ الحاجز: كلُّ تغييرٍ في البصمةِ يُزامَنُ قبلَ S4، على كلِّ كاتبٍ إنتاجيّ', () => {
+  /** كلُّ كاتبٍ إنتاجيٍّ في نطاقِ البصمة، بالمسارِ الإنتاجيِّ عبرَ الحاجز. */
+  const scenarios = {
+    'ledger: حجزٌ (‏link) + تثبيتٌ موقَّع': async ({ runtime }) => commitCommand(runtime, 'cmd-a1'),
+    'ledger: إلغاءٌ موقَّعٌ يحذفُ الحجز': async ({ runtime }) => {
+      await runtime.ledger.transactAsync('crown.command', async () => {
+        runtime.ledger.begin({ id: 'cmd-ab' });
+      });
+      await runtime.ledger.abortSigned({ id: 'cmd-ab' }, 'test');
+    },
+    'log: واقعةٌ مختومة (‏events.log)': async ({ runtime }) => {
+      await runtime.log.appendSealed('wl535.event', 'tester', { n: 1 });
+    },
+    'anchor: تثبيتُ السجلّ (‏إنشاءُ anchors.jsonl أوّلَ مرّة)': async ({ runtime }) => {
+      await runtime.log.appendSealed('wl535.event', 'tester', { n: 2 });
+      await runtime.anchorAsync({ force: true });
+    },
+    'revoke: سحبُ شهادة (‏إنشاءُ revoked.jsonl أوّلَ مرّة)': async ({ runtime }) => {
+      await runtime.revokeAsync('cert-wl535', 'king', 'test');
+    },
+    'halt: تسجيلُ عقدةٍ وإيقافٌ وإقرارٌ واستئنافٌ وشطبُ العقدة': async ({ runtime, keys }) => {
+      const node = generateKeyPairSync('ed25519');
+      const nodeKey = {
+        publicKeyPem: node.publicKey.export({ type: 'spki', format: 'pem' }).toString(),
+        sign: (payload) =>
+          signHaltAck(node.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString(), payload),
+      };
+      await runtime.haltSwitch.registerNodeAsync('node-a', { nodeKey });
+      await royal(runtime, keys, 'halt');
+      const halted = runtime.haltSwitch.read();
+      await runtime.haltSwitch.confirmHaltAsync(
+        'node-a',
+        nodeKey.sign(haltAckPayload(halted.directive.hash, halted.epoch, 'node-a')),
+      );
+      await royal(runtime, keys, 'resume');
+      await runtime.haltSwitch.unregisterNodeAsync('node-a');
+    },
+    'grants: لقطةُ المنح': async ({ runtime, ws }) => saveGrants(runtime, ws.root, [{ id: 'g' }]),
+    'clock: أرضيّةُ الساعة (‏clock-state.json)': async ({ runtime, ws }) => {
+      const { SovereignClock } = await import('../../src/root-of-trust/clock.mjs');
+      const clock = new SovereignClock({
+        statePath: join(ws.root, 'clock-state.json'),
+        commitBarrier: runtime.commitBarrier,
+      });
+      await runtime.commitBarrier.run('clock.tick', async () => {
+        clock.now();
+      });
+    },
+  };
+
+  const covered = new Set();
+  for (const [name, body] of Object.entries(scenarios)) {
+    test(name, async (t) => {
+      const audited = await auditBarrier(body);
+      const changed = audited.flatMap((a) => a.changed);
+      assert.ok(changed.length > 0, 'التدقيقُ ليسَ فارغاً: تغيّرَ شيءٌ في البصمة');
+      for (const p of changed) covered.add(p.split('/')[0].replace(/\.(nodes|acks|claims)$/, ''));
+      t.diagnostic(JSON.stringify(audited));
+    });
+  }
+
+  test('التغطية: كلُّ ملفٍّ ومجلّدٍ في نطاقِ البصمةِ لمسَه سيناريو واحدٌ على الأقلّ', () => {
+    const layout = productionStateLayout('/r', '/r/anchors.jsonl');
+    const names = [...layout.files, ...layout.dirs].map((p) => p.slice(3).split('/')[0]);
+    const expected = new Set(names.map((n) => n.replace(/\.(nodes|acks|claims)$/, '')));
+    assert.deepEqual([...expected].filter((n) => !covered.has(n)).sort(), []);
+  });
+
+  test('طفرة: حاجزٌ لا يُزامِنُ (‏onSync صامت) ⇒ التدقيقُ يسقطُ باسمِ المسار', async () => {
+    const error = await rejection(() =>
+      auditBarrier(scenarios['grants: لقطةُ المنح'], { breakSync: true }),
+    );
+    assert.match(String(error.message), /capability-grants\.json تغيّرَ ولم يُزامِنْه الحاجزُ/);
+  });
+});
+
+// ── WL-535: قياسُ كلفةِ مزامنةِ الحاجز (‏`#syncTouched`) — لا يُسجَّلُ إلّا بطلبٍ صريح ──
+//
+// لا يُسجَّلُ اختبارٌ ما لم يُضبَط `XUUX_BENCH_BARRIER=1`، فلا يتغيّرُ عددُ الاختباراتِ ولا التخطّي
+// (‏`R5-A-06`) في الحزمةِ العاديّة. وإعادةُ القياسِ بالأمرِ نفسِه على هذه الشجرةِ وعلى خطِّ
+// الأساسِ قبلَ `WL-534` (‏`021870e7`، بنسخِ هذا الملفِّ إليه) — الإجراءُ مسرودٌ في مدخلةِ `WL-535`.
+// المقاس: زمنُ المعاملةِ من النداءِ إلى الإقرار (‏ACK) على جذرٍ إنتاجيٍّ بـ`fsync: true`، وp50/p95/p99
+// ومعدّلُ الإنجاز. والأرقامُ خصيصةُ الوسيطِ والنظامِ لا ثابتٌ؛ تُقرأُ مقارنةً على الجهازِ نفسِه.
+if (process.env.XUUX_BENCH_BARRIER === '1') {
+  describe('WL-535 bench — كلفةُ المزامنةِ في الحاجز', () => {
+    const N = Number(process.env.XUUX_BENCH_N ?? 200);
+    const WARM = 20;
+    const pct = (sorted, p) =>
+      sorted[Math.min(sorted.length - 1, Math.ceil((p / 100) * sorted.length) - 1)];
+    const ops = {
+      'ledger.command': (rt, _root, i) => commitCommand(rt, `bench-${i}`),
+      'grants.persist': (rt, root, i) => saveGrants(rt, root, [{ id: `g-${i}` }]),
+      'log.append': (rt, _root, i) => rt.log.appendSealed('bench.event', 'bench', { i }),
+    };
+    for (const [name, op] of Object.entries(ops)) {
+      for (const fsync of [true, false]) {
+        test(`bench ${name} fsync=${fsync}`, async (t) => {
+          const base = registerTmpRoot(
+            mkdtempSync(join(process.env.XUUX_BENCH_DIR ?? tmpdir(), 'wl535-bench-')),
+          );
+          const root = join(base, 'root');
+          const runtime = await bootRoot(
+            root,
+            makeKeys(),
+            new FileStateBoundSocket(join(base, 'freshness.json')),
+            { fsync },
+          );
+          try {
+            for (let i = 0; i < WARM; i += 1) await op(runtime, root, `w${i}`);
+            const samples = [];
+            const t0 = process.hrtime.bigint();
+            for (let i = 0; i < N; i += 1) {
+              const s = process.hrtime.bigint();
+              await op(runtime, root, i);
+              samples.push(Number(process.hrtime.bigint() - s) / 1e6);
+            }
+            const total = Number(process.hrtime.bigint() - t0) / 1e9;
+            samples.sort((a, b) => a - b);
+            const row = {
+              op: name,
+              fsync,
+              n: N,
+              p50ms: Number(pct(samples, 50).toFixed(3)),
+              p95ms: Number(pct(samples, 95).toFixed(3)),
+              p99ms: Number(pct(samples, 99).toFixed(3)),
+              opsPerSec: Number((N / total).toFixed(1)),
+            };
+            t.diagnostic(`BENCH ${JSON.stringify(row)}`);
+          } finally {
+            await runtime.close();
+            rmSync(base, { recursive: true, force: true });
+          }
+        });
+      }
+    }
+  });
+}
+
 describe('WL-522/LIVE-74 — العبثُ وقتَ التشغيلِ وقراءةٌ مغلقةٌ مختبريّة (‏N7، مختبرًا لا إنتاجًا)', () => {
-  test('توصيف: بعدَ كلِّ عبثٍ من 14 يُسيَّجُ الإيقافُ الملكيّ، و`assertOperational` يمرُّ في 10 منها', async () => {
+  test('WL-663: بعدَ كلِّ عبثٍ من 14 لا حرمانَ من الإيقاف — `assertOperational` يمرُّ في 1 وحدَه، والإيقافُ المُسيَّجُ يتركُ الحالةَ `halted` 14/14', async () => {
     const passes = [];
     for (const [name, tamper] of Object.entries(LIVE74_TAMPERS)) {
       const { ws, keys, runtime } = await bootedWithHistory();
       try {
         assert.equal(labClosedRead(runtime, ws.root).why, null, `${name}: لا إنذارَ قبلَ العبث`);
+        assert.equal(runtime.haltSwitch.read().state, 'running', `${name}: سليمٌ قبلَ العبث`);
         tamper(ws.root);
         if (thrownOrNull(() => runtime.haltSwitch.assertOperational()) === null) passes.push(name);
+        // الإيقافُ الملكيُّ ما زالَ يُسيَّجُ (‏الحاجزُ يرى الكاتبَ الأجنبيّ) — وهذا صحيح: لا يُختَمُ
+        // فوقَ قرصٍ عبثَت به يدٌ أجنبيّة. أمّا الفرقُ فبعدَه: الحالةُ تُقرأُ `halted` لا `running`.
         const halt = await rejection(() => royal(runtime, keys, 'halt'));
-        assert.equal(
-          halt.code,
-          'STATE_FOREIGN_WRITE_DETECTED',
-          `LIVE-74 مفتوح (${name}): الإيقافُ الملكيُّ يُسيَّجُ وقتَ التشغيل`,
-        );
+        assert.equal(halt.code, 'STATE_FOREIGN_WRITE_DETECTED', name);
+        const after = runtime.haltSwitch.read();
+        assert.equal(after.state, 'halted', `${name}: لا حرمانَ من الإيقاف — الحالةُ موقوفة`);
+        assert.ok(after.problem !== undefined, `${name}: موقوفةٌ بعطبٍ مسمّى`);
+        assert.throws(() => runtime.haltSwitch.assertOperational(), { code: 'SOVEREIGN_HALT' });
       } finally {
         await runtime.close().catch(() => undefined);
         ws.cleanup();
@@ -1327,7 +1726,7 @@ describe('WL-522/LIVE-74 — العبثُ وقتَ التشغيلِ وقراءة
     assert.deepEqual(
       passes,
       LIVE74_ASSERT_PASSES,
-      'LIVE-74 مفتوح: الحرمانُ من الإيقافِ حتّى الإقلاع',
+      'WL-663: لا يمرُّ قبلَ المعاملةِ إلّا العقدةُ الأجنبيّة',
     );
   });
 
@@ -1380,6 +1779,104 @@ describe('WL-522/LIVE-74 — العبثُ وقتَ التشغيلِ وقراءة
     }
   });
 });
+
+// ── WL-663 (‏`LIVE-71`/`LIVE-73`): مصفوفةُ SIGKILL على مسارِ الإيقافِ الملكيِّ المربوطِ بالحاجز ──
+//
+// الإيقافُ صارَ ثلاثَ خطوات: معاملةُ الفحصِ والحجزِ (‏قصدُ `halt`) ← التوقيعُ داخلَ التوكن ←
+// معاملةُ النشرِ (‏`halt.publish`) بعدَ CAS. تُقتَلُ العمليّةُ في كلِّ مرحلةٍ من المعاملتين وقبلَ
+// التوقيعِ وبعدَه (‏12 نقطة)، ثمّ تُقلِعُ الأمُّ الجذرَ نفسَه وتُصدِرُ الأمرَ التالي. والحكمُ على
+// سجلِّ التواقيعِ خارجَ الجذرِ عبرَ العمليّتين: **لا عهدَ يُوقَّعُ مرّتين**، والسلسلةُ سليمة،
+// وكلُّ سطرٍ في التاريخِ وقّعَه الملكُ ولا شبحَ بعدَ الإقلاع (‏آخرُ التاريخِ هو الحاليّ).
+const CHILD_663 = fileURLToPath(new URL('../helpers/wl-663-halt-crash-child.mjs', import.meta.url));
+const KILLS_663 = [
+  ...['S2', 'S3', 'S4', 'S5', 'ACK'].map((stage) => ({ intent: 'halt', stage })),
+  { sign: 'before' },
+  { sign: 'after' },
+  ...['S2', 'S3', 'S4', 'S5', 'ACK'].map((stage) => ({ intent: 'halt.publish', stage })),
+];
+
+describe('WL-663/LIVE-71 — SIGKILL في 12 نقطةً على الإيقافِ المربوطِ بالحاجز: لا عهدَ بتوقيعَين ولا شبح', () => {
+  for (const kill of KILLS_663) {
+    const name = kill.sign ? `توقيع:${kill.sign}` : `${kill.intent}:${kill.stage}`;
+    test(name, async () => {
+      const ctx = await provisioned();
+      const signedLog = join(ctx.base, 'signed.jsonl');
+      writeFileSync(signedLog, '');
+      try {
+        const file = join(ctx.base, `child-663-${Math.random().toString(36).slice(2)}.json`);
+        writeFileSync(
+          file,
+          JSON.stringify({
+            root: ctx.root,
+            keys: ctx.keys,
+            socketFile: ctx.socketFile,
+            op: 'halt',
+            kill,
+            signedLog,
+          }),
+        );
+        const child = spawnSync(process.execPath, [CHILD_663, file], {
+          encoding: 'utf8',
+          timeout: 60_000,
+        });
+        assert.equal(child.signal, 'SIGKILL', `قُتِلَت: ${child.stderr}`);
+        const runtime = await bootRoot(
+          ctx.root,
+          ctx.keys,
+          new FileStateBoundSocket(ctx.socketFile),
+        );
+        try {
+          recordSignedEpochs(runtime, signedLog);
+          const afterCrash = runtime.haltSwitch.read();
+          // الانهيارُ لا يُوسِّعُ أبداً: إمّا لم يقعْ شيءٌ (‏`running`)، أو الحالةُ موقوفة.
+          assert.ok(
+            afterCrash.state === 'halted' || afterCrash.epoch === 0,
+            `${name}: ${JSON.stringify({ state: afterCrash.state, epoch: afterCrash.epoch, problem: afterCrash.problem })}`,
+          );
+          const next =
+            afterCrash.state === 'halted' && afterCrash.problem === undefined ? 'resume' : 'halt';
+          await royal(runtime, keys663(ctx), next);
+          const reading = runtime.haltSwitch.read();
+          assert.equal(reading.problem, undefined, `${name}: سليمٌ بعدَ الأمرِ التالي`);
+          assert.equal(reading.state, next === 'halt' ? 'halted' : 'running');
+          const signed = readFileSync(signedLog, 'utf8')
+            .split('\n')
+            .filter((line) => line.length > 0)
+            .map((line) => JSON.parse(line));
+          const epochs = signed.map((entry) => entry.epoch);
+          assert.equal(
+            new Set(epochs).size,
+            epochs.length,
+            `${name}: عهدٌ بتوقيعَين ${JSON.stringify(epochs)}`,
+          );
+          assert.deepEqual(runtime.haltSwitch.verifyHistory().ok, true, name);
+          const history = runtime.haltSwitch.history();
+          const signedHashes = new Set(signed.map((entry) => entry.hash));
+          for (const directive of history) {
+            assert.ok(
+              signedHashes.has(directive.hash),
+              `${name}: سطرُ ${directive.epoch} وُقِّعَ في القياس`,
+            );
+          }
+          assert.equal(
+            history.at(-1)?.hash,
+            reading.directive?.hash,
+            `${name}: لا شبحَ — آخرُ التاريخِ هو الحاليّ`,
+          );
+        } finally {
+          await runtime.close();
+        }
+      } finally {
+        ctx.cleanup();
+      }
+    });
+  }
+});
+
+/** مفاتيحُ السياق (‏اسمٌ صريحٌ لما يُمرَّرُ إلى `royal`). */
+function keys663(ctx) {
+  return ctx.keys;
+}
 
 /** يُرجعُ الخطأَ المتزامنَ أو `null`. */
 function thrownOrNull(fn) {

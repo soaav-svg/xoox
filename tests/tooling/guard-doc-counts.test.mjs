@@ -2,11 +2,25 @@
 //
 // تَفحَصُ أنّ الحاجزَ يَرفضُ الأرقامَ المنحرفةَ ويَقبلُ المطابقةَ.
 // والطفراتُ تُثبِتُ أنّ تغييرَ رقمٍ يدويٍّ يُسقِطُ الحاجز.
+//
+// WL-546: دُمِجَ هنا tests/tooling/guard-api-contract.test.mjs (‏G1: حاجزا انزياحِ الوثيقةِ المُقيَّدةِ عن مصدرِها)
+// اختبارُ حاجزِ العقدِ المنشورِ — `WL-194` (إغلاقُ الدَينِ `D-2`)، أُضيفَ مع الحاجزِ نفسِه.
+//
+// **العيبُ الذي يُغلَقُ:** `docs/API_CONTRACT.json` ملفٌّ مُقيَّدٌ يقرأُه مستهلِكٌ
+// خارجيٌّ. وملفٌّ يُولَّدُ مرّةً ثمّ يُنسى **يكذبُ بصمتٍ**، فيُبنى العميلُ على وعدٍ
+// لا يُخدَمُ. والحاجزُ يُعيدُ التوليدَ ويُقارِنُ.
+//
+// **وحاجزٌ يُقاسُ بقراءةِ سطورِه قد يكونُ كلُّه رسائلَ:** فهنا يُشغَّلُ **عمليّةً
+// منفصلةً** على جذورٍ مصنوعةٍ ويُقاسُ **رمزُ خروجِه**. وأربعُ حالاتٍ:
+//   ① جذرٌ مطابقٌ → `0`.
+//   ② عقدٌ مُحرَّفٌ (مسارٌ بُدِّلَ) → `1` ويُسمّى الانزياحُ.
+//   ③ عقدٌ مفقودٌ → `1`.
+//   ④ عقدٌ يحملُ ما يُشبِهُ مادّةَ مفتاحٍ → `1`.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { execFileSync } from 'node:child_process';
-import {
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs, {
   readFileSync,
   writeFileSync,
   mkdtempSync,
@@ -17,6 +31,7 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import process from 'node:process';
 
 const ROOT = path.resolve(
   path.dirname(new URL(import.meta.url).pathname).replace(/^\/[A-Z]:/, ''),
@@ -43,6 +58,11 @@ function cloneRepo() {
     path.join(ROOT, 'scripts/lib/doc-count-facts.mjs'),
     path.join(tmp, 'scripts/lib/doc-count-facts.mjs'),
   );
+  // ‏`R8/S3` (‏`WL-581`) و`R12` (‏`WL-580`) يستوردانِ `parseDebtRows` منها.
+  copyFileSync(
+    path.join(ROOT, 'scripts/lib/project-state.mjs'),
+    path.join(tmp, 'scripts/lib/project-state.mjs'),
+  );
   mkdirSync(path.join(tmp, 'tests'), { recursive: true });
   copyDirRecursive(path.join(ROOT, 'tests'), path.join(tmp, 'tests'));
   mkdirSync(path.join(tmp, 'docs'), { recursive: true });
@@ -59,6 +79,17 @@ function cloneRepo() {
     path.join(ROOT, 'config/external-review.yaml'),
     path.join(tmp, 'config/external-review.yaml'),
   );
+  // ‏مواضعُ عدّاداتِ العقدِ الحاضرةُ — يقرؤها `R11` (‏`WL-580`).
+  for (const rel of [
+    'README.md',
+    'docs/CURRENT_STATE.md',
+    'docs/roadmap/03-roadmap-to-100.md',
+    'config/readiness-deferrals.yaml',
+    // ‏`R12/STALE-UNMERGED` (‏`WL-589`) يقرأُ عناوينَ سجلِّ الأعمال.
+    'docs/roadmap/05-work-log.md',
+  ]) {
+    copyFileSync(path.join(ROOT, rel), path.join(tmp, rel));
+  }
   return tmp;
 }
 
@@ -771,6 +802,688 @@ test('R10 (‏§4.3): السجلُّ الحاليُّ يطابقُ شدّةَ ا
     const { code, stderr } = runGuardWithOutput(tmp);
     assert.equal(code, 0, stderr);
     assert.doesNotMatch(stderr, /R10\/SEVERITY/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// ── WL-546: دُمِجَ هنا tests/tooling/guard-api-contract.test.mjs (‏G1: حاجزا انزياحِ الوثيقةِ المُقيَّدةِ عن مصدرِها) (‏كتلةٌ مستقلّةُ النطاق: أسماءٌ مشتركة) ──
+{
+  const repoRoot = process.cwd();
+  const guard = path.join(repoRoot, 'scripts', 'guard-api-contract.mjs');
+  const CONTRACT = path.join('docs', 'API_CONTRACT.json');
+
+  /**
+   * يبني جذراً مصنوعاً بأقلِّ ما يقرأُه الحاجزُ: وثيقةُ الطبقةِ، والعقدُ المُقيَّدُ،
+   * والمولِّدُ المُعلَنُ.
+   * @returns {string}
+   */
+  function makeRoot() {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'api-contract-'));
+    fs.cpSync(path.join(repoRoot, 'config'), path.join(root, 'config'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'docs'), { recursive: true });
+    fs.mkdirSync(path.join(root, 'scripts'), { recursive: true });
+    fs.copyFileSync(path.join(repoRoot, CONTRACT), path.join(root, CONTRACT));
+    fs.copyFileSync(
+      path.join(repoRoot, 'scripts', 'api-contract.mjs'),
+      path.join(root, 'scripts', 'api-contract.mjs'),
+    );
+    return root;
+  }
+
+  /**
+   * @param {string} root
+   * @returns {{ status: number, output: string }}
+   */
+  function runGuard(root) {
+    const result = spawnSync(process.execPath, [guard, '--root', root], { encoding: 'utf8' });
+    return { status: result.status ?? -1, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+  }
+
+  test('جذرٌ مطابقٌ يُقبَلُ برمزِ خروجٍ صفرٍ', (t) => {
+    const root = makeRoot();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const verdict = runGuard(root);
+    assert.equal(verdict.status, 0, verdict.output);
+  });
+
+  test('عقدٌ مُحرَّفٌ يُفشِلُ الحاجزَ ويُسمّى انزياحُه', (t) => {
+    const root = makeRoot();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const file = path.join(root, CONTRACT);
+    const contract = JSON.parse(fs.readFileSync(file, 'utf8'));
+    contract.routes[0].path = '/state/not-declared';
+    fs.writeFileSync(file, `${JSON.stringify(contract, null, 2)}\n`);
+    const verdict = runGuard(root);
+    assert.equal(verdict.status, 1, verdict.output);
+    assert.match(verdict.output, /R2/);
+  });
+
+  test('ترويسةٌ مُبدَّلةٌ في العقدِ تُفشِلُ الحاجزَ — فالعميلُ يُوقِّعُ حيثُ لا يُقرأُ', (t) => {
+    const root = makeRoot();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const file = path.join(root, CONTRACT);
+    const contract = JSON.parse(fs.readFileSync(file, 'utf8'));
+    contract.headers.popSignature = 'x-state-signature';
+    fs.writeFileSync(file, `${JSON.stringify(contract, null, 2)}\n`);
+    const verdict = runGuard(root);
+    assert.equal(verdict.status, 1, verdict.output);
+    assert.match(verdict.output, /R2/);
+  });
+
+  test('عقدٌ مفقودٌ يُفشِلُ الحاجزَ لا يُتجاوَزُ', (t) => {
+    const root = makeRoot();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    fs.rmSync(path.join(root, CONTRACT));
+    const verdict = runGuard(root);
+    assert.equal(verdict.status, 1, verdict.output);
+    assert.match(verdict.output, /R1/);
+  });
+
+  test('عقدٌ يحملُ ما يُشبِهُ مادّةَ مفتاحٍ يُفشِلُ الحاجزَ', (t) => {
+    const root = makeRoot();
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const file = path.join(root, CONTRACT);
+    const contract = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // **تُركَّبُ العَلامةُ من شَطرَينِ لا تُكتَبُ كتلةً واحدةً**: فاحصُ الأسرارِ
+    // يقرأُ الشجرةَ كلَّها ويَرفضُ كتلةَ مفتاحٍ خاصٍّ حيثُ وُجِدَتْ — ولو في تزويرٍ
+    // اختباريٍّ. والمقصودُ قياسُ القاعدةِ `R4` لا إدخالُ نصٍّ يُشبِهُ السرَّ في المستودعِ،
+    // ولا استثناءُ الملفِّ من الفحصِ (فاستثناءٌ يُكتَبُ اليومَ يُنسى غداً).
+    contract.leaked = `-----BEGIN ${'PRIVATE'} KEY-----`;
+    fs.writeFileSync(file, `${JSON.stringify(contract, null, 2)}\n`);
+    const verdict = runGuard(root);
+    assert.equal(verdict.status, 1, verdict.output);
+    assert.match(verdict.output, /R4/);
+  });
+}
+
+// ── R8/S3 و R8/GREEN-ONLY: إكمالُ معيارِ `DOC-23` — `WL-581` ──
+// ‏المعيار: «علامةُ إغلاقٍ واحدةٌ (‏معرِّفٌ مشطوبٌ + 🟢) على كلِّ صفٍّ مُغلَقٍ، يحرسُها حاجزٌ يرفضُ صفّاً
+// مُغلَقاً في §3 بلا علامةٍ في §4». المقيسُ على `fd9c687e`: الطفرتانِ أدناه تمرّانِ خضراوَين.
+
+const DEBT_REG = 'docs/roadmap/06-debt-register.md';
+
+/** @param {string} tmp @param {string} id @param {string} to */
+function remarkRow(tmp, id, to) {
+  const p = path.join(tmp, DEBT_REG);
+  const before = readFileSync(p, 'utf8');
+  const from = `\n| ~~\`${id}\`~~ 🟢 |`;
+  const after = before.replace(from, `\n${to}`);
+  assert.notEqual(after, before, `لا صفَّ مُغلَقاً لـ${id}`);
+  writeFileSync(p, after);
+}
+
+test('R8/S3 — الحادثةُ: `DOC-1` «مُغلَقةٌ كلُّها» في §3 وصفُّه في §4 بلا علامةٍ يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    remarkRow(tmp, 'DOC-1', '| `DOC-1` |');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-UNMARKED: «DOC-1»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R8/S3 — معرِّفٌ داخلَ مدىً مُعلَنٍ مُغلَقاً (‏`LIVE-15` من `LIVE-9`…`LIVE-22`) يُفحَص', () => {
+  const tmp = cloneRepo();
+  try {
+    remarkRow(tmp, 'LIVE-15', '| `LIVE-15` |');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-UNMARKED: «LIVE-15»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R8/S3 — «`D-3` مُغلَقٌ في `WL-195`» في §3 وصفُّه بلا علامةٍ يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    remarkRow(tmp, 'D-3', '| `D-3` |');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-UNMARKED: «D-3»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R8/S3 — ما يُذكَرُ مفتوحاً في §3 (‏`DOC-20` · `DOC-21`) لا يُعَدُّ ادّعاءَ إغلاق، والسجلُّ الحقيقيُّ يمرّ', () => {
+  const tmp = cloneRepo();
+  try {
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 0, stderr);
+    assert.doesNotMatch(stderr, /R8\/S3/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R8/GREEN-ONLY — 🟢 بلا شطبٍ في خليّةِ المعرِّفِ (‏علامةٌ غيرُ موحَّدة) يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    remarkRow(tmp, 'DOC-1', '| `DOC-1` 🟢 |');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/GREEN-ONLY: .*DOC-1/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R8/S3 — غيابُ جدولِ §3 أو كلِّ ادّعاءِ إغلاقٍ فيه يُسقِطُ الحاجزَ (‏فشلٌ مغلق)', () => {
+  const tmp = cloneRepo();
+  try {
+    const p = path.join(tmp, DEBT_REG);
+    const t = readFileSync(p, 'utf8');
+    writeFileSync(
+      p,
+      t.replace(/مُغلَقةٌ كلُّها|كلُّها مُغلَقةٌ|مُغلَقٌ في|مُغلَقةٌ|مسدَّدٌ/gu, 'مذكور'),
+    );
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-ANCHOR/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// مراجعةُ `#598` (‏N1، N2): صيغةُ «مسدَّدٌ» في §3، وكلُّ صفوفِ المعرِّفِ لا آخرُها.
+test('R8/S3 — «`D-12` مسدَّدٌ» في §3 ادّعاءُ إغلاقٍ: صفُّه بلا علامةٍ يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    remarkRow(tmp, 'D-12', '| `D-12` |');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-UNMARKED: «D-12»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R8/S3 — معرِّفٌ بصفَّينِ (‏`REPO-4` في §4.5 و§6): فكُّ علامةِ الأوّلِ وحدَه يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    // ‏`remarkRow` يستبدلُ أوّلَ ظهورٍ — صفُّ §4.5؛ وصفُّ §6 يبقى مُعلَّماً.
+    remarkRow(tmp, 'REPO-4', '| `REPO-4` |');
+    const text = readFileSync(path.join(tmp, DEBT_REG), 'utf8');
+    assert.ok(
+      text.includes('\n| ~~`REPO-4`~~ 🟢 |'),
+      'شرطُ الاستنساخ: الصفُّ الثاني باقٍ مُعلَّماً.',
+    );
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-UNMARKED: «REPO-4»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// مراجعةُ `#598` على `28f603bd` (‏طفرتانِ ناجيتان: إسكاتُ `R8/S3-UNKNOWN`، وفحصُ أوّلِ صفوفِ المعرِّفِ وحدَه).
+test('R8/S3 — ادّعاءُ إغلاقٍ في §3 لمعرِّفٍ بلا صفٍّ (‏`ZZZ-9`) يُسقِطُ الحاجزَ بـ`R8/S3-UNKNOWN`', () => {
+  const tmp = cloneRepo();
+  try {
+    const p = path.join(tmp, DEBT_REG);
+    const before = readFileSync(p, 'utf8');
+    const after = before.replace('`D-11` مسدَّدٌ', '`ZZZ-9` مسدَّدٌ');
+    assert.notEqual(after, before, 'شرطُ الاستنساخ: صيغةُ «`D-11` مسدَّدٌ» في §3.');
+    writeFileSync(p, after);
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-UNKNOWN: §3 يقولُ إنّ «ZZZ-9»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R8/S3 — معرِّفٌ بصفَّينِ (‏`REPO-4`): فكُّ علامةِ الثاني (‏§6) وحدَه يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    const p = path.join(tmp, DEBT_REG);
+    const before = readFileSync(p, 'utf8');
+    const mark = '\n| ~~`REPO-4`~~ 🟢 |';
+    const first = before.indexOf(mark);
+    const last = before.lastIndexOf(mark);
+    assert.ok(first !== -1 && last > first, 'شرطُ الاستنساخ: صفّانِ مُعلَّمانِ لـ`REPO-4`.');
+    writeFileSync(p, before.slice(0, last) + '\n| `REPO-4` |' + before.slice(last + mark.length));
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R8\/S3-UNMARKED: «REPO-4»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+// ── R11: عدّاداتُ عقدِ المراجعةِ في مواضعِ الحالةِ الحاضرة — `WL-580` ──
+
+/**
+ * يُطبِّقُ تعديلاً نصّيّاً واحداً على ملفٍّ في الجذرِ المنسوخِ ويتحقّقُ أنّه وقع.
+ * @param {string} tmp @param {string} rel @param {string | RegExp} from @param {string} to
+ */
+function mutateText(tmp, rel, from, to) {
+  const p = path.join(tmp, rel);
+  const before = readFileSync(p, 'utf8');
+  const after = before.replace(from, to);
+  assert.notEqual(after, before, `${rel}: لم يُعثَرْ على «${String(from)}»`);
+  writeFileSync(p, after);
+}
+
+test('R11 — الحادثةُ نفسُها: صفُّ العقدِ في §2 بعدّادِ `WL-384` القديمِ (‏58 · 42 · 16) يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    mutateText(
+      tmp,
+      'docs/roadmap/06-debt-register.md',
+      /\| 61 نتيجةً — \*\*42 مغلقةٌ · 19 مفتوحةٌ\*\*/u,
+      '| 58 نتيجةً — **42 مغلقةٌ · 16 مفتوحةٌ**',
+    );
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(
+      stderr,
+      /R11\/COUNT: §2 من سجلِّ الدَّين \(‏صفُّ العقد\) يقولُ المجموع = 58 والعقدُ \(‏مُفسِّرُ YAML\) 61/u,
+    );
+    assert.match(stderr, /R11\/COUNT: §2 .* المفتوح = 16 .* 19/u);
+    assert.doesNotMatch(stderr, /المغلق = 42/u, 'المطابقُ لا يُبلَّغ');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R11 — العقدُ مصدرُ الحقيقة: تغييرُ حالةِ نتيجةٍ في العقدِ وحدَه يُسقِطُ كلَّ موضعٍ حاضرٍ يذكرُ العدّاد', () => {
+  const tmp = cloneRepo();
+  try {
+    const yamlPath = path.join(tmp, 'config/external-review.yaml');
+    const lines = readFileSync(yamlPath, 'utf8').split('\n');
+    const at = lines.findIndex((l) => /^\s*- id: ['"]?CO55-M11\.05-R3-02['"]?\s*$/u.test(l));
+    assert.ok(at !== -1);
+    const rel = lines.slice(at + 1).findIndex((l) => /^\s*status: open\s*$/u.test(l));
+    assert.ok(rel !== -1);
+    lines[at + 1 + rel] = String(lines[at + 1 + rel]).replace('open', 'closed');
+    writeFileSync(yamlPath, lines.join('\n'));
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    for (const where of [
+      /R11\/COUNT: §2 من سجلِّ الدَّين/u,
+      /R11\/COUNT: §3 من سجلِّ الدَّين/u,
+      /R11\/COUNT: ترويسةُ §4\.3/u,
+      /R11\/COUNT: تعليلُ `M11\.05`/u,
+      /R11\/COUNT: README\.md:\d+/u,
+      /R11\/COUNT: docs\/CURRENT_STATE\.md:\d+/u,
+      /R11\/COUNT: docs\/roadmap\/03-roadmap-to-100\.md:\d+/u,
+    ])
+      assert.match(stderr, where);
+    assert.doesNotMatch(stderr, /R11\/COUNT: تعليلُ `M11\.0[46]`/u, 'المساران الآخرانِ لم يتغيّرا');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R11 — تعليلاتُ التأجيلِ لكلِّ مسار: جولاتٌ ومجموعٌ ومغلقٌ ومفتوحٌ ومفتوحٌ عالٍ', () => {
+  /** @type {Array<[string | RegExp, string, RegExp]>} */
+  const cases = [
+    ['يسجّلُ 13 جولةً', 'يسجّلُ 12 جولةً', /تعليلُ `M11\.04`.* الجولات = 12 .* 13/u],
+    [
+      'و12 نتيجةً — 6 مغلقةً و6 مفتوحةً',
+      'و12 نتيجةً — 6 مغلقةً و7 مفتوحةً',
+      /تعليلُ `M11\.05`.* المفتوح = 7 .* 6/u,
+    ],
+    [
+      'و7 مفتوحةً (منها 6 عاليةَ',
+      'و7 مفتوحةً (منها 5 عاليةَ',
+      /تعليلُ `M11\.04`.* المفتوح العالي = 5 .* 6/u,
+    ],
+    [
+      /18 نتيجةً —\s+12 مغلقةً/u,
+      '18 نتيجةً —\n      11 مغلقةً',
+      /تعليلُ `M11\.06`.* المغلق = 11 .* 12/u,
+    ],
+  ];
+  for (const [from, to, re] of cases) {
+    const tmp = cloneRepo();
+    try {
+      mutateText(tmp, 'config/readiness-deferrals.yaml', from, to);
+      const { code, stderr } = runGuardWithOutput(tmp);
+      assert.equal(code, 1, `${String(from)}: ${stderr}`);
+      assert.match(stderr, re);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+});
+
+test('R11 — الصيغُ الحاضرةُ في README وCURRENT_STATE وخارطةِ الطريق، والمقتبسُ التاريخيُّ بين «» خارجَ النطاق', () => {
+  /** @type {Array<[string, string | RegExp, string, RegExp]>} */
+  const cases = [
+    [
+      'README.md',
+      '19 نتيجةً من 61 مفتوحةٌ',
+      '16 نتيجةً من 58 مفتوحةٌ',
+      /README\.md:\d+ يقولُ المفتوح = 16/u,
+    ],
+    [
+      'README.md',
+      '**61 نتيجةً: 42 `closed` · 19 `open`**',
+      '**58 نتيجةً: 42 `closed` · 16 `open`**',
+      /README\.md:\d+ يقولُ المجموع = 58/u,
+    ],
+    [
+      'docs/CURRENT_STATE.md',
+      '**61 نتيجةً — 42 `closed` · 19 `open`**',
+      '**61 نتيجةً — 45 `closed` · 19 `open`**',
+      /CURRENT_STATE\.md:\d+ يقولُ المغلق = 45/u,
+    ],
+    [
+      'docs/roadmap/03-roadmap-to-100.md',
+      '19 نتيجةً `open` في `config/external-review.yaml`',
+      '16 نتيجةً `open` في `config/external-review.yaml`',
+      /03-roadmap-to-100\.md:\d+ يقولُ المفتوح = 16/u,
+    ],
+  ];
+  for (const [rel, from, to, re] of cases) {
+    const tmp = cloneRepo();
+    try {
+      mutateText(tmp, rel, from, to);
+      const { code, stderr } = runGuardWithOutput(tmp);
+      assert.equal(code, 1, `${rel}: ${stderr}`);
+      assert.match(stderr, re);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+  // ‏اقتباسٌ تاريخيٌّ بين «» بعدّادٍ قديمٍ لا يُسقِط.
+  const tmp = cloneRepo();
+  try {
+    mutateText(
+      tmp,
+      'README.md',
+      '19 نتيجةً من 61 مفتوحةٌ',
+      '19 نتيجةً من 61 مفتوحةٌ (‏وكانَ «16 نتيجةً من 58 مفتوحةٌ» قبلَ `WL-470`)',
+    );
+    assert.equal(runGuard(tmp), 0);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R11 — كلُّ موضعٍ محروسٍ إلزاميُّ الحضور: حذفُ الصيغةِ يُسقِطُ بـR11/ANCHOR لا يُسكِت', () => {
+  /** @type {Array<[string, string | RegExp, string, RegExp]>} */
+  const cases = [
+    [
+      'docs/roadmap/06-debt-register.md',
+      /\| 61 نتيجةً — \*\*42 مغلقةٌ · 19 مفتوحةٌ\*\*/u,
+      '| واحدٌ وستّونَ نتيجةً',
+      /R11\/ANCHOR: صفُّ `config\/external-review\.yaml` في §2/u,
+    ],
+    [
+      'docs/roadmap/06-debt-register.md',
+      'والمفتوحُ منها 19:',
+      'والمفتوحُ منها:',
+      /R11\/ANCHOR: صفُّ «نتائجُ المراجعةِ المستقلّةِ» في §3/u,
+    ],
+    [
+      'docs/roadmap/06-debt-register.md',
+      '(من 61 نتيجةً: 42 مغلقةٌ · 19 مفتوحةٌ',
+      '(من العقد',
+      /R11\/ANCHOR: ترويسةُ §4\.3/u,
+    ],
+    [
+      'config/readiness-deferrals.yaml',
+      'يسجّلُ 13 جولةً و31 نتيجةً',
+      'يسجّلُ جولاتٍ ونتائجَ',
+      /R11\/ANCHOR: تعليلُ `M11\.04`/u,
+    ],
+    [
+      'docs/roadmap/03-roadmap-to-100.md',
+      '19 نتيجةً `open` في `config/external-review.yaml`',
+      'النتائجُ المفتوحةُ في العقد',
+      /R11\/ANCHOR: لا عدّادَ .*03-roadmap-to-100\.md/u,
+    ],
+  ];
+  for (const [rel, from, to, re] of cases) {
+    const tmp = cloneRepo();
+    try {
+      mutateText(tmp, rel, from, to);
+      const { code, stderr } = runGuardWithOutput(tmp);
+      assert.equal(code, 1, `${rel}: ${stderr}`);
+      assert.match(stderr, re);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  }
+});
+
+// ── R12: مصفوفةُ الدَّينِ المفتوحِ في §8 تُطابقُ الصفوفَ غيرَ المعلَّمةِ — `WL-580` ──
+
+const REG = 'docs/roadmap/06-debt-register.md';
+
+/** @param {string} tmp @param {RegExp} rowRe */
+function matrixRow(tmp, rowRe) {
+  const text = readFileSync(path.join(tmp, REG), 'utf8');
+  const at = text.indexOf('## 8 — ');
+  assert.notEqual(at, -1, 'لا §8 في السجلّ');
+  const line = text
+    .slice(at)
+    .split('\n')
+    .find((l) => rowRe.test(l));
+  assert.ok(line, `لا صفَّ يطابقُ ${String(rowRe)} في §8`);
+  return line;
+}
+
+test('R12 — المصفوفةُ الحاضرةُ تطابقُ الصفوفَ المفتوحةَ (‏68: بعدَ إغلاقِ DOC-23 وDOC-24 وLIVE-62 وLIVE-63، ودخولِ LIVE-77 في WL-585، وخروجِ LIVE-45 في WL-586، وخروجِ LIVE-77 في WL-587، ودخولِ LIVE-78 في WL-597، ثمّ 72: دخولِ LIVE-78/CONTENT-INTEGRITY في WL-603 وLIVE-39/PHYSICAL في WL-605 وLIVE-78/DIGEST-COVERAGE في WL-606، ثمّ 74: دخولِ LIVE-78/ARCHIVE-TOCTOU وLIVE-78/VERIFY-ORDER في WL-614، ثمّ 76: دخولِ LIVE-78/VERIFY-CLI-TOCTOU وLIVE-78/LEDGER-COMMIT-UNKNOWN من مراجعتِه، ثمّ 74: خروجِ LIVE-78/ARCHIVE-TOCTOU وLIVE-78/VERIFY-ORDER بحكمِ المراجعةِ المستقلّةِ في WL-615، ثمّ 72: خروجِ LIVE-78/VERIFY-CLI-TOCTOU وLIVE-78/LEDGER-COMMIT-UNKNOWN بحكمِ المراجعةِ المستقلّةِ في WL-616، ثمّ 73: دخولِ LIVE-75/C1-RACE في WL-617، ثمّ 75: دخولِ LIVE-75/RLS-INITPLAN وDOC-32 في WL-618، ثمّ 76: دخولِ LIVE-75/RLS-SILENT-SKIP في WL-620، وفي WL-621 خروجِ LIVE-75/C1-RACE ودخولِ DOC-33، ثمّ 75: خروجِ DOC-26 بإغلاقِه في WL-647، ثمّ 72: خروجِ DOC-21 وLIVE-54 وOPS-1/R7-COST بإغلاقِها في WL-657، ثمّ 66: خروجِ LIVE-67/69/70/71/72/74 بإغلاقِها في WL-663، ثمّ 65: خروجِ LIVE-26 في WL-665، ثمّ 68: دخولِ LIVE-79/80/81 في WL-666، ثمّ 69: دخولِ LIVE-82 في WL-671، ثمّ 68: خروجِ LIVE-82 في WL-680، ثمّ 71: دخولِ EGRESS-R5/R8/R9 في WL-686، ثمّ 73: دخولِ LIVE-83 وLIVE-84 في WL-692، ثمّ 73: خروجِ DRILL-O3 وDRILL-O6 بإغلاقِهما في WL-696، ثمّ 76: دخولِ DRILL-REVIEW/N2–N4 من مراجعتِه، ثمّ 77: دخولِ `DRILL-O2` في `WL-693`، ثمّ 78: دخولِ `DRILL-O4` في `WL-695`، ثمّ 79: دخولِ `LIVE-89` في `WL-699`، ثمّ 80: دخولِ `LIVE-90` في `WL-699`، ثمّ 82: دخولِ `DOC-34` و`DOC-35` في `WL-698`، ثمّ 87: دخولِ LIVE-85 وLIVE-86 وLIVE-92 وLIVE-91 وLIVE-93 في WL-701، ثمّ 81: خروجِ `DRILL-REVIEW/N2`–`N4` و`EGRESS-R5` و`EGRESS-R9` و`LIVE-84` بإغلاقِها في `WL-706`) ويمرُّ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 0, stderr);
+    const text = readFileSync(path.join(tmp, REG), 'utf8');
+    const sec = text.slice(text.indexOf('## 8 — '));
+    const ids = sec.split('\n').filter((l) => /^\| `[A-Z]/u.test(l));
+    assert.equal(ids.length, 81);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12 — حذفُ صفِّ دَينٍ مفتوحٍ من المصفوفة (‏`LIVE-39`) يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    const row = matrixRow(tmp, /^\| `LIVE-39` \|/u);
+    mutateText(tmp, REG, `${row}\n`, '');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/MISSING: .*`LIVE-39`/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12 — صفٌّ لدَينٍ مُغلَقٍ (‏`LIVE-44`) في المصفوفةِ يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    const row = matrixRow(tmp, /^\| `LIVE-39` \|/u);
+    mutateText(tmp, REG, `${row}\n`, `${row}\n${row.replace('`LIVE-39`', '`LIVE-44`')}\n`);
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/EXTRA: .*`LIVE-44`/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12 — إغلاقُ دَينٍ في §4 دونَ إخراجِه من المصفوفةِ يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    mutateText(tmp, REG, '| `DOC-20` |', '| ~~`DOC-20`~~ 🟢 |');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/EXTRA: .*`DOC-20`/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12 — تكرارُ صفٍّ في المصفوفةِ يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    const row = matrixRow(tmp, /^\| `EXT-3` \|/u);
+    mutateText(tmp, REG, `${row}\n`, `${row}\n${row}\n`);
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/DUP: .*`EXT-3`/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12 — صنفٌ خارجَ A…F يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    const row = matrixRow(tmp, /^\| `LIVE-39` \|/u);
+    mutateText(tmp, REG, row, row.replace(/\| E \|$/u, '| مؤجّل |'));
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/CLASS: .*`LIVE-39`/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12/COUNT — الحادثةُ: «73 صفّاً» تبقى على جدولٍ تغيّرَ (‏72، و66 منذُ WL-663، و65 منذُ WL-665، و68 منذُ WL-666، و69 منذُ WL-671، و68 منذُ WL-680، و71 منذُ WL-686، و73 منذُ WL-692، و74 منذُ WL-693، و80 منذُ WL-699 بدخولِ LIVE-90، و82 منذُ WL-698، و87 منذُ WL-701، و81 منذُ WL-706) فيُسقِطُ الحاجز، وكانَ يمرّ', () => {
+  const tmp = cloneRepo();
+  try {
+    // ‏`WL-696` ثمّ `WL-693` ثمّ `WL-695` ثمّ `WL-699` ثمّ `WL-698` ثمّ `WL-701` ثمّ `WL-706`: الجدولُ 81 صفّاً (‏بدخولِ `LIVE-90` ثمّ `DOC-34`/`DOC-35` ثمّ صفوفِ `WL-701`، ثمّ خروجِ ستّةٍ بإغلاقِها)، فالحادثةُ نفسُها بفرقِها الأصليّ (‏صفٌّ زائدٌ في النثر)؛ و76 منذُ `WL-620`، و75 منذُ `WL-647` (‏خروجُ `DOC-26`)، و72 منذُ `WL-657` (‏خروجُ `DOC-21` و`LIVE-54` و`OPS-1/R7-COST`)، و66 منذُ `WL-663` (‏خروجُ ستّةِ صفوفِ الإيقاف)، و65 منذُ `WL-665` (‏خروجُ `LIVE-26`).
+    mutateText(tmp, REG, '**81 صفّاً،', '**82 صفّاً،');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/COUNT: §8 يقولُ 82 صفّاً والجدولُ 81/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12/COUNT — عددُ الصنفِ في سطرِ «العدد:» من الجدول: F = 5 على F = 0 يُسقِط، وتبديلُ صنفِ صفٍّ يُسقِطُ صنفَيه', () => {
+  const tmp = cloneRepo();
+  try {
+    mutateText(tmp, REG, '**F = 0**', '**F = 5**');
+    const r1 = runGuardWithOutput(tmp);
+    assert.equal(r1.code, 1, r1.stderr);
+    assert.match(r1.stderr, /R12\/COUNT: §8 يقولُ F = 5 والجدولُ 0/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+  const tmp2 = cloneRepo();
+  try {
+    // WL-586: `LIVE-45` (‏صفُّ `F` الوحيد) أُغلِقَ فخرجَ؛ والشاهدُ صفُّ `A` ‏`DOC-26` (‏ومنذُ `WL-615` صفُّ `A` الوحيد: صفّا مراجعةِ `WL-614` صارا `B`؛ ثمّ صفّانِ منذُ `WL-617` بدخولِ `LIVE-75/C1-RACE`، ثمّ ثلاثةٌ منذُ `WL-618` بدخولِ `LIVE-75/RLS-INITPLAN`، ثمّ عادَ وحيداً في `WL-619`: `C1-RACE` إلى `B` و`RLS-INITPLAN` إلى `C`؛ ثمّ صفّانِ في `WL-620` بدخولِ `LIVE-75/RLS-SILENT-SKIP`؛ و`WL-621` لا يُغيِّرُ `A`، و`D` صارَ 39 بانتقالِ `DOC-32` و`RLS-INITPLAN`؛ ثمّ عادَ وحيداً في `WL-622`: `RLS-SILENT-SKIP` إلى `B`؛ و`WL-624` لا يُغيِّرُ `A`، و`D` صارَ 41 بانتقالِ `DOC-33` و`RLS-SILENT-SKIP`؛ ثمّ خرجَ `DOC-26` بإغلاقِه في `WL-647` فصارَ `A` فارغاً، فالشاهدُ منذُها صفُّ `C` ‏`LIVE-26`؛ و`C` صارَ 13 و`B` ‏2 في `WL-663`؛ ثمّ خرجَ `LIVE-26` بإغلاقِه في `WL-665` فالشاهدُ صفُّ `C` ‏`LIVE-24`، و`C` ‏12؛ ثمّ 13 بدخولِ `LIVE-80` في `WL-666`، ثمّ 14 بانتقالِ `LIVE-79` من `A` في `WL-668`، ثمّ 15 بانتقالِ `LIVE-81` من `A` في `WL-669`؛ ثمّ 17 بدخولِ `EGRESS-R5`/`R9`، ثمّ 16 بخروجِ `DOC-20` إلى `B` في `WL-702`).
+    const row = matrixRow(tmp2, /^\| `LIVE-24` \|/u);
+    mutateText(tmp2, REG, row, row.replace(/\| C \|$/u, '| D |'));
+    const r2 = runGuardWithOutput(tmp2);
+    assert.equal(r2.code, 1, r2.stderr);
+    // ‏`WL-703`: `C` صارَ 18: خرجَ `DOC-20` إلى `B` في `WL-702` ودخلَ `DRILL-O4/CLOSE-THROW` و`ROT-PIN-ENV`، والعددُ الكلّيُّ باقٍ 78 بخروجِ `DRILL-O2` و`DRILL-O4`.
+    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ D = 49 والجدولُ 50/u);
+    // ‏`WL-706`: `C` صارَ 16 بخروجِ `EGRESS-R5` و`EGRESS-R9` بإغلاقِهما.
+    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 16 والجدولُ 15/u);
+  } finally {
+    rmSync(tmp2, { recursive: true, force: true });
+  }
+});
+
+test('R12/COUNT — غيابُ «**N صفّاً**» أو صنفٍ من سطرِ «العدد:» يُسقِطُ (‏فشلٌ مغلق)، والصنفُ يُعلَنُ ولو صفراً ولا يُحذَف', () => {
+  const tmp = cloneRepo();
+  try {
+    // العددانِ يُقرآنِ من السجلِّ لا يُكتَبانِ حرفيّاً (‏`WL-673`): رفعَ `WL-672` صنفَ B من 2 إلى 3 بصفِّ `LIVE-82`
+    // فصارَ النصُّ الحرفيُّ «B = 2» غائباً ورسبَ الاختبارُ قبلَ أن يقيسَ الحاجز. التأكيداتُ كما هي.
+    mutateText(tmp, REG, /\*\*\d+ صفّاً،/u, '**صفوفاً،');
+    mutateText(tmp, REG, / · \*\*B = \d+\*\*/u, '');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/COUNT: نثرُ §8 لا يُعلِنُ/u);
+    assert.match(stderr, /R12\/COUNT: سطرُ «العدد:» في §8 بلا «\*\*B = n\*\*»/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12/STALE-UNMERGED — الحادثة (‏`WL-589`): «`WL-579` في `#596` غيرِ المدموج» في صفِّ `LIVE-75` ومُدخلتُه في السجلّ يُسقِط، وكانَ يمرّ', () => {
+  const tmp = cloneRepo();
+  try {
+    mutateText(
+      tmp,
+      REG,
+      '(‏`WL-577` في `#594` و`WL-579` في `#596` مدموجانِ في فرعِ التكاملِ ومقيَّدانِ في الصفِّ منذُ `WL-589`)',
+      '(‏`WL-577` مدموجٌ في فرعِ التكاملِ ولم يُقيَّدْ في الصفّ؛ `WL-579` في `#596` غيرِ المدموج)',
+    );
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/STALE-UNMERGED: صفُّ `LIVE-75` في §8 يقولُ `WL-579` غيرُ مدموجٍ/u);
+    // المقطعُ الأوّلُ لا يقولُ «غير المدموج» فلا يُنسَبُ إلى `WL-577`.
+    assert.doesNotMatch(stderr, /`WL-577` غيرُ مدموجٍ/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12/STALE-UNMERGED — ضابطٌ سلبيّ: مُدخلةٌ بلا عنوانٍ في السجلِّ (‏`WL-9999`) «غيرُ مدموجة» لا تُسقِط، وبلا تشكيلٍ تُسقِطُ إن وُجِدَت', () => {
+  const tmp = cloneRepo();
+  try {
+    const row = matrixRow(tmp, /^\| `LIVE-75` \|/u);
+    mutateText(
+      tmp,
+      REG,
+      row,
+      row.replace(
+        '| `RISK-0054 = NO-GO` |',
+        '| `RISK-0054 = NO-GO`؛ `WL-9999` في `#9999` غيرِ المدموج |',
+      ),
+    );
+    const r1 = runGuardWithOutput(tmp);
+    assert.equal(r1.code, 0, r1.stderr);
+    const row2 = matrixRow(tmp, /^\| `LIVE-75` \|/u);
+    mutateText(
+      tmp,
+      REG,
+      row2,
+      row2.replace('`WL-9999` في `#9999` غيرِ المدموج', '`WL-578` في #595 غير المدموج'),
+    );
+    const r2 = runGuardWithOutput(tmp);
+    assert.equal(r2.code, 1, r2.stderr);
+    assert.match(r2.stderr, /R12\/STALE-UNMERGED: صفُّ `LIVE-75` في §8 يقولُ `WL-578`/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12/STALE-UNMERGED — سجلُّ أعمالٍ غائبٌ أو بلا عناوين لا يُسكِتُ القاعدة (‏فشلٌ مغلق)', () => {
+  const tmp = cloneRepo();
+  try {
+    rmSync(path.join(tmp, 'docs/roadmap/05-work-log.md'));
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/WORKLOG/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R12 — غيابُ §8 أو ترويستِها يُسقِطُ الحاجز', () => {
+  const tmp = cloneRepo();
+  try {
+    mutateText(tmp, REG, '## 8 — مصفوفةُ الدَّينِ المفتوحِ', '## 8 — ملاحظات');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R12\/ANCHOR/u);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('R11 — عقدٌ بلا قائمةِ `findings` لا يُسكِتُ القاعدة (‏فشلٌ مغلق): يُسقِطُ الحاجزَ بـ`R11/ANCHOR`', () => {
+  const tmp = cloneRepo();
+  try {
+    mutateText(tmp, 'config/external-review.yaml', /^findings:/mu, 'findingz:');
+    const { code, stderr } = runGuardWithOutput(tmp);
+    assert.equal(code, 1, stderr);
+    assert.match(stderr, /R11\/ANCHOR: .*`findings`/u);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

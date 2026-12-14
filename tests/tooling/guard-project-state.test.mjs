@@ -22,8 +22,16 @@ import {
   entryText,
   parseDebtRows,
   renderHandoff,
+  clipMarkdown,
+  clipIsFaithful,
+  clipIsClosed,
+  clipFallback,
+  gfmHazard,
+  visibleNormalized,
+  markdownProfile,
   splitTableCells,
 } from '../../scripts/lib/project-state.mjs';
+import { Parser as CmParser, HtmlRenderer as CmHtml } from 'commonmark';
 
 const REPO = process.cwd();
 const GUARD = path.join(REPO, 'scripts', 'guard-project-state.mjs');
@@ -795,6 +803,55 @@ test('التاريخ — إعلانٌ قديمٌ على الأساسِ لا يُ
   assert.match(r.out, /PS11\/HISTORY-LOST: مُدخلةُ `WL-001`/u);
 });
 
+// ═══ `DOC-24` (‏`WL-584`) — طفرتانِ في `verifyHistoryPreserved` نجتا من كلِّ اختبارٍ أعلاه ═══
+//
+// مقيسٌ بالطفراتِ على رأسِ فرعِ التكاملِ `fd9c687e`: (أ) الحكمُ بالفقدِ حينَ تغيبُ المُدخلةُ
+// كلُّها وحدَه (‏`now.length === 0` بدلَ `now.length < count`) — فنسخةٌ من مُدخلةٍ مكرَّرةٍ على
+// الأساسِ تُحذَفُ بصمتٍ، وهو صنفُ حادثتَي `WL-087` و`WL-140`؛ (ب) إعلانُ `amend` يُعفي
+// الحذفَ أيضاً — فإعلانُ تعديلٍ يُصيرُ رخصةَ محوٍ.
+
+test('التاريخ — مُدخلةٌ مكرَّرةٌ على الأساسِ تُحذَفُ منها نسخةٌ واحدةٌ فيُرَدُّ (‏PS11): العدُّ لا الحضور', () => {
+  const root = fixture();
+  git(root, ['checkout', '-q', 'main']);
+  const base = readFileSync(path.join(root, LOG), 'utf8');
+  const original = /### \[2026-10-01\][\s\S]*$/u.exec(base)?.[0] ?? '';
+  assert.ok(original.length > 0, 'شرطُ الاستنساخ: مُدخلةُ WL-001 حاضرةٌ على الأساس.');
+  write(root, LOG, `${base.trimEnd()}\n\n${original}`);
+  commit(root, 'duplicated WL-001 on main (historical class)');
+  git(root, ['checkout', '-qB', 'work']);
+  write(root, LOG, base);
+  regenerateHandoff(root);
+  commit(root, 'drop one copy silently');
+  const r = runGuard(root);
+  assert.equal(r.status, 1, r.out);
+  assert.match(
+    r.out,
+    /PS11\/HISTORY-LOST: مُدخلةُ `WL-001` على الأساسِ \(‏2\) غائبةٌ عن المرشَّحِ \(‏1\)/u,
+  );
+});
+
+test('التاريخ — إعلانُ `amend` لا يُعفي حذفاً (‏PS11): التعديلُ ليس رخصةَ محو', () => {
+  const root = fixture();
+  addEntry(root, {
+    id: 'WL-002',
+    title: 'تعديلُ WL-001 مُعلَناً',
+    files: ['config/work-log-ids.yaml', 'PROJECT_STATUS.md'],
+  });
+  const log = readFileSync(path.join(root, LOG), 'utf8');
+  write(root, LOG, log.replace(/### \[2026-10-01\][\s\S]*$/u, ''));
+  write(
+    root,
+    'config/work-log-ids.yaml',
+    'history_amendments:\n  - id: WL-001\n    action: amend\n    by: WL-002\n    reason: تصحيحُ صياغة\n',
+  );
+  regenerateHandoff(root);
+  commit(root, 'remove under an amend declaration');
+  const r = runGuard(root);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /PS11\/HISTORY-LOST: مُدخلةُ `WL-001`/u);
+  assert.doesNotMatch(r.out, /PS13\//u, 'الإعلانُ نفسُه سليمٌ ومملوك — الردُّ للحذفِ وحدَه.');
+});
+
 // ═══ `DOC-25` (‏`WL-335`) — فقودٌ حقيقيّةٌ على `main` تُكتشَفُ ثمّ تُستعادُ حرفيّاً ═══
 //
 // لكلِّ حادثةٍ: النصُّ الأصلُ والنصُّ التالفُ منسوخانِ بايتاً ببايتٍ من الكوميتَين الحقيقيَّين
@@ -1114,6 +1171,12 @@ test('DOC-29 — ملخّصُ التسليمِ: المفتوحتانِ بنقط�
     debtRegister: read(manifest.debtRegister),
     externalReview: contract,
     version: JSON.parse(read('version.json')),
+    // ‏`WL-698` (‏`DOC-35`): الملخّصُ المُلتزَمُ يحملُ عمودَ الدمجِ من الإعلان؛ والتحقّقُ منه مقابلَ Git في
+    // ‏`merge-status.test.mjs` والحاجز — هنا المقارنةُ البايتيّةُ وحدَها.
+    mergeStatus:
+      /** @type {{ merges: Array<{ wl: string, pr: number, branch: string, merge_commit: string }> }} */ (
+        parse(read('config/merge-status.yaml'))
+      ).merges.map((m) => ({ wl: m.wl, pr: m.pr, branch: m.branch, mergeCommit: m.merge_commit })),
   });
   assert.equal(handoff, read(manifest.handoff), 'الملخّصُ المُلتزَمُ مولَّدٌ من مصادرِه الحاليّة');
   const section2 = handoff.split('## 2 —')[1]?.split('## 3 —')[0] ?? '';
@@ -1189,16 +1252,28 @@ test('DOC-30 — الشطبُ في خليّةِ المعرِّفِ يُغلقُ 
   assert.equal(row.closed, true, 'المعرِّفُ المشطوبُ لا يُغلقُ — وهو خطأٌ في الانحدار');
 });
 
-test('DOC-30 — المستودعُ نفسُه: DOC-23 لا يُحكَمُ بإغلاقٍ من 🟢 في وصفِه، وOPS-1/R6-REMEASURE يبقى مُغلَقاً', () => {
+test('DOC-30 — المستودعُ نفسُه: صفٌّ مفتوحٌ يذكرُ 🟢 في وصفِه لا يُحكَمُ بإغلاقٍ، وOPS-1/R6-REMEASURE يبقى مُغلَقاً', () => {
   const debt = readFileSync(path.join(REPO, manifest.debtRegister), 'utf8');
   const rows = parseDebtRows(debt);
-  // DOC-23: معرِّفُه غيرُ مشطوبٍ ووصفُه يذكرُ 🟢 — كانَ يُحكَمُ مُغلَقاً بالخللِ.
+  const lines = debt.split('\n');
+  // ‏`WL-580`: كانَ الشاهدُ `DOC-23`؛ أُغلِقَ بقياسٍ على فرعِ التكامل (‏معرِّفٌ مشطوبٌ + 🟢) فصارَ الشاهدُ
+  // `DOC-30` نفسَه — معرِّفُه غيرُ مشطوبٍ وصفُّه يذكرُ 🟢 — والإغلاقُ يُقرأُ من خليّةِ المعرِّفِ وحدَها.
+  const doc30 = rows.find((r) => r.id === 'DOC-30');
+  assert.ok(doc30, 'DOC-30 غائبٌ عن السجلِّ');
+  const doc30Line = lines.find((l) => l.startsWith('| `DOC-30` |')) ?? '';
+  assert.ok(doc30Line.includes('🟢'), 'صفُّ DOC-30 لم يَعُدْ يذكرُ 🟢 — الشاهدُ لم يَعُدْ شاهداً');
+  assert.equal(
+    doc30.closed,
+    false,
+    'DOC-30 يُحكَمُ مُغلَقاً من 🟢 في وصفِه — وهو الخللُ الذي يُصلِحُه DOC-30',
+  );
+  // وDOC-23 مُغلَقٌ بخليّةِ معرِّفِه (‏شطبٌ + 🟢)، لا بما في وصفِه.
   const doc23 = rows.find((r) => r.id === 'DOC-23');
   assert.ok(doc23, 'DOC-23 غائبٌ عن السجلِّ');
-  assert.equal(
-    doc23.closed,
-    false,
-    'DOC-23 يُحكَمُ مُغلَقاً من 🟢 في وصفِه — وهو الخللُ الذي يُصلِحُه DOC-30',
+  assert.equal(doc23.closed, true, 'DOC-23 المشطوبُ بـ🟢 لا يُحكَمُ مُغلَقاً');
+  assert.ok(
+    lines.some((l) => l.startsWith('| ~~`DOC-23`~~ 🟢 |')),
+    'خليّةُ DOC-23 بلا العلامةِ الموحَّدة',
   );
   // OPS-1/R6-REMEASURE: معرِّفُه مشطوبٌ — يبقى مُغلَقاً بالشطبِ.
   const opsR6 = rows.find((r) => r.id === 'OPS-1/R6-REMEASURE');
@@ -1300,4 +1375,807 @@ test('WL-450 — طلبٌ مركَّبٌ في CI يُقاسُ على origin/main
   assert.match(out, /PS2\/NO-RECORD/u);
   // والقياسُ القديمُ على القاعدةِ الحرفيّةِ كانَ يُمرِّرُ الطبقةَ نفسَها:
   assert.equal(runGuard(root, 'origin/stack-base').status, 0, 'فرقُ الطبقةِ العليا وحدَه محايد.');
+});
+
+/**
+ * فرعُ تكاملٍ فوقَ `main` يحملُ مُدخلةً لم تبلغْ `main`، وطلبٌ إليه — كما على المستودعِ اليوم.
+ *
+ * @returns {string}
+ */
+function integrationRepo() {
+  const root = fixture();
+  git(root, ['checkout', '-q', '-b', 'integration', 'main']);
+  addEntry(root, {
+    id: 'WL-002',
+    title: 'عملٌ على فرعِ التكامل',
+    files: ['src/app.mjs', 'PROJECT_STATUS.md'],
+  });
+  write(root, 'src/app.mjs', 'export const v = 2;\n');
+  regenerateHandoff(root);
+  commit(root, 'WL-002 on integration only');
+  git(root, ['update-ref', 'refs/remotes/origin/main', 'main']);
+  git(root, ['update-ref', 'refs/remotes/origin/integration', 'integration']);
+  git(root, ['checkout', '-q', '-b', 'pr-to-integration', 'integration']);
+  return root;
+}
+
+/**
+ * الحاجزُ كما يُشغِّلُه CI لطلبِ دمجٍ قاعدتُه `baseRef`.
+ *
+ * @param {string} root
+ * @param {string} baseRef
+ */
+function runGuardAsPr(root, baseRef) {
+  const env = { ...process.env };
+  delete env['PROJECT_STATE_BASE'];
+  delete env['PROJECT_STATE_HISTORY_BASE'];
+  env['GITHUB_EVENT_NAME'] = 'pull_request';
+  env['GITHUB_BASE_REF'] = baseRef;
+  const run = spawnSync(process.execPath, [GUARD, '--root', root, '--no-consistency'], {
+    encoding: 'utf8',
+    env,
+  });
+  return { status: run.status, out: `${run.stdout}\n${run.stderr}` };
+}
+
+test('WL-584 (‏DOC-24) — طلبٌ إلى فرعِ التكاملِ يحذفُ مُدخلةً لم تبلغْ main يُرَدُّ (‏PS11) على القاعدةِ الحرفيّة', () => {
+  const root = integrationRepo();
+  // الحذفُ الصامتُ: المُدخلةُ وسطرُها كأنْ لم يكونا (‏حادثةُ `WL-577` المقيسةُ على `fd9c687e`).
+  git(root, ['checkout', '-q', 'main', '--', 'docs/roadmap/05-work-log.md', 'PROJECT_STATUS.md']);
+  regenerateHandoff(root);
+  commit(root, 'silently drop WL-002');
+  const r = runGuardAsPr(root, 'integration');
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /الأساسُ: origin\/main/u, 'WL-450 باقٍ: الحزمةُ تُقاسُ على main.');
+  assert.match(
+    r.out,
+    /التاريخُ: كلُّ مُدخلةٍ وسطرِ لوحةٍ على الأساسِ باقٍ/u,
+    'وعلى main وحدَه لا فقدَ — وهو عينُ الثغرة.',
+  );
+  assert.match(
+    r.out,
+    /التاريخُ على القاعدةِ الحرفيّةِ: origin\/integration = [0-9a-f]{12} · ساقطٌ/u,
+  );
+  assert.match(
+    r.out,
+    /PS11\/HISTORY-LOST: مُدخلةُ `WL-002`[^\n]*على القاعدةِ الحرفيّةِ `origin\/integration`/u,
+  );
+  assert.match(r.out, /PS11\/STATUS-HISTORY-LOST: سطرُ «آخر تحديث» لـ`WL-002`/u);
+});
+
+test('WL-584 (‏DOC-24) — الطلبُ نفسُه بلا حذفٍ يمرُّ على القاعدتَين، وقاعدةٌ حرفيّةٌ لا تُحَلُّ عجزٌ لا تخطٍّ', () => {
+  const root = integrationRepo();
+  write(root, 'docs/THREAT_MODEL.md', '# نموذج التهديد\n\nتصحيحٌ لغويّ.\n');
+  commit(root, 'neutral doc on top of integration');
+  const ok = runGuardAsPr(root, 'integration');
+  assert.equal(ok.status, 0, ok.out);
+  assert.match(
+    ok.out,
+    /التاريخُ على القاعدةِ الحرفيّةِ: origin\/integration = [0-9a-f]{12} · كلُّ مُدخلةٍ/u,
+  );
+  // طلبٌ قاعدتُه main: لا قاعدةَ حرفيّةً ثانيةً (‏هي نفسُها) — لا سطرَ ولا قياسَ مكرَّر.
+  assert.doesNotMatch(runGuardAsPr(root, 'main').out, /القاعدةِ الحرفيّةِ/u);
+  const lost = runGuardAsPr(root, 'no-such-branch');
+  assert.equal(lost.status, 2, lost.out);
+  assert.match(lost.out, /قاعدةُ التاريخِ الحرفيّةُ `origin\/no-such-branch` لا تُحَلُّ/u);
+});
+
+/**
+ * الحاجزُ كما يُشغِّلُه CI لحدثٍ بلا طلب (‏`push` أو `workflow_dispatch`).
+ *
+ * @param {string} root
+ * @param {string} event
+ */
+function runGuardAsEvent(root, event) {
+  const env = { ...process.env };
+  delete env['PROJECT_STATE_BASE'];
+  delete env['PROJECT_STATE_HISTORY_BASE'];
+  delete env['GITHUB_BASE_REF'];
+  env['GITHUB_EVENT_NAME'] = event;
+  const run = spawnSync(process.execPath, [GUARD, '--root', root, '--no-consistency'], {
+    encoding: 'utf8',
+    env,
+  });
+  return { status: run.status, out: `${run.stdout}\n${run.stderr}` };
+}
+
+test('WL-585 — كوميتُ دمجٍ في فرعِ التكاملِ يُسقِطُ مُدخلةً لم تبلغْ main: push يرُدُّه (‏PS11 على HEAD^1)، والتشغيلُ اليدويُّ لا يراه', () => {
+  const root = integrationRepo();
+  // طلبٌ يُسقِطُ `WL-002` (‏على التكاملِ وحدَه) ويُضيفُ عملَه `WL-003` — حلُّ تعارضٍ خاطئٌ.
+  git(root, ['checkout', '-q', 'main', '--', 'docs/roadmap/05-work-log.md', 'PROJECT_STATUS.md']);
+  addEntry(root, {
+    id: 'WL-003',
+    title: 'عملٌ يُدمَجُ في التكامل',
+    files: ['src/app.mjs', 'src/other.mjs', 'PROJECT_STATUS.md'],
+  });
+  write(root, 'src/other.mjs', 'export const w = 1;\n');
+  regenerateHandoff(root);
+  commit(root, 'WL-003, silently dropping WL-002');
+  git(root, ['checkout', '-q', 'integration']);
+  git(root, ['merge', '-q', '--no-ff', '-m', 'Merge pr-to-integration', 'pr-to-integration']);
+  // `push` إلى فرعِ التكامل: الأساسُ الأبُ الأوّلُ — رأسُ التكاملِ قبلَ الدمج.
+  const push = runGuardAsEvent(root, 'push');
+  assert.equal(push.status, 1, push.out);
+  assert.match(push.out, /الأساسُ: HEAD\^1/u, push.out);
+  assert.match(push.out, /PS11\/HISTORY-LOST: مُدخلةُ `WL-002`/u, push.out);
+  assert.match(push.out, /PS11\/STATUS-HISTORY-LOST: سطرُ «آخر تحديث» لـ`WL-002`/u, push.out);
+  // `workflow_dispatch` (‏الطريقُ الوحيدُ قبلَ `WL-585`): يقيسُ على `merge-base HEAD origin/main`،
+  // و`WL-002` لم يبلغْ `main` — فيمرُّ الكوميتُ نفسُه أخضرَ. هذا عينُ الثغرةِ لا سلوكٌ مقصود.
+  const dispatch = runGuardAsEvent(root, 'workflow_dispatch');
+  assert.equal(dispatch.status, 0, dispatch.out);
+  assert.match(dispatch.out, /التاريخُ: كلُّ مُدخلةٍ وسطرِ لوحةٍ على الأساسِ باقٍ/u, dispatch.out);
+});
+
+test('WL-621 (‏`DOC-33`) — طلبٌ إلى التكاملِ يُغيِّرُ ما تصفُه وثيقةٌ حدّثَها طلبٌ سابقٌ لم يبلغْ main: PS8 على فرقِ الطبقة كما يراه push بعدَ الدمج', () => {
+  const root = integrationRepo();
+  // طلبٌ سابقٌ مدموجٌ في التكاملِ حدّثَ `docs/CURRENT_STATE.md` — فهو في فرقِ `origin/main` لكلِّ طلبٍ لاحق.
+  git(root, ['checkout', '-q', 'integration']);
+  write(root, 'docs/CURRENT_STATE.md', '# الحالة\n\nوصفٌ حدّثَه WL-003.\n');
+  addEntry(root, {
+    id: 'WL-003',
+    title: 'وصفٌ على التكامل',
+    files: ['docs/CURRENT_STATE.md', 'PROJECT_STATUS.md'],
+  });
+  regenerateHandoff(root);
+  commit(root, 'WL-003 updates CURRENT_STATE on integration');
+  git(root, ['update-ref', 'refs/remotes/origin/integration', 'integration']);
+  git(root, ['checkout', '-q', '-B', 'pr-to-integration', 'integration']);
+  // الطلبُ: تغييرٌ إنتاجيٌّ بلا تحديثِ الوثيقةِ ولا إعلانِ «غيرُ متأثِّر» (‏حادثةُ `#633`/`ci.yml`).
+  write(root, 'src/production/entry.mjs', 'export const p = 3;\n');
+  addEntry(root, { id: 'WL-004', files: ['src/production/entry.mjs', 'PROJECT_STATUS.md'] });
+  regenerateHandoff(root);
+  commit(root, 'WL-004 production change, CURRENT_STATE untouched');
+  const pr = runGuardAsPr(root, 'integration');
+  assert.equal(pr.status, 1, pr.out);
+  assert.match(pr.out, /الأساسُ: origin\/main/u, 'WL-450 باقٍ: الحزمةُ تُقاسُ على main أيضاً.');
+  assert.match(
+    pr.out,
+    /PS8\/AFFECTED-DOC-STALE: `docs\/CURRENT_STATE\.md`[^\n]*على فرقِ الطبقةِ فوقَ `origin\/integration`/u,
+    pr.out,
+  );
+  assert.match(pr.out, /فرقُ الطبقةِ فوقَ القاعدةِ الحرفيّةِ: origin\/integration = [0-9a-f]{12}/u);
+  // الشاهدُ المستقلّ: الشجرةُ نفسُها مدموجةً يرُدُّها `push` (‏الأساسُ HEAD^1) بالرمزِ نفسِه.
+  git(root, ['checkout', '-q', 'integration']);
+  git(root, ['merge', '-q', '--no-ff', '-m', 'Merge pr-to-integration', 'pr-to-integration']);
+  const push = runGuardAsEvent(root, 'push');
+  assert.equal(push.status, 1, push.out);
+  assert.match(push.out, /PS8\/AFFECTED-DOC-STALE: `docs\/CURRENT_STATE\.md`/u, push.out);
+  // والإعلانُ الصريحُ في مُدخلةِ الطلبِ يُرضي القياسَين.
+  git(root, ['reset', '-q', '--hard', 'origin/integration']);
+  git(root, ['checkout', '-q', '-B', 'pr-to-integration', 'integration']);
+  write(root, 'src/production/entry.mjs', 'export const p = 3;\n');
+  addEntry(root, {
+    id: 'WL-004',
+    files: ['src/production/entry.mjs', 'PROJECT_STATUS.md'],
+    extra:
+      '- غيرُ متأثِّرٍ: `docs/CURRENT_STATE.md` — ثابتٌ داخليٌّ لا يغيّرُ المسارَ الإنتاجيَّ الموصوف.\n',
+  });
+  regenerateHandoff(root);
+  commit(root, 'declare unaffected');
+  const ok = runGuardAsPr(root, 'integration');
+  assert.equal(ok.status, 0, ok.out);
+  assert.match(ok.out, /فرقُ الطبقةِ فوقَ القاعدةِ الحرفيّةِ: [^\n]*متّسق/u, ok.out);
+});
+
+test('WL-540 — ملخّصُ التسليم: لا تسقطُ مُدخلةٌ جزئيّةٌ من السلسلةِ المتّصلةِ من الأحدث، والحدُّ الأدنى ثمانٍ', () => {
+  const entry = (/** @type {number} */ n, /** @type {string} */ state) =>
+    `### [2026-01-01] — WL-${n} — **عنوان ${n}**\n\n- **الحالةُ بعدَ العمل:** ${state}\n`;
+  const render = (/** @type {string[]} */ states) =>
+    renderHandoff({
+      manifest,
+      workLog: states.map((st, i) => entry(900 - i, st)).join('\n'),
+      status: '',
+      debtRegister: '',
+      externalReview: null,
+      version: null,
+    });
+  const ids = (/** @type {string} */ text) =>
+    [...text.matchAll(/^\| `(WL-\d+)` \|/gmu)].map((m) => m[1]);
+  // عشرُ جزئيّاتٍ متّصلةٌ ثمّ مُغلَقة: العشرُ كلُّها تظهر، والمُغلَقةُ الأقدمُ لا.
+  const long = ids(render([...Array(10).fill('🟨 جزئي'), '🟩 مكتمل', '🟩 مكتمل']));
+  assert.equal(long.length, 10);
+  assert.ok(long.includes('WL-891') && !long.includes('WL-890'), JSON.stringify(long));
+  // سلسلةٌ قصيرة: الحدُّ الأدنى ثمانٍ كما كان.
+  assert.equal(ids(render(['🟨 جزئي', '🟩 مكتمل', ...Array(10).fill('🟩 مكتمل')])).length, 8);
+  // جزئيّةٌ بعدَ مُغلَقةٍ ليست في السلسلةِ المتّصلة.
+  assert.equal(
+    ids(render([...Array(9).fill('🟨 جزئي'), '🟩 مكتمل', ...Array(5).fill('🟨 جزئي')])).length,
+    9,
+  );
+});
+
+// مراجعةُ `#601` على `830a0ad6` (‏N1، N3): المسارُ الصريحُ (‏الخطّافُ المحلّيُّ لا يعرفُ قاعدةَ الطلب) بلا اختبار،
+// وسطرُ الحرفيّةِ كانَ يقولُ «باقٍ» عن فقدٍ مكرَّرٍ مع `main`.
+
+/**
+ * الحاجزُ خارجَ CI بقاعدةٍ حرفيّةٍ صريحة.
+ *
+ * @param {string} root
+ * @param {{ flag?: string, env?: string }} how
+ */
+function runGuardExplicit(root, how) {
+  const env = { ...process.env };
+  for (const k of [
+    'PROJECT_STATE_BASE',
+    'PROJECT_STATE_HISTORY_BASE',
+    'GITHUB_EVENT_NAME',
+    'GITHUB_BASE_REF',
+  ])
+    delete env[k];
+  if (how.env !== undefined) env['PROJECT_STATE_HISTORY_BASE'] = how.env;
+  const args = [GUARD, '--root', root, '--no-consistency'];
+  if (how.flag !== undefined) args.push('--history-base', how.flag);
+  const run = spawnSync(process.execPath, args, { encoding: 'utf8', env });
+  return { status: run.status, out: `${run.stdout}\n${run.stderr}` };
+}
+
+test('WL-584 (‏DOC-24) — `--history-base` و`PROJECT_STATE_HISTORY_BASE` خارجَ CI يقيسانِ القاعدةَ الحرفيّة، وبلاهما لا قياس', () => {
+  const root = integrationRepo();
+  git(root, ['checkout', '-q', 'main', '--', 'docs/roadmap/05-work-log.md', 'PROJECT_STATUS.md']);
+  regenerateHandoff(root);
+  commit(root, 'silently drop WL-002');
+  const none = runGuardExplicit(root, {});
+  // ‏خارجَ CI الحزمةُ تُقاسُ على main (‏فـ`src/app.mjs` من فرعِ التكاملِ يُسمّى PS2 هنا)، والتاريخُ على main وحدَه.
+  assert.doesNotMatch(none.out, /القاعدةِ الحرفيّةِ/u, none.out);
+  assert.doesNotMatch(
+    none.out,
+    /HISTORY-LOST: مُدخلةُ `WL-002`/u,
+    'شرطُ الاستنساخ: الثغرةُ بلا قاعدةٍ صريحة.',
+  );
+  for (const how of [{ flag: 'origin/integration' }, { env: 'origin/integration' }]) {
+    const r = runGuardExplicit(root, how);
+    assert.equal(r.status, 1, `${JSON.stringify(how)}\n${r.out}`);
+    assert.match(
+      r.out,
+      /PS11\/HISTORY-LOST: مُدخلةُ `WL-002`[^\n]*على القاعدةِ الحرفيّةِ `origin\/integration`/u,
+    );
+  }
+  for (const how of [{ flag: 'no-such-ref' }, { env: 'deadbeefdead' }]) {
+    const r = runGuardExplicit(root, how);
+    assert.equal(r.status, 2, `${JSON.stringify(how)}\n${r.out}`);
+  }
+});
+
+test('WL-584 (‏DOC-24) — فقدٌ على القاعدتَين يُعَدُّ مرّةً، وسطرُ الحرفيّةِ لا يقولُ «باقٍ»', () => {
+  const root = integrationRepo();
+  const log = readFileSync(path.join(root, LOG), 'utf8');
+  write(root, LOG, log.replace(/### \[2026-10-01\][\s\S]*$/u, ''));
+  regenerateHandoff(root);
+  commit(root, 'drop WL-001 (on main and on integration)');
+  const r = runGuardAsPr(root, 'integration');
+  assert.equal(r.status, 1, r.out);
+  assert.match(
+    r.out,
+    /التاريخُ على القاعدةِ الحرفيّةِ: origin\/integration = [0-9a-f]{12} · ساقطٌ/u,
+  );
+  assert.doesNotMatch(r.out, /القاعدةِ الحرفيّةِ: [^\n]*باقٍ/u);
+  const lost = r.out.match(/PS11\/HISTORY-LOST: مُدخلةُ `WL-001`/gu) ?? [];
+  assert.equal(lost.length, 1, `الفقدُ نفسُه مرّةً واحدةً لا مرّتين:\n${r.out}`);
+});
+
+/**
+ * مدقِّقٌ مرجعيٌّ مستقلٌّ عن `tokenizeInline` (‏`DOC-32`، `WL-619`) بقاعدةِ CommonMark لـcode spans: سلسلةُ backtick
+ * بطولِ k (‏غيرُ مسبوقةٍ بهروب) لا يُغلِقُها إلّا أوّلُ سلسلةٍ بعدَها **بالطولِ نفسِه**. يُعيدُ الأكوادَ بطولِ
+ * محدِّدِها ومحتواها، والسلاسلَ اليتيمة، وعددَ `**` خارجَ الكودِ والهروب.
+ * @param {string} md
+ */
+function inlineFacts(md) {
+  /** @type {Array<{ k: number, body: string }>} */
+  const codes = [];
+  /** @type {number[]} */
+  const orphans = [];
+  let stars = 0;
+  let trailingOpenerAfterSpace = false;
+  const re = /\\[!-/:-@[-`{-~]|`+|\*+/gu;
+  /** @type {RegExpExecArray | null} */
+  let m;
+  while ((m = re.exec(md)) !== null) {
+    const tok = m[0];
+    if (tok.startsWith('\\')) continue;
+    if (tok.startsWith('*')) {
+      stars += Math.floor(tok.length / 2);
+      if (m.index + tok.length === md.length && /\s$/u.test(md.slice(0, m.index)))
+        trailingOpenerAfterSpace = true;
+      continue;
+    }
+    const k = tok.length;
+    const from = m.index + k;
+    const closeRe = /`+/gu;
+    closeRe.lastIndex = from;
+    /** @type {RegExpExecArray | null} */
+    let c;
+    let found = -1;
+    while ((c = closeRe.exec(md)) !== null) {
+      if (c[0].length === k) {
+        found = c.index;
+        break;
+      }
+    }
+    if (found === -1) orphans.push(k);
+    else {
+      codes.push({ k, body: md.slice(from, found) });
+      re.lastIndex = found + k;
+    }
+  }
+  return { codes, orphans, stars, trailingOpenerAfterSpace };
+}
+
+/**
+ * سليمٌ إن لم يبقَ محدِّدُ كودٍ يتيم، وتزاوجَت `**`، ولم يأتِ مُغلِقٌ بعدَ فراغ. وإن أُعطيَ الأصلُ: كلُّ كودٍ في
+ * المقصوصِ بطولِ محدِّدِ نظيرِه في الأصلِ ومحتواه بادئةٌ من محتواه — لا يكفي أن يكونَ عددُ العلاماتِ زوجيّاً.
+ * @param {string} clipped @param {string} [original]
+ */
+function markdownSound(clipped, original) {
+  const c = inlineFacts(clipped);
+  if (c.orphans.length > 0 || c.stars % 2 !== 0 || c.trailingOpenerAfterSpace) return false;
+  if (original === undefined) return true;
+  const o = inlineFacts(original);
+  return c.codes.every(
+    (x, i) =>
+      o.codes[i] !== undefined && o.codes[i].k === x.k && o.codes[i].body.startsWith(x.body),
+  );
+}
+
+test('DOC-32 — ملخّصُ التسليم: القصُّ لا يتركُ `**` ولا علامةَ كودٍ مفتوحةً قبلَ فاصلِ العمود (‏ولا في الملخّصِ المُلتزَم)', () => {
+  const balanced = markdownSound;
+  const long = `**${'كلمةٌ '.repeat(20)}\`LIVE-75/C1-RACE\` (‏\`A\` ${'تتمّة '.repeat(30)}**`;
+  const handoff = renderHandoff({
+    manifest,
+    workLog: `### [2026-01-01] — WL-900 — ${long}\n\n- **الحالةُ بعدَ العمل:** 🟡 ${'حالةٌ '.repeat(40)}\n`,
+    status: `آخر تحديث: **2026-01-01** — \`WL-900\` — **${'سطرٌ '.repeat(100)}**`,
+    debtRegister: '',
+    externalReview: null,
+    version: null,
+  });
+  const row = handoff.split('\n').find((l) => l.startsWith('| `WL-900`'));
+  assert.ok(row, handoff);
+  for (const cell of splitTableCells(row))
+    assert.ok(balanced(cell), `خليّةٌ غيرُ متوازنة: «${cell}»`);
+  const head = handoff.split('\n').find((l) => l.startsWith('- **سطرُ اللوحةِ الأوّلُ:**')) ?? '';
+  assert.ok(balanced(head), head);
+  // ‏القصُّ عندَ نصفِ \`**\` أو داخلَ كود، والنصُّ القصيرُ لا يُمَسّ.
+  assert.equal(clipMarkdown('**ab**cd', 5), '**ab**');
+  assert.equal(clipMarkdown('x `code` y', 5), 'x `co`');
+  assert.equal(clipMarkdown('**قصير**', 50), '**قصير**');
+  // ‏والملخّصُ المُلتزَمُ نفسُه: كلُّ صفٍّ في جدولِ §1 متوازن.
+  const committed = readFileSync(path.join(REPO, manifest.handoff), 'utf8');
+  const rows = committed.split('\n').filter((l) => /^\| `WL-\d+` \|/u.test(l));
+  assert.ok(rows.length >= 8);
+  for (const r of rows)
+    for (const cell of splitTableCells(r))
+      assert.ok(balanced(cell), `${r.slice(0, 40)}: «${cell}»`);
+});
+
+/**
+ * السلوكُ القديمُ حرفيّاً (‏قبلَ `WL-619`) — يبقى هنا ليُثبِتَ أنّ المدقِّقَ يُسقِطُه، لا ليُستعمَل.
+ * @param {string} text @param {number} n
+ */
+function legacyClipMarkdown(text, n) {
+  if (text.length <= n) return text;
+  let s = text.slice(0, n);
+  while (s.endsWith('*') || s.endsWith('\\')) s = s.slice(0, -1);
+  if ((s.match(/`/gu) ?? []).length % 2 === 1) s += '`';
+  if ((s.replace(/`[^`]*`/gu, '').match(/\*\*/gu) ?? []).length % 2 === 1) s += '**';
+  return s;
+}
+
+const DOC32_CORPUS = [
+  'x `code` y',
+  'x ``co`de`` y',
+  'a ```t`` `x``` z',
+  '**bold `c` more** tail',
+  '\\`not code\\` and `code`',
+  '**a** and **b `x` c** `d` **e**',
+  '**a\\*b** `c`',
+  '🟨 **جزئي** `a` 🟢 ``b``',
+  '**حكمُ `#632`: فحصُ `InitPlan` مرّةً ``x`y`` و`RISK-0054 = NO-GO`**',
+];
+
+test('DOC-32/WL-619 — القصُّ عندَ كلِّ حدٍّ يُبقي محدِّداتِ الكودِ بأطوالِها والتوكيدَ مُغلَقاً', () => {
+  // ‏المثالُ المضادُّ: القصُّ بعدَ backtick الافتتاحيّةِ مباشرةً لا يُنتِجُ «``» إغلاقاً لمحدِّدٍ مفرد.
+  assert.equal(clipMarkdown('x `code`', 3), 'x');
+  assert.notEqual(clipMarkdown('x `code`', 3), 'x ``');
+  // ‏قبلَ المحدِّد · داخلَه · بعدَ الإغلاق · عندَ الحدِّ نفسِه.
+  assert.equal(clipMarkdown('ab `cd` ef', 2), 'ab');
+  assert.equal(clipMarkdown('ab `cd` ef', 5), 'ab `c`');
+  assert.equal(clipMarkdown('ab `cd` ef', 7), 'ab `cd`');
+  assert.equal(clipMarkdown('ab `cd`', 7), 'ab `cd`');
+  // ‏محدِّداتٌ بطولِ 2 و3 تُغلَقُ بطولِها، ولا تُغلَقُ بسلسلةٍ أقصرَ داخلَها.
+  assert.equal(clipMarkdown('a ``co`de`` b', 8), 'a ``co`d``');
+  assert.equal(clipMarkdown('a ``co`de`` b', 6), 'a ``co``');
+  assert.equal(clipMarkdown('a ```t`` x``` z', 10), 'a ```t`` x```');
+  // ‏القصُّ داخلَ سلسلةٍ لا يُقسِمُها.
+  assert.equal(clipMarkdown('a ``co`de`` b', 3), 'a');
+  // ‏backtick مُهرَّبةٌ ليست محدِّداً، والهروبُ لا يُقسَم.
+  assert.equal(clipMarkdown('\\`a\\` b', 4), '\\`a');
+  assert.equal(clipMarkdown('\\`a\\` b', 3), '\\`a');
+  // ‏التوكيدُ مع الكود: الكودُ يُغلَقُ أوّلاً ثمّ `**`، ولا مُغلِقَ بعدَ فراغ، ولا توكيدَ فارغ.
+  assert.equal(clipMarkdown('**a `bc` d**', 6), '**a `b`**');
+  assert.equal(clipMarkdown('**a b c**', 4), '**a**');
+  // ‏‏`WL-620`: ‏`**` قبلَ فراغٍ ليست فاتحةً في CommonMark (‏ليست left-flanking) — الأصلُ يُعرَضُ «x **   y**» حرفيّاً،
+  // ‏فالقصُّ الأمينُ «x **» لا «x» (‏توقّعُ WL-619 كانَ على نموذجِ التبديل). المرجعُ يحكمُ لا التوقّع.
+  assert.equal(clipMarkdown('x **   y**', 5), 'x **');
+  assert.ok(oracleFaithful('x **   y**', 'x **'));
+  // ‏لا يُقسَمُ زوجٌ بديل.
+  assert.equal(clipMarkdown('ab🟨cd', 3), 'ab');
+
+  for (const s of DOC32_CORPUS)
+    for (let n = 0; n <= s.length; n += 1) {
+      const r = clipMarkdown(s, n);
+      assert.ok(markdownSound(r, s), `${JSON.stringify(s)} @${n} ⇒ ${JSON.stringify(r)}`);
+      assert.ok(!/[\ud800-\udbff]$/u.test(r), `زوجٌ بديلٌ مقسوم: ${JSON.stringify(r)}`);
+    }
+});
+
+test('DOC-32/WL-619 — المدقِّقُ يُسقِطُ السلوكَ القديم (‏زوجيّةُ العددِ ليست تطابقاً)', () => {
+  // ‏مخرجُ القديمِ زوجيُّ العلاماتِ لكنّه غيرُ صالح: ‏«``» حرفيّةٌ و`d` وحدَه كود.
+  assert.equal(legacyClipMarkdown('a ``co`de`` b', 8), 'a ``co`d`');
+  assert.equal(('a ``co`d`'.match(/`/gu) ?? []).length % 2, 0);
+  assert.equal(markdownSound('a ``co`d`', 'a ``co`de`` b'), false);
+  assert.equal(legacyClipMarkdown('x `code`', 3), 'x ``');
+  assert.equal(markdownSound('x ``', 'x `code`'), false);
+  let caught = 0;
+  for (const s of DOC32_CORPUS)
+    for (let n = 0; n <= s.length; n += 1)
+      if (!markdownSound(legacyClipMarkdown(s, n), s)) caught += 1;
+  assert.ok(caught > 0, 'المدقِّقُ لا يُميِّزُ القديم');
+});
+
+test('DOC-32/WL-619 — الملخّصُ المُلتزَم: سطرُ اللوحةِ الأوّلُ وكلُّ خليّةٍ في الجداولِ سليمة', () => {
+  const committed = readFileSync(path.join(REPO, manifest.handoff), 'utf8');
+  const head = committed.split('\n').find((l) => l.startsWith('- **سطرُ اللوحةِ الأوّلُ:**'));
+  assert.ok(head);
+  assert.ok(markdownSound(head), head);
+  assert.doesNotMatch(committed, /``\*\*/u);
+  const rows = committed.split('\n').filter((l) => l.startsWith('| ') && !l.startsWith('| ---'));
+  assert.ok(rows.length >= 8);
+  for (const r of rows)
+    for (const cell of splitTableCells(r))
+      assert.ok(markdownSound(cell), `${r.slice(0, 40)}: «${cell}»`);
+});
+
+/**
+ * ‏`WL-649`: المرجعُ يقيسُ **السياقَ السطريّ** (‏خليّةُ جدول) بقاعدةٍ مستقلّةٍ عن تعبيرِ `BLOCK_START` في الإنتاج: إن لم تكن
+ * الكتلةُ الأولى فقرةً هُرِّبَ ما يصنعُها — علامةُ الترقيمِ بعدَ الأرقامِ في قائمةٍ مرقّمة، وإلّا أوّلُ حرف.
+ * @param {string} md
+ * @returns {string}
+ */
+function oracleInline(md) {
+  const s = md.replace(/^[ \t]+/u, '');
+  const first = new CmParser().parse(s).firstChild;
+  if (s === '' || (first !== null && first.type === 'paragraph')) return s;
+  // ‏كتلةُ HTML في البداية (‏مراجعةُ D1): في الخليّةِ HTML سطريٌّ لا نصٌّ حرفيّ — يُسبَقُ بـ`&#8203;` (‏كيانٌ لحرفٍ عرضُه صفر) فتصيرُ
+  // الكتلةُ فقرةً ويبقى الوسمُ وسماً؛ والحرفُ يُحذَفُ من ملمحِ المرجع (‏`htmlOracle`).
+  if (first?.type === 'html_block') return `&#8203;${s}`;
+  const digits = /^\d+/u.exec(s);
+  if (first?.type === 'list' && digits !== null)
+    return `${digits[0]}\\${s.slice(digits[0].length)}`;
+  return `\\${s}`;
+}
+
+/**
+ * ‏`DOC-32` (‏`WL-620`): مرجعٌ مستقلٌّ عن `markdownProfile` — يُخرِجُ CommonMark HTML ثمّ يُفكِّكُه وسماً وسماً
+ * (‏`<strong>` `<em>` `<code>` `<a>`)، فلا يتّكئُ على مشّاءِ الشجرةِ الذي في الوحدة. لكلِّ حرفٍ ظاهرٍ وسمُه.
+ * @param {string} md
+ * @returns {Array<[string, string]>}
+ */
+function htmlOracle(md) {
+  const html = new CmHtml().render(new CmParser().parse(oracleInline(md)));
+  const ent = /** @type {Record<string, string>} */ ({
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&#39;': "'",
+  });
+  const names = /** @type {Record<string, string>} */ ({ strong: 's', em: 'e', code: 'c', a: 'l' });
+  /** @type {string[]} */
+  const open = [];
+  /** @type {Array<[string, string]>} */
+  const out = [];
+  for (const m of html.matchAll(
+    /<!--[\s\S]*?-->|<(\/?)([a-z0-9]+)[^>]*>|(&[a-z#0-9]+;)|([^<&])/gu,
+  )) {
+    if (m[0].startsWith('<!--')) continue;
+    if (m[2] !== undefined) {
+      const t = names[m[2]];
+      if (t === undefined) continue;
+      if (m[1] === '/') open.splice(open.lastIndexOf(t), 1);
+      else open.push(t);
+      continue;
+    }
+    const ch = m[3] !== undefined ? (ent[m[3]] ?? m[3]) : String(m[4]);
+    if (ch === '\n' || (ch === '\u200b' && out.length === 0)) continue;
+    out.push([ch, [...open].sort().join('')]);
+  }
+  return out;
+}
+
+/** @param {string} orig @param {string} clip */
+function oracleFaithful(orig, clip) {
+  const o = htmlOracle(orig);
+  const c = htmlOracle(clip);
+  return c.length <= o.length && c.every(([ch, f], i) => o[i]?.[0] === ch && o[i]?.[1] === f);
+}
+
+const DOC32_EMPHASIS = [
+  '***bold*** tail text',
+  '*a **b** c* d',
+  '**a *b* c** d',
+  '***a* b** c',
+  '***a** b* c',
+  '**a** *b* c',
+  '*a* **b** ***c*** d',
+  'a*b*c and more',
+  '2 * 3 * 4 = 24',
+  '**x**y z',
+  '_u_ and __s__ x',
+  '**a `*x*` b** c',
+  '*a \\* b* c',
+  '[link *t*](http://x) **m**',
+  '&amp; **b** &lt;',
+  '**جزئي *مائل* ``a*b``** 🟨 ذيل',
+];
+
+test('DOC-32/WL-620 — التوكيد: كلُّ حدٍّ في المدوّنتَين يُطابِقُ مرجعَ CommonMark HTML حرفاً ووسماً', () => {
+  // ‏أمثلةُ المراجعةِ الخارجيّة حرفيّاً (‏`***bold***`، التداخل، نقاطُ القصِّ الطرفيّة).
+  assert.equal(clipMarkdown('***bold*** tail text', 5), '***bo***');
+  assert.equal(clipMarkdown('***bold*** tail text', 12), '***bold*** t');
+  assert.equal(clipMarkdown('*a **b** c* d', 8), '*a **b***');
+  assert.equal(clipMarkdown('**a *b* c** d', 7), '**a *b***');
+  assert.equal(clipMarkdown('2 * 3 * 4 = 24', 5), '2 * 3');
+  assert.equal(clipMarkdown('x', 0), '');
+  let fallbacks = 0;
+  let total = 0;
+  for (const s of [...DOC32_EMPHASIS, ...DOC32_CORPUS])
+    for (let n = 0; n <= s.length + 1; n += 1) {
+      const r = clipMarkdown(s, n);
+      total += 1;
+      const exact = oracleFaithful(s, r);
+      // ‏الاحتياطُ وحدَه يُسقِطُ تنسيقاً (‏ولا يُضيفُه): نصٌّ ظاهرٌ مُهرَّبٌ بلا علامةٍ واحدة. يُعَدُّ ويُحَدّ.
+      const plain = !/[*_`[\]<]/u.test(r.replace(/\\./gu, ''));
+      if (!exact && n >= 6 && !s.startsWith('[')) fallbacks += 1;
+      assert.ok(
+        exact || (plain && clipIsFaithful(s, r, 'subset')),
+        `${JSON.stringify(s)} @${n} ⇒ ${JSON.stringify(r)}`,
+      );
+      assert.ok(clipIsClosed(r), `علامةٌ يتيمةٌ تُزاوِجُ ما بعدَها: ${JSON.stringify(r)}`);
+      assert.ok(
+        n >= s.length || htmlOracle(r).length <= n,
+        `يزيدُ الظاهرُ على الحدّ: ${JSON.stringify(r)}`,
+      );
+    }
+  // ‏الاحتياطُ لا يُبلَغُ عندَ حدٍّ ≥ 6 إلّا داخلَ رابطٍ أوّل (‏لا بادئةَ أمينةً قبلَه) — لا يُصبحُ مَهرَباً عامّاً.
+  assert.equal(fallbacks, 0, `احتياطٌ خارجَ الرابط: ${fallbacks}/${total}`);
+});
+
+test('DOC-32/WL-620 — المرجعُ يُسقِطُ منطقَ التبديلِ في WL-619 على التوكيد (‏طفرة)', () => {
+  // ‏ناتجُ WL-619 حرفيّاً على حالاتِ المراجعة: علاماتٌ زائدةٌ تظهرُ حرفاً أو تُزاوَجُ خطأً.
+  for (const [orig, bad] of /** @type {Array<[string, string]>} */ ([
+    ['***bold*** tail text', '***bold*** t******'],
+    ['*a **b** c* d', '*a **b*'],
+    ['2 * 3 * 4 = 24', '2 * 3*'],
+  ])) {
+    assert.equal(oracleFaithful(orig, bad), false, bad);
+    assert.equal(clipIsFaithful(orig, bad), false, bad);
+  }
+  // ‏والمرجعانِ متّفقانِ على كلِّ حدٍّ (‏مشّاءُ الوحدةِ ليسَ أكرمَ من HTML).
+  for (const s of DOC32_EMPHASIS)
+    for (let n = 0; n <= s.length; n += 1) {
+      const cand = s.slice(0, n);
+      assert.equal(clipIsFaithful(s, cand), oracleFaithful(s, cand), `${JSON.stringify(s)} @${n}`);
+    }
+});
+
+/**
+ * ‏`DOC-32` (‏`WL-630`، مراجعةُ 2026-11-28: r1-5 وr2-K1 وr3-D5): عقدُ الاحتياطِ مفحوصاً لا موصوفاً. مولِّدٌ حتميٌّ
+ * (‏بذرةٌ ثابتة) من أبجديّةٍ تُكثِرُ العلاماتِ وأسطرَ HTML الخامّ والفراغاتِ البادئة.
+ * @param {number} count @param {number} seed
+ * @returns {string[]}
+ */
+function doc32Fuzz(count, seed) {
+  let x = seed >>> 0;
+  const rand = () => {
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    return x / 2 ** 32;
+  };
+  const alphabet = [
+    '*',
+    '**',
+    '`',
+    '_',
+    '[',
+    ']',
+    '(',
+    ')',
+    '<!b',
+    '>',
+    '\n',
+    ' ',
+    '  ',
+    'a',
+    'bc',
+    'ـ',
+    '😀',
+    '\\',
+    '#',
+    '-',
+    '1.',
+    '&amp;',
+    '!',
+  ];
+  /** @type {string[]} */
+  const out = [];
+  for (let i = 0; i < count; i += 1) {
+    let s = '';
+    const len = 1 + Math.floor(rand() * 14);
+    for (let j = 0; j < len; j += 1) s += alphabet[Math.floor(rand() * alphabet.length)];
+    out.push(s);
+  }
+  return out;
+}
+
+/** @param {string} text @param {number} n @param {string} r */
+function assertFallbackContract(text, n, r) {
+  const where = `${JSON.stringify(text)} @${n} ⇒ ${JSON.stringify(r)}`;
+  assert.ok(r.length <= n, `الطولُ فوقَ الحدّ: ${where}`);
+  assert.ok(!/[\r\n]/u.test(r), `سطرٌ جديدٌ خامّ: ${where}`);
+  assert.ok(!/^\s/u.test(r), `فراغٌ بادئ: ${where}`);
+  assert.ok(
+    visibleNormalized(text).startsWith(visibleNormalized(r)),
+    `ليسَ بادئةَ الظاهر: ${where}`,
+  );
+  assert.equal(
+    visibleNormalized(r),
+    markdownProfile(r).text.join(''),
+    `الظاهرُ يتغيّرُ بالتطبيع: ${where}`,
+  );
+  assert.ok(
+    markdownProfile(r).fmt.every((f) => f === ''),
+    `تنسيقٌ مُضاف: ${where}`,
+  );
+  assert.ok(clipIsClosed(r), `علامةٌ يتيمة: ${where}`);
+}
+
+test('DOC-32/WL-630 — الاحتياط: الطولُ ≤ n، سطرٌ واحد، بلا فراغٍ بادئ، وبادئةُ الظاهرِ المُطبَّع (‏حالاتُ المراجعة وfuzz)', () => {
+  // ‏حالاتُ المراجعةِ حرفيّاً (‏r2-K1 وr3-D5)، وحالةُ الطولِ المضاعف.
+  const reviewed = /** @type {Array<[string, number]>} */ ([
+    ['` `)*(\\b`!)[ *\\_', 11],
+    ['\nـ <!b\n][\n😀 [ …', 13],
+    ['[!!!!!!!!!!!!!!!!!!!!](u)', 10],
+  ]);
+  for (const [text, n] of reviewed) assertFallbackContract(text, n, clipFallback(text, n));
+  let fallbacks = 0;
+  let total = 0;
+  for (const text of doc32Fuzz(1500, 20261128))
+    for (const n of [1, 2, 3, 5, 8, 13, 21]) {
+      total += 1;
+      assertFallbackContract(text, n, clipFallback(text, n));
+      if (text.length <= n) continue;
+      const r = clipMarkdown(text, n);
+      if (r === clipFallback(text, n) && !(clipIsFaithful(text, r) && clipIsClosed(r))) {
+        fallbacks += 1;
+        continue;
+      }
+      assert.ok(
+        clipIsFaithful(text, r) && clipIsClosed(r),
+        `${JSON.stringify(text)} @${n} ⇒ ${JSON.stringify(r)}`,
+      );
+      assert.ok(r.length <= n + 6, `فوقَ الحدِّ بأكثرَ من المُغلِقات: ${JSON.stringify(r)}`);
+    }
+  // ‏الاحتياطُ يُبلَغُ فعلاً في هذا المولِّد — وإلّا لم يُختبَرْ عقدُه عبرَ `clipMarkdown`.
+  assert.ok(fallbacks > 0, `لم يُبلَغِ الاحتياطُ عبرَ clipMarkdown (‏${total} حالة)`);
+});
+
+/**
+ * ‏`DOC-32`/`DOC-33` (‏`WL-649`): الحالاتُ الأربعُ المعروفةُ للقصّ مقيسةً بعقدِ **الخليّةِ السطريّة في GFM**. الطفرةُ
+ * حاضرةٌ في الاختبارِ نفسِه: المرشَّحُ الخطِرُ أمينٌ عندَ CommonMark (‏`clipIsFaithful` وحدَه يقبلُه)، فلولا `gfmHazard`
+ * لخرجَ كما هو — والتوكيدُ يُثبِتُ الأمرَين.
+ */
+test('DOC-32/WL-649 — P1: HTML خامٌّ لا يُقَصُّ داخلَه، والاحتياطُ يُسقِطُ الوسومَ (‏طفرة)', () => {
+  for (const [orig, n, bad] of /** @type {Array<[string, number, string]>} */ ([
+    ['abc <kbd>Ctrl</kbd> and more text here', 12, 'abc <kbd>Ctr'],
+    ['see <span>inner text</span> after', 15, 'see <span>inner'],
+  ])) {
+    assert.equal(clipIsFaithful(orig, bad), true, `CommonMark وحدَه يقبلُ ${bad}`);
+    assert.equal(gfmHazard(orig, bad, bad.length), true, bad);
+    const r = clipMarkdown(orig, n);
+    assert.ok(!/</u.test(r), `وسمٌ في الناتج: ${r}`);
+    assert.ok(visibleNormalized(orig).startsWith(visibleNormalized(r)), r);
+    assertFallbackContract(orig, n, r);
+  }
+});
+
+test('DOC-32/WL-649 — P2 ومراجعة D3/D4: أيُّ `~` مرفوضٌ في المرشَّح، والاحتياطُ يقفُ قبلَ أوّلِ `~` (‏طفرة)', () => {
+  const orig = 'a ~~struck~~ tail text';
+  assert.equal(clipIsFaithful(orig, 'a ~~struck'), true, 'CommonMark وحدَه يقبلُه');
+  assert.equal(gfmHazard(orig, 'a ~~struck', 10), true);
+  assert.equal(
+    gfmHazard(orig, 'a ~~struck~~', 12),
+    true,
+    'مزدوجٌ مغلقٌ أيضاً: قواعدُ جوارِ GFM غيرُ منمذجة',
+  );
+  // ‏مقيسٌ بعرضِ GitHub: الأصلُ يشطبُ أو يُبقي `~` بحسبِ الجوار؛ وما قبلَ أوّلِ `~` واحدٌ في الحالَين.
+  for (const [s, n, want] of /** @type {Array<[string, number, string]>} */ ([
+    [orig, 10, 'a'],
+    ['a ~b~ c and some more words here', 4, 'a'],
+    ['<kbd>K</kbd> a ~~ b ~~ c then more text long text', 30, 'K a'],
+    ['<kbd>K</kbd> x ~~b~~ and `a~~b` y and more text here', 30, 'K x'],
+  ])) {
+    const r = clipMarkdown(s, n);
+    assert.equal(r, want, s);
+    assert.ok(!r.includes('~'), r);
+  }
+});
+
+test('DOC-32/WL-649 — الرابطُ الآليُّ المجرَّد لا يُقَصُّ داخلَه (‏GitHub كانَ يربطُ البادئةَ إلى هدفٍ آخر)', () => {
+  for (const [orig, n] of /** @type {Array<[string, number]>} */ ([
+    ['see https://example.com/path end', 20],
+    ['see www.example.com/x end', 18],
+    ['go http://a.b/c/d/e/f now', 12],
+  ])) {
+    const bad = orig.slice(0, n);
+    assert.equal(clipIsFaithful(orig, bad), true, `CommonMark وحدَه يقبلُ ${bad}`);
+    assert.equal(gfmHazard(orig, bad, n), true, bad);
+    const r = clipMarkdown(orig, n);
+    // ‏إمّا قَطعٌ قبلَ الرابط، وإمّا احتياطٌ مُهرَّبٌ لا يربطُه GFM (‏`https\:\/\/`، `www\.`).
+    assert.ok(!/(?:https?:\/\/|www\.)/u.test(r), r);
+    assert.ok(visibleNormalized(orig).startsWith(visibleNormalized(r)), r);
+  }
+  // ‏قصٌّ بعدَ نهايةِ الرابطِ آمن.
+  assert.equal(gfmHazard('see https://x.y done', 'see https://x.y do', 18), false);
+});
+
+test('DOC-32/WL-649 — P4: علامةُ الكتلةِ في البداية تُقاسُ سطريّاً؛ السياجُ لا يُخرِجُ قصّاً فارغاً (‏طفرة)', () => {
+  const fence = '```js code here and more';
+  const r = clipMarkdown(fence, 10);
+  assert.ok(visibleNormalized(r).length > 0, `قصٌّ فارغ: ${JSON.stringify(r)}`);
+  assert.ok(visibleNormalized(fence).startsWith(visibleNormalized(r)), r);
+  assert.equal(visibleNormalized(fence).slice(0, 3), '```');
+  for (const s of [
+    '# heading text',
+    '- list item x',
+    '1. numbered y',
+    '> quoted text',
+    '--- an end',
+  ]) {
+    assert.ok(visibleNormalized(s).startsWith(s.slice(0, 2)), s);
+    const c = clipMarkdown(`${s} padding padding`, 10);
+    assert.ok(visibleNormalized(`${s} padding padding`).startsWith(visibleNormalized(c)), c);
+    assert.ok(visibleNormalized(c).length > 0, s);
+  }
+});
+
+/**
+ * ‏`DOC-32` (‏`WL-649`، مراجعةُ `doc32_33_reviewer` على `48978907`): D1 كتلةُ HTML في البداية ⇒ قصٌّ فارغ؛ D2 البريدُ يُقطَعُ فيُربَطُ
+ * إلى هدفٍ آخر (‏والهروبُ لا يمنعُ ربطَه)؛ D5 ‏`\|` داخلَ كودِ العنوانِ يُظهِرُ شرطةً مائلةً زائدة. النواتجُ المنتظرةُ مقيسةٌ بعرضِ
+ * GitHub (‏`gh api markdown -f mode=gfm` في خليّةِ جدول) قبلَ تثبيتِها هنا.
+ */
+test('DOC-32/WL-649 — D1/D2/D5: HTML بادئ، وبريدٌ لا يُقطَع، و`\\|` في خليّة (‏طفرة)', () => {
+  for (const [
+    s,
+    n,
+    want,
+    ctx,
+  ] of /** @type {Array<[string, number, string, { cell?: boolean }]>} */ ([
+    ['<!-- note --> a long title text goes here and continues', 20, 'a long title text go', {}],
+    ['<p>para</p> a long title text goes here and continues', 20, 'para a long title te', {}],
+    ['mail foo@example.com now and then more text', 18, 'mail', {}],
+    ['<kbd>K</kbd> mail foo@example.com and more text long', 22, 'K mail', {}],
+    ['see mailto:foo@example.com and more text', 14, 'see', {}],
+    [
+      '<kbd>K</kbd> run `a\\|b` and more text long text',
+      30,
+      'K run a\\|b and more text long',
+      { cell: true },
+    ],
+    ['run `a\\|b` and more text long text here', 12, 'run `a\\|b` a', { cell: true }],
+  ])) {
+    const r = clipMarkdown(s, n, ctx);
+    assert.equal(r, want, `${JSON.stringify(s)} @${n}`);
+    assert.ok(visibleNormalized(s, ctx).startsWith(visibleNormalized(r, ctx)), r);
+  }
+  // ‏الطفرةُ في الاختبارِ نفسِه: بلا سياقِ الخليّةِ يظهرُ `\` زائداً.
+  assert.equal(visibleNormalized('`a\\|b`', { cell: true }), 'a|b');
+  assert.equal(visibleNormalized('`a\\|b`'), 'a\\|b');
 });

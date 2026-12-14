@@ -20,6 +20,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
+import { EgressError } from '../../src/egress/egress-gate.mjs';
 
 /**
  * خادمُ SMTP محليٌّ وهميٌّ يَعُدُّ الاتصالاتِ (لا يستجيبُ — العدُّ يكفي): إن
@@ -155,13 +156,12 @@ test('R5-B-04: رفضُ البوابةِ يُفشِلُ الإرسالَ بـEGR
       // خطأُ البوابةِ الحقيقيُّ يحملُ `code` من `EGRESS_ERRORS` (م-3: الرفضُ
       // وفشلُ النقلِ رمزانِ مختلفانِ لا رمزٌ واحدٌ يُلَفُّ بهِ كلُّ خطأٍ)
       // م-3: الرمزُ المسمّى للرفضِ يُبنى في الخطأِ بلا توسيعِ نمطِ Error
-      const error = Object.assign(
-        new Error('DESTINATION_UNKNOWN: smtp.internal.example غير معتمدة'),
-        {
-          code: 'EGRESS_DESTINATION_UNKNOWN',
-        },
+      // `LIVE-90` (‏`WL-699`): البوابةُ الحقيقيّةُ ترمي `EgressError` المسمّى؛ و`Error` عاديٌّ بخاصّيّةِ `code`
+      // صارَ رمياً غيرَ مسمّى نصُّه محجوب (‏انظر `live90-outward-boundaries`)، فالمحاكاةُ ترمي المسمّى.
+      throw new EgressError(
+        'EGRESS_DESTINATION_UNKNOWN',
+        'DESTINATION_UNKNOWN: smtp.internal.example غير معتمدة',
       );
-      throw error;
     },
   };
 
