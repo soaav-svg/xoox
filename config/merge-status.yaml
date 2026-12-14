@@ -743,3 +743,18 @@ merges:
     branch: wl-699-live84-sync-throw-redaction
     merge_commit: 3ef31f3806e0729bbdf3480dd4eeae76608ec20b
     merged_at: 2026-12-13
+  - wl: WL-709
+    pr: 718
+    branch: wl-709-deferral-recheck-m1109-g11
+    merge_commit: 2e288c122dd7f0a5a9449d840f3c6497809e74e9
+    merged_at: 2026-12-14
+  - wl: WL-710
+    pr: 719
+    branch: wl-710-sync-stack-542-544
+    merge_commit: ea291b3642f72cbbd7dba792d5f1ca2e9463ae4b
+    merged_at: 2026-12-14
+  - wl: WL-711
+    pr: 720
+    branch: wl-711-promotion-decision
+    merge_commit: ad45ce43d6573591fde1d55748640d92afa7f923
+    merged_at: 2026-12-14
