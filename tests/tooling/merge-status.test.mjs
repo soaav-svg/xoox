@@ -333,7 +333,7 @@ test('MS-6: مراجعةُ `#703` — C-2: المُدخلةُ في سجلِّ ك
   assert.deepEqual(run(undated), ['PS14/MERGE-STATUS-MALFORMED']);
 });
 
-test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدموجَين ويظهرانِ في الملخّص، والصفوفُ المعنيّةُ على حالِها الصحيح', () => {
+test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدموجَين، وكلُّ صفٍّ ظاهرٍ في الملخّصِ مُعلَنٍ دمجُه يظهرُ بطلبِه، والصفوفُ المعنيّةُ على حالِها الصحيح', () => {
   const read = (/** @type {string} */ f) => readFileSync(path.join(REPO, f), 'utf8');
   const declared = parse(read('config/merge-status.yaml'));
   const byWl = new Map(
@@ -343,26 +343,43 @@ test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدمو
   );
   assert.equal(byWl.get('WL-691')?.pr, 700);
   assert.equal(byWl.get('WL-692')?.pr, 701);
+  // ‏`WL-706`: الملخّصُ نافذةٌ (‏آخرُ ثمانٍ أو سلسلةُ 🟨)، فخرجَ منها `WL-691`/`WL-692` بمُدخلةِ إغلاقٍ 🟩. فالقياسُ
+  // صارَ على **كلِّ** صفٍّ ظاهرٍ مُعلَنٍ دمجُه: يظهرُ «مدموجٌ: #N» بطلبِه — وصفٌّ واحدٌ على الأقلّ.
   const handoff = read(manifest.handoff);
-  for (const [wl, pr] of /** @type {const} */ ([
-    ['WL-691', 700],
-    ['WL-692', 701],
-  ])) {
-    const row = handoff.split('\n').find((l) => l.startsWith(`| \`${wl}\``)) ?? '';
-    assert.match(row, new RegExp(`مدموجٌ: \`#${pr}\``, 'u'), `${wl}: ${row.slice(0, 80)}`);
+  const shownMerged = handoff
+    .split('\n')
+    .map((l) => /^\| `(WL-\d+)` \|/u.exec(l))
+    .filter((m) => m !== null && byWl.has(m[1] ?? ''));
+  assert.ok(shownMerged.length >= 1, 'لا صفَّ مدموجاً ظاهراً في الملخّص');
+  for (const m of shownMerged) {
+    const wl = m?.[1] ?? '';
+    const row = m?.input ?? '';
+    assert.match(
+      row,
+      new RegExp(`مدموجٌ: \`#${byWl.get(wl)?.pr}\``, 'u'),
+      `${wl}: ${row.slice(0, 80)}`,
+    );
   }
   const rows = projectState.parseDebtRows(read(manifest.debtRegister));
   const one = (/** @type {string} */ id) => rows.filter((r) => r.id === id);
-  // ‏دمجُ `#700`/`#701` ليس إغلاقاً: معاييرُ R5/R8/R9 مستقلّة.
-  for (const id of ['EGRESS-R5', 'EGRESS-R8', 'EGRESS-R9']) {
-    assert.equal(one(id).length, 1, id);
-    assert.equal(one(id)[0]?.closed, false, `${id} يبقى مفتوحاً`);
-  }
-  // ‏`LIVE-84` انتقلَ إلى `B` في `WL-699` (‏`#707`: التنقيحُ مُنفَّذٌ في طلبٍ مدموج)، و`LIVE-83` باقٍ `A`.
-  for (const [id, cls] of /** @type {const} */ ([
-    ['LIVE-83', 'A'],
-    ['LIVE-84', 'B'],
+  // ‏دمجُ `#700`/`#701` ليس إغلاقاً: معاييرُ R5/R8/R9 مستقلّة. أُغلِقَ R5/R9 في `WL-706` بمعيارِهما (‏دمجُ `#704` وCI
+  // ومراجعةٌ مستقلّةٌ على `65f3e0c8`) لا بدمجِ `#700`/`#701`؛ وR8 باقٍ مفتوحاً.
+  for (const [id, closed] of /** @type {const} */ ([
+    ['EGRESS-R5', true],
+    ['EGRESS-R8', false],
+    ['EGRESS-R9', true],
   ])) {
+    assert.equal(one(id).length, 1, id);
+    assert.equal(
+      one(id)[0]?.closed,
+      closed,
+      `${id}: ${closed ? 'مُغلَقٌ في WL-706' : 'يبقى مفتوحاً'}`,
+    );
+  }
+  // ‏`LIVE-84` انتقلَ إلى `B` في `WL-699` ثمّ أُغلِقَ في `WL-706` بمعيارِه فخرجَ من §8؛ و`LIVE-83` باقٍ `A`.
+  assert.equal(one('LIVE-84').length, 1, 'LIVE-84 مقيَّدٌ مرّةً واحدة');
+  assert.equal(one('LIVE-84')[0]?.closed, true, 'LIVE-84 مُغلَقٌ في WL-706');
+  for (const [id, cls] of /** @type {const} */ ([['LIVE-83', 'A']])) {
     assert.equal(one(id).length, 1, `${id} مقيَّدٌ مرّةً واحدة`);
     const matrix = read(manifest.debtRegister)
       .split('\n')
