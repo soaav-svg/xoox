@@ -768,3 +768,8 @@ merges:
     branch: wl-714-live91-dispatcher-audit
     merge_commit: 666156687706409f13484fe409572b0038a98532
     merged_at: 2026-12-15
+  - wl: WL-716
+    pr: 725
+    branch: wl-716-cgroup-skip-clause
+    merge_commit: f56b75d6e881b3f3c41bc17aeb98f96c339eb94a
+    merged_at: 2026-12-15

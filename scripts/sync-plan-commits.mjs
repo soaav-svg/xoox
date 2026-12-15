@@ -104,6 +104,9 @@ const OTHER_CLAUSES = [
   { key: /العزل الحقيقي/, label: 'عزلٌ حقيقيٌّ غيرُ متاحٍ' },
   { key: /متغيّراتٌ بيئيّة/, label: 'متغيّراتٌ بيئيّةٌ خارجيّةٌ' },
   { key: /SMTP/, label: 'بياناتُ اعتمادِ SMTP' },
+  // ‏`WL-716`: قتلُ يتامى السياجِ (‏`tests/fence/effects.test.mjs`) يتطلّبُ cgroup v2 مفوَّضاً، ومضيفُ القياسِ بلا
+  // ‏`XUUX_CGROUP_PARENT` — سببٌ جديدٌ أوقفَ دورةَ النشرِ `49522378344` بـS8 كما صُمِّم، فيُضافُ بندُه عمداً.
+  { key: /XUUX_CGROUP_PARENT/, label: 'لغيابِ cgroup v2 مفوَّضٍ (`XUUX_CGROUP_PARENT`)' },
 ];
 
 /**
