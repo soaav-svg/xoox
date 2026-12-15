@@ -758,3 +758,8 @@ merges:
     branch: wl-711-promotion-decision
     merge_commit: ad45ce43d6573591fde1d55748640d92afa7f923
     merged_at: 2026-12-14
+  - wl: WL-712
+    pr: 723
+    branch: wl-712-promotion-landed
+    merge_commit: 689a482922fe7c9e195a31049a6d977457306215
+    merged_at: 2026-12-15

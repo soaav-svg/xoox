@@ -104,35 +104,61 @@ export function createNotificationResult(input) {
 }
 
 /**
+ * @typedef {object} DispatcherAudit — السجلُّ الذي يُقيَّدُ فيه كلُّ إرسال (‏`WL-714`، `LIVE-91`).
+ * @property {(type: string, actor: string, data: object) => Promise<unknown>} appendSealed
+ *   إلحاقٌ **منتظَرٌ** يُحَلُّ بعدَ أن يُختَمَ القيدُ ويُكتَب، ويُرفَضُ إن لم يُكتَب —
+ *   كـ`sealedAudit(PersistentEventLog).appendSealed` في الإنتاج (‏ع-١ في `WL-701`).
+ */
+
+/**
  * المُرسِلُ — حكمٌ نقيٌّ يأخذُ قنواتٍ مُحقنةً ويُوجِّهُ الرسالةَ ويُقيِّدُ النتيجة.
  *
  * لا يُرسِلُ شيئاً بنفسِه. كلُّ قناةٍ موصلٌ مُحقنٌ، والنتيجةُ موحَّدةٌ عبرَ كلِّها.
- * والسجلُّ الدائمُ مُحقنٌ — فلا إرسالَ بلا أثر.
+ * والسجلُّ الدائمُ مُحقنٌ **وإلزاميٌّ** — فلا إرسالَ بلا أثر:
+ *
+ * - **`LIVE-91`:** المُرسِلُ لا يُبنى بلا سجلٍّ ذي `appendSealed` (‏`DISPATCHER_AUDIT_REQUIRED`). كانَ
+ *   `deps.audit ?? null` و`#recordAudit` يعودُ صامتاً، فتركيبٌ ينسى السجلَّ يُرسِلُ بلا قيد.
+ * - **ط-٣ / ع-٨:** القيدُ منتظَرٌ لا مُلقًى. قبلَ القناةِ يُختَمُ `notification.attempted`، فإن لم يُكتَب
+ *   **لا تُنادى القناةُ** (‏`DISPATCHER_AUDIT_FAILED`، `afterSend: false`). وبعدَها يُختَمُ
+ *   `notification.dispatched` بالمعرِّفِ نفسِه؛ فإن لم يُكتَب رُمِيَ `DISPATCHER_AUDIT_FAILED` بـ`afterSend: true`
+ *   — «ربّما خرجت الرسالة»، وقيدُ المحاولةِ مكتوبٌ يدلُّ عليها — لا نجاحٌ يُعادُ بلا خاتمةٍ في السجلّ.
  */
 export class NotificationDispatcher {
   /** @type {Map<string, NotificationChannel>} */
   #channels = new Map();
-  /** @type {Set<string>} */
-  // #loopbackForbidders — محجوزٌ لتتبّعِ القنواتِ التي ترفضُ loopback
 
   /**
    * @param {{
    *   channels?: NotificationChannel[],
    *   clock?: () => number,
-   *   audit?: { append: (type: string, actor: string, data: object) => unknown },
+   *   audit: DispatcherAudit,
    *   forbidLoopback?: boolean,
    * }} deps
    */
-  constructor(deps = {}) {
+  constructor(deps) {
+    const audit = deps?.audit;
+    if (audit === null || typeof audit !== 'object' || typeof audit.appendSealed !== 'function') {
+      throw new NotificationError(
+        NOTIFICATION_ERRORS.DISPATCHER_AUDIT_REQUIRED,
+        'المُرسِلُ لا يُبنى بلا سجلٍّ ذي appendSealed منتظَر — لا إرسالَ بلا أثر (LIVE-91)',
+        {},
+      );
+    }
+    const appendSealed = audit.appendSealed.bind(audit);
+    // غلافٌ بواجهةِ `append` المنتظَرة كـ`#attemptLog` في البوابة (‏`WL-691`): مواضعُ النشرِ أدناه
+    // صريحةُ النوعِ والحمل، فيقرؤها `guard:events` (‏R2/R3) من شجرةِ الإعراب.
+    this.#audit = {
+      /** @param {string} type @param {string} actor @param {object} data */
+      append: (type, actor, data) => appendSealed(type, actor, data),
+    };
     this.#clock = deps.clock ?? (() => Date.now());
     if (typeof this.#clock() !== 'number' || !Number.isFinite(this.#clock())) {
       throw new NotificationError(
-        NOTIFICATION_ERRORS.DISPATCHER_AUDIT_REQUIRED,
+        NOTIFICATION_ERRORS.DISPATCHER_CLOCK_INVALID,
         'الساعةُ ليست دالّةً تُعيدُ عدداً',
         {},
       );
     }
-    this.#audit = deps.audit ?? null;
     this.#forbidLoopback = deps.forbidLoopback ?? true;
     for (const channel of deps.channels ?? []) {
       this.registerChannel(channel);
@@ -141,9 +167,10 @@ export class NotificationDispatcher {
 
   /** @type {() => number} */
   #clock;
-  /** @type {{ append: (type: string, actor: string, data: object) => unknown } | null} */
+  /** @type {{ append: (type: string, actor: string, data: object) => Promise<unknown> }} */
   #audit;
   #forbidLoopback;
+  #sequence = 0;
 
   /**
    * يُسجِّلُ قناةً جديدةً — لا تُبنى قناةٌ بترميزٍ خاص.
@@ -165,9 +192,11 @@ export class NotificationDispatcher {
    * @param {NotificationMessage} message
    * @param {string} destination — الوجهةُ الخامُّ (تُخفى في السجلِّ)
    * @returns {Promise<NotificationResult>}
+   * @throws {NotificationError} `DISPATCHER_AUDIT_FAILED` إن لم يُكتَبْ قيد — و`detail.afterSend` يقولُ أنادَت القناةُ أم لا
    */
   async dispatch(message, destination) {
     const now = this.#clock();
+    const notificationId = `ntf-${now}-${++this.#sequence}`;
     const channel = this.#channels.get(message.channel);
     if (!channel) {
       const result = createNotificationResult({
@@ -178,13 +207,29 @@ export class NotificationDispatcher {
         attemptedAtMs: now,
         failureReason: 'القناةُ غيرُ مُسجَّلةٍ',
       });
-      this.#recordAudit(result, message);
+      await this.#recordOutcome(result, message, notificationId, false);
       return result;
     }
 
     if (this.#forbidLoopback) {
       assertNotLoopback(destination);
     }
+
+    // قيدُ المحاولةِ قبلَ أيِّ لمس: إن لم يُختَمْ فلا تُنادى القناة.
+    await this.#sealed(
+      () =>
+        this.#audit.append('notification.attempted', message.ownerId, {
+          notificationId,
+          channel: message.channel,
+          ownerId: message.ownerId,
+          maskedDestination: maskDestination(destination),
+          attemptedAtMs: now,
+          messageSubject: message.subject,
+        }),
+      'notification.attempted',
+      notificationId,
+      false,
+    );
 
     let result;
     try {
@@ -200,27 +245,56 @@ export class NotificationDispatcher {
       });
     }
 
-    this.#recordAudit(result, message);
+    await this.#recordOutcome(result, message, notificationId, true);
     return result;
   }
 
   /**
-   * يُقيِّدُ نتيجةَ الإشعارِ في السجلِّ الدائمِ — لا إرسالَ بلا أثر.
+   * يُقيِّدُ نتيجةَ الإشعارِ في السجلِّ الدائمِ منتظَراً — لا إرسالَ بلا أثر.
    * @param {NotificationResult} result
    * @param {NotificationMessage} message
+   * @param {string} notificationId
+   * @param {boolean} afterSend — هل نادت القناةُ قبلَ هذا القيد
    */
-  #recordAudit(result, message) {
-    if (!this.#audit) return;
-    this.#audit.append('notification.dispatched', message.ownerId, {
-      channel: result.channel,
-      ownerId: result.ownerId,
-      maskedDestination: result.maskedDestination,
-      state: result.state,
-      attemptedAtMs: result.attemptedAtMs,
-      providerMessageId: result.providerMessageId,
-      failureReason: result.failureReason,
-      messageSubject: message.subject,
-    });
+  async #recordOutcome(result, message, notificationId, afterSend) {
+    await this.#sealed(
+      () =>
+        this.#audit.append('notification.dispatched', message.ownerId, {
+          notificationId,
+          channel: result.channel,
+          ownerId: result.ownerId,
+          maskedDestination: result.maskedDestination,
+          state: result.state,
+          attemptedAtMs: result.attemptedAtMs,
+          providerMessageId: result.providerMessageId,
+          failureReason: result.failureReason,
+          messageSubject: message.subject,
+        }),
+      'notification.dispatched',
+      notificationId,
+      afterSend,
+    );
+  }
+
+  /**
+   * ينتظرُ الإلحاقَ ويُحوِّلُ فشلَ السجلِّ إلى رمزٍ مسمّى لا يحملُ نصَّ الخطأِ الخامّ.
+   * @param {() => Promise<unknown>} write
+   * @param {string} event
+   * @param {string} notificationId
+   * @param {boolean} afterSend
+   */
+  async #sealed(write, event, notificationId, afterSend) {
+    try {
+      await write();
+    } catch {
+      throw new NotificationError(
+        NOTIFICATION_ERRORS.DISPATCHER_AUDIT_FAILED,
+        afterSend
+          ? 'لم يُكتَبْ قيدُ نتيجةِ الإشعار — ربّما خرجت الرسالة، وقيدُ المحاولةِ يدلُّ عليها'
+          : 'لم يُكتَبْ قيدُ محاولةِ الإشعار — لم تُنادَ القناة',
+        { event, notificationId, afterSend },
+      );
+    }
   }
 
   /**
