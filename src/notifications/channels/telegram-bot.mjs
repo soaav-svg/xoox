@@ -15,6 +15,7 @@
 
 import { createNotificationResult } from '../dispatcher.mjs';
 import { EgressError } from '../../egress/egress-gate.mjs';
+import { formatTransportAttempt, transportAttemptOf } from '../../egress/attempt-facts.mjs';
 
 /**
  * صيغةُ معرِّفِ محادثةِ Telegram — مطابقةٌ لـ`TELEGRAM_CHAT_RE` في `src/owner-identity/owner-identity.mjs`
@@ -226,28 +227,10 @@ function readBotApiResult(result) {
 function telegramFailureReason(error) {
   const named = EgressError.namedText(error);
   if (named === null) return 'EGRESS_REFUSED: خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)';
-  if (named.code === 'EGRESS_TRANSPORT_FAILED') {
-    const detail = ownValue(error, 'detail');
-    const afterAttempt = ownValue(detail, 'afterAttempt') === true;
-    const attemptIdValue = ownValue(detail, 'attemptId');
-    const attemptId = typeof attemptIdValue === 'string' ? `, attemptId=${attemptIdValue}` : '';
-    return `EGRESS_TRANSPORT_FAILED (afterAttempt=${String(afterAttempt)}${attemptId}${afterAttempt ? '؛ ربّما وصلت الرسالة' : ''}): ${named.text}`;
+  // ط-٢ (‏`WL-715`): حقائقُ المحاولةِ من `src/egress/attempt-facts.mjs` المشترَكِ مع البريدِ والاستدلال.
+  const attempt = transportAttemptOf(error);
+  if (attempt !== null) {
+    return `EGRESS_TRANSPORT_FAILED ${formatTransportAttempt(attempt)}: ${named.text}`;
   }
   return `EGRESS_REFUSED (${named.code}): ${named.text}`;
-}
-
-/**
- * قيمةُ خاصّيّةٍ ذاتيّةٍ بياناتٍ — لا مُحصِّلَ يُنادى ولا فخَّ يُسقِط (‏`LIVE-90`).
- * @param {unknown} target
- * @param {string} key
- * @returns {unknown}
- */
-function ownValue(target, key) {
-  if (target === null || typeof target !== 'object') return undefined;
-  try {
-    const d = Reflect.getOwnPropertyDescriptor(target, key);
-    return d !== undefined && 'value' in d ? d.value : undefined;
-  } catch {
-    return undefined;
-  }
 }

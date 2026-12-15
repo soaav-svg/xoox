@@ -44,6 +44,29 @@ test('pickHistoryBase: الصريحُ يُحترَم، ثمّ أوّلُ مرش�
   assert.equal(
     pickHistoryBase({ candidates: ['a', 'b'], exists: (r) => r === 'origin/b', isAncestor: yes }),
     'origin/b',
+  ); // WL-717: مرشّحٌ بلغَ main كلُّه لا يُختار، والتالي يُختار، والصريحُ يبقى محترَماً.
+  assert.equal(
+    pickHistoryBase({ candidates: ['a'], exists: yes, isAncestor: yes, inMain: yes }),
+    null,
+  );
+  assert.equal(
+    pickHistoryBase({
+      candidates: ['a', 'b'],
+      exists: yes,
+      isAncestor: yes,
+      inMain: (r) => r === 'origin/a',
+    }),
+    'origin/b',
+  );
+  assert.equal(
+    pickHistoryBase({
+      explicit: 'origin/x',
+      candidates: ['a'],
+      exists: yes,
+      isAncestor: yes,
+      inMain: yes,
+    }),
+    'origin/x',
   );
 });
 
@@ -95,6 +118,19 @@ test('مستودعٌ حقيقيّ: فرعٌ فوقَ التكاملِ ⇒ origin
 
     g(work, 'checkout', '-q', '-b', 'onmain', 'origin/main');
     assert.equal(resolveForRepo(work), null, 'فرعٌ فوقَ main وحدَه: لا قاعدةَ تكامل');
+
+    // WL-717: دُمِجَ التكاملُ في main ⇒ فرعٌ فوقَ main الجديدِ لا يُقاسُ على التكامل (‏ولا الفرعُ فوقَه).
+    g(work, 'checkout', '-q', 'main');
+    g(work, 'merge', '-q', '--no-ff', '-m', 'merge integ', 'integ');
+    g(work, 'push', '-q', 'origin', 'main');
+    g(work, 'fetch', '-q', 'origin');
+    g(work, 'checkout', '-q', '-b', 'aftermerge', 'origin/main');
+    writeFileSync(path.join(work, 'a.txt'), 'a');
+    g(work, 'add', '.');
+    g(work, 'commit', '-q', '-m', 'after');
+    assert.equal(resolveForRepo(work), null, 'التكاملُ بلغَ main كلُّه: قياسُ main وحدَه');
+    g(work, 'checkout', '-q', 'feat');
+    assert.equal(resolveForRepo(work), null, 'وفرعٌ فوقَ التكاملِ بعدَ بلوغِه main كذلك');
 
     process.env['PROJECT_STATE_HISTORY_BASE'] = 'origin/main';
     assert.equal(resolveForRepo(work), 'origin/main', 'الصريحُ يُحترَم');

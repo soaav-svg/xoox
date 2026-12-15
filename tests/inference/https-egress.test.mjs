@@ -538,14 +538,29 @@ test('S-6: خطأُ الناقلِ يحملُ المفتاحَ فيُحجَبُ 
   const execute = httpsExecutor({
     ...options(8443, { egress: egress.binding }),
   });
-  await assert.rejects(
-    execute(CALL),
-    (/** @type {Error & { code?: string }} */ error) =>
+  /** @type {unknown} */
+  let caught;
+  await assert.rejects(execute(CALL), (/** @type {Error & { code?: string }} */ error) => {
+    caught = error;
+    return (
       error.code === ADAPTER_ERRORS.TRANSPORT_FAILED &&
       error.message.includes(EGRESS_HTTPS_ERRORS.REQUEST_FAILED) &&
-      !error.message.includes(SECRET),
-  );
+      !error.message.includes(SECRET)
+    );
+  });
   assert.equal(egress.transported.length, 1, 'وصلَ الناقل');
+  // ‏`WL-715` (‏ط-٢): الخطأُ يحملُ «ربّما وصلَ الطلب» ومعرِّفَ قيدِ `egress.attempted` نفسَه — لا «لم يخرج».
+  const attempted = egress.log.events.find((event) => event.type === 'egress.attempted');
+  assert.equal(typeof attempted?.payload.attemptId, 'string');
+  const failure = /** @type {Error & { detail: Record<string, unknown> }} */ (caught);
+  assert.equal(failure.detail['afterAttempt'], true);
+  assert.equal(failure.detail['attemptId'], attempted?.payload.attemptId);
+  assert.ok(
+    failure.message.includes(
+      `(afterAttempt=true, attemptId=${attempted?.payload.attemptId}؛ ربّما وصلَ الطلب)`,
+    ),
+    failure.message,
+  );
   const refused = egress.log.events.filter((event) => event.type === 'egress.refused');
   assert.ok(refused.length >= 1, 'الفشلُ مسجَّل');
   assert.ok(!JSON.stringify(egress.log.events).includes(SECRET), 'لا مفتاحَ في سجلِّ الخروج');

@@ -54,6 +54,7 @@ import fs from 'node:fs';
 import process from 'node:process';
 
 import { EgressError, EgressGate } from '../../egress/egress-gate.mjs';
+import { formatTransportAttempt, transportAttemptOf } from '../../egress/attempt-facts.mjs';
 
 import {
   ADAPTER_ERRORS,
@@ -563,12 +564,23 @@ async function sendThroughGate(egress, call) {
     const named = EgressError.namedText(error);
     if (named !== null) {
       const transport = named.code === 'EGRESS_TRANSPORT_FAILED';
+      // ط-٢ (‏`WL-715`، ع-٣): فشلُ النقلِ بعدَ قيدِ المحاولةِ «ربّما وصلَ الطلب» — والمزوّدُ ربّما نفّذَه وحاسبَ عليه؛
+      // فالرسالةُ والتفصيلُ يحملانِ `afterAttempt` و`attemptId` ليُربَطَ الخطأُ بقيدِ `egress.attempted`، ولا يُقرأَ
+      // `TRANSPORT_FAILED` «لم يخرج» فيُعادَ النداءُ أعمى.
+      const attempt = transport ? transportAttemptOf(error) : null;
       throw new InferenceAdapterError(
         transport ? ADAPTER_ERRORS.TRANSPORT_FAILED : ADAPTER_ERRORS.EGRESS_REFUSED,
         transport
-          ? `نداءُ المزوّدِ فشلَ في النقلِ: ${redact(named.text, call.secret)}`
+          ? `نداءُ المزوّدِ فشلَ في النقلِ${attempt === null ? '' : ` ${formatTransportAttempt(attempt, 'ربّما وصلَ الطلب')}`}: ${redact(named.text, call.secret)}`
           : `بوابةُ الخروجِ رفضت نداءَ المزوّدِ «${call.provider}» برمزِ ${named.code}: ${redact(named.text, call.secret)}`,
-        { adapterId: call.adapterId, egressCode: named.code, destination: egress.destination },
+        {
+          adapterId: call.adapterId,
+          egressCode: named.code,
+          destination: egress.destination,
+          ...(attempt === null
+            ? {}
+            : { afterAttempt: attempt.afterAttempt, attemptId: attempt.attemptId }),
+        },
       );
     }
     throw new InferenceAdapterError(
