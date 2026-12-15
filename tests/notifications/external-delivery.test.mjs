@@ -39,6 +39,22 @@ const SKIP_REASON =
 
 const sentAtMs = Date.now();
 
+/**
+ * سجلٌّ في الذاكرةِ بواجهةِ `appendSealed` — المُرسِلُ لا يُبنى بلا سجلٍّ (‏`LIVE-91`، `WL-714`).
+ * هذا الاختبارُ يقيسُ التسليمَ الخارجيّ، لا السجلَّ المختوم (‏ذاك في `live81-telegram-composition`).
+ */
+function liveAudit() {
+  /** @type {string[]} */
+  const types = [];
+  return {
+    types,
+    /** @param {string} type */
+    appendSealed: async (type) => {
+      types.push(type);
+    },
+  };
+}
+
 // ── Telegram Bot ──
 
 test(
@@ -50,6 +66,7 @@ test(
     const dispatcher = new NotificationDispatcher({
       channels: [TelegramBotChannel({ getToken: () => TELEGRAM_TOKEN })],
       clock: () => sentAtMs,
+      audit: liveAudit(),
       forbidLoopback: true,
     });
 
@@ -145,6 +162,7 @@ test(
     const dispatcher = new NotificationDispatcher({
       channels: [EmailChannel({ getSmtpConfig: () => smtpConfig, egressGate })],
       clock: () => sentAtMs,
+      audit: liveAudit(),
       forbidLoopback: true,
     });
 

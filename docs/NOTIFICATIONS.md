@@ -9,13 +9,14 @@
 
 ### `src/notifications/dispatcher.mjs`
 
-- `NotificationDispatcher` — يحقنُ القنواتِ ويُوزِّعُ الإرسال.
+- `NotificationDispatcher` — يحقنُ القنواتِ ويُوزِّعُ الإرسال. **السجلُّ إلزاميٌّ عندَ البناء** (‏`WL-714`، `LIVE-91`): `deps.audit` ذو `appendSealed` منتظَر (‏`sealedAudit(...)` في الإنتاج)، وإلّا `NOTIFICATION_DISPATCHER_AUDIT_REQUIRED`؛ والساعةُ غيرُ العدديّةِ `NOTIFICATION_DISPATCHER_CLOCK_INVALID`.
   - `dispatch(message, destination)` — يُرسِلُ رسالةً عبر القناةِ المحدّدة.
   - `assertNotLoopback(destination)` — يرفضُ وجهاتِ loopback.
   - `isLoopbackDestination(destination)` — يتحقّقُ من وجهاتِ loopback.
   - `maskDestination(destination)` — يُخفي الوجهةَ في السجل.
   - `createNotificationResult(opts)` — يُنشئُ نتيجةً موحَّدة.
-  - `#recordAudit(result, message)` — يُقيِّدُ النتيجةَ في السجلِّ الدائم.
+  - قبلَ القناةِ يُختَمُ `notification.attempted` منتظَراً — فشلُه ⇒ `NOTIFICATION_DISPATCHER_AUDIT_FAILED` بـ`afterSend: false` ولا نداءَ للقناة.
+  - `#recordOutcome(...)` — بعدَها يُختَمُ `notification.dispatched` بالمعرِّفِ نفسِه (‏`notificationId`) منتظَراً — فشلُه ⇒ الرمزُ نفسُه بـ`afterSend: true` («ربّما خرجت الرسالة»)، ولا يحملُ نصَّ خطأِ السجلِّ الخامّ.
 
 ### `src/notifications/channels/telegram-bot.mjs`
 
