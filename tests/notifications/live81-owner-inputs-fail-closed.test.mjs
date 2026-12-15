@@ -318,7 +318,12 @@ test('FC-8 (‏م4، notifications): إعدادُ SMTP غائب ⇒ `not_configu
   const audit = [];
   const dispatcher = new NotificationDispatcher({
     channels: [],
-    audit: { append: (type) => audit.push({ type }) },
+    audit: {
+      /** @param {string} type */
+      appendSealed: async (type) => {
+        audit.push({ type });
+      },
+    },
   });
   const unregistered = await dispatcher.dispatch(message('telegram_bot'), '123456789');
   assert.equal(unregistered.state, 'not_configured');
@@ -363,15 +368,37 @@ test('FC-8b (‏م6، owner-identity): هويّةٌ بلا قيمةٍ تُرفَ
   );
 });
 
-test('FC-9 (‏حدٌّ مقيس، LIVE-91): المُرسِلُ يُبنى بلا سجلٍّ ويُرسِلُ بلا أثر — يتغيّرُ هذا الاختبارُ حينَ يُغلَقُ الصفّ', async () => {
+test('FC-9 (‏LIVE-91 مُغلَقُ الحدِّ في WL-714): المُرسِلُ لا يُبنى بلا سجلٍّ منتظَر — فلا إرسالَ بلا أثر', async () => {
   const { gate, spy } = spyGate();
+  const channels = [
+    TelegramBotChannel({ getToken: () => 'TEST-ONLY-NOT-A-BOT-TOKEN', egressGate: gate }),
+  ];
+  // بلا سجلّ، وبسجلٍّ متزامنِ الإلحاقِ وحدَه (‏`append` الذي لا يُنتظَر)، وبقيمةٍ فارغة: كلُّها رفضٌ عندَ البناء.
+  for (const audit of [undefined, null, {}, { append: () => undefined }]) {
+    assert.throws(
+      () => new NotificationDispatcher(/** @type {any} */ ({ channels, audit })),
+      (/** @type {any} */ e) => e?.code === 'NOTIFICATION_DISPATCHER_AUDIT_REQUIRED',
+      JSON.stringify(audit),
+    );
+  }
+  assert.throws(
+    () => new NotificationDispatcher(/** @type {any} */ (undefined)),
+    (/** @type {any} */ e) => e?.code === 'NOTIFICATION_DISPATCHER_AUDIT_REQUIRED',
+  );
+  assert.equal(spy.calls, 0, 'لا بناءَ ⇒ لا نداءَ للبوابة');
+
+  /** @type {string[]} */
+  const types = [];
   const dispatcher = new NotificationDispatcher({
-    channels: [
-      TelegramBotChannel({ getToken: () => 'TEST-ONLY-NOT-A-BOT-TOKEN', egressGate: gate }),
-    ],
+    channels,
+    audit: {
+      /** @param {string} type */
+      appendSealed: async (type) => {
+        types.push(type);
+      },
+    },
   });
-  const result = await dispatcher.dispatch(message('telegram_bot'), '123456789');
-  // البناءُ لم يُرفَض، والقناةُ نادت البوابة، ولا موضعَ يُقيَّدُ فيه الإرسال.
+  await dispatcher.dispatch(message('telegram_bot'), '123456789');
   assert.equal(spy.calls, 1);
-  assert.notEqual(result.state, 'not_configured');
+  assert.deepEqual(types, ['notification.attempted', 'notification.dispatched']);
 });

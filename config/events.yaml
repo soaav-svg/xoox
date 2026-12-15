@@ -988,4 +988,18 @@ channels:
       - type: notification.dispatched
         version: 1
         required: [channel, ownerId, maskedDestination, state, attemptedAtMs]
-        optional: [providerMessageId, providerResult, failureReason, messageSubject, receivedAtMs]
+        optional:
+          [
+            providerMessageId,
+            providerResult,
+            failureReason,
+            messageSubject,
+            receivedAtMs,
+            notificationId,
+          ]
+      # `WL-714` (‏`LIVE-91`، ط-٣): قيدُ المحاولةِ يُختَمُ قبلَ نداءِ القناة؛ فشلُه ⇒ لا إرسال.
+      # `notificationId` إلزاميٌّ هنا (‏نوعٌ جديد)، واختياريٌّ في `notification.dispatched` ليوافقَ نسختَه 1 القائمة (‏R6).
+      - type: notification.attempted
+        version: 1
+        required: [notificationId, channel, ownerId, maskedDestination, attemptedAtMs]
+        optional: [messageSubject]

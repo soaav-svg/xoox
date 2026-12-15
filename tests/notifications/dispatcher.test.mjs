@@ -14,6 +14,24 @@ import {
   maskDestination,
 } from '../../src/notifications/index.mjs';
 
+/**
+ * سجلٌّ في الذاكرةِ بواجهةِ `appendSealed` المنتظَرة — بديلُ اختبارٍ معلَنٌ لـ`sealedAudit`
+ * (‏`LIVE-91`: المُرسِلُ لا يُبنى بلا سجلّ). `fail` يُسمّي القيدَ الذي يُرفَضُ ختمُه.
+ * @param {{ fail?: string }} [options]
+ */
+function memoryAudit(options = {}) {
+  /** @type {Array<{ type: string, actor: string, data: Record<string, unknown> }>} */
+  const entries = [];
+  return {
+    entries,
+    /** @param {string} type @param {string} actor @param {object} data */
+    appendSealed: async (type, actor, data) => {
+      if (type === options.fail) throw new Error(`disk full: /var/secret/${type}`);
+      entries.push({ type, actor, data: /** @type {Record<string, unknown>} */ (data) });
+    },
+  };
+}
+
 // ── منعُ loopback ──
 
 test('isLoopbackDestination يُعيدُ true لـ localhost', () => {
@@ -74,6 +92,7 @@ test('NotificationDispatcher يُسجِّلُ قناةً ويُوجِّهُ ال
       },
     ],
     clock: () => 5000,
+    audit: memoryAudit(),
     forbidLoopback: false,
   });
 
@@ -96,6 +115,7 @@ test('NotificationDispatcher يُسجِّلُ قناةً ويُوجِّهُ ال
 test('NotificationDispatcher يُعيدُ not_configured لقناةٍ غيرِ مُسجَّلة', async () => {
   const dispatcher = new NotificationDispatcher({
     clock: () => 5000,
+    audit: memoryAudit(),
     forbidLoopback: false,
   });
 
@@ -123,6 +143,7 @@ test('NotificationDispatcher يرفضُ وجهةَ loopback', async () => {
       },
     ],
     clock: () => 5000,
+    audit: memoryAudit(),
     forbidLoopback: true,
   });
 
@@ -143,9 +164,8 @@ test('NotificationDispatcher يرفضُ وجهةَ loopback', async () => {
   );
 });
 
-test('NotificationDispatcher يُقيِّدُ النتيجةَ في السجلِّ', async () => {
-  /** @type {Array<Record<string, unknown>>} */
-  const auditEntries = [];
+test('NotificationDispatcher يُقيِّدُ المحاولةَ ثمّ النتيجةَ في السجلِّ بمعرِّفٍ واحد', async () => {
+  const audit = memoryAudit();
   const dispatcher = new NotificationDispatcher({
     channels: [
       {
@@ -162,9 +182,7 @@ test('NotificationDispatcher يُقيِّدُ النتيجةَ في السجلِ
       },
     ],
     clock: () => 5000,
-    audit: {
-      append: (type, actor, data) => auditEntries.push({ type, actor, data }),
-    },
+    audit,
     forbidLoopback: false,
   });
 
@@ -179,11 +197,17 @@ test('NotificationDispatcher يُقيِّدُ النتيجةَ في السجلِ
     '8634283336',
   );
 
-  assert.equal(auditEntries.length, 1);
-  assert.equal(auditEntries[0]?.type, 'notification.dispatched');
-  assert.equal(auditEntries[0]?.actor, 'owner:king');
-  // لا تُكتبُ الوجهةُ الخامُّ في السجلِّ
-  assert.ok(!JSON.stringify(auditEntries[0] ?? {}).includes('8634283336'));
+  assert.deepEqual(
+    audit.entries.map((e) => e.type),
+    ['notification.attempted', 'notification.dispatched'],
+  );
+  assert.equal(audit.entries[1]?.actor, 'owner:king');
+  assert.equal(audit.entries[1]?.data.state, 'sent');
+  assert.equal(typeof audit.entries[0]?.data.notificationId, 'string');
+  assert.equal(audit.entries[0]?.data.notificationId, audit.entries[1]?.data.notificationId);
+  // لا تُكتبُ الوجهةُ الخامُّ ولا نصُّ الرسالةِ في السجلِّ
+  assert.ok(!JSON.stringify(audit.entries).includes('8634283336'));
+  assert.ok(!JSON.stringify(audit.entries).includes('رسالة'));
 });
 
 test('NotificationDispatcher يُمسكُ فشلَ القناةِ ويُسجِّلُه', async () => {
@@ -197,6 +221,7 @@ test('NotificationDispatcher يُمسكُ فشلَ القناةِ ويُسجِّ
       },
     ],
     clock: () => 5000,
+    audit: memoryAudit(),
     forbidLoopback: false,
   });
 
