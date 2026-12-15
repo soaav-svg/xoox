@@ -16,9 +16,11 @@ import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
 const ROOT = process.cwd();
 const TARGET = path.join('tests', 'notifications', 'live81-telegram-composition.test.mjs');
 const CHANNEL = path.join('src', 'notifications', 'channels', 'telegram-bot.mjs');
+// ‏`WL-715` (‏ط-٢): حقائقُ المحاولةِ ووسمُها وقراءةُ الوصفِ الذاتيِّ انتقلت إلى الوحدةِ المشترَكةِ مع البريدِ والاستدلال.
+const FACTS = path.join('src', 'egress', 'attempt-facts.mjs');
 
 /**
- * @typedef {{ name: string, expect: string[], edits: Array<[string | RegExp, string]> }} Mutant
+ * @typedef {{ name: string, expect: string[], file?: string, edits: Array<[string | RegExp, string]> }} Mutant
  * @type {Mutant[]}
  */
 const MUTANTS = [
@@ -37,12 +39,19 @@ const MUTANTS = [
   {
     name: 'فشلُ النقلِ بعدَ المحاولةِ يُوسَمُ `EGRESS_REFUSED` (‏الشكلُ قبلَ `WL-701`)',
     expect: ['TG-3'],
-    edits: [["if (named.code === 'EGRESS_TRANSPORT_FAILED') {", 'if (false) {']],
+    edits: [['if (attempt !== null) {', 'if (false) {']],
   },
   {
     name: '«ربّما وصلت» تسقطُ من سببِ فشلِ النقل',
     expect: ['TG-3'],
-    edits: [['(afterAttempt=${String(afterAttempt)}', '(']],
+    file: FACTS,
+    edits: [['(afterAttempt=${String(attempt.afterAttempt)}', '(']],
+  },
+  {
+    name: 'عبارةُ «ربّما وصلت» تسقطُ من الوسمِ المشترَك (‏`WL-715`)',
+    expect: ['TG-3'],
+    file: FACTS,
+    edits: [["${attempt.afterAttempt ? `؛ ${maybeArrived}` : ''}", '']],
   },
   {
     name: 'رمزُ رفضِ البوابةِ يسقطُ من السبب',
@@ -58,7 +67,8 @@ const MUTANTS = [
   {
     name: 'معرِّفُ المحاولةِ يسقطُ من سببِ فشلِ النقل (‏R2)',
     expect: ['TG-3'],
-    edits: [["? `, attemptId=${attemptIdValue}` : ''", "? '' : ''"]],
+    file: FACTS,
+    edits: [['`, attemptId=${attempt.attemptId}`', "''"]],
   },
   {
     name: 'النجاحُ «ما دونَ 500» لا 2xx (‏R3)',
@@ -78,6 +88,7 @@ const MUTANTS = [
   {
     name: '`ownValue` يقرأُ `target[key]` لا وصفَ الخاصّيّةِ الذاتيّة (‏ملاحظةُ مراجعةِ `#705`، بـtry/catch)',
     expect: ['TG-10'],
+    file: FACTS,
     edits: [
       [
         "const d = Reflect.getOwnPropertyDescriptor(target, key);\n    return d !== undefined && 'value' in d ? d.value : undefined;",
@@ -88,6 +99,7 @@ const MUTANTS = [
   {
     name: '`ownValue` يقرأُ `target[key]` بلا try/catch (‏ملاحظةُ مراجعةِ `#705`)',
     expect: ['TG-10'],
+    file: FACTS,
     edits: [
       [
         "  try {\n    const d = Reflect.getOwnPropertyDescriptor(target, key);\n    return d !== undefined && 'value' in d ? d.value : undefined;\n  } catch {\n    return undefined;\n  }",
@@ -131,7 +143,7 @@ test('TG-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في الن
 for (const mutant of MUTANTS) {
   test(`TG-M: ${mutant.name} ⇒ يرسبُ ${mutant.expect.join('، ')}`, () => {
     const dir = copyTree();
-    const file = path.join(dir, CHANNEL);
+    const file = path.join(dir, mutant.file ?? CHANNEL);
     let text = fs.readFileSync(file, 'utf8');
     for (const [from, to] of mutant.edits) {
       const after = text.replace(from, to);

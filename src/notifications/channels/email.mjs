@@ -45,6 +45,7 @@
 
 import { createNotificationResult } from '../dispatcher.mjs';
 import { EgressError } from '../../egress/egress-gate.mjs';
+import { formatTransportAttempt, transportAttemptOf } from '../../egress/attempt-facts.mjs';
 
 /**
  * موصلُ البريد — يُرسِلُ رسالةً عبرَ SMTP باستخدام وحدات Node.js المدمجة.
@@ -154,7 +155,15 @@ export function EmailChannel(deps) {
           // الرفضُ يبقى برمزِهِ المستقرِّ (`EGRESS_REFUSED`) معَ ظهورِ رمزِ البوابةِ
           // المحدَّدِ في الرسالةِ — لا رمزًا مُلَفَّقًا يُخفي سببَ الرفضِ.
           const prefix = isRefusal ? 'EGRESS_REFUSED' : 'EGRESS_TRANSPORT_FAILED';
-          const detail = isRefusal && code ? ` (${code})` : '';
+          // ط-٢ (‏`WL-715`، ع-٣): فشلُ النقلِ بعدَ قيدِ المحاولةِ يحملُ `afterAttempt` و`attemptId` كقناةِ Telegram —
+          // «ربّما وصلت الرسالة»، ويُربَطُ قيدُ الإشعارِ بقيدِ الخروج. والرفضُ وغيرُ المسمّى بلا تغيير.
+          const attempt = transportAttemptOf(error);
+          const detail =
+            isRefusal && code
+              ? ` (${code})`
+              : attempt !== null
+                ? ` ${formatTransportAttempt(attempt)}`
+                : '';
           return createNotificationResult({
             channel: 'email',
             ownerId: message.ownerId,

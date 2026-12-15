@@ -295,9 +295,11 @@ test('TG-3: فشلُ النقلِ بعدَ قيدِ المحاولةِ `EGRESS_T
     assert.doesNotMatch(String(result.failureReason), /^EGRESS_REFUSED/u);
     assert.match(
       String(result.failureReason),
-      /afterAttempt/u,
+      /afterAttempt=true/u,
       'لا يُعلَنُ أنّ الرسالةَ ربّما وصلت',
     );
+    // ‏`WL-715` (‏ط-٢): العبارةُ نفسُها في الوسمِ المشترَكِ لا العلامةُ وحدَها.
+    assert.match(String(result.failureReason), /ربّما وصلت الرسالة/u);
     // ‏C-5: معرِّفُ المحادثةِ في السببِ هو معرِّفُ قيدِ `egress.attempted` نفسُه — الربطُ بينَ القيدَين وعدٌ في الوثيقة.
     const attempted = events.find((e) => e.type === 'egress.attempted');
     assert.equal(typeof attempted?.data.attemptId, 'string');

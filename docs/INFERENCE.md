@@ -78,7 +78,7 @@
 | `INFERENCE_ADAPTER_KEY_ABSENT`            | متغيّرُ بيئةِ المفتاحِ غائبٌ أو فارغٌ عندَ النداءِ              |
 | `INFERENCE_ADAPTER_ENDPOINT_INSECURE`     | عنوانُ المزوّدِ ليس `https:` أو ليس عنواناً صالحاً              |
 | `INFERENCE_ADAPTER_PROVIDER_REFUSED`      | المزوّدُ ردَّ بحالةٍ خارجَ `2xx`                                |
-| `INFERENCE_ADAPTER_TRANSPORT_FAILED`      | فشلُ النقلِ: شهادةٌ غيرُ موثوقةٍ أو مِقبسٌ مقطوعٌ               |
+| `INFERENCE_ADAPTER_TRANSPORT_FAILED`      | فشلُ النقلِ: شهادةٌ غيرُ موثوقةٍ أو مِقبسٌ مقطوعٌ — وبعدَ قيدِ `egress.attempted` (‏`WL-715`) تحملُ الرسالةُ `(afterAttempt=true, attemptId=…؛ ربّما وصلَ الطلب)` والتفصيلُ `afterAttempt`/`attemptId`: المزوّدُ ربّما نفّذَ وحاسب، فلا يُعادُ النداءُ أعمى |
 | `INFERENCE_ADAPTER_RESPONSE_UNREADABLE`   | ردٌّ ليس JSON أو مُخرَجٌ ليس على المسارِ المُعلَنِ              |
 | `INFERENCE_ADAPTER_RESPONSE_TOO_LARGE`    | جسمُ الردِّ تجاوزَ السقفَ فقُطِعَ النداءُ                       |
 | `INFERENCE_USAGE_UNRECORDED`              | تعذَّرَ قيدُ الاستهلاكِ في دفترِ التكلفةِ فحُجِبَ المُخرَجُ      |
