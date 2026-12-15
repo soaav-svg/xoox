@@ -20,9 +20,17 @@ const inCi = process.env['CI'] === 'true';
 const skip =
   skipWithoutDatabase || (LEGACY === undefined && !inCi ? 'XUUX_LEGACY_PG_URL غيرُ معلَنة' : false);
 
-test('WL-662: CI يُعلِنُ خادماً قديماً — لا تخطٍّ صامتٌ هناك', { skip: !inCi }, () => {
-  assert.ok(LEGACY, 'XUUX_LEGACY_PG_URL مطلوبةٌ في CI (‏خدمةُ postgres:15)');
-});
+// ‏`WL-713`: الشرطُ يُطبَّقُ في CI **حيثُ تُعلَنُ القاعدة** — وهو موضعُ تشغيلِ اختباراتِ الخادمِ القديمِ أدناه. وتشغيلةُ قياسِ
+// خطِّ أساسِ التخطّي (‏`measure-skip-baseline.yml`) تُشغِّلُ الحزمةَ بلا قاعدةٍ عمداً (‏`env -u DATABASE_URL`)، فتلك الاختباراتُ
+// تُتخطّى هناك بسببِ القاعدةِ لا بغيابِ الخادمِ القديم، فلا تخطٍّ صامتٌ يُحرَس؛ وكانَ هذا الاختبارُ يرسبُ فيها فيمنعُ القياس.
+// ووظيفةُ «فحص الجودة — الحزمة والحواجز» تُعلِنُ `DATABASE_URL` و`XUUX_LEGACY_PG_URL` معاً، فالشرطُ فيها باقٍ بقوّتِه.
+test(
+  'WL-662: CI يُعلِنُ خادماً قديماً — لا تخطٍّ صامتٌ هناك',
+  { skip: !inCi ? 'خارجَ CI' : skipWithoutDatabase },
+  () => {
+    assert.ok(LEGACY, 'XUUX_LEGACY_PG_URL مطلوبةٌ في CI (‏خدمةُ postgres:15)');
+  },
+);
 
 /** @param {string} db */
 function legacyUrl(db) {
