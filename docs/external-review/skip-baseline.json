@@ -5,23 +5,23 @@
       "engagement": "M11.05",
       "plan": "docs/external-review/M11.05-round-1-plan.md",
       "command": "env -u DATABASE_URL npm test",
-      "commit": "613084c087fbc164fcf79723a2dd6144f83ead7b",
-      "mainHeadAtMeasure": "613084c087fbc164fcf79723a2dd6144f83ead7b",
-      "scopeDigest": "9ad589aefa4c8cfae7f99a3de08700908f66e62271d1c18fd153fe33fb047366",
-      "measuredOn": "2026-11-10",
+      "commit": "f56b75d6e881b3f3c41bc17aeb98f96c339eb94a",
+      "mainHeadAtMeasure": "f56b75d6e881b3f3c41bc17aeb98f96c339eb94a",
+      "scopeDigest": "7e921bb04e42c41a29cdbcb590cae82b587814ef15e631d26783cd104519733c",
+      "measuredOn": "2026-12-15",
       "verdict": "success",
-      "testFileCount": 296,
-      "tests": 3202,
-      "pass": 2859,
+      "testFileCount": 349,
+      "tests": 4149,
+      "pass": 3666,
       "fail": 0,
-      "skipped": 343,
-      "skipLines": 348,
-      "topLevelSkipPoints": 335,
-      "attributedToDatabaseUrl": 149,
+      "skipped": 483,
+      "skipLines": 530,
+      "topLevelSkipPoints": 517,
+      "attributedToDatabaseUrl": 326,
       "otherReasons": [
         {
           "reason": "swtpm/XUUX_TPM_SIM unavailable",
-          "count": 172
+          "count": 175
         },
         {
           "reason": "تخطٍّ معلن: تعذّر إنشاء user/mount/network/pid namespaces: unshare: write failed /proc/self/uid_map: Operation not permitted. الرفض مقصود لأن التنفيذ بلا عزل غير مقبول.",
@@ -37,7 +37,7 @@
         },
         {
           "reason": "يتطلّبُ XUUX_TPM_SIM=1 معَ swtpm وtpm2-tools (‏scripts/tpm-sim-ci.sh)",
-          "count": 3
+          "count": 4
         },
         {
           "reason": "XUUX_CHANNEL_POC=1 غيرُ مُعلَنٍ — مسارُ القناةِ الحيُّ محلّيٌّ لا CI",
@@ -46,6 +46,10 @@
         {
           "reason": "XUUX_HSM_TEST=1 غيرُ مُعلَنٍ — المسارُ الإنتاجيُّ على توكنٍ حقيقيٍّ محلّيٌّ لا CI",
           "count": 2
+        },
+        {
+          "reason": "NOT RUN — XUUX_CGROUP_PARENT غيرُ مضبوط",
+          "count": 1
         },
         {
           "reason": "العزل الحقيقي غير متاح في المضيف؛ لا يُحوّل إلى نجاح وهمي.",
@@ -65,23 +69,23 @@
       "engagement": "M11.06",
       "plan": "docs/external-review/M11.06-round-2-plan.md",
       "command": "env -u DATABASE_URL npm test",
-      "commit": "613084c087fbc164fcf79723a2dd6144f83ead7b",
-      "mainHeadAtMeasure": "613084c087fbc164fcf79723a2dd6144f83ead7b",
-      "scopeDigest": "9ad589aefa4c8cfae7f99a3de08700908f66e62271d1c18fd153fe33fb047366",
-      "measuredOn": "2026-11-10",
+      "commit": "f56b75d6e881b3f3c41bc17aeb98f96c339eb94a",
+      "mainHeadAtMeasure": "f56b75d6e881b3f3c41bc17aeb98f96c339eb94a",
+      "scopeDigest": "7e921bb04e42c41a29cdbcb590cae82b587814ef15e631d26783cd104519733c",
+      "measuredOn": "2026-12-15",
       "verdict": "success",
-      "testFileCount": 296,
-      "tests": 3202,
-      "pass": 2859,
+      "testFileCount": 349,
+      "tests": 4149,
+      "pass": 3666,
       "fail": 0,
-      "skipped": 343,
-      "skipLines": 348,
-      "topLevelSkipPoints": 335,
-      "attributedToDatabaseUrl": 149,
+      "skipped": 483,
+      "skipLines": 530,
+      "topLevelSkipPoints": 517,
+      "attributedToDatabaseUrl": 326,
       "otherReasons": [
         {
           "reason": "swtpm/XUUX_TPM_SIM unavailable",
-          "count": 172
+          "count": 175
         },
         {
           "reason": "تخطٍّ معلن: تعذّر إنشاء user/mount/network/pid namespaces: unshare: write failed /proc/self/uid_map: Operation not permitted. الرفض مقصود لأن التنفيذ بلا عزل غير مقبول.",
@@ -97,7 +101,7 @@
         },
         {
           "reason": "يتطلّبُ XUUX_TPM_SIM=1 معَ swtpm وtpm2-tools (‏scripts/tpm-sim-ci.sh)",
-          "count": 3
+          "count": 4
         },
         {
           "reason": "XUUX_CHANNEL_POC=1 غيرُ مُعلَنٍ — مسارُ القناةِ الحيُّ محلّيٌّ لا CI",
@@ -106,6 +110,10 @@
         {
           "reason": "XUUX_HSM_TEST=1 غيرُ مُعلَنٍ — المسارُ الإنتاجيُّ على توكنٍ حقيقيٍّ محلّيٌّ لا CI",
           "count": 2
+        },
+        {
+          "reason": "NOT RUN — XUUX_CGROUP_PARENT غيرُ مضبوط",
+          "count": 1
         },
         {
           "reason": "العزل الحقيقي غير متاح في المضيف؛ لا يُحوّل إلى نجاح وهمي.",
