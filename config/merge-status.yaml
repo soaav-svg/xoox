@@ -773,3 +773,8 @@ merges:
     branch: wl-716-cgroup-skip-clause
     merge_commit: f56b75d6e881b3f3c41bc17aeb98f96c339eb94a
     merged_at: 2026-12-15
+  - wl: WL-715
+    pr: 726
+    branch: wl-715-failure-semantics
+    merge_commit: 24e457606f933b6c3ba99abb879fdec3b9badb5a
+    merged_at: 2026-12-15

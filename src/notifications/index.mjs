@@ -8,3 +8,4 @@ export {
 } from './dispatcher.mjs';
 export { TelegramBotChannel } from './channels/telegram-bot.mjs';
 export { EmailChannel } from './channels/email.mjs';
+export { createIncidentDispatchSender } from './incident-sender.mjs';

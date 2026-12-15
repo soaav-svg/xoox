@@ -130,9 +130,9 @@
 | # | العمل | الموضع | الحالة |
 | --- | --- | --- | --- |
 | ط-١ | قناةُ Telegram تقرأُ ردَّ الناقلِ الحقيقيِّ وتُفرِّقُ الرفضَ من فشلِ ما بعدَ المحاولة (‏ع-٢، ع-٣) | `src/notifications/channels/telegram-bot.mjs` | **هذا الطلب** (‏`WL-701`) |
-| ط-٢ | `attemptId` في سببِ فشلِ البريد، و«ربّما وصل» في خطأِ مُوائمِ الاستدلال (‏ع-٣) | `src/notifications/channels/email.mjs`، `src/inference/adapters/https.mjs` | مفتوح — [2026-12-15] منفَّذٌ في `WL-715` بوحدةٍ مشترَكة `src/egress/attempt-facts.mjs` (‏طلبٌ مفتوح، غيرُ مدموج) |
-| ط-٣ | قيدُ المُرسِلِ بـ`appendSealed` منتظَراً أو صريحِ الحدّ (‏ع-٨) | `src/notifications/dispatcher.mjs` | مفتوح |
-| ط-٤ | مُوائمُ `Notifier` ⇒ `NotificationDispatcher` باختبارِ تركيبٍ وبدائلَ صريحة (‏ع-٩) | `src/incident-response/` أو `src/notifications/` | مفتوح |
+| ط-٢ | `attemptId` في سببِ فشلِ البريد، و«ربّما وصل» في خطأِ مُوائمِ الاستدلال (‏ع-٣) | `src/notifications/channels/email.mjs`، `src/inference/adapters/https.mjs` | مفتوح — [2026-12-15] منفَّذٌ في `WL-715` بوحدةٍ مشترَكة `src/egress/attempt-facts.mjs` (‏طلبٌ مفتوح، غيرُ مدموج)؛ [2026-12-15، `WL-718`] دُمِجَ في `#726` (‏`24e45760`) |
+| ط-٣ | قيدُ المُرسِلِ بـ`appendSealed` منتظَراً أو صريحِ الحدّ (‏ع-٨) | `src/notifications/dispatcher.mjs` | مفتوح — [2026-12-15، `WL-718`] منفَّذٌ في `WL-714` ودُمِجَ في `#724` (‏`66615668`) |
+| ط-٤ | مُوائمُ `Notifier` ⇒ `NotificationDispatcher` باختبارِ تركيبٍ وبدائلَ صريحة (‏ع-٩) | `src/incident-response/` أو `src/notifications/` | مفتوح — [2026-12-15] منفَّذٌ في `WL-718`: `src/notifications/incident-sender.mjs` (‏مكتبةٌ غيرُ مركَّبة؛ المساراتُ محقونة، طلبٌ مفتوح) |
 | ط-٥ | جزءُ مسارٍ سرّيٌّ في الناقل (‏ع-٤)، وناقلُ SMTP إن قُرِّر (‏ع-٦) | `src/egress/` — **بالتنسيقِ مع `WL-697`** | مفتوح، تصميم |
 | ط-٦ | الغيابُ رفضٌ لكلِّ مدخلِ مالك (‏ع-١٢)، وفحصُ معرِّفِ المحادثة (‏`LIVE-92`) | `src/notifications/channels/telegram-bot.mjs`، `tests/notifications/live81-owner-inputs-fail-closed*.test.mjs` | **هذا الطلب** (‏`WL-701`) |
 

@@ -438,12 +438,18 @@ jobs:
   #
   # **وما لا تَفعلُه:** بلا بيئةٍ (لا تَكتُبُ شيئاً، فلا موافقةَ تَلزمُها)، وصلاحيّاتُها
   # قراءةٌ وحدَها، وبلا سرٍّ غيرِ `GITHUB_TOKEN`، ولا تَدمجُ — الدمجُ يبقى بيدٍ.
+  #
+  # **نافذةُ الانتظار (‏`WL-719`):** كانت 2400 ث (‏40 د) والوظيفةُ 45 د، والتشغيلةُ المنتظَرةُ سقفُها في `ci.yml`
+  # ‏60 د (‏`validate`/`tpm-sim` متوازيتان) ثمّ 10 د (‏`quality-gate`). فسقطَ النشرُ [`49595076855`] بـ`BOT_PR_CI_TIMEOUT`
+  # عندَ 40 د وتشغيلةُ `#728` ناجحةٌ بعدَ 49 د — والسابقةُ نجحت لأنّها انتهت في 37 د. فالنافذةُ تغطّي سقفَ ما تنتظرُه:
+  # ‏(60 + 10 + 5 هامشُ طابورٍ) × 60 = 4500 ث، والوظيفةُ 80 د فوقَها. لا يُخفَّفُ حكمٌ ولا تُمَسُّ مهلةُ CI نفسِه؛
+  # و`ب٨-مهلة` في `tests/external-review/ops-1-adversarial.test.mjs` يُثبِّتُ العلاقةَ بقراءةِ `ci.yml`.
   bot-pr-verdict:
     name: حكمُ CI على طلبِ النشرِ الآليِّ
     needs: publish
     if: needs.publish.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 80
     permissions:
       contents: read
       actions: read
@@ -473,4 +479,4 @@ jobs:
             --repo '${{ github.repository }}' \
             --pr "$PR_NUMBER" \
             --wait-run "$CI_RUN_ID" \
-            --timeout-sec 2400
+            --timeout-sec 4500
