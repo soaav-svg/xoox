@@ -1964,3 +1964,77 @@ test('م١٢ — S9: حسابُ الفقرةِ المولَّدةِ نفسُها
   assert.equal(r.exit, 1, 'فشلٌ مغلقٌ — لا فقرةَ كاذبةً.');
   assert.ok(r.stderr.includes('S9/RENDER_ACCOUNTING'), 'يسمّي خللَ حسابِ الفقرةِ المولَّدةِ.');
 });
+
+test('م١٣ — S8: أسبابُ الأثرِ الحقيقيِّ على `689a4829` كلُّها معروفةٌ — `XUUX_CGROUP_PARENT` بندٌ لا سببٌ مجهول (‏`WL-716`)', () => {
+  const dir = registerTmpRoot(mkdtempSync(path.join(os.tmpdir(), 'sync-s13-')));
+  // عينُ أسبابِ أثرِ دورةِ القياسِ `49519617437` (‏١١ سبباً، مجموعُها ٢٠٤ = ٥٣٠ − ٣٢٦) التي أوقفت النشرَ بـS8.
+  const others = [
+    {
+      reason: 'swtpm/XUUX_TPM_SIM unavailable',
+      count: 175,
+    },
+    {
+      reason:
+        'تخطٍّ معلن: تعذّر إنشاء user/mount/network/pid namespaces: unshare: write failed /proc/self/uid_map: Operation not permitted. الرفض مقصود لأن التنفيذ بلا عزل غير مقبول.',
+      count: 7,
+    },
+    {
+      reason: 'XUUX_HSM_TEST=1 غيرُ مُعلَنٍ — اختباراتُ التوكنِ الحقيقيِّ (SoftHSM) محلّيّةٌ لا CI',
+      count: 5,
+    },
+    {
+      reason:
+        'XUUX_REAL_PG_TLS=1 غيرُ مُعلَنٍ — يحتاجُ خادمَ PostgreSQL حقيقيّاً مُشغَّلاً بـTLS (خطوةُ CI المخصّصةُ، لا بيئةَ المنفِّذِ)',
+      count: 5,
+    },
+    {
+      reason: 'يتطلّبُ XUUX_TPM_SIM=1 معَ swtpm وtpm2-tools (‏scripts/tpm-sim-ci.sh)',
+      count: 4,
+    },
+    {
+      reason: 'XUUX_CHANNEL_POC=1 غيرُ مُعلَنٍ — مسارُ القناةِ الحيُّ محلّيٌّ لا CI',
+      count: 2,
+    },
+    {
+      reason: 'XUUX_HSM_TEST=1 غيرُ مُعلَنٍ — المسارُ الإنتاجيُّ على توكنٍ حقيقيٍّ محلّيٌّ لا CI',
+      count: 2,
+    },
+    {
+      reason: 'NOT RUN — XUUX_CGROUP_PARENT غيرُ مضبوط',
+      count: 1,
+    },
+    {
+      reason: 'العزل الحقيقي غير متاح في المضيف؛ لا يُحوّل إلى نجاح وهمي.',
+      count: 1,
+    },
+    {
+      reason:
+        'متغيّراتٌ بيئيّةٌ غائبةٌ — الاختبارُ الخارجيُّ يتخطّى لا يفشل، لكنّ الدَّينَ لا يُغلَق',
+      count: 1,
+    },
+    {
+      reason:
+        'يحتاج بيانات اعتماد SMTP صحيحة (Gmail App Password + 2FA) وسياسةَ خروجٍ تأذنُ للفاعلِ بمضيفِ SMTP (قرارُ مالكٍ على حزمةِ السياساتِ — الافتراضُ منعٌ)، ونقلَ SMTP يكتبُه المركِّبُ في موقعِ التركيبِ بعد WL-426 (وحدةُ القناةِ لم تعد تُصدِّرُ نقلًا خامًا). القناةُ تمرُّ عبرَ بوابةِ الخروجِ (R5-B-04) لا اتصالًا مباشرًا.',
+      count: 1,
+    },
+  ];
+  writeFileSync(
+    path.join(dir, 'skip-baseline.json'),
+    makeArtifact('689a4829', '2026-12-15', 'docs/external-review/plan.md', undefined, {
+      otherReasons: others,
+      skipLines: 530,
+      attributedToDatabaseUrl: 326,
+    }),
+  );
+  mkdirSync(path.join(dir, 'docs/external-review'), { recursive: true });
+  writeFileSync(path.join(dir, 'docs/external-review/plan.md'), makePlanWithNumbers('613084c0'));
+  const r = runSync(path.join(dir, 'skip-baseline.json'), dir);
+  assert.equal(r.exit, 0, `التوليدُ لا يفشلُ: ${r.stderr}`);
+  const after = readFileSync(path.join(dir, 'docs/external-review/plan.md'), 'utf8');
+  assert.ok(
+    after.includes('لغيابِ cgroup v2 مفوَّضٍ (`XUUX_CGROUP_PARENT`)'),
+    'البندُ الجديدُ في الفقرة.',
+  );
+  assert.ok(after.includes('١٧٥ لغيابِ `swtpm/XUUX_TPM_SIM`'), 'والأسبابُ الأخرى بأعدادِها.');
+  assert.ok(after.includes('689a4829'), 'وسطرُ الكوميتِ تَحَدَّثَ.');
+});
