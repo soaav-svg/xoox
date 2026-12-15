@@ -1500,6 +1500,27 @@ test('ب٨ — النشرُ لا يَخضرُّ حتّى يقعَ حكمُ CI ا
   assert.equal(run['continue-on-error'], undefined);
 });
 
+test('ب٨-مهلة — نافذةُ حكمِ النشرِ تغطّي سقفَ تشغيلةِ CI التي تنتظرُها، والوظيفةُ فوقَها (‏WL-719)', () => {
+  const ci = workflowDoc('ci.yml');
+  const minutes = (/** @type {string} */ name) => Number(ci.jobs?.[name]?.['timeout-minutes']);
+  // المطلوبُ `quality-gate` يحتاجُ `validate` و`tpm-sim` المتوازيتَين، فسقفُ التشغيلةِ أطولُهما ثمّ هو.
+  assert.deepEqual(ci.jobs?.['quality-gate']?.needs, ['validate', 'tpm-sim']);
+  const ceilingSec =
+    (Math.max(minutes('validate'), minutes('tpm-sim')) + minutes('quality-gate')) * 60;
+  assert.ok(Number.isFinite(ceilingSec) && ceilingSec > 0, 'سقوفُ ci.yml مقروءة');
+  const verdict = workflowDoc('publish-skip-baseline.yml').jobs['bot-pr-verdict'];
+  const run = String(
+    verdict.steps.find((/** @type {any} */ s) => String(s.run ?? '').includes('verify-bot-pr-ci'))
+      .run,
+  );
+  const waitSec = Number(/--timeout-sec (\d+)/.exec(run)?.[1]);
+  assert.ok(waitSec >= ceilingSec, `نافذةُ الانتظار ${waitSec} ث دونَ سقفِ CI ${ceilingSec} ث`);
+  assert.ok(
+    Number(verdict['timeout-minutes']) * 60 > waitSec,
+    'سقفُ الوظيفةِ فوقَ نافذةِ الانتظار — فالحكمُ يقعُ برمزِه لا بإلغاءِ المُشغِّل',
+  );
+});
+
 // شواهدُ مسجَّلةٌ من GitHub (‏قُرِئت بـ`scripts/verify-bot-pr-ci.mjs` في `WL-315` و`WL-318`).
 const SHA_221 = 'b2522ae8feb0b733a4ac6fcae7546249fd8b0e5c';
 const SHA_237 = '554846707758e7d8ca4cdf7b6aec543c0bf4a64e';
