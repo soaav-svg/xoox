@@ -570,7 +570,7 @@ test('V90-13: D-3 — رميُ `authorize` لا يخرجُ من `infer` خامّ
             /** @type {object} */ payload,
           ) => {
             if (String(type).startsWith('policy.')) {
-              throw new Error(`ECONNREFUSED postgres://app:${SECRET}@db/state`);
+              throw new Error(`ECONNREFUSED postgres://app:${SECRET}@db/state`); // secret-scan:allow
             }
             return append(type, actor, payload);
           },
