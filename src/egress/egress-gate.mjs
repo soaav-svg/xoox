@@ -159,7 +159,7 @@ const KNOWN_VERIFY_CODES = new Set([
  * @param {unknown} error
  * @returns {string}
  */
-function verifyRefusalCode(error) {
+export function verifyRefusalCode(error) {
   try {
     if ((error !== null && typeof error === 'object') || typeof error === 'function') {
       const desc = getOwnPropertyDescriptor(/** @type {object} */ (error), 'message');
