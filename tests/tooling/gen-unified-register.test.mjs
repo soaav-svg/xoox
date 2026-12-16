@@ -15,6 +15,9 @@ import {
   SOVEREIGN,
   SUPPLEMENTS,
   renderUnifiedRegister,
+  lastDated,
+  READY_FOR_REVIEW,
+  unifiedStatus,
 } from '../../scripts/gen-unified-register.mjs';
 
 /** @param {string} md */
@@ -61,10 +64,12 @@ test('WL-648: العيّنة — المُغلَقُ يغيب، و`|` في الك
   assert.ok(!ids.includes('LIVE-1'), 'صفٌّ مُعلَّمٌ بالإغلاقِ ظهر');
   const live2 = md.split('\n').find((l) => l.startsWith('| `LIVE-2`')) ?? '';
   const ext1 = md.split('\n').find((l) => l.startsWith('| `EXT-1`')) ?? '';
-  // عشرُ خلايا ⇒ أحدَ عشرَ فاصلاً غيرَ مهرَّب.
+  // اثنتا عشرةَ خليّة (‏`WL-720`: الحالةُ الموحَّدةُ وآخرُ تحقّق) ⇒ ثلاثةَ عشرَ فاصلاً غيرَ مهرَّب.
   for (const row of [live2, ext1]) {
-    assert.equal(row.split(/(?<!\\)\|/u).length - 2, 10, row);
+    assert.equal(row.split(/(?<!\\)\|/u).length - 2, 12, row);
   }
+  assert.match(live2, /^\| `LIVE-2` \| `BLOCKED_COUNCIL` \|/u);
+  assert.match(ext1, /^\| `EXT-1` \| `BLOCKED_OWNER` \|/u);
   assert.match(live2, /`WL-123`/u);
   assert.match(live2, /#77/u);
   assert.match(live2, /لا يُفوَّض/u);
@@ -83,4 +88,41 @@ test('WL-673: الوثيقةُ المولَّدةُ الملتزَمةُ تطا�
     actual === expected,
     `\`${OUTPUT}\` منزاحٌ عن \`${REGISTER}\` — أعِدْ توليدَه بـ\`node scripts/gen-unified-register.mjs --write\``,
   );
+});
+
+test('WL-720: الحالةُ الموحَّدةُ مشتقّةٌ آليّاً — السيادةُ قبلَ كلِّ شيء، ولا CLOSED_VERIFIED، والتاريخُ آخرُ المكتوب', () => {
+  const sov = '**سيادة المالك** — x';
+  const council = 'منفّذ (مفوَّض) — **والإغلاقُ حكمُ المجلسِ أو المراجعِ المستقلّ** (‏لا يُفوَّض)';
+  const del = 'منفّذ (مفوَّض)';
+  assert.equal(unifiedStatus('X', sov, 'B'), 'BLOCKED_OWNER');
+  assert.equal(unifiedStatus('X', council, 'D'), 'BLOCKED_COUNCIL');
+  assert.equal(unifiedStatus('X', del, 'C'), 'BLOCKED_OWNER');
+  assert.equal(unifiedStatus('X', del, 'E'), 'BLOCKED_OWNER');
+  assert.equal(unifiedStatus('X', del, 'B'), 'IN_PROGRESS');
+  assert.equal(unifiedStatus('X', del, 'A'), 'OPEN');
+  assert.equal(unifiedStatus('X', del, 'F'), 'OPEN');
+  assert.equal(lastDated('[`WL-1`، 2026-12-12] ثمّ (2026-12-15) و2026-01-30'), '2026-12-15');
+  assert.equal(lastDated('بلا تاريخ'), '—');
+  // على السجلِّ الحقيقيّ: كلُّ صفٍّ بحالةٍ من الخمس، ولا `CLOSED_VERIFIED`، والسياديُّ كلُّه `BLOCKED_OWNER`.
+  const md = renderUnifiedRegister(readFileSync(REGISTER, 'utf8'));
+  const rows = md.split('\n').filter((l) => l.startsWith('| `'));
+  const allowed = new Set([
+    'OPEN',
+    'IN_PROGRESS',
+    'READY_FOR_REVIEW',
+    'BLOCKED_OWNER',
+    'BLOCKED_COUNCIL',
+  ]);
+  for (const row of rows) {
+    const status = /^\| `[^`]+` \| `([A-Z_]+)`/u.exec(row)?.[1] ?? '';
+    assert.ok(allowed.has(status), row.slice(0, 80));
+    if (/سيادة المالك/u.test(row)) assert.equal(status, 'BLOCKED_OWNER', row.slice(0, 80));
+  }
+  assert.ok(!md.includes('| `CLOSED_VERIFIED`'), 'حالةُ إغلاقٍ في وثيقةِ غيرِ المُغلَق');
+  for (const id of Object.keys(READY_FOR_REVIEW)) {
+    assert.ok(
+      rows.some((r) => r.startsWith(`| \`${id}\` | \`READY_FOR_REVIEW\``)),
+      id,
+    );
+  }
 });

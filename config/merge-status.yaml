@@ -778,3 +778,13 @@ merges:
     branch: wl-715-failure-semantics
     merge_commit: 24e457606f933b6c3ba99abb879fdec3b9badb5a
     merged_at: 2026-12-15
+  - wl: WL-718
+    pr: 729
+    branch: wl-718-incident-dispatch-adapter
+    merge_commit: 31384215a4fb4ff05b5f1f724e6129b4617babb2
+    merged_at: 2026-12-15
+  - wl: WL-719
+    pr: 729
+    branch: wl-718-incident-dispatch-adapter
+    merge_commit: 31384215a4fb4ff05b5f1f724e6129b4617babb2
+    merged_at: 2026-12-15
