@@ -64,6 +64,46 @@ export const ADAPTER_ERRORS = Object.freeze({
 /** خطأٌ مسمّىً لعقدِ المُوائمِ. */
 export class InferenceAdapterError extends Error {
   /**
+   * علامةٌ خاصّة (‏`LIVE-90` ⑤، `WL-723`) على نمطِ `EgressError`: «مسمّى» = بناه هذا المُنشئ. `#named in e` لا ينادي
+   * فخاخَ وكيلٍ ولا تُزوِّرُه `Object.create(InferenceAdapterError.prototype)`، بخلافِ `instanceof`.
+   */
+  #named = true;
+
+  /**
+   * هل بنى هذا المُنشئُ الخطأ؟ بالعلامةِ لا بالشكل، ولا ترمي على وكيل.
+   * @param {unknown} candidate
+   * @returns {candidate is InferenceAdapterError}
+   */
+  static isNamed(candidate) {
+    try {
+      return typeof candidate === 'object' && candidate !== null && #named in candidate;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * القراءةُ الآمنةُ عندَ بوابةِ الاستدلال: المسمّى بالعلامةِ يُقرأُ رمزُه ونصُّه من **وصفِ الخاصّيّةِ الذاتيّة** (‏لا
+   * `getter` ولا فخّ)، وما سواه `null` فلا يُنسَخُ نصُّه. ونصوصُ هذا العقدِ ثابتةٌ أو تحملُ أسماءً معلنةً لا قيماً سرّيّة.
+   * @param {unknown} candidate
+   * @returns {{ code: string, text: string } | null}
+   */
+  static namedText(candidate) {
+    try {
+      if (!InferenceAdapterError.isNamed(candidate)) return null;
+      const own = (/** @type {string} */ key) => {
+        const d = Reflect.getOwnPropertyDescriptor(candidate, key);
+        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;
+      };
+      const code = own('code');
+      const text = own('message');
+      return code === null || text === null ? null : { code, text };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
    * @param {string} code
    * @param {string} message
    * @param {Record<string, unknown>} [detail]

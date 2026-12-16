@@ -39,6 +39,23 @@ import { createHash } from 'node:crypto';
 import { loadClassificationLattice } from '../data/classification.mjs';
 import { inferenceCostItem, loadInferenceTokenQuota } from './quota.mjs';
 import { reportAwaitingSeal } from '../governance/quarantine.mjs';
+import { EgressError, verifyRefusalCode } from '../egress/egress-gate.mjs';
+import { InferenceAdapterError } from './adapters/contract.mjs';
+
+/**
+ * `LIVE-90` ⑤ (‏`WL-723`): نصُّ خطأٍ داخليٍّ في رسالةِ رفضِ البوابة. كانت الرسائلُ تنسخُ نصَّ أيِّ رميٍ خامّاً (‏مخزنِ
+ * الميزانيةِ بمسارِ ملفِّه، سجلِّ النماذج، المُنفِّذ، تسويةِ الحصّة، دفترِ التكلفة)، والرسالةُ تُقيَّدُ في
+ * `inference.refused` وتُعادُ للمُنادي. الآن: المسمّى بالعلامة (‏`EgressError` أو `InferenceAdapterError`) برمزِه ونصِّه،
+ * وما سواه نصٌّ ثابت. **كلّيّة:** لا تنادي `instanceof` ولا مُحصِّلاً، فلا ترمي على وكيلٍ عدائيّ.
+ * @param {unknown} error
+ * @returns {string}
+ */
+export function innerErrorText(error) {
+  const named = EgressError.namedText(error) ?? InferenceAdapterError.namedText(error);
+  return named === null
+    ? 'خطأٌ داخليٌّ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)'
+    : `${named.code}: ${named.text}`;
+}
 
 const DEFAULT_WINDOW_MS = 60_000;
 const DEFAULT_CALLS_PER_WINDOW = 30;
@@ -347,7 +364,7 @@ export class InferenceGate {
     } catch (error) {
       throw new InferenceError(
         INFERENCE_ERRORS.BUDGET_UNREADABLE,
-        `مخزنُ ميزانيةِ الاستدلالِ لا يُقرأُ: ${error instanceof Error ? error.message : String(error)}. واستهلاكٌ مجهولٌ لا يُفترَضُ صفراً.`,
+        `مخزنُ ميزانيةِ الاستدلالِ لا يُقرأُ: ${innerErrorText(error)}. واستهلاكٌ مجهولٌ لا يُفترَضُ صفراً.`,
       );
     }
     this.budgetLoaded = true;
@@ -367,7 +384,7 @@ export class InferenceGate {
     } catch (error) {
       throw new InferenceError(
         INFERENCE_ERRORS.BUDGET_UNPERSISTED,
-        `استهلاكُ الاستدلالِ وقعَ ولم يُقيَّدْ في مخزنِ الميزانيةِ: ${error instanceof Error ? error.message : String(error)}. وسقفٌ لا يدومُ سقفٌ يعودُ بإعادةِ التشغيلِ.`,
+        `استهلاكُ الاستدلالِ وقعَ ولم يُقيَّدْ في مخزنِ الميزانيةِ: ${innerErrorText(error)}. وسقفٌ لا يدومُ سقفٌ يعودُ بإعادةِ التشغيلِ.`,
       );
     }
   }
@@ -563,7 +580,7 @@ export class InferenceGate {
     } catch (error) {
       throw await this.#refuse(
         INFERENCE_ERRORS.MODEL_REGISTRY_FAILED,
-        `تعذّر قراءة النموذج النشط للغرض ${purpose}: ${error instanceof Error ? error.message : String(error)}. لا يُختار بديل صامت.`,
+        `تعذّر قراءة النموذج النشط للغرض ${purpose}: ${innerErrorText(error)}. لا يُختار بديل صامت.`,
         facts,
       );
     }
@@ -651,7 +668,7 @@ export class InferenceGate {
     } catch (error) {
       throw await this.#refuse(
         INFERENCE_ERRORS.TICKET_INVALID,
-        `تذكرة قرار الاستدلال غير مقبولة: ${error instanceof Error ? error.message : String(error)}`,
+        `تذكرة قرار الاستدلال غير مقبولة: ${verifyRefusalCode(error)}`,
         facts,
       );
     }
@@ -662,7 +679,7 @@ export class InferenceGate {
     } catch (error) {
       throw await this.#refuse(
         INFERENCE_ERRORS.EXECUTION_FAILED,
-        `فشل منفذ الاستدلال للنموذج ${model.id}: ${error instanceof Error ? error.message : String(error)}`,
+        `فشل منفذ الاستدلال للنموذج ${model.id}: ${innerErrorText(error)}`,
         facts,
       );
     }
@@ -695,7 +712,7 @@ export class InferenceGate {
       } catch (error) {
         throw await this.#refuse(
           INFERENCE_ERRORS.NOT_AUTHORIZED,
-          `الحصّةُ استُنفدت عندَ تسويةِ الاستهلاكِ الفعليِّ (${totalTokens} رمزاً): ${error instanceof Error ? error.message : String(error)}. ولا يُعادُ مُخرَجٌ استُهلكَ فوقَ الحصّةِ.`,
+          `الحصّةُ استُنفدت عندَ تسويةِ الاستهلاكِ الفعليِّ (${totalTokens} رمزاً): ${innerErrorText(error)}. ولا يُعادُ مُخرَجٌ استُهلكَ فوقَ الحصّةِ.`,
           { ...facts, totalTokens },
         );
       }
@@ -756,7 +773,7 @@ export class InferenceGate {
     } catch (error) {
       throw await this.#refuse(
         INFERENCE_ERRORS.USAGE_UNRECORDED,
-        `تعذّر تقييدُ استهلاكِ الاستدلالِ في دفترِ التكلفةِ: ${error instanceof Error ? error.message : String(error)}. ولا يُعادُ مُخرَجٌ استُهلِكَ له موردٌ بلا قيدٍ.`,
+        `تعذّر تقييدُ استهلاكِ الاستدلالِ في دفترِ التكلفةِ: ${innerErrorText(error)}. ولا يُعادُ مُخرَجٌ استُهلِكَ له موردٌ بلا قيدٍ.`,
         { ...facts, output, inputTokens, outputTokens, totalTokens, cost },
       );
     }

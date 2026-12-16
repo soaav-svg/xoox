@@ -18,11 +18,12 @@ import { EgressError } from '../../src/egress/egress-gate.mjs';
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
 import { TelegramBotChannel } from '../../src/notifications/channels/telegram-bot.mjs';
 import { NotificationDispatcher } from '../../src/notifications/dispatcher.mjs';
-import { ADAPTER_ERRORS } from '../../src/inference/adapters/contract.mjs';
+import { ADAPTER_ERRORS, InferenceAdapterError } from '../../src/inference/adapters/contract.mjs';
 import { httpsExecutor } from '../../src/inference/adapters/https.mjs';
 import { egressBindingFor, TEST_EGRESS_DESTINATION } from '../helpers/inference-egress.mjs';
 import { issueMaterial } from '../helpers/tls-material.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
+import { gateWithAdapter, minister } from '../helpers/inference-gate.mjs';
 
 // قيمةُ اختبارٍ لا سرٌّ حقيقيّ؛ صيغتُها كلمةُ مرورِ قاعدة.
 const SECRET = 'pg-pw-0xDEADBEEF-live90'; // secret-scan:allow
@@ -241,4 +242,178 @@ test('V90-8: المُرسِل — المسمّى الحقيقيُّ من الق�
   );
   const dispatched = /** @type {any} */ (audit.entries[1]);
   assert.equal(dispatched.data.failureReason, result.failureReason);
+});
+
+// ── `LIVE-90` ⑤ (‏`WL-723`): بوابةُ الاستدلال — نصُّ الخطأِ الداخليِّ لا يبلغُ رسالةَ الرفضِ ولا قيدَ `inference.refused` ──
+
+/**
+ * سبعةُ مواضعَ كانت تنسخُ النصَّ الخامّ؛ كلٌّ يُحقَنُ فيه رميٌ بالسرّ على بوابةٍ حقيقيّةٍ (‏`gateWithAdapter`).
+ * @type {Array<[string, string, (make: () => unknown) => Promise<{ gate: any, log: { events: unknown[] }, purpose: string }>]>}
+ */
+const INFERENCE_SITES = [
+  [
+    'مخزنُ الميزانيةِ يرمي عندَ القراءة',
+    'INFERENCE_BUDGET_UNREADABLE',
+    (make) =>
+      gateWithAdapter({
+        budgetStore: {
+          load: () => {
+            throw make();
+          },
+          save: () => undefined,
+        },
+      }),
+  ],
+  [
+    'مخزنُ الميزانيةِ يرمي عندَ الكتابة',
+    'INFERENCE_BUDGET_UNPERSISTED',
+    (make) =>
+      gateWithAdapter({
+        budgetStore: {
+          load: () => [],
+          save: () => {
+            throw make();
+          },
+        },
+      }),
+  ],
+  [
+    'سجلُّ النماذجِ يرمي',
+    'INFERENCE_MODEL_REGISTRY_FAILED',
+    async (make) => {
+      const h = await gateWithAdapter();
+      h.gate.modelRegistry = {
+        getActive: async () => {
+          throw make();
+        },
+      };
+      return h;
+    },
+  ],
+  [
+    '`verify` يرمي',
+    'INFERENCE_TICKET_INVALID',
+    async (make) => {
+      const h = await gateWithAdapter();
+      h.gate.enforcementPoint.verify = () => {
+        throw make();
+      };
+      return h;
+    },
+  ],
+  [
+    'المُنفِّذُ يرمي',
+    'INFERENCE_EXECUTION_FAILED',
+    (make) =>
+      gateWithAdapter({
+        execute: async () => {
+          throw make();
+        },
+      }),
+  ],
+  [
+    'تسويةُ الحصّةِ ترمي',
+    'INFERENCE_NOT_AUTHORIZED',
+    async (make) => {
+      const h = await gateWithAdapter();
+      // الحصّةُ لا تُخصَمُ في هذا التركيب؛ فيُعادُ خصمٌ بديلٌ ليُبلَغَ موضعُ التسوية — والتفويضُ نفسُه حقيقيّ.
+      const ep = /** @type {any} */ (h.gate.enforcementPoint);
+      const authorize = ep.authorize.bind(ep);
+      ep.authorize = async (/** @type {unknown} */ request, /** @type {unknown} */ context) => ({
+        ...(await authorize(request, context)),
+        quota: {
+          resource: 'inference-tokens',
+          subjectType: 'agent',
+          subjectId: minister().id,
+          amount: 1,
+        },
+      });
+      ep.settleQuota = async () => {
+        throw make();
+      };
+      return h;
+    },
+  ],
+  [
+    'دفترُ التكلفةِ يرمي',
+    'INFERENCE_USAGE_UNRECORDED',
+    (make) =>
+      gateWithAdapter({
+        costLedger: {
+          record: () => {
+            throw make();
+          },
+        },
+      }),
+  ],
+];
+
+/** @param {{ gate: any, purpose: string }} h */
+const inferOnce = (h) =>
+  h.gate.infer({ actor: minister(), purpose: h.purpose, input: 'قياسُ LIVE-90' });
+
+test('V90-9: بوابةُ الاستدلال (‏`LIVE-90` ⑤) — رميٌ خامٌّ أو مزوَّرٌ أو وكيلٌ في سبعةِ مواضع: رفضٌ مسمّى، ولا سرَّ في الرسالةِ ولا التفصيلِ ولا القيد', async () => {
+  for (const [site, code, build] of INFERENCE_SITES) {
+    for (const make of [RAW, FORGED, TRAPPED]) {
+      const h = await build(make);
+      await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+        assert.equal(error.code, code, site);
+        assert.ok(
+          !`${error.message}${flat(error.detail ?? {})}`.includes(SECRET),
+          `${site}: ${error.message}`,
+        );
+        assert.match(
+          error.message,
+          code === 'INFERENCE_TICKET_INVALID' ? /UNRECOGNIZED/u : /محجوب/u,
+          site,
+        );
+        return true;
+      });
+      assert.ok(!flat(h.log.events).includes(SECRET), `${site}: السرُّ في القيد`);
+    }
+  }
+});
+
+test('V90-10: بوابةُ الاستدلال — المسمّى الحقيقيُّ (‏مُوائمٌ وخروجٌ ورمزُ `verify`) يبقى، ومُوائمٌ مزوَّرٌ يُحجَب', async () => {
+  const cases = /** @type {Array<[string, () => unknown, RegExp]>} */ ([
+    [
+      'مُوائمٌ مسمّى',
+      () => new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'المزوّدُ لا يُجيب'),
+      /INFERENCE_ADAPTER_TRANSPORT_FAILED: المزوّدُ لا يُجيب/u,
+    ],
+    [
+      'خروجٌ مسمّى',
+      () => new EgressError('EGRESS_DESTINATION_UNKNOWN', 'الجهة «x» غير معلَنة'),
+      /EGRESS_DESTINATION_UNKNOWN: الجهة «x» غير معلَنة/u,
+    ],
+    [
+      'مُوائمٌ مزوَّر',
+      () =>
+        Object.assign(Object.create(InferenceAdapterError.prototype), {
+          code: ADAPTER_ERRORS.TRANSPORT_FAILED,
+          message: `مزوَّر ${SECRET}`,
+        }),
+      /محجوب/u,
+    ],
+  ]);
+  for (const [name, make, expected] of cases) {
+    const h = await gateWithAdapter({
+      execute: async () => {
+        throw make();
+      },
+    });
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      assert.equal(error.code, 'INFERENCE_EXECUTION_FAILED', name);
+      assert.match(error.message, expected, name);
+      assert.ok(!error.message.includes(SECRET), name);
+      return true;
+    });
+  }
+  const h = await gateWithAdapter();
+  h.gate.enforcementPoint.verify = () => {
+    throw new Error('AUTHORIZATION_DECISION_EXPIRED');
+  };
+  await assert.rejects(inferOnce(h), (/** @type {any} */ error) =>
+    /AUTHORIZATION_DECISION_EXPIRED/u.test(error.message),
+  );
 });
