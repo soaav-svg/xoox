@@ -83,7 +83,7 @@
 | `INFERENCE_ADAPTER_RESPONSE_TOO_LARGE`    | جسمُ الردِّ تجاوزَ السقفَ فقُطِعَ النداءُ                       |
 | `INFERENCE_USAGE_UNRECORDED`              | تعذَّرَ قيدُ الاستهلاكِ في دفترِ التكلفةِ فحُجِبَ المُخرَجُ      |
 | `INFERENCE_AUTHORIZATION_FAILED`          | نقطةُ التفويضِ رمت بدلَ أن تُقرِّر (‏سجلُّها، الحصّة، المُقيِّم) — رفضٌ مقيَّدٌ لا سماح، ونصُّ الرميِ محجوب (‏`WL-724`) |
-| `INFERENCE_INTERNAL_FAILURE`              | حدُّ `infer` الكلّيّ: رميٌ خامٌّ من تبعيّةٍ لم يلتقطْه موضعُه (‏الحجر، قيدُ الإتمام، الساعة) — لا مُخرَجَ، ونصُّه محجوب (‏`WL-724`) |
+| `INFERENCE_INTERNAL_FAILURE`              | حدُّ `infer` الكلّيّ: رميٌ خامٌّ من تبعيّةٍ لم يلتقطْه موضعُه (‏الحجر، قيدُ الإتمام، الساعة)، أو `InferenceError` لم ترفعْه البوابةُ نفسُها (‏`WL-725`) — لا مُخرَجَ، ونصُّه محجوب (‏`WL-724`) |
 | `INFERENCE_QUOTA_UNDECLARED`              | لا حصّةَ مُعلَنةً للموردِ `inference-tokens` في وثيقةِ الحصصِ    |
 | `INFERENCE_QUOTA_INVALID`                 | حدُّ الحصّةِ أو نافذتُها ليس عدداً صحيحاً موجباً                |
 | `INFERENCE_COST_ITEM_UNDECLARED`          | لا بندَ كلفةٍ مُعلَناً بمُعرِّفِ `cost:inference-tokens`         |

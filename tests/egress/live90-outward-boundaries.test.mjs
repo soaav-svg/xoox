@@ -25,6 +25,7 @@ import { NotificationDispatcher } from '../../src/notifications/dispatcher.mjs';
 import { ADAPTER_ERRORS, InferenceAdapterError } from '../../src/inference/adapters/contract.mjs';
 import { httpsExecutor } from '../../src/inference/adapters/https.mjs';
 import { InferenceError } from '../../src/inference/inference-gate.mjs';
+import { spawnSync } from 'node:child_process';
 import { egressBindingFor, TEST_EGRESS_DESTINATION } from '../helpers/inference-egress.mjs';
 import { issueMaterial } from '../helpers/tls-material.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
@@ -391,7 +392,7 @@ test('V90-10: بوابةُ الاستدلال — المسمّى الحقيقي�
           status: 503,
           note: SECRET,
         }),
-      /^فشل منفذ الاستدلال للنموذج \S+: INFERENCE_ADAPTER_TRANSPORT_FAILED \(adapterId=adapter:x، status=503؛ نصُّه محجوبٌ، LIVE-90\)$/u,
+      /^فشل منفذ الاستدلال للنموذج \S+: INFERENCE_ADAPTER_TRANSPORT_FAILED \(status=503؛ نصُّه محجوبٌ، LIVE-90\)$/u,
     ],
     [
       'خروجٌ مسمّى',
@@ -512,7 +513,7 @@ test('V90-11: D-1 — نصُّ ردِّ المزوّدِ (‏غيرُ المفت
     assert.match(
       error.message,
       new RegExp(
-        `INFERENCE_ADAPTER_PROVIDER_REFUSED \\(adapterId=\\S+، status=401، bytes=${Buffer.byteLength(body)}، fingerprint=hmac-sha256:[0-9a-f]{16}؛ نصُّه محجوبٌ`,
+        `INFERENCE_ADAPTER_PROVIDER_REFUSED \\(status=401، bytes=${Buffer.byteLength(body)}، fingerprint=hmac-sha256:[0-9a-f]{16}؛ نصُّه محجوبٌ`,
         'u',
       ),
     );
@@ -880,4 +881,215 @@ test('V90-17: O-1 — وصفُ Telegram مُقيَّدُ الطولِ بلا م�
   assert.equal(boundedTelegramText('Bad Request: chat not found'), 'Bad Request: chat not found');
   assert.equal(boundedTelegramText({ toString: () => SECRET }), null);
   assert.equal(boundedTelegramText(' \r\n '), null);
+});
+
+test('V90-18: N-1 (‏مراجعةُ `#736`، P4/P4b) — خطأُ مُوائمٍ مسمّى لا ينقلُ سرّاً في رمزِه ولا في وقائعِ تفصيلِه، والتشخيصُ الآمنُ يبقى', async () => {
+  const token = 'sk-live-PROBE0xDEADBEEF'; // secret-scan:allow
+  const cases = /** @type {Array<[string, () => InferenceAdapterError]>} */ ([
+    [
+      'سرٌّ في adapterId (‏P4)',
+      () =>
+        new InferenceAdapterError(ADAPTER_ERRORS.PROVIDER_REFUSED, 'x', {
+          adapterId: token,
+          status: 500,
+          bytes: 12,
+        }),
+    ],
+    ['سرٌّ رمزاً (‏P4b)', () => new InferenceAdapterError(token, 'x', {})],
+    [
+      'سرٌّ في كلِّ مفتاحٍ نصّيّ',
+      () =>
+        new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'x', {
+          destination: token,
+          field: token,
+          outputPath: token,
+          cause: token,
+          expected: token,
+          attemptId: token,
+          egressCode: token,
+          fingerprint: token,
+          status: 503,
+        }),
+    ],
+    [
+      'سرٌّ بصيغةِ بصمةٍ ناقصة وعددٍ خارجَ المدى',
+      () =>
+        new InferenceAdapterError(ADAPTER_ERRORS.PROVIDER_REFUSED, 'x', {
+          fingerprint: `hmac-sha256:${token}`,
+          status: 7_777_777,
+          bytes: -1,
+        }),
+    ],
+  ]);
+  for (const [name, make] of cases) {
+    const h = await gateWithAdapter({
+      execute: async () => {
+        throw make();
+      },
+    });
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      assert.equal(error.code, 'INFERENCE_EXECUTION_FAILED', name);
+      assert.ok(!String(error.message).includes(token), `${name}: ${error.message}`);
+      assert.ok(!flat(error.detail).includes(token), name);
+      return true;
+    });
+    assert.ok(!flat(h.log.events).includes(token), `${name}: لا يبلغُ القيد`);
+    assert.deepEqual(
+      refusalsOf(h.log).map((p) => p.code),
+      ['INFERENCE_EXECUTION_FAILED'],
+      name,
+    );
+  }
+  // والتشخيصُ ليس أعمى: الرمزُ المُدرَجُ والحالةُ والطولُ والبصمةُ الصحيحةُ ورمزُ خروجٍ مُدرَجٌ تبقى؛ والرمزُ غيرُ المُدرَجِ يُسمّى.
+  const fp = 'hmac-sha256:0123456789abcdef';
+  const keep = await gateWithAdapter({
+    execute: async () => {
+      throw new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'x', {
+        egressCode: 'EGRESS_DESTINATION_UNKNOWN',
+        status: 502,
+        bytes: 40,
+        fingerprint: fp,
+      });
+    },
+  });
+  await assert.rejects(inferOnce(keep), (/** @type {any} */ error) => {
+    assert.match(
+      error.message,
+      new RegExp(
+        `INFERENCE_ADAPTER_TRANSPORT_FAILED \\(egressCode=EGRESS_DESTINATION_UNKNOWN، status=502، bytes=40، fingerprint=${fp}؛ نصُّه محجوبٌ`,
+        'u',
+      ),
+    );
+    return true;
+  });
+  const unlisted = await gateWithAdapter({
+    execute: async () => {
+      throw new InferenceAdapterError(token, 'x', {});
+    },
+  });
+  await assert.rejects(inferOnce(unlisted), /INFERENCE_UNLISTED_NAMED_CODE/u);
+});
+
+test('V90-19: N-2 (‏مراجعةُ `#736`، P5) — `InferenceError` تبنيه تبعيّةٌ لا يمرُّ حدَّ `infer` خامّاً، ويُقيَّدُ رفضُه', async () => {
+  const token = 'sk-live-PROBE0xDEADBEEF'; // secret-scan:allow
+  const forged = () => new InferenceError('INFERENCE_X', `db password=${token}`);
+  // (‏أ) السجلُّ يرمي واحداً عندَ `inference.completed` (‏المسبار P5).
+  const a = await gateWithAdapter({
+    execute: async () => ({ output: 'ok', usage: { inputTokens: 1, outputTokens: 1 } }),
+  });
+  const append = a.log.append.bind(a.log);
+  a.log.append = (
+    /** @type {string} */ t,
+    /** @type {string} */ actor,
+    /** @type {object} */ p,
+  ) => {
+    if (t === 'inference.completed') throw forged();
+    return append(t, actor, p);
+  };
+  await assert.rejects(inferOnce(a), (/** @type {any} */ error) => {
+    assert.equal(error.code, 'INFERENCE_INTERNAL_FAILURE');
+    assert.ok(!String(error.message).includes(token), error.message);
+    assert.equal(error.detail.refusalRecorded, true);
+    return true;
+  });
+  assert.deepEqual(
+    refusalsOf(a.log).map((p) => p.code),
+    ['INFERENCE_INTERNAL_FAILURE'],
+  );
+  assert.ok(!flat(a.log.events).includes(token));
+  // (‏ب) مخزنُ الميزانيةِ يرمي واحداً عندَ القراءة، و(‏ج) عندَ الكتابة: المسارانِ اللذانِ كانا يُعيدانِ `error.message` للمسمّى.
+  for (const [name, code, budgetStore] of /** @type {Array<[string, string, any]>} */ ([
+    [
+      'قراءة',
+      'INFERENCE_BUDGET_UNREADABLE',
+      {
+        load: () => {
+          throw forged();
+        },
+        save: () => undefined,
+      },
+    ],
+    [
+      'كتابة',
+      'INFERENCE_BUDGET_UNPERSISTED',
+      {
+        load: () => [],
+        save: () => {
+          throw forged();
+        },
+      },
+    ],
+  ])) {
+    const h = await gateWithAdapter({ budgetStore });
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      assert.equal(error.code, code, name);
+      assert.ok(!String(error.message).includes(token), `${name}: ${error.message}`);
+      return true;
+    });
+    assert.ok(!flat(h.log.events).includes(token), name);
+  }
+  // و`#budgetFor` يرمي واحداً مباشرةً (‏لا من المخزن): لا يُعادُ نصُّه.
+  const d = await gateWithAdapter();
+  const budgetRestore = d.gate.budgetRestore.bind(d.gate);
+  d.gate.budgetRestore = () => {
+    throw forged();
+  };
+  await assert.rejects(inferOnce(d), (/** @type {any} */ error) => {
+    assert.equal(error.code, 'INFERENCE_BUDGET_UNREADABLE');
+    assert.ok(!String(error.message).includes(token), error.message);
+    return true;
+  });
+  d.gate.budgetRestore = budgetRestore;
+});
+
+test('V90-20: N-3/R1 — استعادةُ ميزانيةٍ انقطعَت في منتصفِها تُعادُ في النداءِ التالي ولا تُعلَّمُ محمّلة', async () => {
+  const now = Date.now();
+  const actorId = minister().id;
+  const h = await gateWithAdapter({
+    tokensPerWindow: 1_000,
+    budgetStore: {
+      load: () => [
+        { actorId: 'agent:other', startedAt: now - 1_000, tokens: 1, cost: 0 },
+        { actorId, startedAt: now - 1_000, tokens: 1_000, cost: 0 },
+      ],
+      save: () => undefined,
+    },
+  });
+  const append = h.gate.log.append.bind(h.gate.log);
+  let failOnce = true;
+  h.gate.log.append = (
+    /** @type {string} */ t,
+    /** @type {string} */ a,
+    /** @type {object} */ p,
+  ) => {
+    if (t === 'inference.budget.restored' && failOnce) {
+      failOnce = false;
+      throw RAW();
+    }
+    return append(t, a, p);
+  };
+  await assert.rejects(inferOnce(h), { code: 'INFERENCE_BUDGET_UNREADABLE' });
+  // الاستعادةُ لم تكتمل: النداءُ التالي يُعيدُها فيرى استهلاكَ الفاعلِ المُستنفَد — لا ميزانيةً صفريّة.
+  await assert.rejects(inferOnce(h), { code: 'INFERENCE_BUDGET_EXCEEDED' });
+  assert.ok(
+    h.log.events.some((e) => e.type === 'inference.budget.restored' && e.actor === actorId),
+    'استعادةُ الفاعلِ مقيَّدةٌ بعدَ الإعادة',
+  );
+});
+
+test('V90-21: N-3/R3 — مفتاحُ البصمةِ عشوائيٌّ لكلِّ عمليّة: النصُّ نفسُه ببصمتَين مختلفتَين في عمليّتَين', () => {
+  const script =
+    "import('./src/inference/adapters/contract.mjs').then((m) => process.stdout.write(m.untrustedTextFacts('password=hunter2').fingerprint))";
+  const run = () => {
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^hmac-sha256:[0-9a-f]{16}$/u);
+    return r.stdout;
+  };
+  const first = run();
+  const second = run();
+  assert.notEqual(first, second, 'بصمةٌ ثابتةٌ بينَ العمليّاتِ تُخمَّنُ للمُدخَلِ القصير');
 });

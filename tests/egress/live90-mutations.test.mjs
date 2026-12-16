@@ -184,18 +184,101 @@ const MUTANTS = [
     name: 'D-1/D-2: بوابةُ الاستدلالِ تنسخُ نصَّ المسمّى لأنّه مسمّى (‏العيبُ قبلَ `WL-724`)',
     file: INFER,
     expect: ['V90-10'],
-    edits: [
-      ['  return `${named.code} (${facts', '  return `${named.code}: ${named.text} (${facts'],
-    ],
+    edits: [['  return `${code} (${facts', '  return `${code}: ${named.text} (${facts']],
   },
   {
     name: 'D-1: بوابةُ الاستدلالِ تنسخُ كلَّ مفاتيحِ التفصيلِ لا القائمةَ المغلقة',
     file: INFER,
-    expect: ['V90-10'],
+    expect: ['V90-10', 'V90-18'],
     edits: [
       [
-        '    for (const key of DIAGNOSTIC_DETAIL_KEYS) {',
-        '    for (const key of Object.keys(/** @type {object} */ (detail))) {',
+        '    for (const [key, valid] of DIAGNOSTIC_FACTS) {\n      const value = own(detail, key);\n      if (valid(value))',
+        '    for (const key of Object.keys(/** @type {object} */ (detail))) {\n      const value = own(detail, key);\n      if (value !== undefined)',
+      ],
+    ],
+  },
+  {
+    name: 'N-1/R2: مُتحقِّقُ قيمِ الوقائعِ يقبلُ كلَّ قيمة (‏مفاتيحُ القائمةِ وحدَها)',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [['      if (valid(value)) parts.push', '      if (value !== undefined) parts.push']],
+  },
+  {
+    name: 'N-1/R2: نصٌّ حرٌّ يطابقُ نمطَ رمزٍ قصيرٍ يُقبَلُ في الوقائع (‏شكلُ `WL-724`)',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      [
+        '      if (valid(value)) parts.push',
+        "      if (valid(value) || (typeof value === 'string' && /^[A-Za-z0-9_.:/-]{1,80}$/u.test(value))) parts.push",
+      ],
+    ],
+  },
+  {
+    name: 'N-1: `adapterId` يعودُ إلى الوقائعِ المنسوخة',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      [
+        "  ['egressCode',",
+        "  ['adapterId', (v) => typeof v === 'string' && /^[A-Za-z0-9_.:/-]{1,80}$/u.test(v)],\n  ['egressCode',",
+      ],
+    ],
+  },
+  {
+    name: 'N-1/P4b: رمزُ المسمّى يُنسَخُ بلا القائمةِ المغلقة',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      [
+        "KNOWN_NAMED_CODES.has(named.code) ? named.code : 'INFERENCE_UNLISTED_NAMED_CODE'",
+        'named.code',
+      ],
+    ],
+  },
+  {
+    name: 'N-2/P5: حدُّ `infer` يُمرِّرُ كلَّ `InferenceError` بالعلامةِ لا ما رفعَته البوابة',
+    file: INFER,
+    expect: ['V90-19'],
+    edits: [
+      [
+        '      if (raisedByGate(error)) throw error;',
+        '      if (InferenceError.isNamed(error)) throw error;',
+      ],
+    ],
+  },
+  {
+    name: 'N-2: موضعُ قراءةِ الميزانيةِ يُعيدُ نصَّ أيِّ `InferenceError`',
+    file: INFER,
+    expect: ['V90-19'],
+    edits: [
+      [
+        '        raisedByGate(error)\n          ? error.message\n          : `مخزنُ ميزانيةِ الاستدلالِ لم يُستعَد',
+        '        InferenceError.isNamed(error)\n          ? error.message\n          : `مخزنُ ميزانيةِ الاستدلالِ لم يُستعَد',
+      ],
+    ],
+  },
+  // ‏لا طفرةَ لموضعِ كتابةِ الميزانيةِ (‏`raisedByGate` ← `isNamed`): طفرةٌ مكافئة — كلُّ ما في `#persistBudgets` داخلَ `try`
+  // يُلَفُّ بـ`gateRaised`، فلا يبلغُ الموضعَ إلّا ما رفعَته البوابة. وحالةُ «كتابة» في `V90-19` تقيسُ السلوكَ لا الطفرة.
+  {
+    name: 'N-3/R1: علامةُ تحميلِ الميزانيةِ قبلَ الاستعادة (‏طفرةُ المراجعِ حرفاً)',
+    file: INFER,
+    expect: ['V90-20'],
+    edits: [
+      [
+        '    this.budgetRestore(entries);\n    this.budgetLoaded = true;',
+        '    this.budgetLoaded = true;\n    this.budgetRestore(entries);',
+      ],
+    ],
+  },
+  {
+    name: 'N-3/R3: مفتاحُ البصمةِ ثابتٌ لا عشوائيّ (‏طفرةُ المراجعِ حرفاً)',
+    file: CONTRACT,
+    expect: ['V90-21'],
+    edits: [
+      [
+        'const UNTRUSTED_FINGERPRINT_KEY = randomBytes(32);',
+        "const UNTRUSTED_FINGERPRINT_KEY = Buffer.from('fixed-key'); void randomBytes;",
       ],
     ],
   },
@@ -250,16 +333,16 @@ const MUTANTS = [
     name: 'مسارٌ بديل: حدُّ `infer` الكلّيُّ يُمرِّرُ الرميَ الخامّ',
     file: INFER,
     expect: ['V90-15'],
-    edits: [['      if (InferenceError.isNamed(error)) throw error;', '      throw error;']],
+    edits: [['      if (raisedByGate(error)) throw error;', '      throw error;']],
   },
   {
-    name: 'مسارٌ بديل: `InferenceError` المسمّى بـinstanceof لا بالعلامة',
+    name: 'مسارٌ بديل: ما رفعَته البوابةُ يُعرَفُ بـinstanceof لا بمجموعتِها الخاصّة (‏`WL-725`)',
     file: INFER,
-    expect: ['V90-15'],
+    expect: ['V90-19'],
     edits: [
       [
-        "      return typeof candidate === 'object' && candidate !== null && #named in candidate;",
-        '      return candidate instanceof InferenceError;',
+        "  return typeof candidate === 'object' && candidate !== null && GATE_RAISED.has(candidate);",
+        '  return candidate instanceof InferenceError;',
       ],
     ],
   },
@@ -355,7 +438,7 @@ function runTarget(dir) {
 function runTargetAsync(dir, ids) {
   // ‏تُشغَّلُ الاختباراتُ المتوقَّعُ رسوبُها وحارسٌ واحدٌ لا يُتوقَّعُ رسوبُه (‏ليُثبِتَ أنَّ الرسوبَ مقصودٌ لا خطأُ تحميل)؛
   // والملفُّ كاملاً يُشغَّلُ على الشجرةِ غيرِ المطفَّرةِ في `V90-M0`.
-  const sentinel = Array.from({ length: 17 }, (_, i) => `V90-${i + 1}`).find(
+  const sentinel = Array.from({ length: 21 }, (_, i) => `V90-${i + 1}`).find(
     (id) => !ids.includes(id),
   );
   const pattern = `^(${[...ids, sentinel].join('|')}):`;
