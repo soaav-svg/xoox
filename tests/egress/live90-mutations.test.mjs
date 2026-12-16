@@ -116,8 +116,8 @@ const MUTANTS = [
     expect: ['V90-9'],
     edits: [
       [
-        '  const named = EgressError.namedText(error) ?? InferenceAdapterError.namedText(error);\n  return named === null',
-        '  const named = EgressError.namedText(error) ?? InferenceAdapterError.namedText(error);\n  if (named === null) return String(/** @type {any} */ (error)?.message ?? error);\n  return named === null',
+        "  if (named === null) return 'خطأٌ داخليٌّ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)';",
+        '  if (named === null) return String(/** @type {any} */ (error)?.message ?? error);',
       ],
     ],
   },
@@ -143,13 +143,176 @@ const MUTANTS = [
   {
     name: 'مُوائمٌ مسمّى بـinstanceof لا بالعلامة',
     file: CONTRACT,
-    expect: ['V90-10'],
+    expect: ['V90-10', 'V90-16'],
     edits: [
       [
         '      if (!InferenceAdapterError.isNamed(candidate)) return null;',
         '      if (!(candidate instanceof InferenceAdapterError)) return null;',
       ],
     ],
+  },
+  // ── `WL-724`: عودةُ كلِّ عيبٍ من المراجعةِ المستقلّة (‏D-1..D-4، T-1، O-1) ومساراتِه البديلة ──
+  {
+    name: 'D-1: المُوائمُ ينسخُ مُقتطَعَ ردِّ المزوّدِ في `PROVIDER_REFUSED` (‏العيبُ قبلَ `WL-724`)',
+    file: ADAPTER,
+    expect: ['V90-11'],
+    edits: [
+      [
+        'نصُّه من المزوّدِ فلا يُنسَخ، LIVE-90).`,\n            { adapterId: declaration.id, status,',
+        '${text.slice(0, 200)}).`,\n            { adapterId: declaration.id, status,',
+      ],
+    ],
+  },
+  {
+    name: 'D-1: المُوائمُ ينسخُ ما تقتبسُه رسالةُ `JSON.parse` من الجسمِ في `RESPONSE_UNREADABLE`',
+    file: ADAPTER,
+    expect: ['V90-11'],
+    edits: [['`ردُّ المزوّدِ ليس JSON صالحاً (‏', '`ردُّ المزوّدِ ليس JSON صالحاً ${text} (‏']],
+  },
+  {
+    name: 'D-1 (‏مسارٌ بديل): العقدُ ينسخُ اسمَ النموذجِ المُبلَغَ عنه في `MODEL_MISMATCH`',
+    file: CONTRACT,
+    expect: ['V90-11'],
+    edits: [
+      [
+        'المُوائمُ نفَّذَ على نموذجٍ غيرِ الذي',
+        'المُوائمُ نفَّذَ على «${String(modelId)}» نموذجٍ غيرِ الذي',
+      ],
+    ],
+  },
+  {
+    name: 'D-1/D-2: بوابةُ الاستدلالِ تنسخُ نصَّ المسمّى لأنّه مسمّى (‏العيبُ قبلَ `WL-724`)',
+    file: INFER,
+    expect: ['V90-10'],
+    edits: [
+      ['  return `${named.code} (${facts', '  return `${named.code}: ${named.text} (${facts'],
+    ],
+  },
+  {
+    name: 'D-1: بوابةُ الاستدلالِ تنسخُ كلَّ مفاتيحِ التفصيلِ لا القائمةَ المغلقة',
+    file: INFER,
+    expect: ['V90-10'],
+    edits: [
+      [
+        '    for (const key of DIAGNOSTIC_DETAIL_KEYS) {',
+        '    for (const key of Object.keys(/** @type {object} */ (detail))) {',
+      ],
+    ],
+  },
+  {
+    name: 'D-3: رميُ `authorize` يخرجُ بلا رفضِ تفويضٍ مقيَّد (‏العيبُ قبلَ `WL-724`)',
+    file: INFER,
+    expect: ['V90-13'],
+    edits: [
+      [
+        '      throw await this.#refuse(\n        INFERENCE_ERRORS.AUTHORIZATION_FAILED,',
+        '      throw error;\n      throw await this.#refuse(\n        INFERENCE_ERRORS.AUTHORIZATION_FAILED,',
+      ],
+    ],
+  },
+  {
+    name: 'D-3/D-4: `#refuse` يدّعي قيداً لم يُكتَب',
+    file: INFER,
+    expect: ['V90-13', 'V90-14'],
+    edits: [['      recorded = false;', '      recorded = true;']],
+  },
+  {
+    name: 'D-3: رميُ السجلِّ عندَ قيدِ الرفضِ يخرجُ خامّاً',
+    file: INFER,
+    expect: ['V90-13', 'V90-14'],
+    edits: [
+      ['    } catch {\n      recorded = false;\n    }', '    } catch (e) {\n      throw e;\n    }'],
+    ],
+  },
+  {
+    name: 'D-4: `BUDGET_UNREADABLE` يُرمى بلا قيدِ رفض (‏العيبُ قبلَ `WL-724`)',
+    file: INFER,
+    expect: ['V90-14', 'V90-15'],
+    edits: [
+      [
+        '      budget = this.#budgetFor(actorId);\n    } catch (error) {',
+        '      budget = this.#budgetFor(actorId);\n    } catch (error) {\n      throw error;',
+      ],
+    ],
+  },
+  {
+    name: 'D-4: `BUDGET_UNPERSISTED` يُرمى بعدَ الاستهلاكِ بلا قيدِ رفض (‏العيبُ قبلَ `WL-724`)',
+    file: INFER,
+    expect: ['V90-14'],
+    edits: [
+      [
+        '      this.#persistBudgets();\n    } catch (error) {',
+        '      this.#persistBudgets();\n    } catch (error) {\n      throw error;',
+      ],
+    ],
+  },
+  {
+    name: 'مسارٌ بديل: حدُّ `infer` الكلّيُّ يُمرِّرُ الرميَ الخامّ',
+    file: INFER,
+    expect: ['V90-15'],
+    edits: [['      if (InferenceError.isNamed(error)) throw error;', '      throw error;']],
+  },
+  {
+    name: 'مسارٌ بديل: `InferenceError` المسمّى بـinstanceof لا بالعلامة',
+    file: INFER,
+    expect: ['V90-15'],
+    edits: [
+      [
+        "      return typeof candidate === 'object' && candidate !== null && #named in candidate;",
+        '      return candidate instanceof InferenceError;',
+      ],
+    ],
+  },
+  {
+    name: 'مسارٌ بديل: إشارةُ حجرٍ رمت تُعلَنُ مختومة',
+    file: INFER,
+    expect: ['V90-15'],
+    edits: [['        quarantineReported = false;', '        quarantineReported = true;']],
+  },
+  {
+    name: 'T-1: `InferenceAdapterError.namedText` يقرأُ `message` قراءةً (‏ينادي getter) — طفرةُ المراجع',
+    file: CONTRACT,
+    expect: ['V90-16'],
+    edits: [
+      [
+        "      const text = own('message');",
+        '      const text = String(/** @type {any} */ (candidate).message);',
+      ],
+    ],
+  },
+  {
+    name: 'O-1: Telegram ينسخُ `description` بلا قيدٍ إلى `failureReason` (‏العيبُ قبلَ `WL-724`)',
+    file: TELEGRAM,
+    expect: ['V90-17'],
+    edits: [
+      [
+        'failureReason: boundedTelegramText(data.description) ??',
+        'failureReason: data.description ??',
+      ],
+    ],
+  },
+  {
+    name: 'O-1 (‏مسارٌ بديل): `providerResult` ينسخُ `description` بلا قيد',
+    file: TELEGRAM,
+    expect: ['V90-17'],
+    edits: [
+      [
+        '    return boundedTelegramText(d.description) ?? `error_code: ${code}`;',
+        '    return String(d.description ?? `error_code: ${code}`);',
+      ],
+    ],
+  },
+  {
+    name: 'O-1: سقفُ الطولِ يسقط',
+    file: TELEGRAM,
+    expect: ['V90-17'],
+    edits: [['chars.length <= TELEGRAM_MAX_DESCRIPTION_CHARS', 'true']],
+  },
+  {
+    name: 'O-1: محارفُ التحكّمِ والاتّجاهِ لا تُزال',
+    file: TELEGRAM,
+    expect: ['V90-17'],
+    edits: [["    .replace(/[\\p{Cc}\\p{Cf}\\u2028\\u2029]+/gu, ' ')\n", '']],
   },
 ];
 

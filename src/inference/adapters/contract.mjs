@@ -33,6 +33,28 @@
  * **ليست في هذه الدفعةِ** ولا تُدّعى.
  */
 
+import { createHmac, randomBytes } from 'node:crypto';
+
+/**
+ * `LIVE-90` (‏`WL-724`، مراجعةٌ مستقلّة D-1/D-2): نصٌّ من خارجِ الحدِّ (‏جسمُ ردِّ المزوّد، اسمُ نموذجٍ أبلغَ عنه
+ * المزوّد، رسالةُ `JSON.parse` التي تقتبسُ من الجسم) **لا يُنسَخُ** في رسالةِ خطأٍ ولا في تفصيله: المزوّدُ قد يُعيدُ
+ * المُدخَلَ المصنَّفَ أو سرّاً غيرَ المفتاح، وحجبُ المفتاحِ وحدَه لا يحجبُ غيرَه. يُحفَظُ بدلَه طولُه بالبايت وبصمةُ
+ * HMAC-SHA256 بمفتاحٍ عشوائيٍّ لكلِّ عمليّة: تربطُ تكرارَ الردِّ نفسِه داخلَ العمليّة، ولا تسمحُ بتخمينِ نصٍّ قصيرٍ
+ * (‏كمُدخَلٍ مصنَّف) بمقابلتِه بـ`sha256` علنيّة.
+ */
+const UNTRUSTED_FINGERPRINT_KEY = randomBytes(32);
+
+/**
+ * @param {string} text
+ * @returns {{ bytes: number, fingerprint: string }}
+ */
+export function untrustedTextFacts(text) {
+  return {
+    bytes: Buffer.byteLength(text, 'utf8'),
+    fingerprint: `hmac-sha256:${createHmac('sha256', UNTRUSTED_FINGERPRINT_KEY).update(text, 'utf8').digest('hex').slice(0, 16)}`,
+  };
+}
+
 /** رموزُ الرفضِ: الرمزُ للبرامجِ والرسالةُ العربيّةُ لقرارِ الرفضِ المقروءِ. */
 export const ADAPTER_ERRORS = Object.freeze({
   DECLARATION_INVALID: 'INFERENCE_ADAPTER_DECLARATION_INVALID',
@@ -84,7 +106,8 @@ export class InferenceAdapterError extends Error {
 
   /**
    * القراءةُ الآمنةُ عندَ بوابةِ الاستدلال: المسمّى بالعلامةِ يُقرأُ رمزُه ونصُّه من **وصفِ الخاصّيّةِ الذاتيّة** (‏لا
-   * `getter` ولا فخّ)، وما سواه `null` فلا يُنسَخُ نصُّه. ونصوصُ هذا العقدِ ثابتةٌ أو تحملُ أسماءً معلنةً لا قيماً سرّيّة.
+   * `getter` ولا فخّ)، وما سواه `null`. **والاسمُ لا يجعلُ النصَّ موثوقاً** (‏`WL-724`، D-1): المُنشئُ مُصدَّرٌ وأيُّ
+   * مُوائمٍ يبني به خطأً بنصٍّ من ردِّ مزوّده، فبوابةُ الاستدلالِ لا تنسخُ النصَّ ولو كان مسمّىً (‏`innerErrorText`).
    * @param {unknown} candidate
    * @returns {{ code: string, text: string } | null}
    */
@@ -353,8 +376,12 @@ export function assertAdapterResult(candidate, expectation) {
   if (modelId !== undefined && modelId !== expectation.model.id) {
     refuse(
       ADAPTER_ERRORS.MODEL_MISMATCH,
-      `المُوائمُ نفَّذَ على النموذجِ «${String(modelId)}» والسجلُّ وجَّهَ إلى «${expectation.model.id}»؛ ونموذجٌ غيرُ الذي وجَّهَ إليه السجلُّ طريقٌ خفيٌّ لا بديلٌ.`,
-      { expected: expectation.model.id, actual: String(modelId) },
+      `المُوائمُ نفَّذَ على نموذجٍ غيرِ الذي وجَّهَ إليه السجلُّ («${expectation.model.id}»)؛ ونموذجٌ غيرُ الذي وجَّهَ إليه السجلُّ طريقٌ خفيٌّ لا بديلٌ. واسمُ النموذجِ المُبلَغُ عنه من المزوّدِ فلا يُنسَخُ (‏LIVE-90).`,
+      // `WL-724`: الاسمُ المُبلَغُ عنه نصُّ مزوّدٍ بلا سقف — طولُه وبصمتُه لا هو.
+      {
+        expected: expectation.model.id,
+        actual: untrustedTextFacts(typeof modelId === 'string' ? modelId : typeof modelId),
+      },
     );
   }
   const rawUsage = result['usage'];

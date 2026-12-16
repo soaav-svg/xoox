@@ -16,10 +16,15 @@ import process from 'node:process';
 
 import { EgressError } from '../../src/egress/egress-gate.mjs';
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
-import { TelegramBotChannel } from '../../src/notifications/channels/telegram-bot.mjs';
+import {
+  boundedTelegramText,
+  TELEGRAM_MAX_DESCRIPTION_CHARS,
+  TelegramBotChannel,
+} from '../../src/notifications/channels/telegram-bot.mjs';
 import { NotificationDispatcher } from '../../src/notifications/dispatcher.mjs';
 import { ADAPTER_ERRORS, InferenceAdapterError } from '../../src/inference/adapters/contract.mjs';
 import { httpsExecutor } from '../../src/inference/adapters/https.mjs';
+import { InferenceError } from '../../src/inference/inference-gate.mjs';
 import { egressBindingFor, TEST_EGRESS_DESTINATION } from '../helpers/inference-egress.mjs';
 import { issueMaterial } from '../helpers/tls-material.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
@@ -376,15 +381,22 @@ test('V90-9: بوابةُ الاستدلال (‏`LIVE-90` ⑤) — رميٌ خ�
 
 test('V90-10: بوابةُ الاستدلال — المسمّى الحقيقيُّ (‏مُوائمٌ وخروجٌ ورمزُ `verify`) يبقى، ومُوائمٌ مزوَّرٌ يُحجَب', async () => {
   const cases = /** @type {Array<[string, () => unknown, RegExp]>} */ ([
+    // `WL-724` (‏مراجعةٌ مستقلّة D-1): الاسمُ يُثبِتُ الباني لا مصدرَ النصّ — المسمّى يبقى **برمزِه ووقائعِه المغلقة**، ونصُّه
+    // (‏وفيه هنا السرّ) لا يُنسَخ. والمزوَّرُ لا يُقرأُ مسمّىً أصلاً.
     [
       'مُوائمٌ مسمّى',
-      () => new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'المزوّدُ لا يُجيب'),
-      /INFERENCE_ADAPTER_TRANSPORT_FAILED: المزوّدُ لا يُجيب/u,
+      () =>
+        new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, `المزوّدُ لا يُجيب ${SECRET}`, {
+          adapterId: 'adapter:x',
+          status: 503,
+          note: SECRET,
+        }),
+      /^فشل منفذ الاستدلال للنموذج \S+: INFERENCE_ADAPTER_TRANSPORT_FAILED \(adapterId=adapter:x، status=503؛ نصُّه محجوبٌ، LIVE-90\)$/u,
     ],
     [
       'خروجٌ مسمّى',
-      () => new EgressError('EGRESS_DESTINATION_UNKNOWN', 'الجهة «x» غير معلَنة'),
-      /EGRESS_DESTINATION_UNKNOWN: الجهة «x» غير معلَنة/u,
+      () => new EgressError('EGRESS_DESTINATION_UNKNOWN', `الجهة «${SECRET}» غير معلَنة`),
+      /EGRESS_DESTINATION_UNKNOWN \(نصُّه محجوبٌ، LIVE-90\)/u,
     ],
     [
       'مُوائمٌ مزوَّر',
@@ -393,7 +405,7 @@ test('V90-10: بوابةُ الاستدلال — المسمّى الحقيقي�
           code: ADAPTER_ERRORS.TRANSPORT_FAILED,
           message: `مزوَّر ${SECRET}`,
         }),
-      /محجوب/u,
+      /خطأٌ داخليٌّ غيرُ مسمّى \(‏نصُّه محجوبٌ، LIVE-90\)$/u,
     ],
   ]);
   for (const [name, make, expected] of cases) {
@@ -416,4 +428,456 @@ test('V90-10: بوابةُ الاستدلال — المسمّى الحقيقي�
   await assert.rejects(inferOnce(h), (/** @type {any} */ error) =>
     /AUTHORIZATION_DECISION_EXPIRED/u.test(error.message),
   );
+});
+
+// ── `WL-724`: إعادةُ إنتاجِ عيوبِ المراجعةِ المستقلّة (‏D-1..D-4، T-1، O-1) على الشفرةِ الحقيقيّة ──
+// كلُّ اختبارٍ هنا رسبَ على رأسِ `#734` (‏`70074e94`) قبلَ الإصلاح، وتقيسُ طفراتُ `live90-mutations` عودةَ كلِّ عيب.
+
+/** مُوائمُ `https` حقيقيٌّ ببوابةِ خروجٍ حقيقيّةٍ وناقلٍ بديلٍ يُعيدُ ردَّ المزوّدِ المُعطى. */
+const providerReply = (
+  /** @type {(rec: any) => { status: number, text: string }} */ reply,
+  extra = {},
+) => {
+  const egress = egressBindingFor({
+    caFile: TRUSTED.caFile,
+    uri: 'https://127.0.0.1:8443/v1/infer',
+    transport: async (/** @type {any} */ rec) => ({ ...reply(rec), overflow: false }),
+  });
+  return httpsExecutor({ ...adapterOptions(egress.binding), ...extra });
+};
+
+/** يجمعُ كلَّ ما يبلغُ المُنادي والسجلّ: الرسالةُ والتفصيلُ والمكدّسُ وكلُّ القيود. */
+const everything = (/** @type {any} */ error, /** @type {{ events: unknown[] }} */ log) =>
+  `${error?.message}${flat(error?.detail ?? {})}${String(error?.stack)}${flat(log.events)}`;
+
+const refusalsOf = (/** @type {{ events: any[] }} */ log) =>
+  log.events.filter((e) => e.type === 'inference.refused').map((e) => e.payload);
+
+test('V90-11: D-1 — نصُّ ردِّ المزوّدِ (‏غيرُ المفتاح) لا يعبرُ خطأَ المُوائمِ المسمّى إلى المُنادي ولا `inference.refused`، والتشخيصُ رمزٌ وحالةٌ وطولٌ وبصمة', async () => {
+  const body = `{"error":"invalid db credential password=${SECRET} for input"}`;
+  const cases = /** @type {Array<[string, any, string, RegExp]>} */ ([
+    [
+      'PROVIDER_REFUSED',
+      providerReply(() => ({ status: 401, text: body })),
+      ADAPTER_ERRORS.PROVIDER_REFUSED,
+      /^المزوّدُ «مزوّدُ اختبارٍ» ردَّ بالحالةِ 401 \(‏جسمُ الردِّ \d+ بايتاً، بصمتُه hmac-sha256:[0-9a-f]{16}؛/u,
+    ],
+    [
+      'RESPONSE_UNREADABLE (‏رسالةُ JSON.parse تقتبسُ الجسم)',
+      providerReply(() => ({ status: 200, text: `not-json ${SECRET}` })),
+      ADAPTER_ERRORS.RESPONSE_UNREADABLE,
+      /^ردُّ المزوّدِ ليس JSON صالحاً \(‏جسمُ الردِّ \d+ بايتاً، بصمتُه hmac-sha256:[0-9a-f]{16}؛/u,
+    ],
+    [
+      'MODEL_MISMATCH (‏المسارُ البديل: اسمُ النموذجِ المُبلَغُ عنه)',
+      providerReply(
+        () => ({
+          status: 200,
+          text: JSON.stringify({ model: `m-${SECRET}`, choices: [{ text: 'ج' }] }),
+        }),
+        { modelPath: ['model'] },
+      ),
+      ADAPTER_ERRORS.MODEL_MISMATCH,
+      /^المُوائمُ نفَّذَ على نموذجٍ غيرِ الذي وجَّهَ إليه السجلُّ/u,
+    ],
+  ]);
+  for (const [name, execute, code, adapterMessage] of cases) {
+    // عندَ المُوائمِ نفسِه (‏الطبقةُ الأولى): لا نصَّ من الردِّ في الخطأِ ولا تفصيلِه.
+    await assert.rejects(execute(CALL), (/** @type {any} */ error) => {
+      assert.equal(error.code, code, name);
+      assert.match(error.message, adapterMessage, name);
+      assert.ok(
+        !`${error.message}${flat(error.detail ?? {})}`.includes(SECRET),
+        `${name}: ${error.message}`,
+      );
+      return true;
+    });
+    // عندَ البوابة (‏الطبقةُ الثانية): الرسالةُ وكلُّ القيودِ بلا السرّ، والرمزُ ظاهر.
+    const h = await gateWithAdapter({ execute });
+    /** @type {any} */
+    let caught;
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      caught = error;
+      return true;
+    });
+    assert.equal(caught.code, 'INFERENCE_EXECUTION_FAILED', name);
+    assert.match(caught.message, new RegExp(code, 'u'), name);
+    assert.ok(!everything(caught, h.log).includes(SECRET), `${name}: ${caught.message}`);
+    const [refused] = refusalsOf(h.log);
+    assert.equal(refused?.code, 'INFERENCE_EXECUTION_FAILED', `${name}: قيدُ الرفضِ مكتوب`);
+  }
+  // والتشخيصُ محدَّد: الحالةُ والطولُ والبصمةُ في رسالةِ البوابة.
+  const h = await gateWithAdapter({ execute: providerReply(() => ({ status: 401, text: body })) });
+  await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+    assert.match(
+      error.message,
+      new RegExp(
+        `INFERENCE_ADAPTER_PROVIDER_REFUSED \\(adapterId=\\S+، status=401، bytes=${Buffer.byteLength(body)}، fingerprint=hmac-sha256:[0-9a-f]{16}؛ نصُّه محجوبٌ`,
+        'u',
+      ),
+    );
+    return true;
+  });
+});
+
+test('V90-12: D-2 — صدى المُدخَلِ المصنَّفِ في ردِّ المزوّدِ لا يتجاوزُ `#auditText` إلى `reason`', async () => {
+  const INPUT = 'مُدخَلٌ-سرّيٌّ-ZX81';
+  for (const status of [400, 200]) {
+    const execute = providerReply((/** @type {any} */ _rec) => ({
+      status,
+      text: status === 400 ? `{"error":"bad prompt: ${INPUT}"}` : `<html>${INPUT}</html>`,
+    }));
+    const h = await gateWithAdapter({ execute });
+    /** @type {any} */
+    let caught;
+    await assert.rejects(
+      h.gate.infer({
+        actor: minister(),
+        purpose: h.purpose,
+        input: INPUT,
+        inputClassification: 'confidential',
+      }),
+      (/** @type {any} */ error) => {
+        caught = error;
+        return true;
+      },
+    );
+    assert.ok(!`${caught.message}${flat(caught.detail)}`.includes(INPUT), caught.message);
+    const [refused] = refusalsOf(h.log);
+    assert.ok(refused !== undefined, 'قيدُ الرفضِ مكتوب');
+    assert.ok(!String(refused.reason).includes(INPUT), String(refused.reason));
+    assert.ok(!flat(h.log.events).includes(INPUT), 'لا صدى للمُدخَلِ المصنَّفِ في أيِّ قيد');
+    assert.equal(
+      /** @type {any} */ (refused.input).classification,
+      'confidential',
+      'المُدخَلُ يُقيَّدُ بصيغةِ التدقيقِ وحدَها',
+    );
+  }
+});
+
+test('V90-13: D-3 — رميُ `authorize` لا يخرجُ من `infer` خامّاً، ويُقيَّدُ رفضُه، ولا يُدّعى قيدٌ إن لم يُكتَب', async () => {
+  const throwers = /** @type {Array<[string, (h: any) => void]>} */ ([
+    [
+      'سجلُّ نقطةِ التفويضِ الحقيقيّةِ يرمي عندَ `policy.*` (‏مسبارُ المراجع P2)',
+      (h) => {
+        const ep = h.gate.enforcementPoint;
+        const append = ep.log.append.bind(ep.log);
+        ep.log = {
+          ...ep.log,
+          append: (
+            /** @type {string} */ type,
+            /** @type {string} */ actor,
+            /** @type {object} */ payload,
+          ) => {
+            if (String(type).startsWith('policy.')) {
+              throw new Error(`ECONNREFUSED postgres://app:${SECRET}@db/state`);
+            }
+            return append(type, actor, payload);
+          },
+        };
+      },
+    ],
+    ...[RAW, FORGED, TRAPPED].map(
+      (make) =>
+        /** @type {[string, (h: any) => void]} */ ([
+          `authorize يرمي ${make === RAW ? 'خامّاً' : make === FORGED ? 'مزوَّراً' : 'وكيلاً'}`,
+          (h) => {
+            h.gate.enforcementPoint.authorize = async () => {
+              throw make();
+            };
+          },
+        ]),
+    ),
+  ]);
+  for (const [name, arm] of throwers) {
+    const h = await gateWithAdapter();
+    arm(h);
+    /** @type {any} */
+    let caught;
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      caught = error;
+      return true;
+    });
+    assert.ok(InferenceError.isNamed(caught), `${name}: خطأٌ مسمّى`);
+    assert.equal(caught.code, 'INFERENCE_AUTHORIZATION_FAILED', name);
+    assert.ok(!everything(caught, h.log).includes(SECRET), `${name}: ${caught.message}`);
+    assert.equal(caught.detail.refusalRecorded, true, name);
+    assert.deepEqual(
+      refusalsOf(h.log).map((p) => p.code),
+      ['INFERENCE_AUTHORIZATION_FAILED'],
+      `${name}: قيدُ الرفضِ مكتوبٌ فعلاً`,
+    );
+  }
+  // والسجلُّ نفسُه يرمي عندَ قيدِ الرفض: الرفضُ مسمّى، ولا يُدّعى قيدٌ لم يُكتَب.
+  const h = await gateWithAdapter();
+  h.gate.enforcementPoint.authorize = async () => {
+    throw RAW();
+  };
+  const append = h.gate.log.append.bind(h.gate.log);
+  h.gate.log = {
+    append: (
+      /** @type {string} */ type,
+      /** @type {string} */ actor,
+      /** @type {object} */ payload,
+    ) => {
+      if (type === 'inference.refused') throw RAW();
+      return append(type, actor, payload);
+    },
+  };
+  await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+    assert.equal(error.code, 'INFERENCE_AUTHORIZATION_FAILED');
+    assert.equal(error.detail.refusalRecorded, false);
+    assert.match(error.message, /ولم يُكتَبْ قيدُ الرفضِ/u);
+    assert.ok(!everything(error, h.log).includes(SECRET), error.message);
+    return true;
+  });
+  assert.deepEqual(refusalsOf(h.log), [], 'لا قيدَ رفضٍ مكتوب — والخطأُ لا يدّعيه');
+});
+
+test('V90-14: D-4 — فشلُ الميزانيةِ (‏قراءةً وكتابةً) يُقيَّدُ له `inference.refused` فعلاً، وما بعدَ الاستهلاكِ يحملُ الاستهلاك', async () => {
+  const stores = /** @type {Array<[string, string, any]>} */ ([
+    [
+      'قراءة',
+      'INFERENCE_BUDGET_UNREADABLE',
+      {
+        load: () => {
+          throw RAW();
+        },
+        save: () => undefined,
+      },
+    ],
+    [
+      'كتابة',
+      'INFERENCE_BUDGET_UNPERSISTED',
+      {
+        load: () => [],
+        save: () => {
+          throw RAW();
+        },
+      },
+    ],
+  ]);
+  for (const [name, code, budgetStore] of stores) {
+    const h = await gateWithAdapter({ budgetStore });
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      assert.equal(error.code, code, name);
+      assert.equal(error.detail.refusalRecorded, true, name);
+      return true;
+    });
+    const refusals = refusalsOf(h.log);
+    assert.deepEqual(
+      refusals.map((p) => p.code),
+      [code],
+      `${name}: قيدُ الرفضِ مكتوبٌ فعلاً`,
+    );
+    if (code === 'INFERENCE_BUDGET_UNPERSISTED') {
+      const [refused] = refusals;
+      assert.ok(
+        typeof refused.totalTokens === 'number' && refused.totalTokens > 0,
+        'الاستهلاكُ الواقعُ في القيد',
+      );
+      assert.ok(refused.output !== undefined, 'المُخرَجُ المحجوبُ بصيغةِ التدقيق');
+    }
+    assert.ok(!flat(h.log.events).includes(SECRET), name);
+  }
+  // والسجلُّ يرمي عندَ القيد: لا ادّعاء.
+  const h = await gateWithAdapter({
+    budgetStore: {
+      load: () => [],
+      save: () => {
+        throw RAW();
+      },
+    },
+  });
+  const append = h.gate.log.append.bind(h.gate.log);
+  h.gate.log = {
+    append: (
+      /** @type {string} */ type,
+      /** @type {string} */ actor,
+      /** @type {object} */ payload,
+    ) => {
+      if (type === 'inference.refused') throw RAW();
+      return append(type, actor, payload);
+    },
+  };
+  await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+    assert.equal(error.code, 'INFERENCE_BUDGET_UNPERSISTED');
+    assert.equal(error.detail.refusalRecorded, false);
+    assert.match(error.message, /ولم يُكتَبْ قيدُ الرفضِ/u);
+    return true;
+  });
+});
+
+test('V90-15: المساراتُ البديلة — لا رميَ خامٌّ يخرجُ من `infer` (‏الحجر، قيدُ الإتمام، استعادةُ الميزانية، إشارةُ الحجر)', async () => {
+  const sites = /** @type {Array<[string, string, (h: any) => void, object?]>} */ ([
+    [
+      '`isQuarantined` يرمي خامّاً',
+      'INFERENCE_INTERNAL_FAILURE',
+      (h) => {
+        h.gate.quarantine = {
+          isQuarantined: () => {
+            throw RAW();
+          },
+        };
+      },
+    ],
+    [
+      '`isQuarantined` يرمي `InferenceError` مزوَّراً',
+      'INFERENCE_INTERNAL_FAILURE',
+      (h) => {
+        h.gate.quarantine = {
+          isQuarantined: () => {
+            throw Object.assign(Object.create(InferenceError.prototype), {
+              code: 'INFERENCE_ACTOR_QUARANTINED',
+              message: `مزوَّر ${SECRET}`,
+            });
+          },
+        };
+      },
+    ],
+    [
+      'قيدُ `inference.completed` يرمي',
+      'INFERENCE_INTERNAL_FAILURE',
+      (h) => {
+        const append = h.gate.log.append.bind(h.gate.log);
+        h.gate.log = {
+          append: (
+            /** @type {string} */ type,
+            /** @type {string} */ actor,
+            /** @type {object} */ payload,
+          ) => {
+            if (type === 'inference.completed') throw RAW();
+            return append(type, actor, payload);
+          },
+        };
+      },
+    ],
+    [
+      'قيدُ `inference.budget.restored` يرمي عندَ الاستعادة',
+      'INFERENCE_BUDGET_UNREADABLE',
+      (h) => {
+        const append = h.gate.log.append.bind(h.gate.log);
+        h.gate.log = {
+          append: (
+            /** @type {string} */ type,
+            /** @type {string} */ actor,
+            /** @type {object} */ payload,
+          ) => {
+            if (type === 'inference.budget.restored') throw RAW();
+            return append(type, actor, payload);
+          },
+        };
+      },
+      {
+        budgetStore: {
+          load: () => [
+            { actorId: minister().id, startedAt: Date.now() - 1_000, tokens: 1, cost: 0 },
+          ],
+          save: () => undefined,
+        },
+      },
+    ],
+    [
+      'إشارةُ الحجرِ ترمي عندَ تجاوزِ الميزانية',
+      'INFERENCE_BUDGET_EXCEEDED',
+      (h) => {
+        h.gate.tokensPerWindow = 0;
+        h.gate.quarantine = {
+          isQuarantined: () => false,
+          report: () => {
+            throw RAW();
+          },
+        };
+      },
+    ],
+  ]);
+  for (const [name, code, arm, options] of sites) {
+    const h = await gateWithAdapter(/** @type {any} */ (options));
+    arm(h);
+    /** @type {any} */
+    let caught;
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      caught = error;
+      return true;
+    });
+    assert.ok(InferenceError.isNamed(caught), `${name}: خطأٌ مسمّى لا رميٌ خامّ`);
+    assert.equal(caught.code, code, name);
+    assert.ok(!everything(caught, h.log).includes(SECRET), `${name}: ${caught.message}`);
+    assert.ok(
+      refusalsOf(h.log).some((p) => p.code === code),
+      `${name}: قيدُ الرفضِ مكتوب`,
+    );
+    if (code === 'INFERENCE_BUDGET_EXCEEDED') {
+      assert.equal(caught.detail.quarantineReported, false, 'لا يُدّعى ختمُ إشارةٍ رمى حجرُها');
+    }
+  }
+});
+
+test('V90-16: T-1 — `InferenceAdapterError.namedText` يقرأُ الوصفَ الذاتيَّ: getter على نسخةٍ حقيقيّةٍ لا يُنادى، والمزوَّرُ والوكيلُ null', () => {
+  const genuine = new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'نصّ');
+  assert.deepEqual(InferenceAdapterError.namedText(genuine), {
+    code: ADAPTER_ERRORS.TRANSPORT_FAILED,
+    text: 'نصّ',
+  });
+  let called = false;
+  const trapped = new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'نصّ');
+  Object.defineProperty(trapped, 'message', {
+    get() {
+      called = true;
+      return SECRET;
+    },
+  });
+  assert.equal(InferenceAdapterError.namedText(trapped), null);
+  assert.equal(called, false, 'لا يُنادى getter');
+  assert.equal(
+    InferenceAdapterError.namedText(
+      Object.assign(Object.create(InferenceAdapterError.prototype), {
+        code: ADAPTER_ERRORS.TRANSPORT_FAILED,
+        message: SECRET,
+      }),
+    ),
+    null,
+  );
+  assert.equal(InferenceAdapterError.namedText(TRAPPED()), null);
+  assert.equal(InferenceAdapterError.namedText(new Proxy(genuine, {})), null);
+});
+
+test('V90-17: O-1 — وصفُ Telegram مُقيَّدُ الطولِ بلا محارفِ تحكّم في `failureReason` و`providerResult` و`notification.dispatched`', async () => {
+  const long = `Bad Request: chat\r\nnot found\u202e ${'x'.repeat(400)} ${SECRET}`;
+  const telegram = TelegramBotChannel({
+    getToken: () => 't',
+    egressGate: /** @type {any} */ ({
+      async send() {
+        return {
+          result: {
+            status: 400,
+            text: JSON.stringify({ ok: false, error_code: 400, description: long }),
+            overflow: false,
+          },
+          bytes: 10,
+        };
+      },
+    }),
+  });
+  const audit = memoryAudit();
+  const dispatcher = new NotificationDispatcher({
+    channels: [telegram],
+    clock: () => 1_000,
+    audit,
+    forbidLoopback: false,
+  });
+  const result = await dispatcher.dispatch({ ...message(), channel: 'telegram_bot' }, '123456789');
+  assert.equal(result.state, 'failed');
+  for (const text of [String(result.failureReason), String(result.providerResult)]) {
+    assert.ok(Array.from(text).length <= TELEGRAM_MAX_DESCRIPTION_CHARS + 12, text);
+    assert.ok(!/[\r\n\u202e]/u.test(text), text);
+    assert.match(text, /^Bad Request: chat not found/u);
+    assert.match(text, /⟨مقتطَع⟩$/u);
+  }
+  assert.ok(!flat(result).includes(SECRET), flat(result));
+  assert.ok(!flat(audit.entries).includes(SECRET), 'لا يبلغُ ذيلُ الوصفِ قيدَ الإرسال');
+  // والوصفُ القصيرُ يبقى كما هو (‏التقييدُ ليس أعمى)، وغيرُ النصِّ لا يُحوَّلُ نصّاً.
+  assert.equal(boundedTelegramText('Bad Request: chat not found'), 'Bad Request: chat not found');
+  assert.equal(boundedTelegramText({ toString: () => SECRET }), null);
+  assert.equal(boundedTelegramText(' \r\n '), null);
 });

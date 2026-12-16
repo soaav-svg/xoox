@@ -267,7 +267,14 @@ test('مزوّدٌ يَرُدُّ بحالةِ خطأٍ ويُرَدِّدُ ا�
         error.code === ADAPTER_ERRORS.PROVIDER_REFUSED &&
         error.detail?.['status'] === 401 &&
         !error.message.includes(SECRET) &&
-        error.message.includes(REDACTION_MARK),
+        // `WL-724` (‏مراجعةٌ مستقلّة D-1): كان يُقاسُ هنا ظهورُ علامةِ الحجبِ في مُقتطَعِ الجسم، أي أنّ الجسمَ يُنسَخُ
+        // محجوباً منه المفتاحُ وحدَه. الآن **لا شيءَ** من الجسمِ في الرسالةِ ولا التفصيل (‏أقوى: يشملُ المفتاحَ وغيرَه)،
+        // والتشخيصُ طولُه وبصمتُه.
+        !`${error.message}${JSON.stringify(error.detail)}`.includes('مفتاحٌ مرفوضٌ') &&
+        !error.message.includes(REDACTION_MARK) &&
+        error.detail?.['bytes'] ===
+          Buffer.byteLength(JSON.stringify({ error: `مفتاحٌ مرفوضٌ: ${SECRET}` })) &&
+        /^hmac-sha256:[0-9a-f]{16}$/u.test(String(error.detail?.['fingerprint'])),
     );
   } finally {
     await server.close();

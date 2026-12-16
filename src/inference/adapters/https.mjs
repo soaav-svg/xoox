@@ -63,6 +63,7 @@ import {
   executorFor,
   isEnvName,
   looksLikeSecret,
+  untrustedTextFacts,
 } from './contract.mjs';
 
 /**
@@ -74,9 +75,6 @@ export const HTTPS_ADAPTER_MAX_RESPONSE_BYTES = 1_048_576;
 
 /** مُهلةٌ افتراضيّةٌ لنداءِ شبكةٍ؛ تُعلَنُ في الإعلانِ ويُفحَصُ سقفُها في العقدِ. */
 export const HTTPS_ADAPTER_DEFAULT_TIMEOUT_MS = 30_000;
-
-/** أقصى ما يُقتَطَعُ من رسالةِ المزوّدِ في رفضٍ؛ فسجلٌّ يُغرَقُ بردٍّ سجلٌّ لا يُقرأُ. */
-export const HTTPS_ADAPTER_MAX_REFUSAL_EXCERPT = 200;
 
 /** ما يُكتَبُ مكانَ المفتاحِ إن ظهرَ في نصٍّ يُخرَجُ. */
 export const REDACTION_MARK = '⟨مفتاحٌ مَحجوبٌ⟩';
@@ -414,21 +412,28 @@ export function createHttpsAdapter(options) {
         }
         const { status, text } = response;
         if (status < 200 || status >= 300) {
+          // `LIVE-90` (‏`WL-724`، D-1/D-2): كان المُقتطَعُ من جسمِ الردِّ (‏200 حرفٍ بعدَ حجبِ المفتاح) يُنسَخُ هنا، ومنه
+          // إلى رسالةِ `INFERENCE_EXECUTION_FAILED` وقيدِ `inference.refused` والمُنادي — والمزوّدُ قد يُعيدُ فيه المُدخَلَ
+          // المصنَّفَ أو سرّاً غيرَ المفتاح. فالمحفوظُ الحالةُ وطولُ الجسمِ وبصمتُه، لا نصُّه.
+          const body = untrustedTextFacts(text);
           throw new InferenceAdapterError(
             ADAPTER_ERRORS.PROVIDER_REFUSED,
-            `المزوّدُ «${declaration.provider}» ردَّ بالحالةِ ${status}: ${redact(text.slice(0, HTTPS_ADAPTER_MAX_REFUSAL_EXCERPT), secret)}`,
-            { adapterId: declaration.id, status },
+            `المزوّدُ «${declaration.provider}» ردَّ بالحالةِ ${status} (‏جسمُ الردِّ ${body.bytes} بايتاً، بصمتُه ${body.fingerprint}؛ نصُّه من المزوّدِ فلا يُنسَخ، LIVE-90).`,
+            { adapterId: declaration.id, status, bytes: body.bytes, fingerprint: body.fingerprint },
           );
         }
         /** @type {unknown} */
         let parsed;
         try {
           parsed = JSON.parse(text);
-        } catch (error) {
+        } catch {
+          // ‏`WL-724` (‏D-1): رسالةُ `JSON.parse` تقتبسُ من الجسمِ نفسِه (‏«Unexpected token … "…" is not valid JSON»)،
+          // فلا تُنسَخُ؛ والمحفوظُ طولُ الجسمِ وبصمتُه.
+          const body = untrustedTextFacts(text);
           throw new InferenceAdapterError(
             ADAPTER_ERRORS.RESPONSE_UNREADABLE,
-            `ردُّ المزوّدِ ليس JSON صالحاً: ${redact(/** @type {Error} */ (error).message, secret)}`,
-            { adapterId: declaration.id },
+            `ردُّ المزوّدِ ليس JSON صالحاً (‏جسمُ الردِّ ${body.bytes} بايتاً، بصمتُه ${body.fingerprint}؛ نصُّه من المزوّدِ فلا يُنسَخ، LIVE-90).`,
+            { adapterId: declaration.id, bytes: body.bytes, fingerprint: body.fingerprint },
           );
         }
         const output = pluck(parsed, outputPath);

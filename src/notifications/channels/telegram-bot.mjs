@@ -103,7 +103,9 @@ export function TelegramBotChannel(deps) {
                 state: 'failed',
                 attemptedAtMs: message.sentAtMs,
                 providerResult: sanitizeTelegramResult(data),
-                failureReason: data.description ?? 'EGRESS_TRANSPORT_FAILED',
+                // `LIVE-90` (‏`WL-724`، مراجعةٌ مستقلّة O-1): `description` نصُّ Telegram بلا سقفٍ كان يُنسَخُ كما هو إلى
+                // `failureReason` ومنه إلى `notification.dispatched`. الآن مُقيَّدُ الطولِ بلا محارفِ تحكّم.
+                failureReason: boundedTelegramText(data.description) ?? 'EGRESS_TRANSPORT_FAILED',
               });
             }
             const rawMessageId = data.result?.message_id;
@@ -176,9 +178,38 @@ function maskChatId(chatId) {
 function sanitizeTelegramResult(data) {
   if (typeof data === 'object' && data !== null) {
     const d = /** @type {Record<string, unknown>} */ (data);
-    return String(d.description ?? `error_code: ${d.error_code ?? 'unknown'}`);
+    // ‏`WL-724` (‏O-1، المسارُ البديل): `providerResult` كان ينسخُ `description` (‏أو `error_code` أيّاً كان نوعُه) بلا سقف.
+    const code =
+      typeof d.error_code === 'number' && Number.isInteger(d.error_code) ? d.error_code : 'unknown';
+    return boundedTelegramText(d.description) ?? `error_code: ${code}`;
   }
   return 'unknown';
+}
+
+/**
+ * أقصى ما يُنسَخُ من نصِّ Telegram (‏`description`) إلى نتيجةِ القناة (‏`WL-724`، O-1). أوصافُ Bot API قصيرةٌ
+ * («Bad Request: chat not found»)، وما فوقَ السقفِ يُقطَعُ بعلامةٍ ظاهرة لا يُنسَخُ كاملاً.
+ */
+export const TELEGRAM_MAX_DESCRIPTION_CHARS = 120;
+const TELEGRAM_TRUNCATION_MARK = '…⟨مقتطَع⟩';
+
+/**
+ * نصٌّ من ردِّ Telegram إلى نتيجةِ القناة: نصٌّ فقط (‏لا `String(كائن)`)، بلا محارفِ تحكّمٍ ولا تنسيقٍ خفيٍّ (‏سطرٌ جديدٌ
+ * يُزوِّرُ سطراً في سجلّ، ومحرفُ اتّجاهٍ يقلبُ ما يُقرأ)، والمسافاتُ مطويّة، وبسقفٍ بالمحارفِ لا بالوحداتِ فلا يُشطَرُ زوجٌ بديل.
+ * @param {unknown} value
+ * @returns {string | null}
+ */
+export function boundedTelegramText(value) {
+  if (typeof value !== 'string') return null;
+  const clean = value
+    .replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (clean === '') return null;
+  const chars = Array.from(clean);
+  return chars.length <= TELEGRAM_MAX_DESCRIPTION_CHARS
+    ? clean
+    : `${chars.slice(0, TELEGRAM_MAX_DESCRIPTION_CHARS).join('')}${TELEGRAM_TRUNCATION_MARK}`;
 }
 
 /**
