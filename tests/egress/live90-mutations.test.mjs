@@ -258,6 +258,75 @@ const MUTANTS = [
       ],
     ],
   },
+  {
+    name: 'F-1/M7: مفتاحُ البصمةِ من رقمِ العمليّة (‏طفرةُ المراجعِ حرفاً)',
+    file: CONTRACT,
+    expect: ['V90-22'],
+    edits: [['randomBytes(32)', 'Buffer.from(String(process.pid))']],
+  },
+  {
+    name: 'F-2/M8: القائمةُ المغلقةُ تقبلُ بادئةَ `INFERENCE_` (‏طفرةُ المراجعِ حرفاً)',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      [
+        'KNOWN_NAMED_CODES.has(named.code)',
+        "(KNOWN_NAMED_CODES.has(named.code) || named.code.startsWith('INFERENCE_'))",
+      ],
+    ],
+  },
+  {
+    name: 'F-2: القائمةُ المغلقةُ تقبلُ بادئةَ `EGRESS_`',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      [
+        'KNOWN_NAMED_CODES.has(named.code)',
+        "(KNOWN_NAMED_CODES.has(named.code) || named.code.startsWith('EGRESS_'))",
+      ],
+    ],
+  },
+  {
+    name: 'F-3/M2: حدّا `boundedInteger` محذوفان',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      [
+        '    Number.isSafeInteger(v) &&\n    /** @type {number} */ (v) >= 0 &&\n    /** @type {number} */ (v) <= 2 ** 31',
+        '    Number.isSafeInteger(v)',
+      ],
+    ],
+  },
+  {
+    name: 'F-3: حدُّ `boundedInteger` الأعلى بلا مساواة (‏خطأُ حدٍّ بواحد)',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      ['    /** @type {number} */ (v) <= 2 ** 31', '    /** @type {number} */ (v) < 2 ** 31'],
+    ],
+  },
+  {
+    name: 'F-3/M3: `status` يقبلُ أيَّ عددٍ صحيح',
+    file: INFER,
+    expect: ['V90-18'],
+    edits: [
+      [
+        '      Number.isInteger(v) && /** @type {number} */ (v) >= 100 && /** @type {number} */ (v) <= 599,',
+        '      Number.isInteger(v),',
+      ],
+    ],
+  },
+  {
+    name: 'F-4/M6: `#loadBudgets` لا يُعلِّمُ رفضَه بـ`gateRaised`',
+    file: INFER,
+    expect: ['V90-14'],
+    edits: [
+      [
+        '      throw gateRaised(\n        new InferenceError(\n          INFERENCE_ERRORS.BUDGET_UNREADABLE,',
+        '      throw (/** @param {Error} e */ (e) => e)(\n        new InferenceError(\n          INFERENCE_ERRORS.BUDGET_UNREADABLE,',
+      ],
+    ],
+  },
   // ‏لا طفرةَ لموضعِ كتابةِ الميزانيةِ (‏`raisedByGate` ← `isNamed`): طفرةٌ مكافئة — كلُّ ما في `#persistBudgets` داخلَ `try`
   // يُلَفُّ بـ`gateRaised`، فلا يبلغُ الموضعَ إلّا ما رفعَته البوابة. وحالةُ «كتابة» في `V90-19` تقيسُ السلوكَ لا الطفرة.
   {
@@ -438,7 +507,7 @@ function runTarget(dir) {
 function runTargetAsync(dir, ids) {
   // ‏تُشغَّلُ الاختباراتُ المتوقَّعُ رسوبُها وحارسٌ واحدٌ لا يُتوقَّعُ رسوبُه (‏ليُثبِتَ أنَّ الرسوبَ مقصودٌ لا خطأُ تحميل)؛
   // والملفُّ كاملاً يُشغَّلُ على الشجرةِ غيرِ المطفَّرةِ في `V90-M0`.
-  const sentinel = Array.from({ length: 21 }, (_, i) => `V90-${i + 1}`).find(
+  const sentinel = Array.from({ length: 22 }, (_, i) => `V90-${i + 1}`).find(
     (id) => !ids.includes(id),
   );
   const pattern = `^(${[...ids, sentinel].join('|')}):`;

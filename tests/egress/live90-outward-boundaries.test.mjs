@@ -663,6 +663,10 @@ test('V90-14: D-4 — فشلُ الميزانيةِ (‏قراءةً وكتاب�
     await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
       assert.equal(error.code, code, name);
       assert.equal(error.detail.refusalRecorded, true, name);
+      // ‏F-4 (‏مراجعةُ `07d67567`): رسالةُ موضعِ القراءةِ المحدَّدةُ من `#loadBudgets` تبقى، لا الصيغةُ العامّة.
+      if (code === 'INFERENCE_BUDGET_UNREADABLE') {
+        assert.match(error.message, /^مخزنُ ميزانيةِ الاستدلالِ لا يُقرأُ: /u, name);
+      }
       return true;
     });
     const refusals = refusalsOf(h.log);
@@ -896,6 +900,13 @@ test('V90-18: N-1 (‏مراجعةُ `#736`، P4/P4b) — خطأُ مُوائم�
         }),
     ],
     ['سرٌّ رمزاً (‏P4b)', () => new InferenceAdapterError(token, 'x', {})],
+    // ‏F-2 (‏مراجعةُ `07d67567`): بادئةٌ مُدرَجةٌ يليها سرّ — القائمةُ مطابقةٌ تامّةٌ لا بادئة.
+    ['سرٌّ بعدَ `INFERENCE_`', () => new InferenceAdapterError(`INFERENCE_${token}`, 'x', {})],
+    [
+      'سرٌّ بعدَ `INFERENCE_ADAPTER_`',
+      () => new InferenceAdapterError(`INFERENCE_ADAPTER_${token}`, 'x', {}),
+    ],
+    ['سرٌّ بعدَ `EGRESS_`', () => new InferenceAdapterError(`EGRESS_${token}`, 'x', {})],
     [
       'سرٌّ في كلِّ مفتاحٍ نصّيّ',
       () =>
@@ -962,6 +973,34 @@ test('V90-18: N-1 (‏مراجعةُ `#736`، P4/P4b) — خطأُ مُوائم�
     );
     return true;
   });
+  // ‏F-3: حدودُ المدى — قيمةٌ خارجَه تُسقَطُ ولا تُنسَخ، وعلى الحدِّ تبقى.
+  for (const [
+    detail,
+    absent,
+    present,
+  ] of /** @type {Array<[Record<string, unknown>, string[], string[]]>} */ ([
+    [
+      { status: 600, bytes: 2 ** 31 + 1, limit: -1, timeoutMs: 1.5 },
+      ['status=', 'bytes=', 'limit=', 'timeoutMs='],
+      [],
+    ],
+    [{ status: 99, afterAttempt: Number.MAX_SAFE_INTEGER }, ['status=', 'afterAttempt='], []],
+    [{ status: 599, bytes: 2 ** 31, limit: 0 }, [], ['status=599', `bytes=${2 ** 31}`, 'limit=0']],
+    [{ status: 100 }, [], ['status=100']],
+  ])) {
+    const h = await gateWithAdapter({
+      execute: async () => {
+        throw new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'x', detail);
+      },
+    });
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      for (const f of absent)
+        assert.ok(!String(error.message).includes(f), `${f}: ${error.message}`);
+      for (const f of present)
+        assert.ok(String(error.message).includes(f), `${f}: ${error.message}`);
+      return true;
+    });
+  }
   const unlisted = await gateWithAdapter({
     execute: async () => {
       throw new InferenceAdapterError(token, 'x', {});
@@ -1092,4 +1131,29 @@ test('V90-21: N-3/R3 — مفتاحُ البصمةِ عشوائيٌّ لكلِّ
   const first = run();
   const second = run();
   assert.notEqual(first, second, 'بصمةٌ ثابتةٌ بينَ العمليّاتِ تُخمَّنُ للمُدخَلِ القصير');
+});
+
+test('V90-22: F-1 (‏مراجعةُ `07d67567`) — مفتاحُ البصمةِ من `randomBytes(32)` لا من قيمةٍ تُخمَّن', () => {
+  // ‏في عمليّةٍ ابنة: `randomBytes` يُستبدَلُ بقيمةٍ معروفةٍ قبلَ تحميلِ الوحدة، فالبصمةُ يجبُ أن تساوي HMAC بها تماماً.
+  // ‏مفتاحٌ من `process.pid` أو الوقتِ أو ثابتٍ لا يساويها؛ ومفتاحٌ من `randomBytes` بطولٍ آخرَ لا يساويها كذلك.
+  const script = [
+    "import { createRequire, syncBuiltinESMExports } from 'node:module';",
+    'const require = createRequire(import.meta.url);',
+    "const crypto = require('node:crypto');",
+    'const calls = [];',
+    'crypto.randomBytes = (n) => { calls.push(n); return Buffer.alloc(n, 0x5a); };',
+    'syncBuiltinESMExports();',
+    "const m = await import('./src/inference/adapters/contract.mjs');",
+    "const text = 'password=hunter2';",
+    "const expected = `hmac-sha256:${crypto.createHmac('sha256', Buffer.alloc(32, 0x5a)).update(text, 'utf8').digest('hex').slice(0, 16)}`;",
+    'process.stdout.write(JSON.stringify({ calls, got: m.untrustedTextFacts(text).fingerprint, expected }));',
+  ].join('\n');
+  const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+  });
+  assert.equal(r.status, 0, r.stderr);
+  const { calls, got, expected } = JSON.parse(r.stdout);
+  assert.ok(calls.includes(32), `randomBytes(32) لم يُنادَ: ${JSON.stringify(calls)}`);
+  assert.equal(got, expected, 'المفتاحُ ليس ناتجَ randomBytes(32)');
 });
