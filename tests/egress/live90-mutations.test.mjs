@@ -3,9 +3,9 @@
  * تُعمي التنقيحَ) في نسخةٍ مؤقّتةٍ من الشجرة، ثمّ يُشغَّلُ `live90-outward-boundaries.test.mjs` عليها، **ويجبُ أن يرسبَ**
  * اختبارُها المسمّى وينجحَ غيرُه. والشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخةِ نفسِها. (‏النمطُ نفسُه في `live84-mutations`.)
  */
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -345,41 +345,81 @@ function runTarget(dir) {
   return { status: r.status, out: `${r.stdout}\n${r.stderr}` };
 }
 
+/**
+ * كـ`runTarget` لكن غيرُ متزامن، لتجري الطفراتُ متوازيةً — كلٌّ في نسختِه — فلا يتجاوزُ الملفُّ حدَّ
+ * `--test-timeout` على مُشغِّلِ CI بعدَ أن صارت الطفراتُ ثلاثين (‏التشغيلة 49857941014). لا تغييرَ في التوكيدات.
+ * @param {string} dir
+ * @param {string[]} ids
+ * @returns {Promise<{ status: number | null, out: string }>}
+ */
+function runTargetAsync(dir, ids) {
+  // ‏تُشغَّلُ الاختباراتُ المتوقَّعُ رسوبُها وحارسٌ واحدٌ لا يُتوقَّعُ رسوبُه (‏ليُثبِتَ أنَّ الرسوبَ مقصودٌ لا خطأُ تحميل)؛
+  // والملفُّ كاملاً يُشغَّلُ على الشجرةِ غيرِ المطفَّرةِ في `V90-M0`.
+  const sentinel = Array.from({ length: 17 }, (_, i) => `V90-${i + 1}`).find(
+    (id) => !ids.includes(id),
+  );
+  const pattern = `^(${[...ids, sentinel].join('|')}):`;
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      ['--test', '--test-reporter=tap', `--test-name-pattern=${pattern}`, TARGET],
+      {
+        cwd: dir,
+        env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+      },
+    );
+    /** @type {Buffer[]} */
+    const chunks = [];
+    child.stdout.on('data', (c) => chunks.push(c));
+    child.stderr.on('data', (c) => chunks.push(c));
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, out: Buffer.concat(chunks).toString('utf8') }));
+  });
+}
+
+/** التوازي: نوى المُشغِّل، بحدٍّ أعلى 4. */
+const PARALLEL = Math.max(1, Math.min(4, os.availableParallelism()));
+
 test('V90-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const dir = copyTree();
   const r = runTarget(dir);
   assert.equal(r.status, 0, r.out.slice(-2000));
 });
 
-for (const mutant of MUTANTS) {
-  test(`V90-M: ${mutant.name} ⇒ يرسبُ اختبارُ التنقيح`, () => {
-    const dir = copyTree();
-    const file = path.join(dir, mutant.file);
-    let text = fs.readFileSync(file, 'utf8');
-    for (const [from, to] of mutant.edits) {
-      const after = text.replace(from, to);
-      assert.notEqual(after, text, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
-      text = after;
-    }
-    fs.writeFileSync(file, text);
-    const r = runTarget(dir);
-    assert.notEqual(
-      r.status,
-      0,
-      `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`,
-    );
-    // والرسوبُ مقصودٌ لا عَرَضيّ: اختبارٌ غيرُ متوقَّعٍ ينجحُ على الطفرة، فلا يكونُ سببُ الرسوبِ خطأَ تحميلٍ يُسقِطُ كلَّ شيء.
-    const passed = [...r.out.matchAll(/^ok \d+ - (V90-[0-9]+): /gmu)].map((m) => m[1]);
-    assert.ok(
-      passed.some((id) => !mutant.expect.includes(/** @type {string} */ (id))),
-      `الطفرةُ أسقطَت الاختباراتِ كلَّها (‏خطأُ تحميلٍ لا رسوبٌ مقصود): ${mutant.name}\n${r.out.slice(-1500)}`,
-    );
-    for (const id of mutant.expect) {
-      assert.match(
-        r.out,
-        new RegExp(`^not ok \\d+ - ${id}:`, 'mu'),
-        `${id} لم يرسب على: ${mutant.name}`,
+describe('V90-M: الطفرات', { concurrency: PARALLEL }, () => {
+  for (const mutant of MUTANTS) {
+    test(`V90-M: ${mutant.name} ⇒ يرسبُ اختبارُ التنقيح`, async () => {
+      const dir = copyTree();
+      const file = path.join(dir, mutant.file);
+      let text = fs.readFileSync(file, 'utf8');
+      for (const [from, to] of mutant.edits) {
+        const after = text.replace(from, to);
+        assert.notEqual(after, text, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
+        text = after;
+      }
+      fs.writeFileSync(file, text);
+      const r = await runTargetAsync(dir, mutant.expect);
+      assert.notEqual(
+        r.status,
+        0,
+        `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`,
       );
-    }
-  });
-}
+      // والرسوبُ مقصودٌ لا عَرَضيّ: اختبارٌ غيرُ متوقَّعٍ ينجحُ على الطفرة، فلا يكونُ سببُ الرسوبِ خطأَ تحميلٍ يُسقِطُ كلَّ شيء.
+      // ‏المتخطّى بنمطِ الاسمِ يظهرُ «ok … # SKIP» فلا يُعَدُّ ناجحاً؛ والحارسُ نفسُه يجبُ أن ينجحَ فعلاً.
+      const passed = [...r.out.matchAll(/^ok \d+ - (V90-[0-9]+): (?!.*# SKIP).*$/gmu)].map(
+        (m) => m[1],
+      );
+      assert.ok(
+        passed.some((id) => !mutant.expect.includes(/** @type {string} */ (id))),
+        `الطفرةُ أسقطَت الاختباراتِ كلَّها (‏خطأُ تحميلٍ لا رسوبٌ مقصود): ${mutant.name}\n${r.out.slice(-1500)}`,
+      );
+      for (const id of mutant.expect) {
+        assert.match(
+          r.out,
+          new RegExp(`^not ok \\d+ - ${id}:`, 'mu'),
+          `${id} لم يرسب على: ${mutant.name}`,
+        );
+      }
+    });
+  }
+});
