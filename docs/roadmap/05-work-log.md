@@ -1,3 +1,19 @@
+### [2026-12-16] — WL-722 — **`LIVE-90` ③: المُرسِلُ كانَ ينسخُ نصَّ رميِ القناةِ الخامَّ إلى `failureReason` المختوم — صارَ المسمّى وحدَه يُنسَخ؛ وتصحيحُ حالةِ دمجِ `LIVE-89`/`LIVE-90` (‏`#716`/`#707` في `main` والصفّانِ يقولانِ «طلبٌ مفتوح»)**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ المالكِ (‏2026-12-16، المسارُ B: جردٌ فعليٌّ لبنودِ `LIVE` وإصلاحُ المأذون). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
+- **المسار والخطوة:** فرعُ `wl-722-live90-dispatcher` من `main@faa8a099`. **لا ملفَّ محميّ:** قِيسَ قبلَ التعديلِ أنّ سطراً في `src/notifications/dispatcher.mjs` لا يُسقِطُ `tests/sim/tpm-ceremony-guard.test.mjs`، وأنّ سطراً في `src/api/gateway.mjs` يُسقِطُه (‏إغلاقُ تبعياتِ الإقلاع) — فبقيَ (٦) خارجَ هذه الدفعة.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج.
+- **القياسُ والسبب:** `NotificationDispatcher.dispatch` يُمسِكُ رميَ القناةِ بـ`failureReason: error instanceof Error ? error.message : …`، والنتيجةُ تُقيَّدُ في `notification.dispatched` وتُعادُ للمُنادي. فرميٌ خامٌّ بسرٍّ يُكتَبُ في السجلِّ المختوم، و`instanceof` على وكيلٍ مرميٍّ يُنادي فخَّ `getPrototypeOf` فيُفلِتُ رميٌ خامٌّ من `dispatch` نفسِه.
+- **ما تمَّ فعلاً:**
+  1. `channelThrowReason` في `src/notifications/dispatcher.mjs`: المسمّى بـ`EgressError.namedText` ⇐ `CHANNEL_THREW (<code>): <text>`، وما سواه ⇐ `CHANNEL_THREW: خطأٌ غيرُ مسمّى من القناة (‏نصُّه محجوبٌ، LIVE-90)`.
+  2. `V90-7` و`V90-8` في `tests/egress/live90-outward-boundaries.test.mjs`؛ على `main@faa8a099` قبلَ الإصلاحِ يرسبانِ ومعهما تأكيدُ `dispatcher.test.mjs` (‏3 رسوب)، وبعدَه 20/20 في الملفَّين.
+  3. طفرتانِ في `tests/egress/live90-mutations.test.mjs` (‏إعادةُ النصِّ الخامّ ⇐ `V90-7`، والتنقيحُ الأعمى ⇐ `V90-8`)؛ 9/9.
+  4. تأكيدُ `dispatcher.test.mjs` الذي كانَ يُثبِّتُ النصَّ الخامَّ (‏`includes('network error')`) قُلِبَ ضماناً — **قلبُ تثبيتٍ للعيبِ لا تخفيف**، والصفُّ نفسُه سمّاه.
+  5. **تصحيحُ حالةِ الدمج (‏بلا إغلاق):** `#716` (‏`LIVE-89`، `86c315d1`) و`#707` (‏`LIVE-90` (١)(٢)، `3ef31f38`) سلفانِ لـ`main@faa8a099` والصفّانِ في §4.6 و§8 يقولانِ «طلبٌ مفتوح». أُلحِقَ تصحيحٌ مؤرَّخ، و`LIVE-89` من `B` إلى `D` (‏شطرُ المنفِّذِ مدموجٌ والحكمُ للمراجعةِ المستقلّة)، وثابتُ `R12` في `guard-doc-counts.test.mjs` (‏`D = 50`). **ملاحظة:** `R12/STALE-UNMERGED` لا يرى هذا التقادمَ لأنّه يطابقُ «`WL-N` … غيرِ المدموج» لا «طلبٌ مفتوح».
+- **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): الباقي (٤)(٥)(٧)، و(٦) يحتاجُ إذنَ المالكِ ببصمة. `LIVE-89` مفتوحٌ (‏`D`). `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `src/notifications/dispatcher.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `tests/notifications/dispatcher.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`.
+
 ### [2026-12-16] — WL-721 — **دفعةُ إغلاق: `LIVE-85` و`LIVE-86` و`LIVE-92` و`LIVE-91` مُغلَقةٌ بمعيارِ كلِّ صفٍّ — دمجٌ (‏`merged=true`) وCI ناجحٌ ومراجعةٌ مستقلّةٌ على `main@700ee1ce`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ التنفيذ (‏2026-12-16). **المنفِّذُ يُسجِّلُ ولا يُصدِرُ الحكم:** الحكمُ لمراجِعٍ لم ينفّذ `#705` ولا `#721` ولا `#724` ولا `#726`.

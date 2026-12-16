@@ -45,6 +45,7 @@
  */
 
 import { NOTIFICATION_ERRORS, NotificationError } from './errors.mjs';
+import { EgressError } from '../egress/egress-gate.mjs';
 
 const LOOPBACK_RE = /^(https?:\/\/)?(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i;
 
@@ -241,7 +242,7 @@ export class NotificationDispatcher {
         maskedDestination: maskDestination(destination),
         state: 'failed',
         attemptedAtMs: now,
-        failureReason: error instanceof Error ? error.message : 'خطأٌ غيرُ معروف',
+        failureReason: channelThrowReason(error),
       });
     }
 
@@ -323,4 +324,18 @@ export class NotificationDispatcher {
 export function maskDestination(destination) {
   if (destination.length <= 4) return '*'.repeat(destination.length);
   return `${destination.slice(0, 2)}***${destination.slice(-2)}`;
+}
+
+/**
+ * سببُ الفشلِ حينَ ترمي القناةُ نفسُها (‏`LIVE-90` ③، `WL-722`). النتيجةُ تُقيَّدُ في `notification.dispatched` وتُعادُ
+ * للمُنادي، فلا يُنسَخُ إليها إلّا نصُّ الخطأِ **المسمّى** بـ`EgressError.namedText` (‏بالعلامةِ الخاصّةِ ومن وصفِ الخاصّيّةِ
+ * الذاتيّة — لا يُنادى `getter` ولا فخُّ وكيل)؛ وما سواه نصٌّ ثابت: رميٌ خامٌّ من قناةٍ قد يحملُ سرّاً أو تفصيلاً داخليّاً.
+ * وكانَ `error instanceof Error` نفسُه يُنادي فخَّ `getPrototypeOf` لوكيلٍ مرميٍّ فيُفلِتُ رميٌ خامٌّ من `dispatch`.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function channelThrowReason(error) {
+  const named = EgressError.namedText(error);
+  if (named === null) return 'CHANNEL_THREW: خطأٌ غيرُ مسمّى من القناة (‏نصُّه محجوبٌ، LIVE-90)';
+  return `CHANNEL_THREW (${named.code}): ${named.text}`;
 }

@@ -231,7 +231,10 @@ test('NotificationDispatcher يُمسكُ فشلَ القناةِ ويُسجِّ
   );
 
   assert.equal(result.state, 'failed');
-  assert.ok(result.failureReason?.includes('network error'));
+  // `LIVE-90` ③ (‏`WL-722`): كانَ هذا التأكيدُ يُثبِّتُ العيبَ (‏نصُّ الرميِ الخامِّ في `failureReason`). المقيسُ الآن:
+  // الفشلُ مُمسَكٌ ومُسجَّلٌ بسببٍ ظاهرٍ محجوب، والنصُّ الخامُّ غائب — والتسرّبُ نفسُه في `V90-7`.
+  assert.ok(!result.failureReason?.includes('network error'));
+  assert.match(String(result.failureReason), /^CHANNEL_THREW: .*محجوب/u);
 });
 
 // ── القنوات ──

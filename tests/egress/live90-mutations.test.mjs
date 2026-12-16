@@ -18,12 +18,35 @@ const GATE = path.join('src', 'egress', 'egress-gate.mjs');
 const TELEGRAM = path.join('src', 'notifications', 'channels', 'telegram-bot.mjs');
 const EMAIL = path.join('src', 'notifications', 'channels', 'email.mjs');
 const ADAPTER = path.join('src', 'inference', 'adapters', 'https.mjs');
+const DISPATCHER = path.join('src', 'notifications', 'dispatcher.mjs');
 
 /**
  * @typedef {{ name: string, file: string, expect: string[], edits: Array<[string | RegExp, string]> }} Mutant
  * @type {Mutant[]}
  */
 const MUTANTS = [
+  {
+    name: 'المُرسِلُ ينسخُ نصَّ رميِ القناةِ الخامَّ (‏العيبُ قبلَ الإصلاح، `LIVE-90` ③)',
+    file: DISPATCHER,
+    expect: ['V90-7'],
+    edits: [
+      [
+        'failureReason: channelThrowReason(error),',
+        "failureReason: error instanceof Error ? error.message : 'خطأٌ غيرُ معروف',",
+      ],
+    ],
+  },
+  {
+    name: 'المُرسِلُ يحجبُ المسمّى كذلك (‏تنقيحٌ أعمى)',
+    file: DISPATCHER,
+    expect: ['V90-8'],
+    edits: [
+      [
+        '  const named = EgressError.namedText(error);\n  if (named === null)',
+        '  const named = null;\n  if (named === null)',
+      ],
+    ],
+  },
   {
     name: 'Telegram ينسخُ نصَّ الخطأِ الخامَّ (‏العيبُ قبلَ الإصلاح)',
     file: TELEGRAM,

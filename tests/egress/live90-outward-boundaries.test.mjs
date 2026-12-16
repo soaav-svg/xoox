@@ -17,6 +17,7 @@ import process from 'node:process';
 import { EgressError } from '../../src/egress/egress-gate.mjs';
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
 import { TelegramBotChannel } from '../../src/notifications/channels/telegram-bot.mjs';
+import { NotificationDispatcher } from '../../src/notifications/dispatcher.mjs';
 import { ADAPTER_ERRORS } from '../../src/inference/adapters/contract.mjs';
 import { httpsExecutor } from '../../src/inference/adapters/https.mjs';
 import { egressBindingFor, TEST_EGRESS_DESTINATION } from '../helpers/inference-egress.mjs';
@@ -180,4 +181,64 @@ test('V90-6: مُوائمُ الاستدلال — المسمّى الحقيقي
     assert.match(error.message, /EGRESS_DESTINATION_UNKNOWN/u);
     return true;
   });
+});
+
+/** سجلٌّ في الذاكرةِ بواجهةِ `appendSealed` — بديلُ اختبارٍ معلَنٌ لـ`sealedAudit` (‏كما في `dispatcher.test.mjs`). */
+const memoryAudit = () => {
+  /** @type {Array<{ type: string, actor: string, data: unknown }>} */
+  const entries = [];
+  return {
+    entries,
+    /** @param {string} type @param {string} actor @param {unknown} data */
+    appendSealed: async (type, actor, data) => {
+      entries.push({ type, actor, data });
+    },
+  };
+};
+
+/** @param {() => unknown} make */
+const throwingChannelDispatcher = (make) => {
+  const audit = memoryAudit();
+  const dispatcher = new NotificationDispatcher({
+    channels: [
+      {
+        name: 'x',
+        async send() {
+          throw make();
+        },
+      },
+    ],
+    clock: () => 1_000,
+    audit,
+    forbidLoopback: false,
+  });
+  return { dispatcher, audit };
+};
+
+test('V90-7: المُرسِل (‏`LIVE-90` ③) — قناةٌ ترمي خامّاً أو مزوَّراً أو وكيلاً: لا سرَّ في النتيجةِ ولا القيد، ولا رميَ يُفلِت', async () => {
+  for (const make of [RAW, FORGED, TRAPPED]) {
+    const { dispatcher, audit } = throwingChannelDispatcher(make);
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(result.state, 'failed');
+    assert.ok(!flat(result).includes(SECRET), flat(result));
+    assert.ok(!flat(audit.entries).includes(SECRET), flat(audit.entries));
+    assert.match(String(result.failureReason), /^CHANNEL_THREW: .*محجوب/u);
+    assert.deepEqual(
+      audit.entries.map((e) => e.type),
+      ['notification.attempted', 'notification.dispatched'],
+    );
+  }
+});
+
+test('V90-8: المُرسِل — المسمّى الحقيقيُّ من القناةِ يبقى برمزِه ونصِّه (‏التنقيحُ ليس أعمى)', async () => {
+  const { dispatcher, audit } = throwingChannelDispatcher(
+    () => new EgressError('EGRESS_DESTINATION_UNKNOWN', 'الجهة «x» غير معلَنة'),
+  );
+  const result = await dispatcher.dispatch(message(), '123456789');
+  assert.equal(
+    result.failureReason,
+    'CHANNEL_THREW (EGRESS_DESTINATION_UNKNOWN): الجهة «x» غير معلَنة',
+  );
+  const dispatched = /** @type {any} */ (audit.entries[1]);
+  assert.equal(dispatched.data.failureReason, result.failureReason);
 });

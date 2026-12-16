@@ -1380,7 +1380,8 @@ test('R12/COUNT — عددُ الصنفِ في سطرِ «العدد:» من ا�
     const r2 = runGuardWithOutput(tmp2);
     assert.equal(r2.code, 1, r2.stderr);
     // ‏`WL-703`: `C` صارَ 18: خرجَ `DOC-20` إلى `B` في `WL-702` ودخلَ `DRILL-O4/CLOSE-THROW` و`ROT-PIN-ENV`، والعددُ الكلّيُّ باقٍ 78 بخروجِ `DRILL-O2` و`DRILL-O4`.
-    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ D = 49 والجدولُ 50/u);
+    // ‏`WL-722`: `D` صارَ 50 بدخولِ `LIVE-89` من `B` (‏إصلاحُه مدموجٌ بـ`#716`).
+    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ D = 50 والجدولُ 51/u);
     // ‏`WL-706`: `C` صارَ 16 بخروجِ `EGRESS-R5` و`EGRESS-R9` بإغلاقِهما.
     assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 16 والجدولُ 15/u);
   } finally {
