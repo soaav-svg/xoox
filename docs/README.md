@@ -41,7 +41,7 @@
 | [`roadmap/03-roadmap-to-100.md`](roadmap/03-roadmap-to-100.md) | الخطواتُ ومعاييرُ قبولِها ولوحةُ العدّادِ (‏يحرسُها `guard:progress`) |
 | [`roadmap/05-work-log.md`](roadmap/05-work-log.md) | سجلُّ الأعمالِ — إضافةٌ في الأعلى، ولا تعديلَ لمُدخلةٍ قديمةٍ |
 | [`roadmap/06-debt-register.md`](roadmap/06-debt-register.md) | سجلُّ الديونِ الموحَّدُ — الحاكمُ في المفتوحِ ومَن يملكُ إغلاقَه |
-| [`roadmap/UNIFIED_DEBT_REGISTER.md`](roadmap/UNIFIED_DEBT_REGISTER.md) | عرضٌ موحَّدٌ **مولَّدٌ** (‏`scripts/gen-unified-register.mjs`) لكلِّ دَينٍ بلا علامةِ إغلاقٍ بالمالكِ الفعليِّ بعدَ التفويض — السجلُّ `06` يغلبُه (‏`WL-648`) |
+| [`roadmap/UNIFIED_DEBT_REGISTER.md`](roadmap/UNIFIED_DEBT_REGISTER.md) | عرضٌ موحَّدٌ **مولَّدٌ** (‏`scripts/gen-unified-register.mjs`) لكلِّ دَينٍ بلا علامةِ إغلاقٍ بالمالكِ الفعليِّ بعدَ التفويض، وبحالةٍ موحَّدةٍ (‏`OPEN`/`IN_PROGRESS`/`READY_FOR_REVIEW`/`BLOCKED_OWNER`/`BLOCKED_COUNCIL`) وآخرِ تحقّقٍ مكتوب (‏`WL-720`) — السجلُّ `06` يغلبُه (‏`WL-648`) |
 | [`PROJECT_MAP.md`](PROJECT_MAP.md) | الخريطةُ التقنيّة: الوحداتُ ونقاطُ الدخولِ والهجراتُ والسياجُ والنسخُ والاختباراتُ وCI والقرارات — ملاحةٌ لا مصدرُ حالة (‏`WL-648`) |
 | [`roadmap/04-execution-playbook.md`](roadmap/04-execution-playbook.md) | قواعدُ التنفيذِ والإصدارِ (‏SemVer) |
 | [`../config/external-review.yaml`](../config/external-review.yaml) | عقدُ نتائجِ المراجعةِ المستقلّةِ — يُقرأُ بمُفسِّرِ YAML |

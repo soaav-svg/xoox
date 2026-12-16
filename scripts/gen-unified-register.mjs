@@ -54,6 +54,54 @@ export const SOVEREIGN = {
 };
 
 /**
+ * صفوفٌ نُفِّذَ إصلاحُها ودُمِجَ وتنتظرُ مراجعةَ إغلاقٍ مستقلّةً على الشجرةِ المدموجة (‏`WL-720`) — قائمةٌ صريحةٌ
+ * بسببٍ لكلِّ معرِّف كـ`SOVEREIGN`، لا استنتاجٌ من النصّ؛ ويُحذَفُ المعرِّفُ حينَ يُغلَقُ صفُّه أو يُرَدّ.
+ * @type {Readonly<Record<string, string>>}
+ */
+export const READY_FOR_REVIEW = {};
+
+/** ترتيبُ الحالاتِ في سطرِ العدّ. */
+const STATUS_ORDER = /** @type {const} */ ([
+  'OPEN',
+  'IN_PROGRESS',
+  'READY_FOR_REVIEW',
+  'BLOCKED_OWNER',
+  'BLOCKED_COUNCIL',
+]);
+
+/**
+ * الحالةُ الموحَّدةُ (‏`WL-720`، توجيهُ المالكِ 2026-12-16 §7) مشتقّةٌ آليّاً من المالكِ الفعليِّ وصنفِ §8:
+ * سيادةُ المالكِ أو صنفُ C/E ⇒ `BLOCKED_OWNER` (‏قرارٌ أو عتادٌ أو بيئةٌ للمالك)، والإغلاقُ للمجلسِ ⇒ `BLOCKED_COUNCIL`،
+ * والمعلَنُ في `READY_FOR_REVIEW` ⇒ `READY_FOR_REVIEW`، وB ⇒ `IN_PROGRESS`، وما سواه ⇒ `OPEN`. **ولا `CLOSED_VERIFIED`
+ * هنا:** الوثيقةُ للصفوفِ بلا علامةِ إغلاق، والمُغلَقُ بدليلِه في السجلّ (‏🟢).
+ * @param {string} id
+ * @param {string} owner
+ * @param {string} cls
+ * @returns {'OPEN' | 'IN_PROGRESS' | 'READY_FOR_REVIEW' | 'BLOCKED_OWNER' | 'BLOCKED_COUNCIL'}
+ */
+export function unifiedStatus(id, owner, cls) {
+  if (owner.startsWith('**سيادة')) return 'BLOCKED_OWNER';
+  if (READY_FOR_REVIEW[id] !== undefined) return 'READY_FOR_REVIEW';
+  if (owner.includes('المجلس')) return 'BLOCKED_COUNCIL';
+  if (cls === 'C' || cls === 'E') return 'BLOCKED_OWNER';
+  if (cls === 'B') return 'IN_PROGRESS';
+  return 'OPEN';
+}
+
+/**
+ * آخرُ تاريخٍ مؤرَّخٍ في الصفِّ وصفِّه في §8 (‏`[YYYY-MM-DD` أو `(YYYY-MM-DD`) — «آخرُ تحقّقٍ مكتوب»، حتميٌّ
+ * فيصلحُ لـ`--check`؛ لا تاريخَ ⇒ `—`.
+ * @param {string} text
+ * @returns {string}
+ */
+export function lastDated(text) {
+  const dates = [...String(text).matchAll(/\b(20\d\d-[01]\d-[0-3]\d)\b/gu)].map((m) =>
+    String(m[1]),
+  );
+  return dates.length > 0 ? (dates.sort().at(-1) ?? '—') : '—';
+}
+
+/**
  * ما يُذكَرُ ديناً مفتوحاً في الذاكرةِ وليس له صفٌّ في السجلّ — يُضافُ بمصدرِه لا بصياغةٍ جديدة.
  * (‏`WL-558` أُغلِقَ في `WL-661` بمعاييرِه المكتوبة فخرجَ من القائمة.)
  * @type {ReadonlyArray<{ id: string, cells: readonly string[] }>}
@@ -148,6 +196,8 @@ export function renderUnifiedRegister(registerText) {
   const body = [];
   /** @type {Record<string, number>} */
   const tally = { sovereign: 0, delegated: 0, council: 0 };
+  /** @type {Record<string, number>} */
+  const statusTally = {};
   /** @type {string[]} */
   const missingMatrix = [];
   for (const row of open) {
@@ -167,9 +217,13 @@ export function renderUnifiedRegister(registerText) {
     else if (owner.includes('المجلس')) tally['council'] = (tally['council'] ?? 0) + 1;
     else tally['delegated'] = (tally['delegated'] ?? 0) + 1;
     const deps = cell(11);
+    const status = unifiedStatus(row.id, owner, cls);
+    statusTally[status] = (statusTally[status] ?? 0) + 1;
+    const ready = READY_FOR_REVIEW[row.id];
     body.push(
       [
         `\`${row.id}\``,
+        `\`${status}\`${ready !== undefined ? ` — ${ready}` : ''}`,
         `بلا علامةِ إغلاق · صنف ${cls || '؟'} (‏${CLASS_LABELS[cls] ?? 'غيرُ مصنَّفٍ في §8'})`,
         cell(9),
         `§${sec} س${lineNo} · §8: ${cell(2)}${wls.length > 0 ? ` · آخرُ المذكور: ${wls.join(' ')}` : ''}`,
@@ -179,6 +233,7 @@ export function renderUnifiedRegister(registerText) {
         decision,
         deps === '—' ? cell(7) : `${cell(7)} · **المانع:** ${deps}`,
         owner,
+        lastDated(`${row.line}\n${(m ?? []).join(' ')}`),
       ]
         .map(escapeCell)
         .join(' | '),
@@ -188,11 +243,18 @@ export function renderUnifiedRegister(registerText) {
     const owner = effectiveOwner(s.id, '', '');
     if (owner.startsWith('**سيادة')) tally['sovereign'] = (tally['sovereign'] ?? 0) + 1;
     else tally['delegated'] = (tally['delegated'] ?? 0) + 1;
-    body.push([`\`${s.id}\``, ...s.cells, owner].map(escapeCell).join(' | '));
+    const status = unifiedStatus(s.id, owner, '');
+    statusTally[status] = (statusTally[status] ?? 0) + 1;
+    body.push(
+      [`\`${s.id}\``, `\`${status}\``, ...s.cells, owner, lastDated(s.cells.join(' '))]
+        .map(escapeCell)
+        .join(' | '),
+    );
   }
   const openIds = new Set(open.map((r) => r.id));
   const extra = new Set(SUPPLEMENTS.map((s) => s.id));
   const staleSovereign = Object.keys(SOVEREIGN).filter((id) => !openIds.has(id) && !extra.has(id));
+  const staleReady = Object.keys(READY_FOR_REVIEW).filter((id) => !openIds.has(id));
 
   const out = [
     '# السجلُّ الموحَّدُ للديونِ غيرِ المُعلَّمةِ بالإغلاق (‏`WL-648`)',
@@ -219,10 +281,18 @@ export function renderUnifiedRegister(registerText) {
         : '') +
       (staleSovereign.length > 0
         ? ` **في \`SOVEREIGN\` وليس مفتوحاً:** ${staleSovereign.map((id) => `\`${id}\``).join(' ')}.`
+        : '') +
+      (staleReady.length > 0
+        ? ` **في \`READY_FOR_REVIEW\` وليس مفتوحاً:** ${staleReady.map((id) => `\`${id}\``).join(' ')}.`
         : ''),
     '',
-    '| ID | الحالة | معيار الإغلاق | الدليل | الاختبارات | PR | المراجعة | القرار | الخطوة التالية | المالك الفعلي |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    `**الحالةُ الموحَّدة (‏\`WL-720\`):** ${STATUS_ORDER.map((k) => `\`${k}\` ${statusTally[k] ?? 0}`).join(' · ')}. مشتقّةٌ`,
+    'آليّاً (‏`unifiedStatus` في المولِّد): سيادةُ المالكِ أو صنفُ C/E ⇒ `BLOCKED_OWNER`، والإغلاقُ للمجلسِ ⇒ `BLOCKED_COUNCIL`،',
+    'والمعلَنُ في `READY_FOR_REVIEW` بسببِه ⇒ `READY_FOR_REVIEW`، وB ⇒ `IN_PROGRESS`، وما سواه ⇒ `OPEN`. **ولا `CLOSED_VERIFIED` هنا:**',
+    'المُغلَقُ بدليلِه في السجلّ (‏🟢). و«آخر تحقّق» آخرُ تاريخٍ مكتوبٍ في الصفِّ وصفِّه في §8 — تاريخُ الكتابةِ لا قياسٌ جديد.',
+    '',
+    '| ID | الحالة الموحّدة | الحالة | معيار الإغلاق | الدليل | الاختبارات | PR | المراجعة | القرار | الخطوة التالية | المالك الفعلي | آخر تحقّق |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...body.map((b) => `| ${b} |`),
     '',
   ];
