@@ -788,3 +788,13 @@ merges:
     branch: wl-718-incident-dispatch-adapter
     merge_commit: 31384215a4fb4ff05b5f1f724e6129b4617babb2
     merged_at: 2026-12-15
+  - wl: WL-722
+    pr: 733
+    branch: wl-722-live90-dispatcher
+    merge_commit: bb0b22660503d7ef34052a020f239976ebbf9b7b
+    merged_at: 2026-12-17
+  - wl: WL-723
+    pr: 734
+    branch: wl-723-live90-inference-gate
+    merge_commit: ff5e0acab242c621d1203c8b2d6dc6b7729acc48
+    merged_at: 2026-12-17

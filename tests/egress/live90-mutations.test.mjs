@@ -466,6 +466,68 @@ const MUTANTS = [
     expect: ['V90-17'],
     edits: [["    .replace(/[\\p{Cc}\\p{Cf}\\u2028\\u2029]+/gu, ' ')\n", '']],
   },
+  {
+    name: 'B-1/R-M1: القائمةُ المغلقةُ ونمطٌ عريضٌ `^INFERENCE_[A-Z_]+$` (‏طفرةُ مراجعةِ `WL-727`)',
+    file: INFER,
+    expect: ['V90-23'],
+    edits: [
+      [
+        'KNOWN_NAMED_CODES.has(named.code)',
+        '(KNOWN_NAMED_CODES.has(named.code) || /^INFERENCE_[A-Z_]+$/u.test(named.code))',
+      ],
+    ],
+  },
+  {
+    name: 'B-1/R-M2: القائمةُ المغلقةُ ونمطٌ عريضٌ `^EGRESS_[A-Z_]+$` (‏طفرةُ مراجعةِ `WL-727`)',
+    file: INFER,
+    expect: ['V90-23'],
+    edits: [
+      [
+        'KNOWN_NAMED_CODES.has(named.code)',
+        '(KNOWN_NAMED_CODES.has(named.code) || /^EGRESS_[A-Z_]+$/u.test(named.code))',
+      ],
+    ],
+  },
+  {
+    name: 'B-1/R-M10: `egressCode` بنمطٍ عريضٍ لا بالقائمة (‏طفرةُ مراجعةِ `WL-727`)',
+    file: INFER,
+    expect: ['V90-23'],
+    edits: [
+      [
+        "['egressCode', (v) => typeof v === 'string' && EGRESS_CODES.has(v)]",
+        "['egressCode', (v) => typeof v === 'string' && /^EGRESS_[A-Z_]+$/u.test(v)]",
+      ],
+    ],
+  },
+  {
+    name: 'B-2/R-M4: البصمةُ بلا مرساةِ النهاية (‏طفرةُ مراجعةِ `WL-727`)',
+    file: INFER,
+    expect: ['V90-23'],
+    edits: [['/^hmac-sha256:[0-9a-f]{16}$/u', '/^hmac-sha256:[0-9a-f]{16}/u']],
+  },
+  {
+    name: 'B-2/R-M5: البصمةُ تقبلُ ستّ عشريّاً أطولَ بلا سقف (‏طفرةُ مراجعةِ `WL-727`)',
+    file: INFER,
+    expect: ['V90-23'],
+    edits: [['/^hmac-sha256:[0-9a-f]{16}$/u', '/^hmac-sha256:[0-9a-f]{16,}$/u']],
+  },
+  {
+    name: 'B-2: البصمةُ تقبلُ الحروفَ الكبيرة (‏`/i`)',
+    file: INFER,
+    expect: ['V90-23'],
+    edits: [['/^hmac-sha256:[0-9a-f]{16}$/u', '/^hmac-sha256:[0-9a-f]{16}$/iu']],
+  },
+  {
+    name: 'R-M3: الحالةُ تقبلُ عدداً غيرَ صحيحٍ داخلَ المدى (‏طفرةُ مراجعةِ `WL-727`)',
+    file: INFER,
+    expect: ['V90-23'],
+    edits: [
+      [
+        '      Number.isInteger(v) && /** @type {number} */ (v) >= 100',
+        "      typeof v === 'number' && /** @type {number} */ (v) >= 100",
+      ],
+    ],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار: الشفرةُ والإعدادُ والمساندُ، و`node_modules` رابطاً. */
@@ -507,7 +569,7 @@ function runTarget(dir) {
 function runTargetAsync(dir, ids) {
   // ‏تُشغَّلُ الاختباراتُ المتوقَّعُ رسوبُها وحارسٌ واحدٌ لا يُتوقَّعُ رسوبُه (‏ليُثبِتَ أنَّ الرسوبَ مقصودٌ لا خطأُ تحميل)؛
   // والملفُّ كاملاً يُشغَّلُ على الشجرةِ غيرِ المطفَّرةِ في `V90-M0`.
-  const sentinel = Array.from({ length: 22 }, (_, i) => `V90-${i + 1}`).find(
+  const sentinel = Array.from({ length: 23 }, (_, i) => `V90-${i + 1}`).find(
     (id) => !ids.includes(id),
   );
   const pattern = `^(${[...ids, sentinel].join('|')}):`;

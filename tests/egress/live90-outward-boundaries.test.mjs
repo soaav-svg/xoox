@@ -1157,3 +1157,61 @@ test('V90-22: F-1 (‏مراجعةُ `07d67567`) — مفتاحُ البصمةِ
   assert.ok(calls.includes(32), `randomBytes(32) لم يُنادَ: ${JSON.stringify(calls)}`);
   assert.equal(got, expected, 'المفتاحُ ليس ناتجَ randomBytes(32)');
 });
+
+test('V90-23: B-1/B-2 (‏مراجعةُ `WL-727` على `c8df639d`) — القائمةُ المغلقةُ تردُّ رمزاً بحروفٍ كبيرةٍ وشرطاتٍ سفليّة، والبصمةُ بصيغتِها الثابتةِ حرفاً', async () => {
+  // ‏B-1: أسرارُ `V90-18` بحروفٍ صغيرةٍ وشرطات، فنمطٌ عريضٌ مثلُ `/^INFERENCE_[A-Z_]+$/` كانَ ينجو منها. هنا رموزٌ بصيغةِ
+  // رمزٍ مُدرَجٍ تماماً (‏حروفٌ كبيرةٌ وشرطاتٌ سفليّة) وليست في القائمة — لا تُنسَخُ رمزاً ولا رمزَ خروج.
+  const canaries = [
+    'INFERENCE_SECRET_CANARY',
+    'INFERENCE_ADAPTER_SECRET_CANARY',
+    'EGRESS_SECRET_CANARY',
+  ];
+  for (const canary of canaries) {
+    for (const make of [
+      () => new InferenceAdapterError(canary, 'x', {}),
+      () =>
+        new InferenceAdapterError(ADAPTER_ERRORS.TRANSPORT_FAILED, 'x', {
+          egressCode: canary,
+          status: 502,
+        }),
+    ]) {
+      const h = await gateWithAdapter({
+        execute: async () => {
+          throw make();
+        },
+      });
+      await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+        assert.equal(error.code, 'INFERENCE_EXECUTION_FAILED', canary);
+        assert.ok(!String(error.message).includes(canary), `${canary}: ${error.message}`);
+        assert.ok(!flat(error.detail).includes(canary), canary);
+        return true;
+      });
+      assert.ok(!flat(h.log.events).includes(canary), `${canary}: لا يبلغُ القيد`);
+    }
+  }
+  // ‏B-2: البصمةُ `hmac-sha256:` وستّةَ عشرَ محرفاً ستّ عشريّاً **ثمّ النهاية** — لا ذيلَ حرٌّ بعدَها، ولا ستّ عشريٌّ أطول
+  // (‏قناةٌ بلا سقف)، ولا حروفٌ كبيرة. وحالةٌ غيرُ صحيحةٍ داخلَ المدى تُسقَطُ كذلك.
+  const hex16 = '0123456789abcdef';
+  for (const [detail, leak] of /** @type {Array<[Record<string, unknown>, string]>} */ ([
+    [{ fingerprint: `hmac-sha256:${hex16}SECRETTAILCANARY` }, 'SECRETTAILCANARY'],
+    [{ fingerprint: `hmac-sha256:${hex16}\nSECRETLINECANARY` }, 'SECRETLINECANARY'],
+    [{ fingerprint: `hmac-sha256:${hex16}${'ab'.repeat(32)}` }, 'ab'.repeat(32)],
+    [{ fingerprint: `hmac-sha256:${hex16.toUpperCase()}` }, hex16.toUpperCase()],
+    [{ status: 502.5 }, 'status='],
+  ])) {
+    const h = await gateWithAdapter({
+      execute: async () => {
+        throw new InferenceAdapterError(ADAPTER_ERRORS.PROVIDER_REFUSED, 'x', detail);
+      },
+    });
+    await assert.rejects(inferOnce(h), (/** @type {any} */ error) => {
+      assert.ok(!String(error.message).includes(leak), `${leak}: ${error.message}`);
+      assert.ok(!String(error.message).includes('fingerprint='), error.message);
+      return true;
+    });
+    assert.ok(
+      !refusalsOf(h.log).some((p) => flat(p).includes(leak)),
+      `${leak}: لا يبلغُ قيدَ الرفض`,
+    );
+  }
+});
