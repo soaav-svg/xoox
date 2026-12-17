@@ -18,6 +18,8 @@ const GATE = path.join('src', 'egress', 'egress-gate.mjs');
 const TELEGRAM = path.join('src', 'notifications', 'channels', 'telegram-bot.mjs');
 const EMAIL = path.join('src', 'notifications', 'channels', 'email.mjs');
 const ADAPTER = path.join('src', 'inference', 'adapters', 'https.mjs');
+const INFER = path.join('src', 'inference', 'inference-gate.mjs');
+const CONTRACT = path.join('src', 'inference', 'adapters', 'contract.mjs');
 const DISPATCHER = path.join('src', 'notifications', 'dispatcher.mjs');
 
 /**
@@ -107,6 +109,47 @@ const MUTANTS = [
     file: GATE,
     expect: ['V90-3', 'V90-6'],
     edits: [['    if (!EgressError.isNamed(candidate)) return null;', '    return null;']],
+  },
+  {
+    name: 'بوابةُ الاستدلالِ تنسخُ نصَّ الخطأِ الداخليِّ الخامَّ (‏العيبُ قبلَ `WL-723`)',
+    file: INFER,
+    expect: ['V90-9'],
+    edits: [
+      [
+        '  const named = EgressError.namedText(error) ?? InferenceAdapterError.namedText(error);\n  return named === null',
+        '  const named = EgressError.namedText(error) ?? InferenceAdapterError.namedText(error);\n  if (named === null) return String(/** @type {any} */ (error)?.message ?? error);\n  return named === null',
+      ],
+    ],
+  },
+  {
+    name: 'بوابةُ الاستدلالِ تنسخُ نصَّ رفضِ `verify` الحرَّ',
+    file: INFER,
+    expect: ['V90-9'],
+    edits: [
+      ['${verifyRefusalCode(error)}', '${String(/** @type {any} */ (error)?.message ?? error)}'],
+    ],
+  },
+  {
+    name: 'بوابةُ الاستدلالِ تحجبُ المسمّى كذلك (‏تنقيحٌ أعمى)',
+    file: INFER,
+    expect: ['V90-10'],
+    edits: [
+      [
+        '  const named = EgressError.namedText(error) ?? InferenceAdapterError.namedText(error);',
+        '  const named = null;',
+      ],
+    ],
+  },
+  {
+    name: 'مُوائمٌ مسمّى بـinstanceof لا بالعلامة',
+    file: CONTRACT,
+    expect: ['V90-10'],
+    edits: [
+      [
+        '      if (!InferenceAdapterError.isNamed(candidate)) return null;',
+        '      if (!(candidate instanceof InferenceAdapterError)) return null;',
+      ],
+    ],
   },
 ];
 
