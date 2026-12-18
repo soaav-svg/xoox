@@ -39,8 +39,8 @@ import { createHash } from 'node:crypto';
 import { loadClassificationLattice } from '../data/classification.mjs';
 import { inferenceCostItem, loadInferenceTokenQuota } from './quota.mjs';
 import { reportAwaitingSeal } from '../governance/quarantine.mjs';
-import { EgressError, verifyRefusalCode } from '../egress/egress-gate.mjs';
-import { InferenceAdapterError } from './adapters/contract.mjs';
+import { EgressError, EGRESS_ERRORS, verifyRefusalCode } from '../egress/egress-gate.mjs';
+import { InferenceAdapterError, ADAPTER_ERRORS } from './adapters/contract.mjs';
 
 /**
  * `LIVE-90` ⑤ (‏`WL-723`): نصُّ خطأٍ داخليٍّ في رسالةِ رفضِ البوابة. كانت الرسائلُ تنسخُ نصَّ أيِّ رميٍ خامّاً (‏مخزنِ
@@ -52,9 +52,81 @@ import { InferenceAdapterError } from './adapters/contract.mjs';
  */
 export function innerErrorText(error) {
   const named = EgressError.namedText(error) ?? InferenceAdapterError.namedText(error);
-  return named === null
-    ? 'خطأٌ داخليٌّ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)'
-    : `${named.code}: ${named.text}`;
+  if (named === null) return 'خطأٌ داخليٌّ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)';
+  // `WL-724` (‏مراجعةٌ مستقلّة D-1/D-2): **الاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ نصِّه.** كان نصُّ المسمّى يُنسَخُ، ونصُّ
+  // `PROVIDER_REFUSED` يحملُ جسمَ ردِّ المزوّد (‏وفيه صدى المُدخَلِ المصنَّفِ يتجاوزُ `#auditText` إلى `reason`). والمُنشئانِ
+  // مُصدَّرانِ فأيُّ مُوائمٍ يبني بهما خطأً بأيِّ نصّ. فالمنسوخُ الرمزُ ووقائعُ تشخيصيّةٌ من قائمةٍ مغلقة، لا النصّ.
+  // `WL-725` (‏مراجعةُ `#736` N-1): والمبدأُ نفسُه على الرمزِ والوقائع — المُنشئُ المُصدَّرُ يقبلُ أيَّ رمزٍ وأيَّ تفصيل،
+  // فرمزٌ خارجَ القائمتَين المغلقتَين (‏`ADAPTER_ERRORS`/`EGRESS_ERRORS`) لا يُنسَخُ بل يُسمّى «غيرَ مُدرَج».
+  const code = KNOWN_NAMED_CODES.has(named.code) ? named.code : 'INFERENCE_UNLISTED_NAMED_CODE';
+  const facts = namedDiagnosticFacts(error);
+  return `${code} (${facts === '' ? '' : `${facts}؛ `}نصُّه محجوبٌ، LIVE-90)`;
+}
+
+/** الرموزُ المسمّاةُ التي تُنسَخُ حرفاً (‏`WL-725`): قائمتا المُوائمِ وبوابةِ الخروجِ المغلقتان، لا نمط. */
+/** @type {ReadonlySet<string>} */
+const KNOWN_NAMED_CODES = new Set([
+  ...Object.values(ADAPTER_ERRORS),
+  ...Object.values(EGRESS_ERRORS),
+]);
+
+/**
+ * وقائعُ التفصيلِ التي تُنسَخُ من خطأٍ مسمّى إلى رسالةِ الرفض. `WL-724` كانَ يقبلُ أيَّ نصٍّ يطابقُ نمطَ رمزٍ قصير، و`sk-live-…`
+ * يطابقُه (‏مراجعةُ `#736` N-1، المسبار P4). `WL-725`: **لا نصَّ حرّاً** — كلُّ مفتاحٍ بمُتحقِّقِ قيمتِه: عددٌ صحيحٌ في مدًى،
+ * أو منطقيّ، أو رمزٌ من قائمةٍ مغلقة، أو بصمةٌ بصيغتِها الثابتةِ وحدَها. و`adapterId`/`destination`/`field`/`outputPath`/
+ * `cause`/`expected`/`attemptId` نصوصٌ حرّةٌ فلا تُنسَخ؛ والنموذجُ يُسمّى في الرسالةِ من سجلِّ البوابةِ لا من الخطأ.
+ * **حدٌّ مُعلَن:** مُنشئٌ يقصدُ التسريبَ يملكُ خاناتٍ محدودةً ثابتةَ الصيغة (‏بصمةٌ 64 بتّاً، وأعدادٌ صحيحة)؛ والمُغلَقُ نسخُ
+ * النصّ — سرٌّ نصّيٌّ أو جسمُ ردٍّ أو صدى مُدخَل — لا ترميزُ بتّاتٍ متعمَّد.
+ * @type {ReadonlyArray<[string, (value: unknown) => boolean]>}
+ */
+const DIAGNOSTIC_FACTS = Object.freeze([
+  ['egressCode', (v) => typeof v === 'string' && EGRESS_CODES.has(v)],
+  [
+    'status',
+    (v) =>
+      Number.isInteger(v) && /** @type {number} */ (v) >= 100 && /** @type {number} */ (v) <= 599,
+  ],
+  ['bytes', (v) => boundedInteger(v)],
+  ['fingerprint', (v) => typeof v === 'string' && /^hmac-sha256:[0-9a-f]{16}$/u.test(v)],
+  ['limit', (v) => boundedInteger(v)],
+  ['timeoutMs', (v) => boundedInteger(v)],
+  ['afterAttempt', (v) => boundedInteger(v)],
+]);
+/** @type {ReadonlySet<string>} */
+const EGRESS_CODES = new Set(Object.values(EGRESS_ERRORS));
+
+/** @param {unknown} v */
+function boundedInteger(v) {
+  return (
+    Number.isSafeInteger(v) &&
+    /** @type {number} */ (v) >= 0 &&
+    /** @type {number} */ (v) <= 2 ** 31
+  );
+}
+
+/**
+ * كلّيّة: وصفُ الخاصّيّةِ الذاتيّةِ وحدَه (‏لا `getter`)، وتفصيلٌ وكيلٌ يرمي فخُّه يُعامَلُ بلا وقائع.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function namedDiagnosticFacts(error) {
+  try {
+    const own = (/** @type {object} */ target, /** @type {string} */ key) => {
+      const d = Reflect.getOwnPropertyDescriptor(target, key);
+      return d !== undefined && 'value' in d ? d.value : undefined;
+    };
+    const detail = own(/** @type {object} */ (error), 'detail');
+    if (detail === null || typeof detail !== 'object') return '';
+    /** @type {string[]} */
+    const parts = [];
+    for (const [key, valid] of DIAGNOSTIC_FACTS) {
+      const value = own(detail, key);
+      if (valid(value)) parts.push(`${key}=${String(value)}`);
+    }
+    return parts.join('، ');
+  } catch {
+    return '';
+  }
 }
 
 const DEFAULT_WINDOW_MS = 60_000;
@@ -83,10 +155,57 @@ export const INFERENCE_ERRORS = Object.freeze({
   USAGE_UNRECORDED: 'INFERENCE_USAGE_UNRECORDED',
   BUDGET_UNREADABLE: 'INFERENCE_BUDGET_UNREADABLE',
   BUDGET_UNPERSISTED: 'INFERENCE_BUDGET_UNPERSISTED',
+  // `WL-724` (‏مراجعةٌ مستقلّة D-3): نقطةُ التفويضِ رمت بدلَ أن تُقرِّر — والتفويضُ الذي لا يكتملُ رفضٌ لا سماح.
+  AUTHORIZATION_FAILED: 'INFERENCE_AUTHORIZATION_FAILED',
+  // `WL-724`: حدُّ البوابةِ الكلّيّ — رميٌ خامٌّ من تبعيّةٍ لم يلتقطْه موضعُه (‏الحجر، السجلّ، الساعة) لا يخرجُ خامّاً.
+  INTERNAL_FAILURE: 'INFERENCE_INTERNAL_FAILURE',
 });
+
+/**
+ * `WL-725` (‏مراجعةُ `#736` N-2، المسبار P5): ما رفعَته **هذه الوحدةُ** وحدَه. `InferenceError` مُصدَّرٌ وعلامتُه `#named` تُثبِتُ
+ * أنَّ مُنشئَه جرى لا أنَّ البوابةَ رفعَته — فتبعيّةٌ (‏السجلّ، المخزن) تبني واحداً بنصٍّ سرّيٍّ فيمرُّ حدُّ `infer` خامّاً بلا
+ * قيد. والمجموعةُ خاصّةٌ بالوحدةِ فلا يُضافُ إليها من خارجها، و`WeakSet.has` لا ينادي فخّاً على وكيل.
+ * @type {WeakSet<object>}
+ */
+const GATE_RAISED = new WeakSet();
+
+/**
+ * @param {InferenceError} error
+ * @returns {InferenceError}
+ */
+function gateRaised(error) {
+  GATE_RAISED.add(error);
+  return error;
+}
+
+/**
+ * @param {unknown} candidate
+ * @returns {candidate is InferenceError}
+ */
+function raisedByGate(candidate) {
+  return typeof candidate === 'object' && candidate !== null && GATE_RAISED.has(candidate);
+}
 
 /** خطأ مسمى: الرمز للبرامج والرسالة العربية لقرار الرفض المقروء. */
 export class InferenceError extends Error {
+  /**
+   * علامةٌ خاصّة (‏`WL-724`) على نمطِ `EgressError`: حدُّ `infer` الكلّيّ يُمرِّرُ ما بناه هذا المُنشئُ ويحجبُ ما سواه،
+   * و`Object.create(InferenceError.prototype)` من تبعيّةٍ لا يحملُ العلامة.
+   */
+  #named = true;
+
+  /**
+   * @param {unknown} candidate
+   * @returns {candidate is InferenceError}
+   */
+  static isNamed(candidate) {
+    try {
+      return typeof candidate === 'object' && candidate !== null && #named in candidate;
+    } catch {
+      return false;
+    }
+  }
+
   /**
    * @param {string} code
    * @param {string} message
@@ -191,9 +310,11 @@ export class InferenceGate {
     now,
   } = {}) {
     if (!modelRegistry || !enforcementPoint || !log || typeof execute !== 'function') {
-      throw new InferenceError(
-        INFERENCE_ERRORS.DEPENDENCY_MISSING,
-        'بوابة الاستدلال تحتاج سجل النماذج ونقطة تفويض وسجلاً ومنفّذاً؛ غياب واحد منها يفتح استدلالاً بلا توجيه أو قرار أو أثر.',
+      throw gateRaised(
+        new InferenceError(
+          INFERENCE_ERRORS.DEPENDENCY_MISSING,
+          'بوابة الاستدلال تحتاج سجل النماذج ونقطة تفويض وسجلاً ومنفّذاً؛ غياب واحد منها يفتح استدلالاً بلا توجيه أو قرار أو أثر.',
+        ),
       );
     }
     // ── دوامُ الميزانيةِ إلزامٌ لا خيارٌ (‏`LIM-1`، `WL-197`) ──
@@ -206,9 +327,11 @@ export class InferenceGate {
         'function' ||
       typeof (/** @type {{ load?: Function, save?: Function }} */ (budgetStore).save) !== 'function'
     ) {
-      throw new InferenceError(
-        INFERENCE_ERRORS.DEPENDENCY_MISSING,
-        'بوابة الاستدلال تحتاج مخزنَ دوامٍ للميزانيةِ (budgetStore) بـ`load` و`save`؛ العدّادُ في الذاكرةِ وحدَها يعودُ بإعادةِ التشغيلِ.',
+      throw gateRaised(
+        new InferenceError(
+          INFERENCE_ERRORS.DEPENDENCY_MISSING,
+          'بوابة الاستدلال تحتاج مخزنَ دوامٍ للميزانيةِ (budgetStore) بـ`load` و`save`؛ العدّادُ في الذاكرةِ وحدَها يعودُ بإعادةِ التشغيلِ.',
+        ),
       );
     }
     // ── دفترُ التكلفةِ إلزامٌ لا خيارٌ (‏`LIM-1`، `WL-197`) ──
@@ -219,9 +342,11 @@ export class InferenceGate {
       costLedger === undefined ||
       typeof (/** @type {{ record?: Function }} */ (costLedger).record) !== 'function'
     ) {
-      throw new InferenceError(
-        INFERENCE_ERRORS.DEPENDENCY_MISSING,
-        'بوابة الاستدلال تحتاج دفترَ تكلفةٍ (costLedger) بـ`record`؛ الاستهلاكُ بلا قيدٍ استهلاكٌ لا دليلَ عليه.',
+      throw gateRaised(
+        new InferenceError(
+          INFERENCE_ERRORS.DEPENDENCY_MISSING,
+          'بوابة الاستدلال تحتاج دفترَ تكلفةٍ (costLedger) بـ`record`؛ الاستهلاكُ بلا قيدٍ استهلاكٌ لا دليلَ عليه.',
+        ),
       );
     }
     if (
@@ -229,9 +354,11 @@ export class InferenceGate {
       costInstitution === undefined ||
       costInstitution.trim() === ''
     ) {
-      throw new InferenceError(
-        INFERENCE_ERRORS.DEPENDENCY_MISSING,
-        'دفترُ التكلفةِ مُلزَمٌ بمؤسسةٍ يُسنَدُ إليها الإنفاقُ؛ وإسنادٌ يُخمَّنُ إسنادٌ إلى غيرِ صاحبِه.',
+      throw gateRaised(
+        new InferenceError(
+          INFERENCE_ERRORS.DEPENDENCY_MISSING,
+          'دفترُ التكلفةِ مُلزَمٌ بمؤسسةٍ يُسنَدُ إليها الإنفاقُ؛ وإسنادٌ يُخمَّنُ إسنادٌ إلى غيرِ صاحبِه.',
+        ),
       );
     }
     this.modelRegistry = modelRegistry;
@@ -362,13 +489,17 @@ export class InferenceGate {
     try {
       entries = this.budgetStore.load();
     } catch (error) {
-      throw new InferenceError(
-        INFERENCE_ERRORS.BUDGET_UNREADABLE,
-        `مخزنُ ميزانيةِ الاستدلالِ لا يُقرأُ: ${innerErrorText(error)}. واستهلاكٌ مجهولٌ لا يُفترَضُ صفراً.`,
+      throw gateRaised(
+        new InferenceError(
+          INFERENCE_ERRORS.BUDGET_UNREADABLE,
+          `مخزنُ ميزانيةِ الاستدلالِ لا يُقرأُ: ${innerErrorText(error)}. واستهلاكٌ مجهولٌ لا يُفترَضُ صفراً.`,
+        ),
       );
     }
-    this.budgetLoaded = true;
+    // `WL-724`: العلامةُ **بعدَ** الاستعادة — استعادةٌ رمى قيدُها (‏`inference.budget.restored`) في منتصفِها لا تُعلَّمُ
+    // محمّلةً فتمضي النداءاتُ التاليةُ على دفترٍ نصفِ مُستعاد؛ والدمجُ بالأكبرِ يجعلُ الإعادةَ آمنة.
     this.budgetRestore(entries);
+    this.budgetLoaded = true;
   }
 
   /**
@@ -382,9 +513,11 @@ export class InferenceGate {
     try {
       this.budgetStore.save(this.budgetSnapshot());
     } catch (error) {
-      throw new InferenceError(
-        INFERENCE_ERRORS.BUDGET_UNPERSISTED,
-        `استهلاكُ الاستدلالِ وقعَ ولم يُقيَّدْ في مخزنِ الميزانيةِ: ${innerErrorText(error)}. وسقفٌ لا يدومُ سقفٌ يعودُ بإعادةِ التشغيلِ.`,
+      throw gateRaised(
+        new InferenceError(
+          INFERENCE_ERRORS.BUDGET_UNPERSISTED,
+          `استهلاكُ الاستدلالِ وقعَ ولم يُقيَّدْ في مخزنِ الميزانيةِ: ${innerErrorText(error)}. وسقفٌ لا يدومُ سقفٌ يعودُ بإعادةِ التشغيلِ.`,
+        ),
       );
     }
   }
@@ -508,26 +641,54 @@ export class InferenceGate {
    */
   async #refuse(code, message, facts) {
     const { input, inputClassification, output, outputClassification, ...safeFacts } = facts;
-    this.log.append('inference.refused', facts.actorId, {
-      code,
-      reason: message,
-      ...safeFacts,
-      input: this.#auditText(input, inputClassification),
-      ...(output === undefined ? {} : { output: this.#auditText(output, outputClassification) }),
-    });
+    // `WL-724` (‏مراجعةٌ مستقلّة D-3/D-4): **لا يُدّعى قيدٌ لم يُكتَب.** سجلٌّ يرمي عندَ قيدِ الرفضِ كان يُخرِجُ رميَه خامّاً
+    // بدلَ الرفضِ المسمّى؛ الآن الرفضُ يُرفَعُ برمزِه، وتفصيلُه يقولُ `refusalRecorded: false` ورسالتُه تقولُ ذلك.
+    let recorded = true;
+    try {
+      this.log.append('inference.refused', facts.actorId, {
+        code,
+        reason: message,
+        ...safeFacts,
+        input: this.#auditText(input, inputClassification),
+        ...(output === undefined ? {} : { output: this.#auditText(output, outputClassification) }),
+      });
+    } catch {
+      recorded = false;
+    }
+    let quarantineReported = null;
     if (
       code === INFERENCE_ERRORS.BUDGET_EXCEEDED &&
       this.quarantine !== null &&
       this.quarantine !== undefined &&
       (this.quarantine.reportSealed !== undefined || this.quarantine.report !== undefined)
     ) {
-      await reportAwaitingSeal(this.quarantine, {
-        kind: 'budget-exceeded',
-        subject: facts.actorId,
-        detail: { code, purpose: facts.purpose, modelId: facts.modelId },
-      });
+      // ‏`WL-724`: رميُ الحجرِ لا يحلُّ محلَّ `BUDGET_EXCEEDED` خامّاً؛ يبقى الرمزُ ويُعلَنُ أنّ الإشارةَ لم تُختَم.
+      try {
+        await reportAwaitingSeal(this.quarantine, {
+          kind: 'budget-exceeded',
+          subject: facts.actorId,
+          detail: { code, purpose: facts.purpose, modelId: facts.modelId },
+        });
+        quarantineReported = true;
+      } catch {
+        quarantineReported = false;
+      }
     }
-    return new InferenceError(code, message, safeFacts);
+    const notes = [
+      ...(recorded
+        ? []
+        : ['ولم يُكتَبْ قيدُ الرفضِ `inference.refused`: السجلُّ رمى (‏نصُّه محجوب)']),
+      ...(quarantineReported === false
+        ? ['ولم تُختَمْ إشارةُ الحجر: الحجرُ رمى (‏نصُّه محجوب)']
+        : []),
+    ];
+    return gateRaised(
+      new InferenceError(code, notes.length === 0 ? message : `${message} — ${notes.join('؛ ')}.`, {
+        ...safeFacts,
+        refusalRecorded: recorded,
+        ...(quarantineReported === null ? {} : { quarantineReported }),
+      }),
+    );
   }
 
   /**
@@ -536,6 +697,40 @@ export class InferenceGate {
    * @returns {Promise<{ modelId: string, purpose: string, output: string, usage: { inputTokens: number, outputTokens: number, totalTokens: number, cost: number }, policyId: string | null }>}
    */
   async infer(request) {
+    try {
+      return await this.#inferGoverned(request);
+    } catch (error) {
+      if (raisedByGate(error)) throw error;
+      // `WL-724` (‏مراجعةٌ مستقلّة D-3، وفحصُ المساراتِ البديلة): رميٌ خامٌّ لم يلتقطْه موضعُه — `isQuarantined`، قيدُ
+      // `inference.completed`، قيدُ `inference.budget.restored`، الساعة — لا يخرجُ خامّاً ولا بلا قيد. يُحاوَلُ القيدُ
+      // ويُعلَنُ إن لم يُكتَب، ولا يُعادُ مُخرَج.
+      let actorId = 'unknown';
+      try {
+        const id = /** @type {{ id?: unknown } | undefined} */ (request?.actor)?.id;
+        if (typeof id === 'string') actorId = id;
+      } catch {
+        // مُحصِّلٌ عدائيٌّ على الطلب: يبقى الفاعلُ «unknown» ولا يرمي الحدُّ نفسُه.
+      }
+      throw await this.#refuse(
+        INFERENCE_ERRORS.INTERNAL_FAILURE,
+        `فشلٌ داخليٌّ في بوابةِ الاستدلال: ${innerErrorText(error)}. ولا يُعادُ مُخرَجٌ ولا يُفترَضُ أنّ النداءَ لم يقع.`,
+        {
+          actorId,
+          purpose: '',
+          modelId: null,
+          input: '',
+          inputClassification: 'internal',
+          outputClassification: 'internal',
+        },
+      );
+    }
+  }
+
+  /**
+   * @param {InferenceRequest} request
+   * @returns {Promise<{ modelId: string, purpose: string, output: string, usage: { inputTokens: number, outputTokens: number, totalTokens: number, cost: number }, policyId: string | null }>}
+   */
+  async #inferGoverned(request) {
     const actor = /** @type {{ id?: unknown }} */ (request.actor ?? {});
     const actorId = typeof actor.id === 'string' ? actor.id : 'unknown';
     const purpose = typeof request.purpose === 'string' ? request.purpose.trim() : '';
@@ -607,7 +802,19 @@ export class InferenceGate {
       estimateTokens(input),
     );
     const estimatedInputCost = nonNegativeNumber(request.estimatedInputCost, 0);
-    const budget = this.#budgetFor(actorId);
+    let budget;
+    try {
+      budget = this.#budgetFor(actorId);
+    } catch (error) {
+      // `WL-724` (‏مراجعةٌ مستقلّة D-4): `BUDGET_UNREADABLE` كان يُرمى من `#loadBudgets` مباشرةً بلا قيدِ رفض.
+      throw await this.#refuse(
+        INFERENCE_ERRORS.BUDGET_UNREADABLE,
+        raisedByGate(error)
+          ? error.message
+          : `مخزنُ ميزانيةِ الاستدلالِ لم يُستعَد: ${innerErrorText(error)}. واستهلاكٌ مجهولٌ لا يُفترَضُ صفراً.`,
+        facts,
+      );
+    }
     if (
       budget.tokens + estimatedInputTokens > this.tokensPerWindow ||
       budget.cost + estimatedInputCost > this.costPerWindow
@@ -635,21 +842,30 @@ export class InferenceGate {
     }
 
     const resourceId = request.resourceId ?? model.id;
-    const {
-      decision,
-      token,
-      quota: debitedQuota,
-    } = await this.enforcementPoint.authorize(
-      {
-        actor: request.actor,
-        action: INFERENCE_ACTION,
-        resource: { type: 'model', id: resourceId, classification: inputClassification },
-        context: { ...(request.context ?? {}), purpose, modelId: model.id, estimatedInputTokens },
-      },
-      // قناةُ القياسِ منفصلةٌ عن السياقِ (‏`R6-A-02`): الرموزُ المُقدَّرةُ للمُدخَلِ
-      // تُقاسُ هنا، ورموزُ المُخرَجِ لا تُعرفُ قبلَ توليدِه فتُسوّى بعدَه.
-      { measured: { tokens: estimatedInputTokens } },
-    );
+    /** @type {Awaited<ReturnType<import('../policy/enforcement-point.mjs').EnforcementPoint['authorize']>>} */
+    let authorization;
+    try {
+      authorization = await this.enforcementPoint.authorize(
+        {
+          actor: request.actor,
+          action: INFERENCE_ACTION,
+          resource: { type: 'model', id: resourceId, classification: inputClassification },
+          context: { ...(request.context ?? {}), purpose, modelId: model.id, estimatedInputTokens },
+        },
+        // قناةُ القياسِ منفصلةٌ عن السياقِ (‏`R6-A-02`): الرموزُ المُقدَّرةُ للمُدخَلِ
+        // تُقاسُ هنا، ورموزُ المُخرَجِ لا تُعرفُ قبلَ توليدِه فتُسوّى بعدَه.
+        { measured: { tokens: estimatedInputTokens } },
+      );
+    } catch (error) {
+      // `WL-724` (‏مراجعةٌ مستقلّة D-3): رميُ نقطةِ التفويض (‏سجلُّها، مستودعُ الحصّة، المُقيِّم) كان يخرجُ من `infer` خامّاً
+      // بنصِّه (‏وقد يحملُ عنوانَ قاعدةٍ بكلمةِ مرورِها) ولا يُكتَبُ له `inference.refused`.
+      throw await this.#refuse(
+        INFERENCE_ERRORS.AUTHORIZATION_FAILED,
+        `تعذّر تقييمُ تفويضِ الاستدلال: ${innerErrorText(error)}. والتفويضُ الذي لا يكتملُ رفضٌ لا سماح.`,
+        facts,
+      );
+    }
+    const { decision, token, quota: debitedQuota } = authorization;
     if (!decision.allowed) {
       throw await this.#refuse(
         INFERENCE_ERRORS.NOT_AUTHORIZED,
@@ -700,7 +916,19 @@ export class InferenceGate {
     budget.cost += cost;
     // الدوامُ يقعُ **قبلَ** أيِّ رفضٍ تالٍ: استهلاكٌ وقعَ يُقيَّدُ ولو حُجبَ
     // مُخرَجُه، وإلّا صارَ تجاوزُ السقفِ مجّانياً بعدَ إعادةِ التشغيلِ.
-    this.#persistBudgets();
+    try {
+      this.#persistBudgets();
+    } catch (error) {
+      // `WL-724` (‏مراجعةٌ مستقلّة D-4): كان `BUDGET_UNPERSISTED` يُرمى **بعدَ الاستهلاكِ** بلا قيدِ رفض — فلا أثرَ في
+      // السجلِّ لاستهلاكٍ وقعَ ولم يُدَم. الآن يُقيَّدُ بالاستهلاكِ المقيسِ والمُخرَجِ المحجوب.
+      throw await this.#refuse(
+        INFERENCE_ERRORS.BUDGET_UNPERSISTED,
+        raisedByGate(error)
+          ? error.message
+          : `استهلاكُ الاستدلالِ وقعَ ولم يُقيَّدْ في مخزنِ الميزانيةِ: ${innerErrorText(error)}.`,
+        { ...facts, output, inputTokens, outputTokens, totalTokens, cost },
+      );
+    }
 
     // تسويةُ الحصّةِ بالاستهلاكِ المقيسِ فعلاً (‏`R6-A-02`): خُصمَ المُدخَلُ
     // المُقدَّرُ عندَ التفويضِ، وهنا يُخصمُ فرقُ ما استُهلكَ فعلاً. وتقعُ التسويةُ

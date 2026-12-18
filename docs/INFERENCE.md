@@ -77,11 +77,13 @@
 | `INFERENCE_ADAPTER_TIMED_OUT`             | انقضاءُ المُهلةِ المُعلَنةِ فأُجهِضَ النداءُ                    |
 | `INFERENCE_ADAPTER_KEY_ABSENT`            | متغيّرُ بيئةِ المفتاحِ غائبٌ أو فارغٌ عندَ النداءِ              |
 | `INFERENCE_ADAPTER_ENDPOINT_INSECURE`     | عنوانُ المزوّدِ ليس `https:` أو ليس عنواناً صالحاً              |
-| `INFERENCE_ADAPTER_PROVIDER_REFUSED`      | المزوّدُ ردَّ بحالةٍ خارجَ `2xx`                                |
+| `INFERENCE_ADAPTER_PROVIDER_REFUSED`      | المزوّدُ ردَّ بحالةٍ خارجَ `2xx` — والتفصيلُ `status` و`bytes` و`fingerprint` (‏HMAC بمفتاحٍ لكلِّ عمليّة)، **لا نصُّ الجسم** (‏`WL-724`، LIVE-90: قد يحملُ صدى المُدخَلِ المصنَّفِ أو سرّاً غيرَ المفتاح) |
 | `INFERENCE_ADAPTER_TRANSPORT_FAILED`      | فشلُ النقلِ: شهادةٌ غيرُ موثوقةٍ أو مِقبسٌ مقطوعٌ — وبعدَ قيدِ `egress.attempted` (‏`WL-715`) تحملُ الرسالةُ `(afterAttempt=true, attemptId=…؛ ربّما وصلَ الطلب)` والتفصيلُ `afterAttempt`/`attemptId`: المزوّدُ ربّما نفّذَ وحاسب، فلا يُعادُ النداءُ أعمى |
-| `INFERENCE_ADAPTER_RESPONSE_UNREADABLE`   | ردٌّ ليس JSON أو مُخرَجٌ ليس على المسارِ المُعلَنِ              |
+| `INFERENCE_ADAPTER_RESPONSE_UNREADABLE`   | ردٌّ ليس JSON أو مُخرَجٌ ليس على المسارِ المُعلَنِ — وفي الأوّلِ طولُ الجسمِ وبصمتُه لا رسالةُ `JSON.parse` (‏تقتبسُ منه) |
 | `INFERENCE_ADAPTER_RESPONSE_TOO_LARGE`    | جسمُ الردِّ تجاوزَ السقفَ فقُطِعَ النداءُ                       |
 | `INFERENCE_USAGE_UNRECORDED`              | تعذَّرَ قيدُ الاستهلاكِ في دفترِ التكلفةِ فحُجِبَ المُخرَجُ      |
+| `INFERENCE_AUTHORIZATION_FAILED`          | نقطةُ التفويضِ رمت بدلَ أن تُقرِّر (‏سجلُّها، الحصّة، المُقيِّم) — رفضٌ مقيَّدٌ لا سماح، ونصُّ الرميِ محجوب (‏`WL-724`) |
+| `INFERENCE_INTERNAL_FAILURE`              | حدُّ `infer` الكلّيّ: رميٌ خامٌّ من تبعيّةٍ لم يلتقطْه موضعُه (‏الحجر، قيدُ الإتمام، الساعة)، أو `InferenceError` لم ترفعْه البوابةُ نفسُها (‏`WL-725`) — لا مُخرَجَ، ونصُّه محجوب (‏`WL-724`) |
 | `INFERENCE_QUOTA_UNDECLARED`              | لا حصّةَ مُعلَنةً للموردِ `inference-tokens` في وثيقةِ الحصصِ    |
 | `INFERENCE_QUOTA_INVALID`                 | حدُّ الحصّةِ أو نافذتُها ليس عدداً صحيحاً موجباً                |
 | `INFERENCE_COST_ITEM_UNDECLARED`          | لا بندَ كلفةٍ مُعلَناً بمُعرِّفِ `cost:inference-tokens`         |
