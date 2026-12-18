@@ -798,3 +798,23 @@ merges:
     branch: wl-723-live90-inference-gate
     merge_commit: ff5e0acab242c621d1203c8b2d6dc6b7729acc48
     merged_at: 2026-12-17
+  - wl: WL-724
+    pr: 736
+    branch: wl-724-live90-review-fixes
+    merge_commit: be216480ab922a449e929a0b0dcfbde2df84d8d9
+    merged_at: 2026-12-18
+  - wl: WL-725
+    pr: 736
+    branch: wl-724-live90-review-fixes
+    merge_commit: be216480ab922a449e929a0b0dcfbde2df84d8d9
+    merged_at: 2026-12-18
+  - wl: WL-726
+    pr: 736
+    branch: wl-724-live90-review-fixes
+    merge_commit: be216480ab922a449e929a0b0dcfbde2df84d8d9
+    merged_at: 2026-12-18
+  - wl: WL-727
+    pr: 736
+    branch: wl-724-live90-review-fixes
+    merge_commit: be216480ab922a449e929a0b0dcfbde2df84d8d9
+    merged_at: 2026-12-18
