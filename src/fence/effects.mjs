@@ -149,8 +149,41 @@ export class CgroupScope {
 //  - `runHaltFenced(fence, impl, record)` داخلَ دالّةٍ يختمُها **مالكُها** بـ`sealEgressTransport` في طبقةِ الخروج.
 // **والضابطُ لا يختمُ بنفسِه** ولا يستوردُ `egress-gate`: الختمُ لطبقةِ الخروجِ وحدَها (‏`EGRESS-R8`)، واستيرادُه
 // هنا جعلَ `src/egress` مبلوغاً من نصوصِ `scripts/` فكذَّبَ تصنيفَه «غيرَ مركَّب» (‏`LIVE-81`، مقيسٌ بـ`unmounted-libraries`).
-// والإشارةُ تُدمَجُ في `envelope.signal` (‏مع إشارةِ المُنادي إن وُجدت، `AbortSignal.any`). و`close()` لا يُعلِنُ
+// والإشارةُ تُدمَجُ في `envelope.signal` (‏مع إشارةِ المُنادي إن وُجدت: `AbortSignal.any`، وبديلٌ مقيسٌ لما قبلَ Node 20.3). و`close()` لا يُعلِنُ
 // الإيقافَ قبلَ أن يستقرَّ كلُّ جارٍ، ويُعدُّ «اكتملَ بعدَ الإجهاض» إخفاقاً لا نجاحاً.
+
+/**
+ * يدمجُ إشارتَي إجهاض. ‏`AbortSignal.any` أُضيفت في Node ‏20.3.0 والمحرّكُ المعلَنُ `>=20 <21` (‏مراجعةُ `#4`)، فعلى
+ * ما قبلَها يُدمَجُ بمستمعَين يُزالانِ بـ`dispose` عندَ الاستقرار، فلا تتراكمُ المستمعاتُ على إشارةِ مُنادٍ طويلةِ العمر.
+ * والسببُ سببُ الإشارةِ التي أُجهِضَت أوّلاً، كما في `AbortSignal.any`.
+ * @param {AbortSignal} a
+ * @param {AbortSignal} b
+ * @returns {{ signal: AbortSignal, dispose: () => void }}
+ */
+function mergeAbortSignals(a, b) {
+  const any = /** @type {any} */ (globalThis.AbortSignal).any;
+  if (typeof any === 'function') {
+    return { signal: any.call(globalThis.AbortSignal, [a, b]), dispose: () => {} };
+  }
+  const merged = new AbortController();
+  for (const s of [a, b]) {
+    if (s.aborted) {
+      merged.abort(s.reason);
+      return { signal: merged.signal, dispose: () => {} };
+    }
+  }
+  const onA = () => merged.abort(a.reason);
+  const onB = () => merged.abort(b.reason);
+  a.addEventListener('abort', onA, { once: true });
+  b.addEventListener('abort', onB, { once: true });
+  return {
+    signal: merged.signal,
+    dispose: () => {
+      a.removeEventListener('abort', onA);
+      b.removeEventListener('abort', onB);
+    },
+  };
+}
 
 /** @typedef {(record: Record<string, unknown> & { envelope?: Record<string, unknown> }) => Promise<unknown>} FencedTransportFn */
 
@@ -206,10 +239,11 @@ export class HaltFencedTransport {
       const controller = new AbortController();
       const envelope = /** @type {Record<string, unknown> | undefined} */ (record.envelope);
       const callerSignal = envelope?.signal;
-      const signal =
+      const merged =
         callerSignal instanceof globalThis.AbortSignal
-          ? globalThis.AbortSignal.any([callerSignal, controller.signal])
-          : controller.signal;
+          ? mergeAbortSignals(callerSignal, controller.signal)
+          : { signal: controller.signal, dispose: () => {} };
+      const signal = merged.signal;
       // ‏N-2 (‏مراجعةُ `#4`): يُسجَّلُ الجاري **قبلَ** أن يبدأَ `impl`، فإغلاقٌ متزامنٌ من داخلِه (‏معالجُ حدثٍ أو إيقاف)
       // يراه ويُجهِضُه. وإن أُجهِضَ قبلَ البدءِ فلا يبدأُ النقلُ أصلاً.
       /** @type {() => void} */
@@ -241,6 +275,7 @@ export class HaltFencedTransport {
         return result;
       } finally {
         fence.#inflight.delete(controller);
+        merged.dispose();
       }
     };
   }
@@ -306,6 +341,12 @@ export function isHaltFencedTransport(candidate) {
 /**
  * يُشغِّلُ دالّةَ نقلٍ عبرَ الضابط. للناقلِ المختومِ يلفُّ به دالّتَه **قبلَ** ختمِها (‏`https-transport.mjs`)؛
  * الدالّةُ يملكُها المُنادي فلا قدرةَ تُكتسَب، والضابطُ لا يرى الدالّةَ ولا يحفظُها.
+ *
+ * **ليست مسارَ خروجٍ (‏مراجعةُ `#4`):** لا تفتحُ مِقبساً ولا تُصدِرُ مقبضاً مختوماً ولا تمرُّ ببوابة؛ تُنادي `impl`
+ * مرّةً واحدةً بالسجلِّ نفسِه بعدَ أن تقيِّدَه (‏مغلقٌ ⇐ رفض، إيقافٌ ⇐ رفض، وإشارةُ إجهاض). فمَن يملكُ `impl`
+ * يملكُ نداءَها مباشرةً بلا هذه الدالّة، ومن يملكُ `node:https` يملكُ المِقبسَ بلا ضابط. وهذه الوحدةُ لا تستوردُ
+ * وحدةَ شبكةٍ ولا `egress-gate` (‏`L83-11` مقيس). وحصرُ مَن يبني ناقلاً ومَن يُصدِرُ المقبضَ في جذرِ التركيبِ باقي
+ * `EGRESS-R8` و`LIVE-81`، لا هنا.
  * @param {unknown} fence
  * @param {FencedTransportFn} impl
  * @param {Record<string, unknown>} record
@@ -313,6 +354,9 @@ export function isHaltFencedTransport(candidate) {
 export function runHaltFenced(fence, impl, record) {
   if (!isFence(fence)) {
     return Promise.reject(new TypeError('ليس ضابطَ إيقافٍ صادراً عن HaltFencedTransport.'));
+  }
+  if (typeof impl !== 'function') {
+    return Promise.reject(new TypeError('runHaltFenced يأخذُ دالّةَ نقلٍ يملكُها المُنادي.'));
   }
   return runFence(/** @type {HaltFencedTransport} */ (fence), impl, record);
 }

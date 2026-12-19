@@ -24,6 +24,36 @@ const HT = path.join('src', 'egress', 'https-transport.mjs');
  */
 const MUTANTS = [
   {
+    name: 'بديلُ ما قبلَ Node 20.3 لا يُمرِّرُ إجهاضَ المُنادي',
+    file: FX,
+    expect: ['L83-10'],
+    edits: [["  a.addEventListener('abort', onA, { once: true });\n", '']],
+  },
+  {
+    name: 'بديلُ ما قبلَ Node 20.3 يُبقي مستمعَه على إشارةِ المُنادي',
+    file: FX,
+    expect: ['L83-10'],
+    edits: [['        merged.dispose();\n', '']],
+  },
+  {
+    name: 'وحدةُ الضابطِ تستوردُ وحدةَ شبكة',
+    file: FX,
+    expect: ['L83-11'],
+    edits: [
+      [
+        "import { join } from 'node:path';\n",
+        "import { join } from 'node:path';\nimport { request as _unusedRequest } from 'node:https';\n",
+      ],
+    ],
+  },
+  {
+    name: 'وحدةٌ أخرى في `src/` تستوردُ `runHaltFenced`',
+    file: path.join('src', 'egress', 'rogue-fenced.mjs'),
+    expect: ['L83-11'],
+    create:
+      "import { runHaltFenced } from '../fence/effects.mjs';\nexport const rogue = runHaltFenced;\n",
+  },
+  {
     name: 'الإغلاقُ المكرَّرُ يعدُّ المُجهَضَ مرّةً أخرى (‏N-1)',
     file: FX,
     expect: ['L83-8'],

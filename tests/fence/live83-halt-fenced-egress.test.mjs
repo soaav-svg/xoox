@@ -391,3 +391,135 @@ test('L83-9: (‏مراجعةُ `#4` N-2) إغلاقٌ متزامنٌ من دا�
   assert.equal(closed.aborted, 1, 'الإغلاقُ رأى الجاري');
   assert.equal(closed.inflight, 0);
 });
+
+/**
+ * يُشغِّلُ `body` و`AbortSignal.any` محذوفةٌ كما في Node ‏20.0–20.2، ثمّ يُعيدُها.
+ * @param {() => Promise<void>} body
+ */
+async function withoutAbortSignalAny(body) {
+  const ctor = /** @type {any} */ (globalThis.AbortSignal);
+  const own = Object.getOwnPropertyDescriptor(ctor, 'any');
+  delete ctor.any;
+  try {
+    assert.equal(typeof ctor.any, 'undefined', 'المحاكاةُ حذفت `AbortSignal.any`');
+    await body();
+  } finally {
+    if (own !== undefined) Object.defineProperty(ctor, 'any', own);
+  }
+}
+
+test('L83-10: (‏مراجعةُ `#4` — Node ‏20.0–20.2) بلا `AbortSignal.any` تُدمَجُ الإشارتانِ ولا يبقى مستمع', async () => {
+  await withoutAbortSignalAny(async () => {
+    /** @type {any[]} */
+    const seen = [];
+    const fence = new HaltFencedTransport(guardOf().guard);
+    const impl = (/** @type {any} */ record) =>
+      new Promise((resolve, reject) => {
+        seen.push(record);
+        const signal = /** @type {AbortSignal} */ (record.envelope.signal);
+        const t = setTimeout(() => resolve({ status: 202 }), 2_000);
+        signal.addEventListener('abort', () => {
+          clearTimeout(t);
+          reject(new Error('aborted'));
+        });
+      });
+    const { gate } = realGate(sealFenced(fence, impl));
+    // إشارةُ مُنادٍ تُحصي مستمعاتِها، لتُثبِتَ أنّ البديلَ يُزيلُ ما أضاف.
+    const caller = new AbortController();
+    let listeners = 0;
+    const add = caller.signal.addEventListener.bind(caller.signal);
+    const remove = caller.signal.removeEventListener.bind(caller.signal);
+    caller.signal.addEventListener = (/** @type {any[]} */ ...args) => {
+      listeners++;
+      return add(.../** @type {[any, any, any]} */ (args));
+    };
+    caller.signal.removeEventListener = (/** @type {any[]} */ ...args) => {
+      listeners--;
+      return remove(.../** @type {[any, any, any]} */ (args));
+    };
+    // (١) إجهاضُ المُنادي يبلغُ الناقل.
+    const first = gate.send({ ...request('caller'), envelope: { signal: caller.signal } });
+    await until(() => seen.length === 1);
+    assert.ok(seen[0].envelope.signal instanceof globalThis.AbortSignal);
+    assert.notEqual(seen[0].envelope.signal, caller.signal, 'مدموجةٌ لا إشارةُ المُنادي وحدَها');
+    caller.abort();
+    await assert.rejects(first, { code: EGRESS_ERRORS.TRANSPORT_FAILED });
+    assert.equal(fence.stats().open, true, 'إجهاضُ المُنادي لا يُغلِقُ الضابط');
+    // (٢) طلبٌ بإشارةِ مُنادٍ لم تُجهَض يكتملُ، ولا يبقى له مستمعٌ على إشارةِ المُنادي.
+    const caller2 = new AbortController();
+    let listeners2 = 0;
+    const add2 = caller2.signal.addEventListener.bind(caller2.signal);
+    const remove2 = caller2.signal.removeEventListener.bind(caller2.signal);
+    caller2.signal.addEventListener = (/** @type {any[]} */ ...args) => {
+      listeners2++;
+      return add2(.../** @type {[any, any, any]} */ (args));
+    };
+    caller2.signal.removeEventListener = (/** @type {any[]} */ ...args) => {
+      listeners2--;
+      return remove2(.../** @type {[any, any, any]} */ (args));
+    };
+    const second = settle(gate.send({ ...request('fence'), envelope: { signal: caller2.signal } }));
+    await until(() => seen.length === 2);
+    assert.ok(listeners2 > 0, 'البديلُ يستمعُ لإشارةِ المُنادي');
+    // (٣) إغلاقُ الضابطِ يبلغُ الناقلَ عبرَ الإشارةِ المدموجة.
+    const closed = await fence.close();
+    const r2 = await second;
+    assert.equal(r2.ok, false);
+    assert.equal(/** @type {any} */ (r2).error.code, EGRESS_ERRORS.TRANSPORT_FAILED);
+    assert.equal(closed.ok, true);
+    assert.equal(closed.aborted, 1);
+    assert.equal(listeners2, 0, 'لا مستمعَ باقٍ على إشارةِ المُنادي بعدَ الاستقرار');
+    assert.ok(listeners <= 0, 'ولا على الأولى');
+  });
+});
+
+test('L83-11: (‏مراجعةُ `#4`) `runHaltFenced` ليست مسارَ خروج: لا وحدةَ شبكةٍ ولا بوابةَ في الضابط، ولا نداءَ إلا لدالّةِ المُنادي', async () => {
+  // (١) ساكن: وحدةُ الضابطِ لا تستوردُ وحدةَ شبكةٍ ولا `egress-gate` ولا تنادي `fetch`.
+  const source = fs.readFileSync(path.join('src', 'fence', 'effects.mjs'), 'utf8');
+  for (const banned of [
+    /from\s+['"](?:node:)?(?:https?|net|tls|dgram|http2)['"]/u,
+    /import\(\s*['"](?:node:)?(?:https?|net|tls|dgram|http2)['"]/u,
+    /from\s+['"][^'"]*egress-gate(?:\.mjs)?['"]/u,
+    /\bfetch\s*\(/u,
+  ]) {
+    assert.doesNotMatch(source, banned, `وحدةُ الضابطِ تبلغُ الشبكةَ: ${banned}`);
+  }
+  // (٢) ساكن: في `src/` لا يستوردُ `runHaltFenced` إلا ناقلُ `https` الذي يختمُ دالّتَه بعدَ لفِّها.
+  /** @type {string[]} */
+  const importers = [];
+  /** @param {string} dir */
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (
+        /\.(?:mjs|mts|js)$/u.test(entry.name) &&
+        full !== path.join('src', 'fence', 'effects.mjs')
+      ) {
+        if (/\brunHaltFenced\b/u.test(fs.readFileSync(full, 'utf8'))) importers.push(full);
+      }
+    }
+  };
+  walk('src');
+  assert.deepEqual(importers, [path.join('src', 'egress', 'https-transport.mjs')]);
+  // (٣) سلوك: ما ليس دالّةً يُرفَضُ بلا جارٍ؛ والدالّةُ تُنادى مرّةً بالسجلِّ نفسِه ونتيجتُها تُعاد.
+  const fence = new HaltFencedTransport(guardOf().guard);
+  await assert.rejects(runHaltFenced(fence, /** @type {any} */ ({}), {}), TypeError);
+  assert.equal(fence.stats().inflight, 0);
+  /** @type {any[]} */
+  const calls = [];
+  const record = { destination: { id: 'x' }, bytes: 1, payload: 'p' };
+  const result = await runHaltFenced(
+    fence,
+    async (/** @type {any} */ r) => {
+      calls.push(r);
+      return { status: 202 };
+    },
+    record,
+  );
+  assert.deepEqual(result, { status: 202 });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].destination, record.destination);
+  assert.equal(calls[0].payload, 'p');
+  assert.ok(calls[0].envelope.signal instanceof globalThis.AbortSignal);
+});
