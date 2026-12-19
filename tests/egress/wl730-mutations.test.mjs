@@ -115,43 +115,46 @@ const MUTANTS = [
   },
   {
     name: 'سببُ القرارِ يُقرأُ خامّاً فيُحوَّلُ في قالبِ الرسالةِ خارجَ الحراسة',
-    expect: ['W730-12', 'W730-13'],
-    edits: [['reason: decisionReasonText(raw.reason),', 'reason: raw.reason,']],
+    expect: ['W730-12', 'W730-13', 'W730-14', 'W730-17', 'W730-18'],
+    edits: [['reason: DECISION_REASON_WITHHELD,\n', 'reason: raw.reason,\n']],
   },
   {
-    name: 'سببٌ غيرُ نصّيٍّ يُحوَّلُ بـ`String()` داخلَ الحراسة',
-    expect: ['W730-13'],
+    name: 'سببٌ نصّيٌّ يُنسَخُ (‏ولو بعدَ فحصِ النوع) (‏مراجعةُ `#2` الثالثة)',
+    expect: ['W730-14', 'W730-15', 'W730-18'],
     edits: [
       [
-        "if (typeof reason !== 'string') return DECISION_REASON_WITHHELD;",
-        "if (typeof reason !== 'string') reason = String(reason);",
+        'reason: DECISION_REASON_WITHHELD,\n',
+        "reason: typeof raw.reason === 'string' ? raw.reason : DECISION_REASON_WITHHELD,\n",
       ],
     ],
   },
   {
-    name: 'رمزٌ نصّيٌّ يُقبَلُ بلا الشكلِ المعلَن',
+    name: 'رمزٌ بالشكلِ المقبولِ يُقبَلُ بلا القائمةِ المغلقة (‏مراجعةُ `#2` الثالثة)',
     expect: ['W730-14'],
     edits: [
-      ["typeof code === 'string' && DECISION_CODE_SHAPE.test(code)", "typeof code === 'string'"],
+      [
+        "typeof code === 'string' && KNOWN_DECISION_CODES.has(code)",
+        "typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/u.test(code)",
+      ],
     ],
   },
   {
-    name: 'محارفُ التحكّمِ وتجاوزِ الاتّجاهِ تبقى في السبب',
-    expect: ['W730-14'],
-    edits: [["? ' '\n      : ch,", '? ch\n      : ch,']],
+    name: 'رمزٌ معروفٌ يُحذَفُ من القائمة',
+    expect: ['W730-16'],
+    edits: [["    'POLICY_NO_MATCH',\n", '']],
   },
   {
-    name: 'السببُ لا يُقطَعُ عندَ الحدّ',
-    expect: ['W730-14'],
-    edits: [['return points.length > DECISION_REASON_MAX', 'return false']],
+    name: 'رمزٌ زائدٌ يُضافُ إلى القائمة',
+    expect: ['W730-16'],
+    edits: [["    'POLICY_DENY',\n", "    'POLICY_DENY',\n    'POLICY_ALLOW',\n"]],
   },
   {
     name: 'كلُّ رمزٍ يُحجَبُ ولو كانَ رمزَ نقطةِ التفويضِ الحقيقيّ',
-    expect: ['W730-15'],
+    expect: ['W730-15', 'W730-17', 'W730-18'],
     edits: [
       [
-        '    ? code\n    : DECISION_CODE_UNREADABLE;',
-        '    ? DECISION_CODE_UNREADABLE\n    : DECISION_CODE_UNREADABLE;',
+        'KNOWN_DECISION_CODES.has(code) ? code : DECISION_CODE_UNLISTED',
+        'KNOWN_DECISION_CODES.has(code) ? DECISION_CODE_UNLISTED : DECISION_CODE_UNLISTED',
       ],
     ],
   },
@@ -185,7 +188,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 15$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 18$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

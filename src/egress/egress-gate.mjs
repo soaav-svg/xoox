@@ -253,50 +253,49 @@ export function transportFailureDiagnostic(error) {
   return { errorClass, errorCode, messageHmac };
 }
 
-/** شكلُ رموزِ قرارِ نقطةِ التفويض (‏`POLICY_DENY`، `QUOTA_EXCEEDED`…). */
-const DECISION_CODE_SHAPE = /^[A-Z][A-Z0-9_]{0,63}$/u;
-/** محرفُ تحكّم (‏`Cc`). */
-const CONTROL_CHAR = /^\p{Cc}$/u;
-/** محارفُ تجاوزِ الاتّجاهِ وعزلِه: U+202A..U+202E وU+2066..U+2069. */
-const BIDI_OVERRIDES = new Set([
-  0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069,
-]);
-/** حدُّ طولِ سببِ القرارِ في نصِّ الرفضِ وقيدِه. */
-export const DECISION_REASON_MAX = 512;
-/** رمزُ القرارِ حينَ لا يكونُ نصّاً أوّليّاً بالشكلِ المعلَن. */
-export const DECISION_CODE_UNREADABLE = 'DECISION_CODE_UNREADABLE';
-/** سببُ القرارِ حينَ لا يكونُ نصّاً أوّليّاً. */
-export const DECISION_REASON_WITHHELD = 'سببُ القرارِ غيرُ نصّيٍّ (‏محجوبٌ، LIVE-90)';
+/**
+ * مراجعةُ `#2` الثالثة (‏`LIVE-90`): رموزُ رفضِ `EnforcementPoint.authorize` — **قائمةٌ صريحةٌ مغلقة** منقولةٌ من
+ * `src/policy/enforcement-point.mjs` و`src/policy/engine.mjs`. فحصُ الشكلِ وحدَه كانَ يقبلُ نصّاً بشكلِ رمزٍ يحملُ
+ * سرّاً (‏`TOKEN_ABC123…`)؛ والقائمةُ لا تقبلُ إلّا رمزاً معروفاً، وما سواه `DECISION_CODE_UNLISTED`. ورمزٌ جديدٌ في
+ * نقطةِ التفويضِ يظهرُ هنا محجوباً حتّى يُضافَ صراحةً (‏إغلاقٌ عندَ الشكّ، والاختبارُ W730-16 يقارنُ القائمتين).
+ */
+export const KNOWN_DECISION_CODES = Object.freeze(
+  new Set([
+    'STATE_HALTED',
+    'IDENTITY_GATE_REQUIRED',
+    'IDENTITY_UNVERIFIED',
+    'ACTOR_QUARANTINED',
+    'LEGISLATION_CONFLICT_UNRESOLVED',
+    'SOVEREIGN_COMMAND_VERIFIER_REQUIRED',
+    'SOVEREIGN_COMMAND_UNVERIFIED',
+    'SOVEREIGN_COMMAND_DIGEST_MALFORMED',
+    'SOVEREIGN_COMMAND_REQUIRED',
+    'SOVEREIGN_COMMAND_VERIFICATION_REQUIRED',
+    'POLICY_UNKNOWN_ACTION',
+    'POLICY_UNKNOWN_ROLE',
+    'POLICY_DENY',
+    'POLICY_NO_MATCH',
+    'QUOTA_EXCEEDED',
+    'QUOTA_MEASURE_UNDECLARED',
+    'QUOTA_AMOUNT_UNMEASURED',
+  ]),
+);
+/** رمزُ القرارِ حينَ لا يكونُ من القائمةِ المغلقة. */
+export const DECISION_CODE_UNLISTED = 'DECISION_CODE_UNLISTED';
+/**
+ * نصُّ السببِ الثابتُ في رسالةِ الرفضِ وقيدِه. سببُ نقطةِ التفويضِ نصٌّ حرٌّ (‏`QUOTA_EXCEEDED` يُضمِّنُه نصَّ خطأِ
+ * مخزنِ الحصّة) فلا يُنسَخُ هنا بأيِّ شكلٍ ولا بعدَ تنقية؛ ويبقى في قيدِ `policy.decision` الذي تكتبُه نقطةُ التفويضِ
+ * نفسُها (‏خارجَ هذه البوابة).
+ */
+export const DECISION_REASON_WITHHELD = 'سببُ نقطةِ التفويضِ محجوبٌ عن نصِّ الرفض (‏LIVE-90)';
 
 /**
- * رمزُ قرارٍ آمنٌ للنصّ: `typeof` لا يُنادي فخّاً، ونصٌّ أوّليٌّ لا يُنادي `toString`.
+ * رمزُ قرارٍ آمنٌ للنصّ: `typeof` لا يُنادي فخّاً، و`Set#has` على نصٍّ أوّليٍّ لا يُنادي `toString`.
  * @param {unknown} code
  * @returns {string}
  */
 function decisionCodeText(code) {
-  return typeof code === 'string' && DECISION_CODE_SHAPE.test(code)
-    ? code
-    : DECISION_CODE_UNREADABLE;
-}
-
-/**
- * سببُ قرارٍ آمنٌ للنصّ: نصٌّ أوّليٌّ بلا محارفِ تحكّمٍ ولا تجاوزِ اتّجاه، مقطوعٌ عندَ `DECISION_REASON_MAX` محرفاً (‏بنقاطِ الترميز).
- * @param {unknown} reason
- * @returns {string}
- */
-function decisionReasonText(reason) {
-  if (typeof reason !== 'string') return DECISION_REASON_WITHHELD;
-  // محارفُ التحكّمِ ومحارفُ تجاوزِ الاتّجاهِ وعزلِه تُستبدَل؛ وعلامتا الاتّجاهِ (‏U+200E/U+200F) باقيتانِ للعربيّة.
-  // (‏بنقاطِ ترميزٍ عدديّةٍ لا هروبِ يونيكود: حاجزُ `I13` يرفضُ الهروبَ في إغلاقِ الاستدلال.)
-  const points = [...reason].map((ch) =>
-    CONTROL_CHAR.test(ch) || BIDI_OVERRIDES.has(/** @type {number} */ (ch.codePointAt(0)))
-      ? ' '
-      : ch,
-  );
-  const clean = points.join('');
-  return points.length > DECISION_REASON_MAX
-    ? `${points.slice(0, DECISION_REASON_MAX).join('')}…`
-    : clean;
+  return typeof code === 'string' && KNOWN_DECISION_CODES.has(code) ? code : DECISION_CODE_UNLISTED;
 }
 
 export class EgressError extends Error {
@@ -938,14 +937,13 @@ export class EgressGate {
       });
       const raw = authorized.decision;
       token = authorized.token;
-      // مراجعةُ `#2` (‏حاجبة): الرمزُ والسببُ يُحوَّلانِ إلى نصٍّ **هنا داخلَ الحراسة** لا في قالبِ الرسالةِ بعدَها،
-      // فكائنٌ بـ`toString`/`Symbol.toPrimitive` عدائيٍّ لا يُنادى أصلاً. الرمزُ نصٌّ أوّليٌّ بشكلِ رموزِ نقطةِ التفويض
-      // (‏`[A-Z][A-Z0-9_]*`) وإلّا `DECISION_CODE_UNREADABLE`؛ والسببُ نصٌّ أوّليٌّ مقيَّدُ الطولِ بلا محارفِ تحكّم
-      // وإلّا نصٌّ ثابت. و`policyId` نصٌّ أوّليٌّ أو `null`.
+      // مراجعةُ `#2` (‏حاجبةٌ، ثمّ الثالثة): الرمزُ يُحوَّلُ **هنا داخلَ الحراسة**، فكائنٌ بـ`toString`/`Symbol.toPrimitive`
+      // عدائيٍّ لا يُنادى أصلاً. الرمزُ من قائمةٍ مغلقةٍ وإلّا `DECISION_CODE_UNLISTED`؛ والسببُ **لا يُقرأُ** أصلاً (‏نصٌّ ثابت).
+      // و`policyId` نصٌّ أوّليٌّ أو `null` (‏حدٌّ معلَن: لا يُطابَقُ بسياساتِ الحزمة).
       decision = {
         allowed: raw.allowed === true,
         code: decisionCodeText(raw.code),
-        reason: decisionReasonText(raw.reason),
+        reason: DECISION_REASON_WITHHELD,
         policyId: typeof raw.policyId === 'string' ? raw.policyId : null,
       };
     } catch (error) {
