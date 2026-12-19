@@ -210,9 +210,24 @@ export class HaltFencedTransport {
         callerSignal instanceof globalThis.AbortSignal
           ? globalThis.AbortSignal.any([callerSignal, controller.signal])
           : controller.signal;
-      const run = (async () =>
-        impl({ ...record, envelope: Object.freeze({ ...envelope, signal }) }))();
+      // ‏N-2 (‏مراجعةُ `#4`): يُسجَّلُ الجاري **قبلَ** أن يبدأَ `impl`، فإغلاقٌ متزامنٌ من داخلِه (‏معالجُ حدثٍ أو إيقاف)
+      // يراه ويُجهِضُه. وإن أُجهِضَ قبلَ البدءِ فلا يبدأُ النقلُ أصلاً.
+      /** @type {() => void} */
+      let start = () => {};
+      const started = new Promise((resolve) => {
+        start = () => resolve(undefined);
+      });
+      const run = started.then(() => {
+        if (controller.signal.aborted) {
+          throw new EffectsError(
+            EFFECTS_ERRORS.EGRESS_CLOSED,
+            'أُجهِضَ بالإيقافِ قبلَ أن يبدأَ النقل',
+          );
+        }
+        return impl({ ...record, envelope: Object.freeze({ ...envelope, signal }) });
+      });
       fence.#inflight.set(controller, run);
+      start();
       try {
         const result = await run;
         if (controller.signal.aborted) {
@@ -251,6 +266,8 @@ export class HaltFencedTransport {
     this.#open = false;
     const pending = [...this.#inflight];
     for (const [controller] of pending) {
+      // ‏N-1 (‏مراجعةُ `#4`): إغلاقٌ مكرَّرٌ لا يُجهِضُ مُجهَضاً ولا يعدُّه مرّتين — `aborted` دليلٌ لا عدّادُ نداءات.
+      if (controller.signal.aborted) continue;
       controller.abort(new EffectsError(EFFECTS_ERRORS.EGRESS_CLOSED, 'أُجهِضَ بالإيقاف'));
       this.#aborted++;
     }

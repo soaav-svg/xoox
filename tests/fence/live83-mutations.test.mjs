@@ -24,6 +24,23 @@ const HT = path.join('src', 'egress', 'https-transport.mjs');
  */
 const MUTANTS = [
   {
+    name: 'الإغلاقُ المكرَّرُ يعدُّ المُجهَضَ مرّةً أخرى (‏N-1)',
+    file: FX,
+    expect: ['L83-8'],
+    edits: [['      if (controller.signal.aborted) continue;\n', '']],
+  },
+  {
+    name: 'الجاري يُسجَّلُ بعدَ بدءِ النقل (‏N-2)',
+    file: FX,
+    expect: ['L83-9'],
+    edits: [
+      [
+        '      fence.#inflight.set(controller, run);\n      start();',
+        '      start();\n      await Promise.resolve();\n      await Promise.resolve();\n      fence.#inflight.set(controller, run);',
+      ],
+    ],
+  },
+  {
     name: 'الإشارةُ تعودُ إلى `record.signal` (‏العيبُ (١) قبلَ الإصلاح)',
     file: FX,
     expect: ['L83-1', 'L83-4', 'L83-7'],
@@ -62,7 +79,12 @@ const MUTANTS = [
     name: 'اكتمالٌ بعدَ الإجهاضِ يُعادُ نجاحاً',
     file: FX,
     expect: ['L83-5'],
-    edits: [['        if (controller.signal.aborted) {', '        if (false) {']],
+    edits: [
+      [
+        '        const result = await run;\n        if (controller.signal.aborted) {',
+        '        const result = await run;\n        if (false) {',
+      ],
+    ],
   },
   {
     name: 'المغلقُ لا يرفضُ الجديد',

@@ -351,3 +351,43 @@ test('L83-7: الخطوة 11 (‏buildEffectsStopper) تنتظرُ الإجها�
   );
   assert.equal(err.code, EFFECTS_ERRORS.EGRESS_CLOSED);
 });
+
+test('L83-8: (‏مراجعةُ `#4` N-1) إغلاقٌ مكرَّرٌ لا يعدُّ الإجهاضَ مرّتين', async () => {
+  const fence = new HaltFencedTransport(guardOf().guard);
+  let entered = false;
+  const { gate } = realGate(
+    sealFenced(fence, () => {
+      entered = true;
+      return new Promise(() => {});
+    }),
+  );
+  void gate.send(request('hung')).catch(() => {});
+  await until(() => entered);
+  const [a, b] = await Promise.all([
+    fence.close({ timeoutMs: 50 }),
+    fence.close({ timeoutMs: 50 }),
+  ]);
+  const c = await fence.close({ timeoutMs: 50 });
+  for (const r of [a, b, c]) {
+    assert.equal(r.aborted, 1, 'طلبٌ واحدٌ مُجهَضٌ مرّةً واحدة');
+    assert.equal(r.ok, false);
+    assert.equal(r.inflight, 1);
+  }
+});
+
+test('L83-9: (‏مراجعةُ `#4` N-2) إغلاقٌ متزامنٌ من داخلِ النقلِ يرى الجاريَ ولا يُعادُ نجاحاً', async () => {
+  const fence = new HaltFencedTransport(guardOf().guard);
+  /** @type {Promise<any> | undefined} */
+  let closing;
+  const { gate } = realGate(
+    sealFenced(fence, async () => {
+      closing = fence.close({ timeoutMs: 200 });
+      return { status: 202 };
+    }),
+  );
+  const r = await settle(gate.send(request('reentrant')));
+  assert.equal(r.ok, false, 'لا نجاحَ بعدَ إغلاقٍ وقعَ أثناءَ النقل');
+  const closed = await closing;
+  assert.equal(closed.aborted, 1, 'الإغلاقُ رأى الجاري');
+  assert.equal(closed.inflight, 0);
+});
