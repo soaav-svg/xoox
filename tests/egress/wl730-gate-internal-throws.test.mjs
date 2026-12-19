@@ -269,7 +269,7 @@ test('W730-10 (‏ضابط): المسارُ السليمُ ينقلُ ويُقي
 });
 
 test('W730-11: فشلُ قيدِ الخاتمةِ بعدَ نقلٍ تمَّ تقرؤه قناتا البريدِ وTelegram «ربّما وصل» لا «رُفِض» (‏مراجعةُ `#2` الحاجبة)', async () => {
-  /** @type {Array<[string, (gate: { send(r: object): Promise<unknown> }) => { send(m: object, d: string): Promise<any> }, string]>} */
+  /** @type {Array<[string, (gate: any) => { send(m: object, d: string): Promise<any> }, string]>} */
   const channels = [
     [
       'email',
@@ -290,13 +290,15 @@ test('W730-11: فشلُ قيدِ الخاتمةِ بعدَ نقلٍ تمَّ ت�
     const { gate, log, calls } = setup({ failOn: 'egress.sent' });
     const req = request();
     const forward = {
-      send: (/** @type {object} */ r) =>
-        gate.send({
-          ...r,
-          actor: req.actor,
-          destination: req.destination,
-          resourceId: req.resourceId,
-        }),
+      send: (/** @type {any} */ r) =>
+        gate.send(
+          /** @type {any} */ ({
+            ...r,
+            actor: req.actor,
+            destination: req.destination,
+            resourceId: req.resourceId,
+          }),
+        ),
     };
     const result = await make(forward).send(
       { ownerId: 'owner:wl730', channel: name, subject: 's', body: 'b', sentAtMs: 1 },
