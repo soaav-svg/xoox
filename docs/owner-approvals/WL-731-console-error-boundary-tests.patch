@@ -1,0 +1,795 @@
+diff --git a/docs/ROOT_OF_TRUST.md b/docs/ROOT_OF_TRUST.md
+index 56c269a9af89b583005e2860a8dd14b333e75e3a..36f214371463ce2d89f0564338eae06b23eebed2 100644
+--- a/docs/ROOT_OF_TRUST.md
++++ b/docs/ROOT_OF_TRUST.md
+@@ -164,7 +164,7 @@
+ 
+ ```bash
+ npm run validate   # الحواجزُ مقيسةٌ من `package.json` ثم كل الاختبارات
+-npm test           # 351 ملف اختبار
++npm test           # 353 ملف اختبار
+ ```
+ 
+ والأدلة موضعية لا مجمَلة: `tests/root-of-trust/` لكل وحدة، و
+diff --git a/tests/console/live90-console-boundaries.test.mjs b/tests/console/live90-console-boundaries.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..794548fd3ed2b4b4be2e8e3393038229a703fef5
+--- /dev/null
++++ b/tests/console/live90-console-boundaries.test.mjs
+@@ -0,0 +1,526 @@
++// `WL-731` — `LIVE-90` ⑦: حدُّ الخطأِ في الديوانِ الملكيِّ وكاتبِه.
++//
++// **ما يُقاس:** رميٌ من مكوِّنٍ **داخليٍّ** يحملُ سرّاً (‏طبقةُ الواجهة، المصادقةُ القويّة، بوابةُ التاج،
++// زرُّ الإيقاف، هويّةُ الملك، دفترُ الأوامر، السجلُّ الدائم، وحدةُ الأمان) لا يخرجُ نصُّه ولا رمزُه غيرُ
++// المُدرَجِ من `RoyalConsole`/`SovereignWriter` — لا في رسالةِ الخطأِ العائدِ ولا تفصيلِه، ولا في قيدِ
++// `console.command.refused` الدائم، ولا على السلكِ (‏`POST /state/console/<action>`). والرمزُ المُدرَجُ في
++// القوائمِ المغلقةِ يبقى في التفصيلِ كما كانَ، فلا يضيعُ تشخيصٌ صحيح.
++//
++// **والمستقبِلون:** (أ) المُنادي — طبقةُ النقلِ تُرسِلُ `code` الخطأ على السلكِ (‏`problemFor(codeOf(error))`)،
++// فالرميُ الخامُّ كانَ يضعُ رمزَه الداخليَّ في جسمِ الردّ؛ (ب) قيدُ الرفضِ الدائمُ (‏`reason`/`detail`)؛
++// (ج) غرفةُ الأزماتِ تنسخُ نصَّ رفضِ الديوانِ في نتائجِها.
++//
++// **حدٌّ مُعلَن:** ما يملكُه المُنادي نفسُه (‏حقولُ `request` وكائنُ الأمرِ بمُحصِّلاتٍ ترمي) يرمي إليه هو؛
++// وعلى السلكِ الطلبُ JSON فلا مُحصِّلات.
++
++import assert from 'node:assert/strict';
++import { generateKeyPairSync, sign } from 'node:crypto';
++import fs from 'node:fs';
++import path from 'node:path';
++import test from 'node:test';
++
++import {
++  CONSOLE_ERRORS,
++  ConsoleError,
++  RoyalConsole,
++  SovereignWriter,
++  WRITER_ERRORS,
++  loadConsolePolicy,
++} from '../../src/console/index.mjs';
++import { AUTHN_ERRORS } from '../../src/authn/king-auth.mjs';
++import { API_ERRORS } from '../../src/api/gateway.mjs';
++import { createStateServer } from '../../src/transport/server.mjs';
++
++const POLICY = loadConsolePolicy();
++const CANARY = 'S3CR3T-CANARY-c7';
++const SECRET_TEXT = `postgresql://state:${CANARY}@db.internal:5432/state`; // secret-scan:allow — قناريٌّ مُصطنَعٌ لا سرّ
++// رمزٌ بصيغةِ رمزٍ تماماً (‏يطابقُ `^[A-Z][A-Z_]+$`) ويحملُ سرّاً — ثغرةُ `B-1` في `WL-727`.
++const SECRET_CODE = 'SK_LIVE_SECRET_CANARY_CSEVEN';
++const LEAKS = [CANARY, 'CANARY', SECRET_CODE, 'db.internal'];
++
++/** خطأٌ داخليٌّ خامٌّ: نصُّه سرٌّ ورمزُه سرٌّ. */
++const rawSecret = () =>
++  Object.assign(new Error(`inner failure ${SECRET_TEXT}`), { code: SECRET_CODE });
++/** خطأٌ بلا رمزٍ ورأسُ نصِّه بصيغةِ رمزٍ سرّيّ (‏كما ترمي بوابةُ التاجِ `new Error('CODE')`). */
++const headSecret = () => new Error(`${SECRET_CODE}: ${SECRET_TEXT}`);
++/** وكيلٌ عدائيٌّ: كلُّ فخٍّ يرمي سرّاً. */
++const hostileProxy = () =>
++  new Proxy(
++    {},
++    {
++      get() {
++        throw new Error(SECRET_TEXT);
++      },
++      getPrototypeOf() {
++        throw new Error(SECRET_TEXT);
++      },
++      getOwnPropertyDescriptor() {
++        throw new Error(SECRET_TEXT);
++      },
++      has() {
++        throw new Error(SECRET_TEXT);
++      },
++    },
++  );
++
++/**
++ * @param {unknown} value
++ * @param {string} where
++ */
++function assertClean(value, where) {
++  let text;
++  try {
++    text = typeof value === 'string' ? value : JSON.stringify(value);
++  } catch {
++    text = String(value);
++  }
++  for (const leak of LEAKS) {
++    assert.ok(
++      !String(text).includes(leak),
++      `${where}: تسرّبَ «${leak}» — ${String(text).slice(0, 300)}`,
++    );
++  }
++}
++
++/**
++ * @typedef {{
++ *   logThrows?: (type: string) => boolean,
++ *   logError?: () => unknown,
++ *   ledgerHas?: boolean | (() => unknown),
++ *   ledgerCommit?: boolean,
++ *   crown?: () => unknown,
++ *   halt?: () => unknown,
++ *   kingVerify?: boolean,
++ *   authn?: () => unknown,
++ *   gateway?: () => unknown,
++ * }} CourtFaults
++ */
++
++/**
++ * ديوانٌ على بدائلَ تُرمى منها الأخطاءُ عمداً في موضعٍ واحد.
++ * @param {CourtFaults} [over]
++ */
++function court(over = {}) {
++  /** @type {Array<{ type: string, actor: string, data: Record<string, unknown> }>} */
++  const events = [];
++  const log = {
++    /**
++     * @param {string} type
++     * @param {string} actor
++     * @param {Record<string, unknown>} data
++     */
++    append(type, actor, data) {
++      if (over.logThrows?.(type)) throw (over.logError ?? rawSecret)();
++      events.push({ type, actor, data });
++    },
++  };
++  const ledger = {
++    signed: false,
++    has: () => {
++      if (over.ledgerHas)
++        throw typeof over.ledgerHas === 'function' ? over.ledgerHas() : rawSecret();
++      return false;
++    },
++    begin() {},
++    commit() {
++      if (over.ledgerCommit) throw rawSecret();
++    },
++    abort() {},
++  };
++  const crown = {
++    commandAsync: async () => {
++      if (over.crown) throw over.crown();
++      return { acceptedAt: new Date().toISOString() };
++    },
++    veto: { enabled: true, reason: null, block() {}, clear() {} },
++  };
++  const haltSwitch = {
++    halt: () => {
++      if (over.halt) throw over.halt();
++      return { state: 'halted', epoch: 1, reason: 'r' };
++    },
++    resume: () => ({ state: 'running', epoch: 2, reason: 'r' }),
++    read: () => ({ state: 'running', epoch: 0, reason: '', at: null }),
++  };
++  const king = {
++    id: 'king',
++    verify: () => {
++      if (over.kingVerify) throw rawSecret();
++      return true;
++    },
++  };
++  const kingAuth = {
++    requireForCommand: () => {
++      if (over.authn) throw over.authn();
++      return null;
++    },
++  };
++  const gateway = {
++    call: async () => {
++      if (over.gateway) throw over.gateway();
++      return { route: 'r', policyId: null, session: 's', data: [{ ok: true }] };
++    },
++  };
++  // البدائلُ تُطابقُ ما يستعملُه الديوانُ وحدَه، لا الأنواعَ الكاملة.
++  const console_ = new RoyalConsole(
++    /** @type {any} */ ({
++      policy: POLICY,
++      gateway,
++      crown,
++      haltSwitch,
++      king,
++      kingAuth,
++      commandLedger: ledger,
++      log,
++    }),
++  );
++  return { console_, events };
++}
++
++const haltRequest = () => ({
++  command: 'cmd:halt',
++  royalCommand: {
++    id: `c-${Math.random().toString(36).slice(2)}`,
++    action: 'stop-state',
++    target: 'state:sovereign',
++    payload: { reason: 'r' },
++    issuedAt: new Date().toISOString(),
++  },
++  signature: 'sig',
++  sovereignSession: 't',
++});
++const resumeRequest = () => ({
++  command: 'cmd:resume',
++  royalCommand: {
++    id: `c-${Math.random().toString(36).slice(2)}`,
++    action: 'resume-state',
++    target: 'state:sovereign',
++    payload: { reason: 'r' },
++    issuedAt: new Date().toISOString(),
++  },
++  signature: 'sig',
++  sovereignSession: 't',
++});
++
++/**
++ * يُنفِّذُ ويُعيدُ الخطأ — ويشترطُ أنّه `ConsoleError` برمزٍ مُعلَنٍ، نظيفٌ هو وتفصيلُه وكلُّ قيد.
++ * @param {() => Promise<unknown>} run
++ * @param {Array<{ type: string, actor: string, data: Record<string, unknown> }>} events
++ * @param {string} expectedCode
++ * @param {string} where
++ * @returns {Promise<ConsoleError>}
++ */
++async function refusedCleanly(run, events, expectedCode, where) {
++  /** @type {unknown} */
++  let caught = null;
++  try {
++    await run();
++  } catch (error) {
++    caught = error;
++  }
++  assert.ok(caught !== null, `${where}: مرَّ ولم يُرفَض`);
++  assert.ok(caught instanceof ConsoleError, `${where}: خرجَ خطأٌ خامٌّ لا \`ConsoleError\``);
++  const error = /** @type {ConsoleError} */ (caught);
++  assert.equal(error.code, expectedCode, `${where}: الرمز`);
++  assert.ok(
++    /** @type {string[]} */ (Object.values(CONSOLE_ERRORS)).includes(error.code),
++    `${where}: رمزٌ غيرُ مُعلَن`,
++  );
++  assertClean(error.message, `${where} (الرسالة)`);
++  assertClean(String(error.stack), `${where} (المكدَّس)`);
++  assertClean(error.detail, `${where} (التفصيل)`);
++  assert.equal(
++    /** @type {{ cause?: unknown }} */ (error).cause,
++    undefined,
++    `${where}: سببٌ خامٌّ مُعلَّق`,
++  );
++  assertClean(events, `${where} (القيود)`);
++  return error;
++}
++
++test('C7-1: رميُ طبقةِ الواجهةِ بسرٍّ — `CONSOLE_VIEW_REFUSED` بلا نصِّه ولا رمزِه، والرفضُ مقيَّد', async () => {
++  for (const make of [rawSecret, headSecret, hostileProxy]) {
++    const { console_, events } = court({ gateway: make });
++    const error = await refusedCleanly(
++      () => console_.view({ view: 'view:agents' }),
++      events,
++      CONSOLE_ERRORS.VIEW_REFUSED,
++      'C7-1',
++    );
++    assert.equal(error.detail['gatewayCode'], 'INNER_CODE_UNLISTED');
++    assert.ok(
++      events.some((e) => e.type === POLICY.audit.commandRefusedEvent),
++      'C7-1: لا قيدَ رفض',
++    );
++  }
++});
++
++test('C7-2: رمزُ طبقةِ الواجهةِ المُدرَجُ يبقى في التفصيل', async () => {
++  const { console_, events } = court({
++    gateway: () =>
++      Object.assign(new Error(`denied ${SECRET_TEXT}`), { code: API_ERRORS.AUTHORIZATION_DENIED }),
++  });
++  const error = await refusedCleanly(
++    () => console_.view({ view: 'view:agents' }),
++    events,
++    CONSOLE_ERRORS.VIEW_REFUSED,
++    'C7-2',
++  );
++  assert.equal(error.detail['gatewayCode'], API_ERRORS.AUTHORIZATION_DENIED);
++});
++
++test('C7-3: إخفاقُ قيدِ القراءةِ بعدَ نجاحِها — `CONSOLE_AUDIT_REQUIRED` لا رميٌ خامّ، ولا بياناتٌ بلا قيد', async () => {
++  const { console_, events } = court({
++    logThrows: (/** @type {string} */ t) => t === POLICY.audit.viewEvent,
++  });
++  await refusedCleanly(
++    () => console_.view({ view: 'view:agents' }),
++    events,
++    CONSOLE_ERRORS.AUDIT_REQUIRED,
++    'C7-3',
++  );
++});
++
++test('C7-4: رميُ المصادقةِ القويّةِ بسرٍّ — `CONSOLE_AUTHENTICATION_REQUIRED` نظيف', async () => {
++  for (const make of [rawSecret, headSecret, hostileProxy]) {
++    const { console_, events } = court({ authn: make });
++    const error = await refusedCleanly(
++      () => console_.issue(haltRequest()),
++      events,
++      CONSOLE_ERRORS.AUTHENTICATION_REQUIRED,
++      'C7-4',
++    );
++    assert.equal(error.detail['authnCode'], 'INNER_CODE_UNLISTED');
++  }
++});
++
++test('C7-5: رمزُ المصادقةِ المُدرَجُ يبقى في التفصيل', async () => {
++  const { console_, events } = court({
++    authn: () =>
++      Object.assign(new Error(`x ${SECRET_TEXT}`), { code: AUTHN_ERRORS.SESSION_EXPIRED }),
++  });
++  const error = await refusedCleanly(
++    () => console_.issue(haltRequest()),
++    events,
++    CONSOLE_ERRORS.AUTHENTICATION_REQUIRED,
++    'C7-5',
++  );
++  assert.equal(error.detail['authnCode'], AUTHN_ERRORS.SESSION_EXPIRED);
++});
++
++test('C7-6: رميُ بوابةِ التاجِ بسرٍّ (‏ومنه خطأُ السجلِّ الذي تُعيدُ رميَه) — `CONSOLE_COMMAND_REJECTED` نظيف', async () => {
++  for (const make of [rawSecret, headSecret, hostileProxy]) {
++    const { console_, events } = court({ crown: make });
++    const error = await refusedCleanly(
++      () => console_.issue(haltRequest()),
++      events,
++      CONSOLE_ERRORS.COMMAND_REJECTED,
++      'C7-6',
++    );
++    assert.equal(error.detail['crownCode'], 'INNER_CODE_UNLISTED');
++  }
++});
++
++test('C7-7: كلُّ رمزٍ ترميه بوابةُ التاجِ في `crown.mts` يبقى مُسمّى، والإعادةُ والتوقيعُ يُترجَمانِ كما كانا', async () => {
++  const source = fs.readFileSync(path.join(process.cwd(), 'src/root-of-trust/crown.mts'), 'utf8');
++  const codes = new Set();
++  for (const m of source.matchAll(/throw new Error\(\s*[`'"]([A-Z][A-Z_]+)[:`'"]/g))
++    codes.add(m[1]);
++  assert.ok(codes.size >= 10, `قراءةُ رموزِ البوابةِ من المصدرِ ناقصة (${codes.size})`);
++  for (const code of codes) {
++    const { console_, events } = court({
++      crown: () => new Error(code === 'CROWN_VETO' ? `${code}: سبب` : code),
++    });
++    const expected =
++      code === 'REPLAYED_COMMAND'
++        ? CONSOLE_ERRORS.REPLAYED_COMMAND
++        : code === 'INVALID_ROYAL_SIGNATURE'
++          ? CONSOLE_ERRORS.SIGNATURE_INVALID
++          : CONSOLE_ERRORS.COMMAND_REJECTED;
++    const error = await refusedCleanly(
++      () => console_.issue(haltRequest()),
++      events,
++      expected,
++      `C7-7 ${code}`,
++    );
++    assert.equal(error.detail['crownCode'], code, `C7-7: ضاعَ الرمزُ المُدرَج ${code}`);
++  }
++});
++
++test('C7-8: رميُ زرِّ الإيقافِ بسرٍّ في الأثر — `CONSOLE_EFFECT_REFUSED` نظيف', async () => {
++  for (const make of [rawSecret, headSecret, hostileProxy]) {
++    const { console_, events } = court({ halt: make });
++    const error = await refusedCleanly(
++      () => console_.issue(haltRequest()),
++      events,
++      CONSOLE_ERRORS.EFFECT_REFUSED,
++      'C7-8',
++    );
++    assert.equal(error.detail['effectCode'], 'INNER_CODE_UNLISTED');
++  }
++});
++
++test('C7-9: كلُّ رمزٍ في `halt-switch.mts` يبقى مُسمّى في تفصيلِ رفضِ الأثر', async () => {
++  const source = fs.readFileSync(
++    path.join(process.cwd(), 'src/root-of-trust/halt-switch.mts'),
++    'utf8',
++  );
++  const codes = new Set([...source.matchAll(/'(HALT_[A-Z_]+)'/g)].map((m) => m[1]));
++  assert.ok(codes.size >= 20, `قراءةُ رموزِ زرِّ الإيقافِ من المصدرِ ناقصة (${codes.size})`);
++  for (const code of codes) {
++    const { console_, events } = court({ halt: () => Object.assign(new Error(code), { code }) });
++    const error = await refusedCleanly(
++      () => console_.issue(haltRequest()),
++      events,
++      CONSOLE_ERRORS.EFFECT_REFUSED,
++      `C7-9 ${code}`,
++    );
++    assert.equal(error.detail['effectCode'], code, `C7-9: ضاعَ الرمزُ المُدرَج ${code}`);
++  }
++});
++
++test('C7-10: الرميُ الخامُّ في مسارِ التعافي (‏هويّةُ الملك، الدفتر، القيد، التثبيت) لا يخرجُ خامّاً', async () => {
++  /** @type {Array<[string, Record<string, unknown>]>} */
++  const sites = [
++    ['king.verify', { kingVerify: true }],
++    ['ledger.has', { ledgerHas: true }],
++    [
++      'recovery-record',
++      { logThrows: (/** @type {string} */ t) => t === POLICY.audit.recoveryEvent },
++    ],
++    ['ledger.commit', { ledgerCommit: true }],
++  ];
++  for (const [site, over] of sites) {
++    const { console_, events } = court(over);
++    await refusedCleanly(
++      () => console_.issue(resumeRequest()),
++      events,
++      CONSOLE_ERRORS.COMMAND_REJECTED,
++      `C7-10 ${site}`,
++    );
++    assert.ok(
++      events.some((e) => e.type === POLICY.audit.commandRefusedEvent),
++      `C7-10 ${site}: لا قيدَ رفض`,
++    );
++  }
++});
++
++test('C7-11: إخفاقُ قيدِ التنفيذِ بعدَ الأثر — `CONSOLE_AUDIT_REQUIRED` يقولُ إنّ الأثرَ وقع', async () => {
++  const { console_, events } = court({
++    logThrows: (/** @type {string} */ t) => t === POLICY.audit.commandExecutedEvent,
++  });
++  const request = haltRequest();
++  const error = await refusedCleanly(
++    () => console_.issue(request),
++    events,
++    CONSOLE_ERRORS.AUDIT_REQUIRED,
++    'C7-11',
++  );
++  assert.equal(error.detail['effectApplied'], true, 'C7-11: الأثرُ وقعَ ولا يُقالُ للمُنادي');
++  assert.equal(error.detail['commandId'], request.royalCommand.id);
++});
++
++test('C7-12: `ConsoleError` مزوَّرٌ يرميه مكوِّنٌ داخليٌّ لا يُمرَّرُ برسالتِه', async () => {
++  const forged = () =>
++    new ConsoleError(CONSOLE_ERRORS.COMMAND_REJECTED, `forged ${SECRET_TEXT}`, {
++      leak: SECRET_TEXT,
++    });
++  const { console_, events } = court({ crown: forged });
++  await refusedCleanly(
++    () => console_.issue(haltRequest()),
++    events,
++    CONSOLE_ERRORS.COMMAND_REJECTED,
++    'C7-12 crown',
++  );
++  // ومن موضعٍ لا يُغلِّفُه شيءٌ قبلَ الحدِّ الكلّيِّ في `issue` (‏دفترُ الأوامرِ في مسارِ التعافي).
++  const ledgerCourt = court({ ledgerHas: forged });
++  await refusedCleanly(
++    () => ledgerCourt.console_.issue(resumeRequest()),
++    ledgerCourt.events,
++    CONSOLE_ERRORS.COMMAND_REJECTED,
++    'C7-12 ledger',
++  );
++  const viewCourt = court({ gateway: forged });
++  await refusedCleanly(
++    () => viewCourt.console_.view({ view: 'view:agents' }),
++    viewCourt.events,
++    CONSOLE_ERRORS.VIEW_REFUSED,
++    'C7-12 gateway',
++  );
++});
++
++test('C7-13: على السلك — رميٌ خامٌّ من الدفترِ برمزٍ سرّيٍّ لا يبلغُ جسمَ الردّ', async () => {
++  const { console_ } = court({ ledgerHas: true });
++  const server = createStateServer({
++    gateway: { call: async () => ({ route: 'r', status: 'ok', data: null }) },
++    console: console_,
++  });
++  await new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve(undefined)));
++  try {
++    const address = /** @type {import('node:net').AddressInfo} */ (server.address());
++    const request = resumeRequest();
++    const response = await fetch(`http://127.0.0.1:${address.port}/state/console/resume-state`, {
++      method: 'POST',
++      headers: { 'content-type': 'application/json' },
++      body: JSON.stringify({
++        royalCommand: request.royalCommand,
++        signature: request.signature,
++        sovereignSession: request.sovereignSession,
++      }),
++    });
++    const body = await response.text();
++    assertClean(body, 'C7-13 (جسمُ الردّ)');
++    assert.equal(JSON.parse(body).code, CONSOLE_ERRORS.COMMAND_REJECTED, `C7-13: ${body}`);
++  } finally {
++    await new Promise((resolve) => server.close(() => resolve(undefined)));
++  }
++});
++
++test('C7-14: رميُ وحدةِ الأمانِ بسرٍّ — `WRITER_SIGNATURE_UNAVAILABLE` بلا نصِّه', async () => {
++  const pair = generateKeyPairSync('ed25519');
++  for (const make of [rawSecret, headSecret, hostileProxy]) {
++    const writer = new SovereignWriter({
++      console: { issue: async () => ({}) },
++      signer: {
++        describe: () => ({ kind: 'pkcs11-hsm', canExport: false, productionReady: true }),
++        publicKeyPem: /** @type {string} */ (
++          pair.publicKey.export({ type: 'spki', format: 'pem' })
++        ),
++        signAsync: async () => {
++          throw make();
++        },
++      },
++      env: { NODE_ENV: 'development' },
++    });
++    /** @type {unknown} */
++    let caught = null;
++    try {
++      await writer.seal({ command: 'cmd:halt', royalCommand: { id: 'x' } });
++    } catch (error) {
++      caught = error;
++    }
++    const error =
++      /** @type {{ code?: unknown, message?: unknown, details?: unknown, stack?: unknown }} */ (
++        caught
++      );
++    assert.equal(error?.code, WRITER_ERRORS.SIGNATURE_UNAVAILABLE, 'C7-14: الرمز');
++    assertClean(String(error.message), 'C7-14 (الرسالة)');
++    assertClean(String(error.stack), 'C7-14 (المكدَّس)');
++    assertClean(error.details, 'C7-14 (التفصيل)');
++  }
++  // والتوقيعُ السليمُ يبقى سليماً.
++  const writer = new SovereignWriter({
++    console: { issue: async () => ({}) },
++    signer: {
++      describe: () => ({ kind: 'pkcs11-hsm', canExport: false, productionReady: true }),
++      publicKeyPem: /** @type {string} */ (pair.publicKey.export({ type: 'spki', format: 'pem' })),
++      signAsync: async (payload) =>
++        sign(null, Buffer.from(JSON.stringify(payload), 'utf8'), pair.privateKey).toString(
++          'base64url',
++        ),
++    },
++    env: { NODE_ENV: 'development' },
++  });
++  const envelope = await writer.seal({ command: 'cmd:halt', royalCommand: { id: 'y' } });
++  assert.equal(envelope.command, 'cmd:halt');
++});
+diff --git a/tests/console/wl731-mutations.test.mjs b/tests/console/wl731-mutations.test.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f942efe791da7085961d6842b89375909529d1d2
+--- /dev/null
++++ b/tests/console/wl731-mutations.test.mjs
+@@ -0,0 +1,225 @@
++/**
++ * `LIVE-90` ⑦ (‏`WL-731`) — قياسُ القياسِ بالطفرات: كلُّ طفرةٍ في `src/console/royal-console.mjs` أو
++ * `src/console/sovereign-writer.mjs` تُعيدُ في نسخةٍ مؤقّتةٍ من الشجرةِ مسلكاً خامّاً بعينِه، ثمّ يُشغَّلُ
++ * `live90-console-boundaries.test.mjs` عليها **ويجبُ أن يرسبَ الاختبارُ المسمّى**. والشجرةُ غيرُ المطفَّرةِ
++ * تنجحُ في النسخةِ نفسِها. ولا تُمَسُّ ملفّاتُ المستودع.
++ */
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import { spawnSync } from 'node:child_process';
++import fs from 'node:fs';
++import os from 'node:os';
++import path from 'node:path';
++
++import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
++
++const ROOT = process.cwd();
++const TARGET = path.join('tests', 'console', 'live90-console-boundaries.test.mjs');
++const CONSOLE = path.join('src', 'console', 'royal-console.mjs');
++const WRITER = path.join('src', 'console', 'sovereign-writer.mjs');
++
++/**
++ * @typedef {{ name: string, file: string, expect: string[], edits: Array<[string | RegExp, string]> }} Mutant
++ * @type {Mutant[]}
++ */
++const MUTANTS = [
++  {
++    name: 'نصُّ طبقةِ الواجهةِ يُنسَخُ في الرسالة',
++    file: CONSOLE,
++    expect: ['C7-1', 'C7-2'],
++    edits: [['${view.route} (${gatewayCode}).`', '${view.route}: ${errorText(error)}`']],
++  },
++  {
++    name: 'رمزُ طبقةِ الواجهةِ يُقرأُ بـ`codeOf` لا بالقائمة',
++    file: CONSOLE,
++    expect: ['C7-1'],
++    edits: [
++      [
++        'const gatewayCode = listedInnerCode(error, GATEWAY_INNER_CODES);',
++        'const gatewayCode = codeOf(error);',
++      ],
++    ],
++  },
++  {
++    name: 'فشلُ قيدِ القراءةِ يُعادُ خامّاً',
++    file: CONSOLE,
++    expect: ['C7-3'],
++    edits: [
++      [
++        '    } catch {\n      const error = new OwnConsoleError(\n        CONSOLE_ERRORS.AUDIT_REQUIRED,',
++        '    } catch (e) {\n      throw e;\n      const error = new OwnConsoleError(\n        CONSOLE_ERRORS.AUDIT_REQUIRED,',
++      ],
++    ],
++  },
++  {
++    name: 'نصُّ المصادقةِ يُنسَخُ في الرسالة',
++    file: CONSOLE,
++    expect: ['C7-4', 'C7-5'],
++    edits: [
++      ['لا جلسةَ قويةً تُجيزه (${authnCode}).`', 'لا جلسةَ قويةً تُجيزه: ${errorText(error)}`'],
++    ],
++  },
++  {
++    name: 'رمزُ المصادقةِ يُقرأُ بـ`codeOf`',
++    file: CONSOLE,
++    expect: ['C7-4'],
++    edits: [
++      [
++        'const authnCode = listedInnerCode(error, AUTHN_INNER_CODES);',
++        'const authnCode = codeOf(error);',
++      ],
++    ],
++  },
++  {
++    name: 'رمزُ بوابةِ التاجِ يُقرأُ بـ`codeOf` (‏رأسُ النصِّ بلا قائمة)',
++    file: CONSOLE,
++    expect: ['C7-6'],
++    edits: [
++      ['const code = listedInnerCode(error, CROWN_INNER_CODES);', 'const code = codeOf(error);'],
++    ],
++  },
++  {
++    name: 'نصُّ بوابةِ التاجِ يُنسَخُ في الرسالة',
++    file: CONSOLE,
++    expect: ['C7-6'],
++    edits: [['ردَّت الأمر ${spec.id} (${code}).`', 'ردَّت الأمر ${spec.id}: ${errorText(error)}`']],
++  },
++  {
++    name: 'نصُّ الأثرِ يُنسَخُ في الرسالة',
++    file: CONSOLE,
++    expect: ['C7-8'],
++    edits: [['ثم ردَّه أثرُه (${effectCode}) —', 'ثم ردَّه أثرُه: ${errorText(error)} —']],
++  },
++  {
++    name: 'رمزُ الأثرِ يُقرأُ بـ`codeOf`',
++    file: CONSOLE,
++    expect: ['C7-8'],
++    edits: [[': listedInnerCode(error, EFFECT_INNER_CODES);', ': codeOf(error);']],
++  },
++  {
++    name: 'الحدُّ الكلّيُّ في `issue` يُمرِّرُ الرميَ الخامّ',
++    file: CONSOLE,
++    expect: ['C7-10', 'C7-13'],
++    edits: [
++      [
++        'const refused = RAISED_HERE.has(/** @type {object} */ (error))\n        ? error',
++        'const refused = true\n        ? error',
++      ],
++    ],
++  },
++  {
++    name: 'الحدُّ الكلّيُّ يقبلُ كلَّ `ConsoleError` لا ما رفعَه الديوان',
++    file: CONSOLE,
++    expect: ['C7-12'],
++    edits: [
++      [
++        'const refused = RAISED_HERE.has(/** @type {object} */ (error))\n        ? error',
++        'const refused = error instanceof ConsoleError\n        ? error',
++      ],
++    ],
++  },
++  {
++    name: 'فشلُ قيدِ التنفيذِ بعدَ الأثرِ يُعادُ خامّاً',
++    file: CONSOLE,
++    expect: ['C7-11'],
++    edits: [
++      [
++        '    } catch {\n      throw new OwnConsoleError(\n        CONSOLE_ERRORS.AUDIT_REQUIRED,',
++        '    } catch (e) {\n      throw e;\n      throw new OwnConsoleError(\n        CONSOLE_ERRORS.AUDIT_REQUIRED,',
++      ],
++    ],
++  },
++  {
++    name: 'رفضُ الديوانِ لا يُعلَّمُ أنّه منه',
++    file: CONSOLE,
++    expect: ['C7-4'],
++    edits: [['    RAISED_HERE.add(this);\n', '']],
++  },
++  {
++    name: 'الرمزُ الذاتيُّ يُنسَخُ بلا قائمة',
++    file: CONSOLE,
++    expect: ['C7-1', 'C7-4'],
++    edits: [['return listed.has(own) ? own : INNER_CODE_UNLISTED;', 'return own;']],
++  },
++  {
++    name: 'رمزٌ من قائمةِ بوابةِ التاجِ يسقط',
++    file: CONSOLE,
++    expect: ['C7-7'],
++    edits: [["  'REPLAYED_COMMAND',\n]);", ']);']],
++  },
++  {
++    name: 'رمزٌ من قائمةِ زرِّ الإيقافِ يسقط',
++    file: CONSOLE,
++    expect: ['C7-9'],
++    edits: [["  'HALT_NOT_HALTED',\n", '']],
++  },
++  {
++    name: 'نصُّ وحدةِ الأمانِ يُنسَخُ في رسالةِ الكاتب',
++    file: WRITER,
++    expect: ['C7-14'],
++    edits: [
++      [
++        '    } catch {\n      // `WL-731`',
++        '    } catch (error) {\n      if (error instanceof Error) throw new SovereignWriteError(WRITER_ERRORS.SIGNATURE_UNAVAILABLE, `وحدةُ الأمانِ لم تُوقِّعْ: ${error.message}`);\n      // `WL-731`',
++      ],
++    ],
++  },
++];
++
++/** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار، و`node_modules` رابطاً. */
++function copyTree() {
++  const dir = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xuux-wl731-mutants-')));
++  for (const rel of ['src', 'config', path.join('tests', 'helpers'), 'package.json']) {
++    fs.cpSync(path.join(ROOT, rel), path.join(dir, rel), { recursive: true });
++  }
++  fs.mkdirSync(path.join(dir, 'tests', 'console'), { recursive: true });
++  fs.copyFileSync(path.join(ROOT, TARGET), path.join(dir, TARGET));
++  fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'), 'dir');
++  return dir;
++}
++
++/** @param {string} dir */
++function runTarget(dir) {
++  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', TARGET], {
++    cwd: dir,
++    encoding: 'utf8',
++    env: { ...process.env, NODE_TEST_CONTEXT: undefined },
++  });
++  return { status: r.status, out: `${r.stdout}\n${r.stderr}` };
++}
++
++/** @param {string} s */
++const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
++
++test('C7-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
++  const r = runTarget(copyTree());
++  assert.equal(r.status, 0, r.out.slice(-2000));
++  assert.match(r.out, /^# pass 14$/mu, r.out.slice(-800));
++});
++
++for (const mutant of MUTANTS) {
++  test(`C7-M: ${mutant.name} ⇒ يرسبُ ${mutant.expect.join('، ')}`, () => {
++    const dir = copyTree();
++    const file = path.join(dir, mutant.file);
++    let text = fs.readFileSync(file, 'utf8');
++    for (const [from, to] of mutant.edits) {
++      const after = text.replace(from, to);
++      assert.notEqual(after, text, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
++      text = after;
++    }
++    fs.writeFileSync(file, text);
++    const r = runTarget(dir);
++    assert.notEqual(
++      r.status,
++      0,
++      `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`,
++    );
++    for (const id of mutant.expect) {
++      assert.match(
++        r.out,
++        new RegExp(`^not ok \\d+ - ${escape(id)}[: ]`, 'mu'),
++        `${id} لم يرسب على: ${mutant.name}\n${r.out.slice(-1500)}`,
++      );
++    }
++  });
++}
+diff --git a/tests/production/wl-349-durable-veto.test.mjs b/tests/production/wl-349-durable-veto.test.mjs
+index 0ab9f4fd700c33cb8a3e90ed6e5376498986a32e..59c07e44b44319349e61762f7c31af4478187810 100644
+--- a/tests/production/wl-349-durable-veto.test.mjs
++++ b/tests/production/wl-349-durable-veto.test.mjs
+@@ -180,8 +180,13 @@ describe('WL-349 — النقضُ الملكيُّ الدائم', () => {
+       };
+       await assert.rejects(
+         issueVeto(system, opened.token, 'نقضٌ لا يُختَم'),
++        // `WL-731` (‏`LIVE-90` ⑦): كانَ هذا التأكيدُ يُثبِّتُ نصَّ خطأِ السجلِّ الخامَّ داخلَ رسالةِ الديوان؛
++        // صارَ ضماناً: الرمزُ مُسمّى، والنصُّ الداخليُّ لا يُنسَخ لا في الرسالةِ ولا في التفصيل.
+         (error) =>
+-          error.code === CONSOLE_ERRORS.EFFECT_REFUSED && /TEST_SEAL_FAILURE/.test(error.message),
++          error.code === CONSOLE_ERRORS.EFFECT_REFUSED &&
++          error.detail?.effectCode === 'INNER_CODE_UNLISTED' &&
++          !/TEST_SEAL_FAILURE/.test(error.message) &&
++          !/TEST_SEAL_FAILURE/.test(JSON.stringify(error.detail)),
+       );
+       assert.equal(system.crown.veto.enabled, true, 'تغيّرَ النقضُ في الذاكرةِ بلا قيدٍ مختوم.');
+       // `sealedAudit` لا يمضي بثقبٍ صامت: كلُّ أمرٍ تالٍ يُرَدّ.
