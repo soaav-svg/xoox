@@ -108,6 +108,53 @@ const MUTANTS = [
       ],
     ],
   },
+  {
+    name: 'رمزُ القرارِ يُقرأُ خامّاً فيُحوَّلُ في قالبِ الرسالةِ خارجَ الحراسة (‏مراجعةُ `#2` الحاجبة)',
+    expect: ['W730-12', 'W730-13', 'W730-14'],
+    edits: [['code: decisionCodeText(raw.code),', 'code: raw.code,']],
+  },
+  {
+    name: 'سببُ القرارِ يُقرأُ خامّاً فيُحوَّلُ في قالبِ الرسالةِ خارجَ الحراسة',
+    expect: ['W730-12', 'W730-13'],
+    edits: [['reason: decisionReasonText(raw.reason),', 'reason: raw.reason,']],
+  },
+  {
+    name: 'سببٌ غيرُ نصّيٍّ يُحوَّلُ بـ`String()` داخلَ الحراسة',
+    expect: ['W730-13'],
+    edits: [
+      [
+        "if (typeof reason !== 'string') return DECISION_REASON_WITHHELD;",
+        "if (typeof reason !== 'string') reason = String(reason);",
+      ],
+    ],
+  },
+  {
+    name: 'رمزٌ نصّيٌّ يُقبَلُ بلا الشكلِ المعلَن',
+    expect: ['W730-14'],
+    edits: [
+      ["typeof code === 'string' && DECISION_CODE_SHAPE.test(code)", "typeof code === 'string'"],
+    ],
+  },
+  {
+    name: 'محارفُ التحكّمِ وتجاوزِ الاتّجاهِ تبقى في السبب',
+    expect: ['W730-14'],
+    edits: [["reason.replace(/[\\p{Cc}\\u202a-\\u202e\\u2066-\\u2069]/gu, ' ')", 'reason']],
+  },
+  {
+    name: 'السببُ لا يُقطَعُ عندَ الحدّ',
+    expect: ['W730-14'],
+    edits: [['return points.length > DECISION_REASON_MAX', 'return false']],
+  },
+  {
+    name: 'كلُّ رمزٍ يُحجَبُ ولو كانَ رمزَ نقطةِ التفويضِ الحقيقيّ',
+    expect: ['W730-15'],
+    edits: [
+      [
+        '    ? code\n    : DECISION_CODE_UNREADABLE;',
+        '    ? DECISION_CODE_UNREADABLE\n    : DECISION_CODE_UNREADABLE;',
+      ],
+    ],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار، و`node_modules` رابطاً. */
@@ -138,7 +185,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 11$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 15$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

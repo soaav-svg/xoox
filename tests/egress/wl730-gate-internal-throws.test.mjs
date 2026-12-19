@@ -16,7 +16,13 @@ import assert from 'node:assert/strict';
 import { loadPolicyBundle } from '../../src/policy/loader.mjs';
 import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
 import { EnforcementPoint } from '../../src/policy/enforcement-point.mjs';
-import { EGRESS_ERRORS, createEgressGate } from '../../src/egress/egress-gate.mjs';
+import {
+  DECISION_CODE_UNREADABLE,
+  DECISION_REASON_MAX,
+  DECISION_REASON_WITHHELD,
+  EGRESS_ERRORS,
+  createEgressGate,
+} from '../../src/egress/egress-gate.mjs';
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
 import { TelegramBotChannel } from '../../src/notifications/channels/telegram-bot.mjs';
 
@@ -317,4 +323,83 @@ test('W730-11: فشلُ قيدِ الخاتمةِ بعدَ نقلٍ تمَّ ت�
     assert.ok(!reason.includes(SECRET), `${name}: لا سرّ`);
     ledgerClean(log);
   }
+});
+
+/**
+ * نقطةُ تفويضٍ ترفضُ بقرارٍ معطى.
+ * @param {Record<string, unknown>} decision
+ */
+const denying = (decision) => ({
+  authorize: async () => ({
+    decision: { allowed: false, policyId: null, ...decision },
+    token: null,
+  }),
+  verify: () => undefined,
+});
+
+/** @param {{ events: Array<{ type: string, payload: Record<string, unknown> }> }} log */
+const refusedReason = (log) =>
+  String(log.events.find((e) => e.type === 'egress.refused')?.payload.reason ?? '');
+
+test('W730-12: رمزٌ وسببٌ بـ`toString` يرمي بسرّ (‏مراجعةُ `#2` الحاجبة) ⇒ `EGRESS_NOT_AUTHORIZED` بنصٍّ ثابت، بلا رميٍ خامّ', async () => {
+  const hostile = {
+    toString() {
+      throw RAW();
+    },
+    [Symbol.toPrimitive]() {
+      throw RAW();
+    },
+  };
+  const { gate, log, calls } = setup({
+    enforcementPoint: denying({ code: hostile, reason: hostile }),
+  });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.ok(error.message.includes(DECISION_CODE_UNREADABLE), error.message);
+  assert.ok(error.message.includes(DECISION_REASON_WITHHELD), error.message);
+  assert.equal(calls.count, 0);
+  ledgerClean(log);
+  assert.ok(
+    refusedReason(log).includes(DECISION_REASON_WITHHELD),
+    'قيدُ الرفضِ مكتوبٌ بالنصِّ الثابت',
+  );
+});
+
+test('W730-13: رمزٌ وسببٌ بـ`toString` يُعيدُ السرَّ نصّاً عاديّاً ⇒ لا يبلغُ الرسالةَ ولا السجلّ', async () => {
+  const leaky = { toString: () => `reason ${SECRET}`, valueOf: () => `value ${SECRET}` };
+  const { gate, log, calls } = setup({ enforcementPoint: denying({ code: leaky, reason: leaky }) });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.ok(error.message.includes(DECISION_CODE_UNREADABLE), error.message);
+  assert.ok(error.message.includes(DECISION_REASON_WITHHELD), error.message);
+  assert.equal(calls.count, 0);
+  ledgerClean(log);
+});
+
+test('W730-14: رمزٌ نصّيٌّ بغيرِ الشكلِ المعلَن، وسببٌ طويلٌ بمحارفِ تحكّمٍ وتجاوزِ اتّجاه ⇒ رمزٌ محجوبٌ وسببٌ مقيَّد', async () => {
+  const reason = `بداية\u0000\u001b[31m\u202e${'س'.repeat(DECISION_REASON_MAX * 2)}${SECRET}`;
+  const { gate, log, calls } = setup({
+    enforcementPoint: denying({ code: `POLICY_DENY password=${SECRET}`, reason }),
+  });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.ok(error.message.includes(DECISION_CODE_UNREADABLE), error.message.slice(0, 200));
+  assert.ok(!/[\p{Cc}\u202a-\u202e]/u.test(error.message), 'لا محرفَ تحكّمٍ ولا تجاوزَ اتّجاه');
+  assert.ok(error.message.includes('بداية'), 'السببُ النصّيُّ المقيَّدُ باقٍ');
+  assert.ok(
+    error.message.length < DECISION_REASON_MAX + 200,
+    `طولُ الرسالة ${error.message.length}`,
+  );
+  assert.equal(calls.count, 0);
+  ledgerClean(log);
+  assert.ok(
+    [...refusedReason(log)].length < DECISION_REASON_MAX + 200,
+    'قيدُ الرفضِ مقيَّدُ الطول',
+  );
+});
+
+test('W730-15 (‏ضابط): رمزُ نقطةِ التفويضِ الحقيقيّةِ وسببُها النصّيُّ يبقيانِ في نصِّ الرفض', async () => {
+  const { gate, calls } = setup({
+    enforcementPoint: denying({ code: 'POLICY_DENY', reason: 'سياسةُ منعٍ صريحة' }),
+  });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.ok(error.message.includes('POLICY_DENY: سياسةُ منعٍ صريحة'), error.message);
+  assert.equal(calls.count, 0);
 });

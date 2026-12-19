@@ -253,6 +253,41 @@ export function transportFailureDiagnostic(error) {
   return { errorClass, errorCode, messageHmac };
 }
 
+/** شكلُ رموزِ قرارِ نقطةِ التفويض (‏`POLICY_DENY`، `QUOTA_EXCEEDED`…). */
+const DECISION_CODE_SHAPE = /^[A-Z][A-Z0-9_]{0,63}$/u;
+/** حدُّ طولِ سببِ القرارِ في نصِّ الرفضِ وقيدِه. */
+export const DECISION_REASON_MAX = 512;
+/** رمزُ القرارِ حينَ لا يكونُ نصّاً أوّليّاً بالشكلِ المعلَن. */
+export const DECISION_CODE_UNREADABLE = 'DECISION_CODE_UNREADABLE';
+/** سببُ القرارِ حينَ لا يكونُ نصّاً أوّليّاً. */
+export const DECISION_REASON_WITHHELD = 'سببُ القرارِ غيرُ نصّيٍّ (‏محجوبٌ، LIVE-90)';
+
+/**
+ * رمزُ قرارٍ آمنٌ للنصّ: `typeof` لا يُنادي فخّاً، ونصٌّ أوّليٌّ لا يُنادي `toString`.
+ * @param {unknown} code
+ * @returns {string}
+ */
+function decisionCodeText(code) {
+  return typeof code === 'string' && DECISION_CODE_SHAPE.test(code)
+    ? code
+    : DECISION_CODE_UNREADABLE;
+}
+
+/**
+ * سببُ قرارٍ آمنٌ للنصّ: نصٌّ أوّليٌّ بلا محارفِ تحكّمٍ ولا تجاوزِ اتّجاه، مقطوعٌ عندَ `DECISION_REASON_MAX` محرفاً (‏بنقاطِ الترميز).
+ * @param {unknown} reason
+ * @returns {string}
+ */
+function decisionReasonText(reason) {
+  if (typeof reason !== 'string') return DECISION_REASON_WITHHELD;
+  // محارفُ التحكّمِ ومحارفُ تجاوزِ الاتّجاهِ وعزلِه تُستبدَل؛ وعلامتا الاتّجاهِ (‏‎U+200E/U+200F‎) باقيتانِ للعربيّة.
+  const clean = reason.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ');
+  const points = [...clean];
+  return points.length > DECISION_REASON_MAX
+    ? `${points.slice(0, DECISION_REASON_MAX).join('')}…`
+    : clean;
+}
+
 export class EgressError extends Error {
   /**
    * علامةٌ خاصّة (‏`LIVE-84`، مراجعةُ `9d6a9f2a` B-1/N-1): «مسمّى» = بناه هذا المُنشئ. `#named in e` لا ينادي فخاخَ
@@ -879,7 +914,7 @@ export class EgressGate {
     // يملكُه المُنادي لا يُخصمُ منه.
     // ‏`LIVE-90` ④ (‏`WL-730`): رميُ `authorize` (‏مراقبٌ أو سجلٌّ أو مخزنُ حصّةٍ داخلَها) لا يخرجُ خامّاً، وقرارٌ
     // لا يُقرأُ شكلُه مثلُه. تُقرأُ حقولُ القرارِ **مرّةً واحدة** داخلَ الحراسة، والإذنُ `allowed === true` وحدَه.
-    /** @type {{ allowed: boolean, code: unknown, reason: unknown, policyId: string | null }} */
+    /** @type {{ allowed: boolean, code: string | null, reason: string | null, policyId: string | null }} */
     let decision;
     /** @type {string | null | undefined} */
     let token;
@@ -892,11 +927,15 @@ export class EgressGate {
       });
       const raw = authorized.decision;
       token = authorized.token;
+      // مراجعةُ `#2` (‏حاجبة): الرمزُ والسببُ يُحوَّلانِ إلى نصٍّ **هنا داخلَ الحراسة** لا في قالبِ الرسالةِ بعدَها،
+      // فكائنٌ بـ`toString`/`Symbol.toPrimitive` عدائيٍّ لا يُنادى أصلاً. الرمزُ نصٌّ أوّليٌّ بشكلِ رموزِ نقطةِ التفويض
+      // (‏`[A-Z][A-Z0-9_]*`) وإلّا `DECISION_CODE_UNREADABLE`؛ والسببُ نصٌّ أوّليٌّ مقيَّدُ الطولِ بلا محارفِ تحكّم
+      // وإلّا نصٌّ ثابت. و`policyId` نصٌّ أوّليٌّ أو `null`.
       decision = {
         allowed: raw.allowed === true,
-        code: raw.code,
-        reason: raw.reason,
-        policyId: raw.policyId,
+        code: decisionCodeText(raw.code),
+        reason: decisionReasonText(raw.reason),
+        policyId: typeof raw.policyId === 'string' ? raw.policyId : null,
       };
     } catch (error) {
       authorizeThrew = true;
