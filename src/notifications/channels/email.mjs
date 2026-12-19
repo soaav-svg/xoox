@@ -45,7 +45,12 @@
 
 import { createNotificationResult } from '../dispatcher.mjs';
 import { EgressError } from '../../egress/egress-gate.mjs';
-import { formatTransportAttempt, transportAttemptOf } from '../../egress/attempt-facts.mjs';
+import {
+  NAMED_TEXT_WITHHELD,
+  formatTransportAttempt,
+  listedEgressCode,
+  transportAttemptOf,
+} from '../../egress/attempt-facts.mjs';
 
 /**
  * موصلُ البريد — يُرسِلُ رسالةً عبرَ SMTP باستخدام وحدات Node.js المدمجة.
@@ -162,7 +167,7 @@ export function EmailChannel(deps) {
           const attempt = transportAttemptOf(error);
           const detail =
             isRefusal && code
-              ? ` (${code})`
+              ? ` (${listedEgressCode(code)})`
               : attempt !== null
                 ? ` ${formatTransportAttempt(attempt)}`
                 : '';
@@ -172,7 +177,8 @@ export function EmailChannel(deps) {
             maskedDestination: maskEmail(destination),
             state: 'failed',
             attemptedAtMs: message.sentAtMs,
-            failureReason: `${prefix}${detail}: ${named?.text ?? 'خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)'}`,
+            // `WL-732`: نصُّ المسمّى محجوبٌ كغيرِ المسمّى — مُنشئُ `EgressError` مُصدَّرٌ فالاسمُ لا يُثبِتُ مصدرَ النصّ.
+            failureReason: `${prefix}${detail}: ${named === null ? 'خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)' : NAMED_TEXT_WITHHELD}`,
           });
         }
       }

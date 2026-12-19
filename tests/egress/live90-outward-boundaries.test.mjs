@@ -90,7 +90,7 @@ test('V90-2: البريد — رميٌ خامٌّ ومزوَّرٌ ووكيلٌ 
   }
 });
 
-test('V90-3: المسمّى الحقيقيُّ يبقى برمزِه ونصِّه في القناتَين (‏التنقيحُ ليس أعمى)', async () => {
+test('V90-3: المسمّى الحقيقيُّ المُدرَجُ يبقى برمزِه في القناتَين، ونصُّه محجوب (‏`WL-732`؛ التنقيحُ ليس أعمى)', async () => {
   const named = () => new EgressError('EGRESS_DESTINATION_UNKNOWN', 'الجهة «x» غير معلَنة');
   const tg = await TelegramBotChannel({
     getToken: () => 't',
@@ -98,7 +98,7 @@ test('V90-3: المسمّى الحقيقيُّ يبقى برمزِه ونصِّ�
   }).send(message(), '123456789');
   assert.equal(
     tg.failureReason,
-    'EGRESS_REFUSED (EGRESS_DESTINATION_UNKNOWN): الجهة «x» غير معلَنة',
+    'EGRESS_REFUSED (EGRESS_DESTINATION_UNKNOWN): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
   );
   const em = await EmailChannel({
     getSmtpConfig: () => SMTP,
@@ -106,7 +106,7 @@ test('V90-3: المسمّى الحقيقيُّ يبقى برمزِه ونصِّ�
   }).send(message(), 'user@example.com');
   assert.equal(
     em.failureReason,
-    'EGRESS_REFUSED (EGRESS_DESTINATION_UNKNOWN): الجهة «x» غير معلَنة',
+    'EGRESS_REFUSED (EGRESS_DESTINATION_UNKNOWN): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
   );
 });
 
@@ -302,6 +302,51 @@ test('V90-24: المُرسِل (‏`WL-729`، N-A) — مسمّى `EgressError` 
     assert.ok(!flat(result).includes(SECRET), flat(result));
     assert.ok(!flat(audit.entries).includes(SECRET), flat(audit.entries));
     assert.ok(!flat(audit.entries).includes('EGRESS_SECRET_CANARY'), flat(audit.entries));
+  }
+});
+
+test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراجعةِ `#1`) — مسمّى `EgressError` بسرٍّ في نصِّه أو رمزٍ غيرِ مُدرَج: لا سرَّ في `failureReason`', async () => {
+  /** @type {Array<[() => unknown, string]>} */
+  const cases = [
+    [
+      () => new EgressError('EGRESS_DESTINATION_UNKNOWN', `upstream said password=${SECRET}`),
+      'EGRESS_REFUSED (EGRESS_DESTINATION_UNKNOWN): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
+    ],
+    [
+      () => new EgressError(`EGRESS_${SECRET}`, 'نصٌّ عاديّ'),
+      'EGRESS_REFUSED (EGRESS_UNLISTED_NAMED_CODE): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
+    ],
+    [
+      () => new EgressError('EGRESS_SECRET_CANARY', 'نصٌّ عاديّ'),
+      'EGRESS_REFUSED (EGRESS_UNLISTED_NAMED_CODE): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
+    ],
+    [
+      () =>
+        new EgressError('EGRESS_TRANSPORT_FAILED', `socket said password=${SECRET}`, {
+          afterAttempt: true,
+          attemptId: 'attempt-26',
+        }),
+      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=attempt-26؛ ربّما وصلت الرسالة): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
+    ],
+  ];
+  for (const [make, expected] of cases) {
+    const tg = await TelegramBotChannel({
+      getToken: () => 't',
+      egressGate: throwingGate(make),
+    }).send(message(), '123456789');
+    const em = await EmailChannel({
+      getSmtpConfig: () => SMTP,
+      egressGate: throwingGate(make),
+    }).send(message(), 'user@example.com');
+    for (const [name, result] of [
+      ['telegram', tg],
+      ['email', em],
+    ]) {
+      assert.equal(result.state, 'failed', name);
+      assert.equal(result.failureReason, expected, name);
+      assert.ok(!flat(result).includes(SECRET), `${name}: ${flat(result)}`);
+      assert.ok(!flat(result).includes('EGRESS_SECRET_CANARY'), `${name}: ${flat(result)}`);
+    }
   }
 });
 
