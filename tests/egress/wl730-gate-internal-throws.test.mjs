@@ -12,14 +12,15 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 import { loadPolicyBundle } from '../../src/policy/loader.mjs';
 import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
 import { EnforcementPoint } from '../../src/policy/enforcement-point.mjs';
 import {
-  DECISION_CODE_UNREADABLE,
-  DECISION_REASON_MAX,
+  DECISION_CODE_UNLISTED,
   DECISION_REASON_WITHHELD,
+  KNOWN_DECISION_CODES,
   EGRESS_ERRORS,
   createEgressGate,
 } from '../../src/egress/egress-gate.mjs';
@@ -354,7 +355,7 @@ test('W730-12: رمزٌ وسببٌ بـ`toString` يرمي بسرّ (‏مراج
     enforcementPoint: denying({ code: hostile, reason: hostile }),
   });
   const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
-  assert.ok(error.message.includes(DECISION_CODE_UNREADABLE), error.message);
+  assert.ok(error.message.includes(DECISION_CODE_UNLISTED), error.message);
   assert.ok(error.message.includes(DECISION_REASON_WITHHELD), error.message);
   assert.equal(calls.count, 0);
   ledgerClean(log);
@@ -368,38 +369,97 @@ test('W730-13: رمزٌ وسببٌ بـ`toString` يُعيدُ السرَّ نص
   const leaky = { toString: () => `reason ${SECRET}`, valueOf: () => `value ${SECRET}` };
   const { gate, log, calls } = setup({ enforcementPoint: denying({ code: leaky, reason: leaky }) });
   const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
-  assert.ok(error.message.includes(DECISION_CODE_UNREADABLE), error.message);
+  assert.ok(error.message.includes(DECISION_CODE_UNLISTED), error.message);
   assert.ok(error.message.includes(DECISION_REASON_WITHHELD), error.message);
   assert.equal(calls.count, 0);
   ledgerClean(log);
 });
 
-test('W730-14: رمزٌ نصّيٌّ بغيرِ الشكلِ المعلَن، وسببٌ طويلٌ بمحارفِ تحكّمٍ وتجاوزِ اتّجاه ⇒ رمزٌ محجوبٌ وسببٌ مقيَّد', async () => {
-  const reason = `بداية\u0000\u001b[31m\u202e${'س'.repeat(DECISION_REASON_MAX * 2)}${SECRET}`;
-  const { gate, log, calls } = setup({
-    enforcementPoint: denying({ code: `POLICY_DENY password=${SECRET}`, reason }),
-  });
+test('W730-14 (‏مراجعةُ `#2` الثالثة): رمزٌ **بالشكلِ المقبولِ** خارجَ القائمة، وسببٌ نصّيٌّ يحملُ السرّ ⇒ لا يبلغُ أيٌّ منهما الرسالةَ ولا السجلّ', async () => {
+  // رمزٌ يطابقُ `^[A-Z][A-Z0-9_]*$` ويحملُ سرّاً: فحصُ الشكلِ وحدَه كانَ يقبلُه.
+  const SHAPED = 'PG_PW_0XC0FFEE_WL730';
+  const reason = `الحصّة استُنفدت: connect 10.0.0.7:5432 password=${SECRET}`;
+  const { gate, log, calls } = setup({ enforcementPoint: denying({ code: SHAPED, reason }) });
   const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
-  assert.ok(error.message.includes(DECISION_CODE_UNREADABLE), error.message.slice(0, 200));
-  assert.ok(!/[\p{Cc}\u202a-\u202e]/u.test(error.message), 'لا محرفَ تحكّمٍ ولا تجاوزَ اتّجاه');
-  assert.ok(error.message.includes('بداية'), 'السببُ النصّيُّ المقيَّدُ باقٍ');
-  assert.ok(
-    error.message.length < DECISION_REASON_MAX + 200,
-    `طولُ الرسالة ${error.message.length}`,
-  );
+  assert.ok(error.message.includes(DECISION_CODE_UNLISTED), error.message);
+  assert.ok(error.message.includes(DECISION_REASON_WITHHELD), error.message);
+  const surface = `${error.message}${flat(error.detail ?? {})}${String(error.stack)}`;
+  for (const canary of [SHAPED, '10.0.0.7', 'استُنفدت']) {
+    assert.ok(!surface.includes(canary), `«${canary}» في الخطأ: ${error.message}`);
+    assert.ok(!flat(log.events).includes(canary), `«${canary}» في السجلّ`);
+  }
   assert.equal(calls.count, 0);
   ledgerClean(log);
-  assert.ok(
-    [...refusedReason(log)].length < DECISION_REASON_MAX + 200,
-    'قيدُ الرفضِ مقيَّدُ الطول',
-  );
 });
 
-test('W730-15 (‏ضابط): رمزُ نقطةِ التفويضِ الحقيقيّةِ وسببُها النصّيُّ يبقيانِ في نصِّ الرفض', async () => {
+test('W730-15 (‏ضابط): رمزُ نقطةِ التفويضِ المعروفُ يبقى، وسببُها النصّيُّ لا يُنسَخ', async () => {
   const { gate, calls } = setup({
     enforcementPoint: denying({ code: 'POLICY_DENY', reason: 'سياسةُ منعٍ صريحة' }),
   });
   const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
-  assert.ok(error.message.includes('POLICY_DENY: سياسةُ منعٍ صريحة'), error.message);
+  assert.ok(error.message.includes(`POLICY_DENY: ${DECISION_REASON_WITHHELD}`), error.message);
+  assert.ok(!error.message.includes('سياسةُ منعٍ صريحة'), error.message);
   assert.equal(calls.count, 0);
+});
+
+test('W730-16: القائمةُ المغلقةُ تطابقُ رموزَ الرفضِ المعلنةَ في نقطةِ التفويضِ ومحرّكِ السياسات (‏لا ناقصَ ولا زائد)', () => {
+  /** @type {Set<string>} */
+  const declared = new Set();
+  for (const file of ['src/policy/enforcement-point.mjs', 'src/policy/engine.mjs']) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const m of text.matchAll(
+      /code: (?:\/\*\* @type \{const\} \*\/ \()?'([A-Z][A-Z0-9_]*)'/gu,
+    )) {
+      declared.add(/** @type {string} */ (m[1]));
+    }
+  }
+  declared.delete('POLICY_ALLOW');
+  assert.ok(declared.size >= 10, `رموزٌ مقروءة: ${declared.size}`);
+  assert.deepEqual([...KNOWN_DECISION_CODES].sort(), [...declared].sort());
+});
+
+test('W730-17: السببُ لا يُقرأُ أصلاً — مُحصِّلٌ عليه يرمي بالسرِّ لا يُنادى', async () => {
+  let reads = 0;
+  const decision = {
+    allowed: false,
+    code: 'POLICY_NO_MATCH',
+    policyId: null,
+    get reason() {
+      reads += 1;
+      throw RAW();
+    },
+  };
+  const point = { authorize: async () => ({ decision, token: null }), verify: () => undefined };
+  const { gate, log, calls } = setup({ enforcementPoint: point });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.ok(error.message.includes('POLICY_NO_MATCH'), error.message);
+  assert.equal(reads, 0, 'مُحصِّلُ السببِ نودِيَ');
+  assert.equal(calls.count, 0);
+  ledgerClean(log);
+});
+
+test('W730-18: نقطةُ التفويضِ الحقيقيّة: مخزنُ حصّةٍ يرمي بالسرِّ ⇒ `QUOTA_EXCEEDED` بلا السرِّ في الرفضِ ولا في قيودِ البوابة', async () => {
+  const epLog = memoryLog();
+  const point = new EnforcementPoint({
+    decisionPoint: createPolicyDecisionPoint({ bundle }),
+    log: epLog,
+    requireIdentityGate: false,
+    quotaLedger: {
+      debit: async () => {
+        throw RAW();
+      },
+    },
+  });
+  const { gate, log, calls } = setup({ enforcementPoint: point });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.ok(error.message.includes('QUOTA_EXCEEDED'), error.message);
+  assert.ok(error.message.includes(DECISION_REASON_WITHHELD), error.message);
+  assert.ok(
+    log.events.some((e) => e.type === 'egress.refused'),
+    'قيدُ الرفضِ مكتوب',
+  );
+  ledgerClean(log);
+  assert.equal(calls.count, 0);
+  // حدٌّ معلَنٌ خارجَ هذه البوابة: قيدُ `policy.decision` الذي تكتبُه نقطةُ التفويضِ نفسُها يحملُ السببَ الحرّ.
+  assert.ok(flat(epLog.events).includes(SECRET), 'المقياسُ لا يقيس: السرُّ لم يبلغْ نقطةَ التفويض');
 });
