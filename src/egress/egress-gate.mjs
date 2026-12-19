@@ -255,6 +255,12 @@ export function transportFailureDiagnostic(error) {
 
 /** شكلُ رموزِ قرارِ نقطةِ التفويض (‏`POLICY_DENY`، `QUOTA_EXCEEDED`…). */
 const DECISION_CODE_SHAPE = /^[A-Z][A-Z0-9_]{0,63}$/u;
+/** محرفُ تحكّم (‏`Cc`). */
+const CONTROL_CHAR = /^\p{Cc}$/u;
+/** محارفُ تجاوزِ الاتّجاهِ وعزلِه: U+202A..U+202E وU+2066..U+2069. */
+const BIDI_OVERRIDES = new Set([
+  0x202a, 0x202b, 0x202c, 0x202d, 0x202e, 0x2066, 0x2067, 0x2068, 0x2069,
+]);
 /** حدُّ طولِ سببِ القرارِ في نصِّ الرفضِ وقيدِه. */
 export const DECISION_REASON_MAX = 512;
 /** رمزُ القرارِ حينَ لا يكونُ نصّاً أوّليّاً بالشكلِ المعلَن. */
@@ -280,9 +286,14 @@ function decisionCodeText(code) {
  */
 function decisionReasonText(reason) {
   if (typeof reason !== 'string') return DECISION_REASON_WITHHELD;
-  // محارفُ التحكّمِ ومحارفُ تجاوزِ الاتّجاهِ وعزلِه تُستبدَل؛ وعلامتا الاتّجاهِ (‏‎U+200E/U+200F‎) باقيتانِ للعربيّة.
-  const clean = reason.replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ');
-  const points = [...clean];
+  // محارفُ التحكّمِ ومحارفُ تجاوزِ الاتّجاهِ وعزلِه تُستبدَل؛ وعلامتا الاتّجاهِ (‏U+200E/U+200F) باقيتانِ للعربيّة.
+  // (‏بنقاطِ ترميزٍ عدديّةٍ لا هروبِ يونيكود: حاجزُ `I13` يرفضُ الهروبَ في إغلاقِ الاستدلال.)
+  const points = [...reason].map((ch) =>
+    CONTROL_CHAR.test(ch) || BIDI_OVERRIDES.has(/** @type {number} */ (ch.codePointAt(0)))
+      ? ' '
+      : ch,
+  );
+  const clean = points.join('');
   return points.length > DECISION_REASON_MAX
     ? `${points.slice(0, DECISION_REASON_MAX).join('')}…`
     : clean;
