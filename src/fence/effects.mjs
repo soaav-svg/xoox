@@ -184,7 +184,7 @@ export class HaltFencedTransport {
     }
     if (arguments.length > 1) {
       throw new TypeError(
-        'HaltFencedTransport لا يأخذُ ناقلاً داخليّاً (‏LIVE-83): استعملْ fence.seal(impl) أو createHttpsEgressTransport({ fence }).',
+        'HaltFencedTransport لا يأخذُ ناقلاً داخليّاً (‏LIVE-83): استعملْ fence.seal(impl) أو خيارَ `fence` في مصنعِ ناقلِ https.',
       );
     }
     this.#guard = haltGuard;
