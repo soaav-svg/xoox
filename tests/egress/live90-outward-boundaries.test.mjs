@@ -178,6 +178,37 @@ test('V90-5: مُوائمُ الاستدلال — رميٌ خامٌّ من دا
   assert.equal(egress.transported.length, 0, 'لا نقل');
 });
 
+test('V90-25: مُوائمُ الاستدلال — رميٌ غيرُ مسمّى يعبرُ البوابةَ (‏فاعلٌ يملكُه المُنادي) لا يحملُ سرّاً إلى المُنادي', async () => {
+  // ‏`WL-730`: بعدَ ④ صارَ رميُ المصنِّفِ رفضاً مسمّىً (‏`V90-5`)، فمسلكُ المُوائمِ لغيرِ المسمّى يُقاسُ هنا بالمسلكِ الذي
+  // ما زالَ خامّاً عندَ حدِّ البوابة: فاعلٌ يملكُه المُنادي يرمي عندَ قراءةِ `id` الثالثة (‏المُوائمُ يقرؤه مرّتين للتحقّق).
+  let reads = 0;
+  const base = minister();
+  const actor = {
+    ...base,
+    get id() {
+      reads += 1;
+      if (reads > 2) throw RAW();
+      return base.id;
+    },
+  };
+  const egress = egressBindingFor({
+    caFile: TRUSTED.caFile,
+    uri: 'https://127.0.0.1:8443/v1/infer',
+    actor: /** @type {any} */ (actor),
+  });
+  const execute = httpsExecutor(adapterOptions(egress.binding));
+  await assert.rejects(execute(CALL), (/** @type {any} */ error) => {
+    assert.equal(error.code, ADAPTER_ERRORS.TRANSPORT_FAILED);
+    assert.ok(
+      !`${error.message}${flat(error.detail ?? {})}${String(error.stack)}`.includes(SECRET),
+      error.message,
+    );
+    assert.match(error.message, /محجوب/u);
+    return true;
+  });
+  assert.equal(egress.transported.length, 0, 'لا نقل');
+});
+
 test('V90-6: مُوائمُ الاستدلال — المسمّى الحقيقيُّ يبقى برمزِه (‏رفضُ الجهة)', async () => {
   const egress = egressBindingFor({
     caFile: TRUSTED.caFile,
