@@ -165,12 +165,14 @@ test('V90-5: مُوائمُ الاستدلال — رميٌ خامٌّ من دا
   });
   const execute = httpsExecutor(adapterOptions(egress.binding));
   await assert.rejects(execute(CALL), (/** @type {any} */ error) => {
-    assert.equal(error.code, ADAPTER_ERRORS.TRANSPORT_FAILED);
+    // ‏`WL-730` (‏④): رميُ المصنِّفِ صارَ رفضاً مسمّىً من البوابة (‏`EGRESS_CLASSIFIER_FAILED`) فيصلُ المُوائمَ رفضاً
+    // برمزِه لا فشلَ نقلٍ غيرَ مسمّى — والسرُّ غائبٌ في الحالين.
+    assert.equal(error.code, ADAPTER_ERRORS.EGRESS_REFUSED);
+    assert.match(error.message, /EGRESS_CLASSIFIER_FAILED/u);
     assert.ok(
       !`${error.message}${flat(error.detail ?? {})}${String(error.stack)}`.includes(SECRET),
       error.message,
     );
-    assert.match(error.message, /محجوب/u);
     return true;
   });
   assert.equal(egress.transported.length, 0, 'لا نقل');

@@ -1,0 +1,267 @@
+/**
+ * `LIVE-90` ④ (‏`WL-730`): رميٌ خامٌّ من **داخلِ** `EgressGate` لا يخرجُ خامّاً إلى المُنادي.
+ *
+ * **العيبُ قبلَ الإصلاح (‏مقيسٌ على `wl-729-live90-residuals`):** المصنِّفُ (‏`classificationOf`)، و`authorize`
+ * (‏أو قرارٌ لا يُقرأُ شكلُه)، وسجلُّ المحاولات (‏`egress.attempted`)، وقيدُ الخاتمة (‏`egress.sent`)، وقيدُ الرفضِ نفسُه
+ * (‏`egress.refused`) وحاجبُ الحجر — كلٌّ منها كانَ إن رمى يعبرُ `send` برسالتِه الخامّة، وقد تحملُ كلمةَ مرورِ قاعدةٍ
+ * أو عنواناً داخليّاً. و`String(recorded)` كانَ ينادي `toString` ذاتيّاً لقيمةٍ مسجَّلةٍ غيرِ نصّيّة.
+ *
+ * **بعدَه:** رمزٌ مسمّى ثابتٌ ونصٌّ ثابتٌ لا يحملُ نصَّ الخطأ، وتشخيصٌ آمنٌ (‏`transportFailureDiagnostic`) في قيدِ
+ * الرفضِ وحدَه حيثُ يُكتَبُ القيد، والإعلانُ `refusalRecorded: false` حيثُ لا يُكتَب. والنقلُ لا يحدثُ في أيٍّ منها
+ * إلّا فشلَ قيدِ الخاتمةِ (‏حدثَ النقلُ قبلَه، فيُعلَنُ `afterAttempt: true`).
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { loadPolicyBundle } from '../../src/policy/loader.mjs';
+import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
+import { EnforcementPoint } from '../../src/policy/enforcement-point.mjs';
+import { EGRESS_ERRORS, createEgressGate } from '../../src/egress/egress-gate.mjs';
+
+// قيمةُ اختبارٍ لا سرٌّ حقيقيّ؛ صيغتُها كلمةُ مرورِ قاعدة.
+const SECRET = 'pg-pw-0xC0FFEE-wl730'; // secret-scan:allow
+const RAW = () => new Error(`connect ECONNREFUSED 10.0.0.7:5432 password=${SECRET}`);
+/** وكيلٌ ترمي فخاخُه كلُّها بالسرّ. */
+const TRAPPED = () => {
+  const boom = () => {
+    throw new Error(`trap ${SECRET}`);
+  };
+  return new Proxy(
+    {},
+    { has: boom, get: boom, getPrototypeOf: boom, getOwnPropertyDescriptor: boom, ownKeys: boom },
+  );
+};
+
+const bundle = loadPolicyBundle();
+const DESTINATIONS = [
+  {
+    id: 'federation:audit-mirror',
+    uri: 'https://audit-mirror.federation.example/ingest',
+    purpose: 'مرآة تدقيق معتمدة',
+  },
+];
+
+/**
+ * @param {{ failOn?: string }} [opts]
+ */
+function memoryLog(opts = {}) {
+  /** @type {Array<{ type: string, actor: string, payload: Record<string, unknown> }>} */
+  const events = [];
+  return {
+    events,
+    /**
+     * @param {string} type
+     * @param {string} actor
+     * @param {object} payload
+     */
+    append(type, actor, payload) {
+      if (opts.failOn === type) throw RAW();
+      events.push({ type, actor, payload: /** @type {Record<string, unknown>} */ (payload) });
+    },
+  };
+}
+
+/**
+ * @param {{ failOn?: string, enforcementPoint?: any, classifier?: any, quarantine?: any }} [deps]
+ */
+function setup(deps = {}) {
+  const log = memoryLog(deps.failOn === undefined ? {} : { failOn: deps.failOn });
+  const calls = { count: 0 };
+  const point =
+    deps.enforcementPoint ??
+    new EnforcementPoint({
+      decisionPoint: createPolicyDecisionPoint({ bundle }),
+      log,
+      requireIdentityGate: false,
+    });
+  const gate = createEgressGate({
+    enforcementPoint: point,
+    log,
+    destinations: DESTINATIONS,
+    quarantine: deps.quarantine ?? null,
+    classifier: deps.classifier ?? null,
+    callsPerWindow: 30,
+    maxPayloadBytes: 1024,
+    transport: async () => {
+      calls.count += 1;
+      return { status: 202 };
+    },
+  });
+  return { gate, log, calls };
+}
+
+const request = (destination = 'federation:audit-mirror') => ({
+  actor: {
+    id: 'agent:minister-1',
+    role: 'role:minister',
+    kind: /** @type {const} */ ('human'),
+    state: 'active',
+    scope: 'org:interior',
+  },
+  destination,
+  payload: 'سطر تدقيق',
+  classification: 'internal',
+  resourceId: 'audit:2026-12-19',
+});
+
+/** @param {unknown} value */
+const flat = (value) => {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return String(value);
+  }
+};
+
+/**
+ * يرفضُ `send` برمزٍ مسمّى، ولا سرَّ في الرسالةِ ولا التفاصيلِ ولا المكدّس، ولا `cause`.
+ * @param {Promise<unknown>} pending
+ * @param {string} code
+ * @returns {Promise<any>}
+ */
+async function rejectsNamed(pending, code) {
+  /** @type {any} */
+  let caught = null;
+  await assert.rejects(pending, (/** @type {any} */ error) => {
+    caught = error;
+    assert.equal(error.code, code, String(error.message));
+    const surface = `${error.message}${flat(error.detail ?? {})}${String(error.stack)}`;
+    assert.ok(!surface.includes(SECRET), `سرٌّ في الخطأ: ${surface.slice(0, 300)}`);
+    assert.equal(error.cause, undefined, 'لا سببَ خامّاً');
+    return true;
+  });
+  return caught;
+}
+
+/** @param {{ events: unknown[] }} log */
+const ledgerClean = (log) => assert.ok(!flat(log.events).includes(SECRET), 'سرٌّ في السجلّ');
+
+test('W730-1: المصنِّفُ يرمي بسرّ ⇒ `EGRESS_CLASSIFIER_FAILED` مقيَّد، بلا نقلٍ ولا سرّ', async () => {
+  const { gate, log, calls } = setup({
+    classifier: {
+      classificationOf: () => {
+        throw RAW();
+      },
+    },
+  });
+  await rejectsNamed(gate.send(request()), EGRESS_ERRORS.CLASSIFIER_FAILED);
+  assert.equal(calls.count, 0);
+  const refused = log.events.find((e) => e.type === 'egress.refused');
+  assert.equal(refused?.payload.code, EGRESS_ERRORS.CLASSIFIER_FAILED);
+  assert.ok(refused?.payload.diagnostic, 'تشخيصٌ آمنٌ للسجلِّ وحدَه');
+  ledgerClean(log);
+});
+
+test('W730-2: قيمةٌ مسجَّلةٌ غيرُ نصّيّةٍ بـ`toString` يرمي بسرّ ⇒ `EGRESS_CLASSIFICATION_UNKNOWN` بلا سرّ', async () => {
+  const { gate, log, calls } = setup({
+    classifier: {
+      classificationOf: () => ({
+        toString() {
+          throw RAW();
+        },
+      }),
+    },
+  });
+  await rejectsNamed(gate.send(request()), EGRESS_ERRORS.CLASSIFICATION_UNKNOWN);
+  assert.equal(calls.count, 0);
+  ledgerClean(log);
+});
+
+test('W730-3: `authorize` يرمي بسرّ ⇒ `EGRESS_AUTHORIZATION_FAILED` مقيَّد، بلا نقل', async () => {
+  const { gate, log, calls } = setup({
+    enforcementPoint: {
+      authorize: async () => {
+        throw RAW();
+      },
+      verify: () => undefined,
+    },
+  });
+  await rejectsNamed(gate.send(request()), EGRESS_ERRORS.AUTHORIZATION_FAILED);
+  assert.equal(calls.count, 0);
+  const refused = log.events.find((e) => e.type === 'egress.refused');
+  assert.equal(refused?.payload.code, EGRESS_ERRORS.AUTHORIZATION_FAILED);
+  ledgerClean(log);
+});
+
+test('W730-4: قرارٌ وكيلٌ يرمي فخُّه بسرّ ⇒ `EGRESS_AUTHORIZATION_FAILED`، بلا نقل', async () => {
+  const { gate, log, calls } = setup({
+    enforcementPoint: {
+      authorize: async () => ({ decision: TRAPPED(), token: null }),
+      verify: () => undefined,
+    },
+  });
+  await rejectsNamed(gate.send(request()), EGRESS_ERRORS.AUTHORIZATION_FAILED);
+  assert.equal(calls.count, 0);
+  ledgerClean(log);
+});
+
+test('W730-5: سجلُّ المحاولةِ يرمي بسرّ ⇒ `EGRESS_ATTEMPT_LOG_FAILED`، `refusalRecorded: false`، لا نقل', async () => {
+  const { gate, log, calls } = setup({ failOn: 'egress.attempted' });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.ATTEMPT_LOG_FAILED);
+  assert.equal(error.detail.refusalRecorded, false);
+  assert.equal(error.detail.afterAttempt, undefined, 'لم يخرجْ بايتٌ فلا «ربّما وصل»');
+  assert.equal(calls.count, 0);
+  ledgerClean(log);
+});
+
+test('W730-6: قيدُ الخاتمةِ يرمي بسرّ بعدَ نقلٍ ناجح ⇒ `EGRESS_OUTCOME_LOG_FAILED` بـ`afterAttempt`', async () => {
+  const { gate, log, calls } = setup({ failOn: 'egress.sent' });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.OUTCOME_LOG_FAILED);
+  assert.equal(calls.count, 1);
+  assert.equal(error.detail.afterAttempt, true);
+  const attempted = log.events.find((e) => e.type === 'egress.attempted');
+  assert.equal(error.detail.attemptId, attempted?.payload.attemptId);
+  ledgerClean(log);
+});
+
+test('W730-7: قيدُ الرفضِ نفسُه يرمي بسرّ ⇒ الرفضُ الأصليُّ برمزِه، `refusalRecorded: false`', async () => {
+  const { gate, calls } = setup({ failOn: 'egress.refused' });
+  const error = await rejectsNamed(
+    gate.send(request('federation:unknown')),
+    EGRESS_ERRORS.DESTINATION_UNKNOWN,
+  );
+  assert.equal(error.detail.refusalRecorded, false);
+  assert.equal(calls.count, 0);
+});
+
+test('W730-8: حاجبُ الحجرِ يرمي بسرّ ⇒ الرفضُ الأصليُّ برمزِه، `quarantineReported: false`', async () => {
+  const { gate, log, calls } = setup({
+    quarantine: {
+      report: () => {
+        throw RAW();
+      },
+    },
+  });
+  const error = await rejectsNamed(
+    gate.send(request('federation:unknown')),
+    EGRESS_ERRORS.DESTINATION_UNKNOWN,
+  );
+  assert.equal(error.detail.quarantineReported, false);
+  assert.equal(log.events.filter((e) => e.type === 'egress.refused').length, 1);
+  assert.equal(calls.count, 0);
+});
+
+test('W730-9: إذنٌ غيرُ `true` حرفاً (‏`1`) لا يُقرأُ إذناً ⇒ `EGRESS_NOT_AUTHORIZED`', async () => {
+  const { gate, calls } = setup({
+    enforcementPoint: {
+      authorize: async () => ({
+        decision: { allowed: 1, code: 'X', reason: 'r', policyId: null },
+        token: null,
+      }),
+      verify: () => undefined,
+    },
+  });
+  await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.equal(calls.count, 0);
+});
+
+test('W730-10 (‏ضابط): المسارُ السليمُ ينقلُ ويُقيِّدُ المحاولةَ والخاتمة', async () => {
+  const { gate, log, calls } = setup();
+  const result = await gate.send(request());
+  assert.equal(calls.count, 1);
+  assert.equal(result.destination, 'federation:audit-mirror');
+  assert.deepEqual(
+    log.events.map((e) => e.type).filter((t) => t.startsWith('egress.')),
+    ['egress.attempted', 'egress.sent'],
+  );
+});
