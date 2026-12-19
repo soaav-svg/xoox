@@ -1,0 +1,598 @@
+diff --git a/src/console/royal-console.mjs b/src/console/royal-console.mjs
+index 8317b4a213e9f40121cc641296532a136684c310..3b3fa585d550c91df5a200a57ef0a48e3064f0b9 100644
+--- a/src/console/royal-console.mjs
++++ b/src/console/royal-console.mjs
+@@ -66,6 +66,10 @@ const Ajv2020 = /** @type {typeof import('ajv/dist/2020.js').Ajv2020} */ (
+ );
+ import YAML from 'yaml';
+ 
++import { API_ERRORS } from '../api/gateway.mjs';
++import { SESSION_ERRORS } from '../api/session-store.mjs';
++import { AUTHN_ERRORS } from '../authn/king-auth.mjs';
++
+ const HERE = path.dirname(fileURLToPath(import.meta.url));
+ 
+ /** مجلَّدُ الإعداداتِ الافتراضيُّ للديوان. */
+@@ -114,12 +118,133 @@ export class ConsoleError extends Error {
+   }
+ }
+ 
++/**
++ * `WL-731` (‏`LIVE-90` ⑦): ما رفعَه **هذا الملفُّ** وحدَه. `ConsoleError` مُصدَّرٌ فيبنيه أيُّ مكوِّنٍ
++ * داخليٍّ (‏بوابةٌ أو سجلٌّ أو دفتر) برسالةٍ تحملُ سرّاً؛ فلا يُمرَّرُ خطأٌ برسالتِه وتفصيلِه إلا إن كانَ
++ * في هذه المجموعةِ الخاصّةِ بالوحدة (‏على نمطِ `WeakSet` في `inference-gate.mjs`، `WL-725` N-2).
++ * @type {WeakSet<object>}
++ */
++const RAISED_HERE = new WeakSet();
++
++/** رفضُ الديوانِ نفسِه: `ConsoleError` حرفاً، ومُعلَّمٌ أنّه من هنا. */
++class OwnConsoleError extends ConsoleError {
++  /**
++   * @param {string} code
++   * @param {string} message
++   * @param {Record<string, unknown>} [detail]
++   */
++  constructor(code, message, detail = {}) {
++    super(code, message, detail);
++    RAISED_HERE.add(this);
++  }
++}
++
++/** رمزٌ داخليٌّ ليس في القائمةِ المغلقةِ لموضعِه: لا يُنسَخُ، ويُقالُ إنّه غيرُ مُدرَج. */
++const INNER_CODE_UNLISTED = 'INNER_CODE_UNLISTED';
++
++/**
++ * قيمةُ خاصّيّةٍ ذاتيّةٍ نصّيّةٍ بلا نداءِ مُحصِّلٍ ولا فخِّ وكيلٍ يُفلِت: وصفُ الخاصّيّةِ وحدَه، داخلَ
++ * `try`. فخطأٌ داخليٌّ وكيلٌ عدائيٌّ لا يرمي من هنا.
++ * @param {unknown} value
++ * @param {string} key
++ * @returns {string | null}
++ */
++function ownText(value, key) {
++  if (value === null || (typeof value !== 'object' && typeof value !== 'function')) return null;
++  try {
++    const descriptor = Object.getOwnPropertyDescriptor(value, key);
++    return descriptor !== undefined && 'value' in descriptor && typeof descriptor.value === 'string'
++      ? descriptor.value
++      : null;
++  } catch {
++    return null;
++  }
++}
++
++/**
++ * `WL-731`: رمزُ الخطأِ الداخليِّ **من قائمةٍ مغلقةٍ لموضعِه** وإلا `INNER_CODE_UNLISTED` — لا نصٌّ
++ * يُنسَخ، ولا رمزٌ بصيغةِ رمزٍ يحملُ سرّاً (‏ثغرةُ `B-1` في `WL-727`). يُقرأُ `code` الذاتيُّ، وإلّا رأسُ
++ * النصِّ قبلَ «:» (‏بوابةُ التاجِ ترمي `new Error('CODE')`) — ويُقارَنُ كلاهما بالقائمة.
++ * @param {unknown} error
++ * @param {ReadonlySet<string>} listed
++ * @returns {string}
++ */
++function listedInnerCode(error, listed) {
++  const own = ownText(error, 'code');
++  if (own !== null && own !== '') return listed.has(own) ? own : INNER_CODE_UNLISTED;
++  const head = (ownText(error, 'message') ?? '').split(':')[0] ?? '';
++  return listed.has(head) ? head : INNER_CODE_UNLISTED;
++}
++
++/** رموزُ طبقةِ الواجهةِ وجلساتِها (‏`src/api`). */
++const GATEWAY_INNER_CODES = new Set([
++  ...Object.values(API_ERRORS),
++  ...Object.values(SESSION_ERRORS),
++]);
++/** رموزُ المصادقةِ القويّة (‏`src/authn/king-auth.mjs`). */
++const AUTHN_INNER_CODES = new Set(Object.values(AUTHN_ERRORS));
++/**
++ * رموزُ بوابةِ التاجِ (‏`src/root-of-trust/crown.mts` ترميها نصّاً بلا حقلِ رمز). القائمةُ تُقابَلُ بالمصدرِ
++ * في `tests/console/live90-console-boundaries.test.mjs` (‏`C7-7`)، فرمزٌ جديدٌ هناك بلا سطرٍ هنا يُكشَف.
++ */
++const CROWN_INNER_CODES = new Set([
++  'ATTESTED_TIME_REQUIRED',
++  'CLOCK_REQUIRED_IN_PRODUCTION',
++  'COMMAND_LEDGER_REQUIRED_IN_PRODUCTION',
++  'CROWN_COMMAND_REQUIRES_ASYNC_IN_PRODUCTION',
++  'CROWN_GUARANTEE_CANNOT_BE_DISABLED_IN_PRODUCTION',
++  'CROWN_SAFE_STOP_REQUIRES_HALT_SWITCH',
++  'CROWN_STOPPED',
++  'CROWN_VETO',
++  'EXPIRED_COMMAND',
++  'FORGED_CERTIFICATE',
++  'FUTURE_COMMAND',
++  'HALT_SWITCH_REQUIRED_IN_PRODUCTION',
++  'INVALID_COMMAND',
++  'INVALID_COMMAND_TIME',
++  'INVALID_ROYAL_SIGNATURE',
++  'REPLAYED_COMMAND',
++]);
++/**
++ * رموزُ زرِّ الإيقافِ (‏`HaltErrorCode` في `src/root-of-trust/halt-switch.mts`)، تُقابَلُ بالمصدرِ في `C7-9`.
++ */
++const EFFECT_INNER_CODES = new Set([
++  'HALT_ALREADY_HALTED',
++  'HALT_BARRIER_FENCED',
++  'HALT_DIRECTIVE_MISSING',
++  'HALT_EPOCH_FLOOR_REQUIRED_IN_PRODUCTION',
++  'HALT_EPOCH_MISMATCH',
++  'HALT_HASH_MISMATCH',
++  'HALT_HISTORY_MISMATCH',
++  'HALT_ISSUE_CONTENDED',
++  'HALT_KEY_VERSION_MISMATCH',
++  'HALT_LINK_MISMATCH',
++  'HALT_NODE_KEY_REQUIRED',
++  'HALT_NODE_PROOF_INVALID',
++  'HALT_NODE_PROOF_REQUIRED',
++  'HALT_NOT_CONFIRMED',
++  'HALT_NOT_HALTED',
++  'HALT_READ_ONLY',
++  'HALT_ROYAL_COMMAND_EXPIRED',
++  'HALT_ROYAL_COMMAND_FROM_FUTURE',
++  'HALT_ROYAL_COMMAND_REASON_MISMATCH',
++  'HALT_ROYAL_COMMAND_REQUIRED',
++  'HALT_ROYAL_COMMAND_STALE_EPOCH',
++  'HALT_ROYAL_VERIFIER_UNTRUSTED',
++  'HALT_SEALED_LOG_REQUIRED_IN_PRODUCTION',
++  'HALT_SECONDARY_WRITER_FORBIDDEN',
++  'HALT_SIGNATURE_INVALID',
++  'HALT_SIGNER_REQUIRED',
++  'HALT_TRUSTED_CLOCK_REQUIRED',
++  'HALT_UNSIGNED_HALT_FORBIDDEN_IN_PRODUCTION',
++]);
++
+ /**
+  * @param {string} message
+  * @returns {never}
+  */
+ function invalidConfig(message) {
+-  throw new ConsoleError(CONSOLE_ERRORS.CONFIG_INVALID, message);
++  throw new OwnConsoleError(CONSOLE_ERRORS.CONFIG_INVALID, message);
+ }
+ 
+ /**
+@@ -451,13 +576,13 @@ export class RoyalConsole {
+       typeof gateway !== 'object' ||
+       typeof (/** @type {{ call?: unknown }} */ (gateway).call) !== 'function'
+     ) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.GATEWAY_REQUIRED,
+         'وصلُ الديوانِ يطلبُ طبقةَ واجهةٍ لها `call`؛ وما سواها ليس طبقةً مُدقَّقةً يُقرأُ منها.',
+       );
+     }
+     if (this.#gateway !== null) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.GATEWAY_ATTACHED,
+         'طبقةُ الواجهةِ موصولةٌ بالديوانِ من قبل؛ ولا تُبدَّلُ طبقةٌ موصولة — يُفَكُّ الوصلُ الأوّلُ بفكِّه أوّلاً.',
+       );
+@@ -522,7 +647,7 @@ export class RoyalConsole {
+   async view(request) {
+     const log = this.#log;
+     if (log === null) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.AUDIT_REQUIRED,
+         'السجلُّ الدائمُ غيرُ موصولٍ بالديوان؛ وقراءةٌ من ديوانٍ بلا أثرٍ قراءةٌ لا يُعرف من فعلها.',
+       );
+@@ -530,7 +655,7 @@ export class RoyalConsole {
+     const viewId = typeof request?.view === 'string' ? request.view.trim() : '';
+     const view = this.#views.get(viewId);
+     if (view === undefined) {
+-      const error = new ConsoleError(
++      const error = new OwnConsoleError(
+         CONSOLE_ERRORS.VIEW_UNDECLARED,
+         `المشهد «${viewId}» غيرُ معلَنٍ في وثيقةِ الديوان؛ والمشاهدُ بياناتٌ في الوثيقةِ لا أسماءٌ يخترعها المُنادي.`,
+       );
+@@ -539,7 +664,7 @@ export class RoyalConsole {
+     }
+     const gateway = this.#gateway;
+     if (gateway === null) {
+-      const error = new ConsoleError(
++      const error = new OwnConsoleError(
+         CONSOLE_ERRORS.GATEWAY_REQUIRED,
+         'طبقةُ الواجهةِ غيرُ موصولةٍ بالديوان؛ ولا يقرأ الديوانُ من مستودعٍ مباشرةً ولو كان في متناولِه — فالقراءةُ من طبقةٍ مُدقَّقةٍ أو لا قراءة.',
+       );
+@@ -555,20 +680,33 @@ export class RoyalConsole {
+         ...(request.params === undefined ? {} : { params: request.params }),
+       });
+     } catch (error) {
+-      const wrapped = new ConsoleError(
++      // `WL-731`: الرمزُ من القائمةِ المغلقةِ وحدَه، ولا نصُّ الطبقة — فنصُّها قد يحملُ سرَّ مُراقبٍ أو مستودع.
++      const gatewayCode = listedInnerCode(error, GATEWAY_INNER_CODES);
++      const wrapped = new OwnConsoleError(
+         CONSOLE_ERRORS.VIEW_REFUSED,
+-        `طبقةُ الواجهةِ ردَّت المشهد ${view.id} على المسار ${view.route}: ${errorText(error)}`,
+-        { gatewayCode: codeOf(error), route: view.route },
++        `طبقةُ الواجهةِ ردَّت المشهد ${view.id} على المسار ${view.route} (${gatewayCode}).`,
++        { gatewayCode, route: view.route },
+       );
+       this.#logRefusal(log, 'unknown', viewId, wrapped);
+       throw wrapped;
+     }
+-    log.append(this.#policy.audit.viewEvent, 'console', {
+-      view: view.id,
+-      route: view.route,
+-      session: result.session,
+-      policyId: result.policyId,
+-    });
++    // `WL-731`: قيدُ القراءةِ يرمي ⇒ رفضٌ مُسمّى لا رميٌ خامّ، ولا تُعادُ بياناتٌ قراءتُها بلا قيد.
++    try {
++      log.append(this.#policy.audit.viewEvent, 'console', {
++        view: view.id,
++        route: view.route,
++        session: result.session,
++        policyId: result.policyId,
++      });
++    } catch {
++      const error = new OwnConsoleError(
++        CONSOLE_ERRORS.AUDIT_REQUIRED,
++        `قيدُ قراءةِ المشهد ${view.id} لم يُكتَب؛ وقراءةٌ بلا قيدٍ لا تُعادُ بياناتُها.`,
++        { stage: 'view-record', route: view.route },
++      );
++      this.#logRefusal(log, 'unknown', viewId, error);
++      throw error;
++    }
+     return Object.freeze({
+       view: view.id,
+       route: view.route,
+@@ -589,7 +727,7 @@ export class RoyalConsole {
+   async issue(request) {
+     const log = this.#log;
+     if (log === null) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.AUDIT_REQUIRED,
+         'السجلُّ الدائمُ غيرُ موصولٍ بالديوان؛ وأمرٌ يُنفَّذ بلا قيدٍ دائمٍ يشهد عليه أمرٌ يقع ولا يُرى، وذاك أسوأُ من أمرٍ مرفوض.',
+       );
+@@ -598,10 +736,20 @@ export class RoyalConsole {
+     try {
+       return await this.#issueChecked(request, commandKey, log);
+     } catch (error) {
++      // `WL-731`: لا يخرجُ من الديوانِ إلا رفضُه هو. رميٌ داخليٌّ خامٌّ (‏هويّةُ الملك، الدفتر، السجلّ،
++      // حاجزُ الالتزام) أو `ConsoleError` بناهُ غيرُه يصيرُ `CONSOLE_COMMAND_REJECTED` بنصٍّ ثابت — فطبقةُ
++      // النقلِ تضعُ `code` الخطأِ على السلك، والقيدُ الدائمُ يحفظُ نصَّه.
++      const refused = RAISED_HERE.has(/** @type {object} */ (error))
++        ? error
++        : new OwnConsoleError(
++            CONSOLE_ERRORS.COMMAND_REJECTED,
++            `الأمر «${commandKey}» تعذَّرَ داخليّاً قبلَ أثرِه؛ والتفصيلُ الداخليُّ لا يُنسَخُ في الرفض.`,
++            { stage: 'internal' },
++          );
+       const royal = /** @type {{ id?: unknown }} */ (request?.royalCommand ?? {});
+       const commandId = typeof royal.id === 'string' ? royal.id : 'unknown';
+-      this.#logRefusal(log, commandId, commandKey, error);
+-      throw error;
++      this.#logRefusal(log, commandId, commandKey, refused);
++      throw refused;
+     }
+   }
+ 
+@@ -615,7 +763,7 @@ export class RoyalConsole {
+     // ── (1) أمرٌ معلَنٌ بمعرّفِه ──
+     const spec = this.#commands.get(commandKey);
+     if (spec === undefined) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_UNDECLARED,
+         `الأمر «${commandKey}» غيرُ معلَنٍ في وثيقةِ الديوان؛ والأوامرُ بياناتٌ في الوثيقةِ لا أسماءٌ يخترعها المُنادي.`,
+       );
+@@ -628,7 +776,7 @@ export class RoyalConsole {
+     // غائبةً رفضٌ لا سماحٌ صامت — وإلا صار العاملُ الثاني إعداداً اختيارياً.
+     const kingAuth = this.#kingAuth;
+     if (kingAuth === null) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.AUTHENTICATION_REQUIRED,
+         `الأمر ${spec.id} يشترط جلسةً قويةً للملكِ ومصادقتُه غيرُ موصولةٍ بالديوان؛ ومصادقةٌ غائبةٌ رفضٌ لا تخطٍّ، وإلا كان مفتاحُ التوقيعِ وحدَه كلَّ السلطة.`,
+         { kind: spec.kind, command: spec.id },
+@@ -637,43 +785,44 @@ export class RoyalConsole {
+     try {
+       kingAuth.requireForCommand(request.sovereignSession, spec.kind);
+     } catch (error) {
+-      throw new ConsoleError(
++      const authnCode = listedInnerCode(error, AUTHN_INNER_CODES);
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.AUTHENTICATION_REQUIRED,
+-        `الأمر ${spec.id} لا جلسةَ قويةً تُجيزه: ${errorText(error)}`,
+-        { kind: spec.kind, command: spec.id, authnCode: codeOf(error) },
++        `الأمر ${spec.id} لا جلسةَ قويةً تُجيزه (${authnCode}).`,
++        { kind: spec.kind, command: spec.id, authnCode },
+       );
+     }
+ 
+     // ── (3) مطابقةُ ما وُقِّع عليه لما يُنادى به ──
+     const royal = request.royalCommand;
+     if (royal === null || typeof royal !== 'object' || Array.isArray(royal)) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         'الأمرُ الملكيُّ يجب أن يكون كائناً موقَّعاً؛ وشكلٌ آخرُ ليس أمراً يُتحقَّق منه.',
+       );
+     }
+     const signature = typeof request.signature === 'string' ? request.signature : '';
+     if (signature === '') {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.SIGNATURE_INVALID,
+         `الأمر ${spec.id} بلا توقيع؛ وأمرٌ بلا توقيعٍ دعوى لا سلطة.`,
+       );
+     }
+     if (royal['action'] !== spec.action) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.ACTION_MISMATCH,
+         `الأمر ${spec.id} فعلُه المُعلَنُ «${spec.action}» والموقَّعُ عليه «${String(royal['action'])}»؛ وتنفيذُ فعلٍ لم يوقّعه الملكُ باسمِه انتحالٌ بتوقيعٍ صحيح.`,
+       );
+     }
+     if (royal['target'] !== spec.target) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.TARGET_MISMATCH,
+         `الأمر ${spec.id} هدفُه المُعلَنُ «${spec.target}» والموقَّعُ عليه «${String(royal['target'])}»؛ وتحويلُ الهدفِ بعد التوقيعِ يُنفِّذ أمراً لم يُصدَر.`,
+       );
+     }
+     const commandId = typeof royal['id'] === 'string' ? royal['id'].trim() : '';
+     if (commandId === '') {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         `الأمر ${spec.id} بلا معرّف؛ وأمرٌ بلا معرّفٍ لا يُمنع تكرارُه ولا يُشار إليه في السجل.`,
+       );
+@@ -690,7 +839,7 @@ export class RoyalConsole {
+     } else if (spec.path === 'sovereign-recovery') {
+       acceptedAt = await this.#acceptRecovery(spec, royal, signature, log, commandId);
+     } else {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.PATH_UNDECLARED,
+         `الأمر ${spec.id} مسارُه «${String(spec.path)}» ولا مُعالِجَ له في الكود؛ ومسارٌ بلا مُعالِجٍ إعلانٌ بلا إنفاذ.`,
+       );
+@@ -702,25 +851,37 @@ export class RoyalConsole {
+     try {
+       effect = await this.#applyEffect(spec, royal, haltCommand, signature);
+     } catch (error) {
+-      throw new ConsoleError(
++      const effectCode = RAISED_HERE.has(/** @type {object} */ (error))
++        ? /** @type {ConsoleError} */ (error).code
++        : listedInnerCode(error, EFFECT_INNER_CODES);
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.EFFECT_REFUSED,
+-        `الأمر ${spec.id} قُبل وثُبِّت في السجلِّ الدائمِ ثم ردَّه أثرُه: ${errorText(error)} — والقيدُ يبقى شاهداً على قبولٍ بلا تنفيذ، ولا يُمحى.`,
+-        { effectCode: codeOf(error), kind: spec.kind, commandId, acceptedAt },
++        `الأمر ${spec.id} قُبل وثُبِّت في السجلِّ الدائمِ ثم ردَّه أثرُه (${effectCode}) — والقيدُ يبقى شاهداً على قبولٍ بلا تنفيذ، ولا يُمحى.`,
++        { effectCode, kind: spec.kind, commandId, acceptedAt },
+       );
+     }
+ 
+     // ── (7) قيدُ التنفيذِ: يُميّز «نُفِّذ» من «قُبل ولم يُنفَّذ» ──
+     // `WL-348`: يُنتظَرُ ختمُه قبلَ أن يُرجَعَ «نُفِّذ» — فلا إقرارَ بتنفيذٍ لم يدُم قيدُه.
+-    await this.#recordSealed(log, this.#policy.audit.commandExecutedEvent, this.#actorId(), {
+-      command: spec.id,
+-      commandId,
+-      action: spec.action,
+-      kind: spec.kind,
+-      path: spec.path,
+-      target: spec.target,
+-      acceptedAt,
+-      effect,
+-    });
++    // `WL-731`: إخفاقُ هذا القيدِ بعدَ الأثرِ رفضٌ مُسمّى يقولُ إنّ الأثرَ **وقع** — لا رميٌ خامٌّ ولا «رُدَّ».
++    try {
++      await this.#recordSealed(log, this.#policy.audit.commandExecutedEvent, this.#actorId(), {
++        command: spec.id,
++        commandId,
++        action: spec.action,
++        kind: spec.kind,
++        path: spec.path,
++        target: spec.target,
++        acceptedAt,
++        effect,
++      });
++    } catch {
++      throw new OwnConsoleError(
++        CONSOLE_ERRORS.AUDIT_REQUIRED,
++        `الأمر ${spec.id} نُفِّذَ أثرُه ولم يُختَم قيدُ تنفيذِه؛ فلا يُقالُ «نُفِّذ» بلا قيد، ولا يُقالُ «رُدَّ» وقد وقع.`,
++        { stage: 'executed-record', effectApplied: true, kind: spec.kind, commandId, acceptedAt },
++      );
++    }
+ 
+     return Object.freeze({
+       command: spec.id,
+@@ -746,7 +907,7 @@ export class RoyalConsole {
+   async #acceptThroughCrown(spec, royal, signature) {
+     const crown = this.#crown;
+     if (crown === null) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.CROWN_REQUIRED,
+         'بوابةُ التاجِ غيرُ موصولةٍ بالديوان؛ وديوانٌ يُنفِّذ أمراً بلا بوابةٍ تتحقّق من توقيعِه ديوانٌ يمنح نفسَه السلطةَ التي جاء يُمارسها.',
+       );
+@@ -767,14 +928,15 @@ export class RoyalConsole {
+         signature,
+       );
+     } catch (error) {
+-      const code = codeOf(error);
++      // `WL-731`: الرمزُ من قائمةِ البوابةِ المغلقةِ وحدَها، ولا نصُّها — فهي تُعيدُ رميَ خطأِ السجلِّ خامّاً.
++      const code = listedInnerCode(error, CROWN_INNER_CODES);
+       const mapped =
+         code === 'REPLAYED_COMMAND'
+           ? CONSOLE_ERRORS.REPLAYED_COMMAND
+           : code === 'INVALID_ROYAL_SIGNATURE'
+             ? CONSOLE_ERRORS.SIGNATURE_INVALID
+             : CONSOLE_ERRORS.COMMAND_REJECTED;
+-      throw new ConsoleError(mapped, `بوابةُ التاجِ ردَّت الأمر ${spec.id}: ${errorText(error)}`, {
++      throw new OwnConsoleError(mapped, `بوابةُ التاجِ ردَّت الأمر ${spec.id} (${code}).`, {
+         crownCode: code,
+       });
+     }
+@@ -796,47 +958,47 @@ export class RoyalConsole {
+    */
+   async #acceptRecovery(spec, royal, signature, log, commandId) {
+     if (!RECOVERY_KINDS.includes(spec.kind)) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.PATH_UNDECLARED,
+         `الأمر ${spec.id} من نوع «${spec.kind}» على مسارِ التعافي، والمسارُ محدودٌ بـ${RECOVERY_KINDS.join('، ')} — والحدُّ في الكودِ لا في الوثيقةِ وحدها.`,
+       );
+     }
+     const king = this.#king;
+     if (king === null) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.KING_REQUIRED,
+         'هويةُ الملكِ غيرُ موصولةٍ بالديوان، ومسارُ التعافي لا يمرّ ببوابةِ التاج؛ فبلا متحقِّقٍ من التوقيعِ لا تعافيَ — والغيابُ رفضٌ لا سماح.',
+       );
+     }
+     if (!king.verify(royal, signature)) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.SIGNATURE_INVALID,
+         `توقيعُ الأمر ${spec.id} لم يُقبل بمفتاحِ الملك؛ ومسارُ التعافي أخطرُ من غيرِه فلا يُتساهل في توقيعِه.`,
+       );
+     }
+     const issuedAt = typeof royal['issuedAt'] === 'string' ? Date.parse(royal['issuedAt']) : NaN;
+     if (!Number.isFinite(issuedAt)) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         `الأمر ${spec.id} بلا زمنِ إصدارٍ مقروء؛ وأمرٌ بلا زمنٍ لا تُعرف صلاحيتُه فيصلح إلى الأبد.`,
+       );
+     }
+     const age = this.#nowMs() - issuedAt;
+     if (age > this.#maxCommandAgeMs) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         `الأمر ${spec.id} أُصدر قبل ${Math.round(age / 1000)} ثانيةً والحدُّ ${Math.round(this.#maxCommandAgeMs / 1000)}؛ وأمرٌ قديمٌ يُنفَّذ اليومَ أمرٌ في غيرِ سياقِه.`,
+       );
+     }
+     if (age < -this.#clockSkewMs) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         `الأمر ${spec.id} زمنُه في المستقبل بأكثرَ من ${Math.round(this.#clockSkewMs / 1000)} ثانية؛ وأمرٌ من المستقبلِ يبقى صالحاً بعد انتهاءِ صلاحيتِه.`,
+       );
+     }
+     const ledger = this.#ledger;
+     if (this.#seen.has(commandId) || (ledger !== null && ledger.has(commandId))) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.REPLAYED_COMMAND,
+         `معرّفُ الأمر ${commandId} مستهلَكٌ؛ وإعادةُ إرسالِ أمرِ تعافٍ موقَّعٍ تُستأنَف بها دولةٌ أوقفها الملكُ بعده.`,
+       );
+@@ -906,7 +1068,7 @@ export class RoyalConsole {
+     if (ledger !== null) {
+       if (signed) {
+         if (typeof ledger.commitSigned !== 'function') {
+-          throw new ConsoleError(
++          throw new OwnConsoleError(
+             CONSOLE_ERRORS.COMMAND_REJECTED,
+             'دفترُ الأوامرِ موقَّعٌ ولا يحملُ `commitSigned`؛ وتثبيتٌ متزامنٌ على دفترٍ موقَّعٍ يُرفَضُ فيبقى المعرّفُ محجوزاً بلا تثبيت.',
+           );
+@@ -936,7 +1098,7 @@ export class RoyalConsole {
+   #haltAuthorityFor(spec, royal, commandId, supplied) {
+     if (spec.kind !== 'halt' && spec.kind !== 'halt-resume') {
+       if (supplied !== undefined) {
+-        throw new ConsoleError(
++        throw new OwnConsoleError(
+           CONSOLE_ERRORS.COMMAND_REJECTED,
+           `الأمر ${spec.id} من نوع «${spec.kind}» لا يحملُ سندَ مفتاحِ إيقاف؛ وسندٌ زائدٌ لا يُتجاهَل.`,
+         );
+@@ -950,7 +1112,7 @@ export class RoyalConsole {
+         typeof (/** @type {{ signAsync?: unknown } | undefined} */ (halt.king)?.signAsync) ===
+           'function';
+       if (tokenSigned) {
+-        throw new ConsoleError(
++        throw new OwnConsoleError(
+           CONSOLE_ERRORS.COMMAND_REJECTED,
+           `الأمر ${spec.id} بلا سندِ مفتاحِ الإيقاف (‏\`haltCommand\`)، والمفتاحُ يوقِّعُ في التوكنِ ويتحقّقُ من أمرٍ بصيغتِه هو؛ فيُرَدُّ قبلَ القبولِ ولا يُحرَقُ معرّفُه.`,
+         );
+@@ -958,7 +1120,7 @@ export class RoyalConsole {
+       return null;
+     }
+     if (supplied === null || typeof supplied !== 'object' || Array.isArray(supplied)) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         `سندُ مفتاحِ الإيقافِ للأمر ${spec.id} ليس كائناً.`,
+       );
+@@ -970,19 +1132,19 @@ export class RoyalConsole {
+     );
+     const reason = typeof payload['reason'] === 'string' ? payload['reason'].trim() : '';
+     if (authority['commandId'] !== commandId) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         `سندُ مفتاحِ الإيقافِ معرّفُه «${String(authority['commandId'])}» والأمرُ ${commandId}؛ وسندٌ لأمرٍ آخرَ لا يُنفِّذُ هذا.`,
+       );
+     }
+     if (authority['operation'] !== operation) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.ACTION_MISMATCH,
+         `سندُ مفتاحِ الإيقافِ عملُه «${String(authority['operation'])}» والأمر ${spec.id} يطلبُ «${operation}».`,
+       );
+     }
+     if (authority['reason'] !== reason) {
+-      throw new ConsoleError(
++      throw new OwnConsoleError(
+         CONSOLE_ERRORS.COMMAND_REJECTED,
+         `سببُ سندِ مفتاحِ الإيقافِ غيرُ سببِ الأمر ${spec.id}؛ والسببُ المختومُ في التوجيهِ هو ما وقّعَه الملكُ لا ما يُكتَبُ بعدَه.`,
+       );
+@@ -1027,7 +1189,7 @@ export class RoyalConsole {
+       case 'halt-resume': {
+         const halt = this.#haltSwitch;
+         if (halt === null) {
+-          throw new ConsoleError(
++          throw new OwnConsoleError(
+             CONSOLE_ERRORS.HALT_REQUIRED,
+             'زرُّ الإيقافِ الشاملِ غيرُ موصولٍ بالديوان؛ وإيقافٌ يُعلَن ولا يُكتب توجيهُه على القرصِ إيقافٌ في عمليةٍ واحدةٍ لا في دولة.',
+           );
+@@ -1067,7 +1229,7 @@ export class RoyalConsole {
+       case 'veto-clear': {
+         const crown = this.#crown;
+         if (crown === null) {
+-          throw new ConsoleError(
++          throw new OwnConsoleError(
+             CONSOLE_ERRORS.CROWN_REQUIRED,
+             'بوابةُ التاجِ غيرُ موصولةٍ بالديوان، والنقضُ يقع عليها؛ فلا نقضَ على بوابةٍ غائبة.',
+           );
+@@ -1079,7 +1241,7 @@ export class RoyalConsole {
+         const vetoReason = vetoed ? (reason === '' ? 'blocked by crown' : reason) : null;
+         const log = this.#log;
+         if (log === null) {
+-          throw new ConsoleError(
++          throw new OwnConsoleError(
+             CONSOLE_ERRORS.AUDIT_REQUIRED,
+             'لا سجلَّ دائماً يُختَمُ فيه النقض؛ ونقضٌ لا يُقيَّدُ يسقطُ بإعادةِ التشغيل.',
+           );
+@@ -1101,7 +1263,7 @@ export class RoyalConsole {
+         return { vetoed: !crown.veto.enabled, reason: crown.veto.reason };
+       }
+       default: {
+-        throw new ConsoleError(
++        throw new OwnConsoleError(
+           CONSOLE_ERRORS.EFFECT_REFUSED,
+           `نوعُ الأمر «${String(spec.kind)}» بلا أثرٍ مكتوبٍ في الكود؛ ونوعٌ يُعلَن ولا يُنفَّذ وعدٌ لا يقع.`,
+         );
+diff --git a/src/console/sovereign-writer.mjs b/src/console/sovereign-writer.mjs
+index 05aff03b83cb1b6a1b97af63407d3f23f97cac82..aab8355b5860396369cf1a1808bdbf819553d037 100644
+--- a/src/console/sovereign-writer.mjs
++++ b/src/console/sovereign-writer.mjs
+@@ -287,12 +287,13 @@ export class SovereignWriter {
+     let signature;
+     try {
+       signature = await this.#signer.signAsync(royalCommand);
+-    } catch (error) {
++    } catch {
++      // `WL-731` (‏`LIVE-90` ⑦): نصُّ خطأِ الوحدةِ لا يُنسَخ — مكتبةُ PKCS#11 ومُغلِّفُها يكتبانِ فيه ما
++      // شاءا (‏مسارَ الوحدة، رقمَ الفتحة، وما هو شرٌّ منهما)، ورسالةُ هذا الخطأِ «تُطبَعُ في سجلٍّ وتُلصَقُ في
++      // تقرير» (‏رأسُ `SovereignWriteError`). ولا يُقرأُ الخطأُ أصلاً: وكيلٌ عدائيٌّ لا يرمي من هنا.
+       throw new SovereignWriteError(
+         WRITER_ERRORS.SIGNATURE_UNAVAILABLE,
+-        `وحدةُ الأمانِ لم تُوقِّعْ: ${
+-          error instanceof Error ? error.message : String(error)
+-        } — ولا رجوعَ من هنا إلى توقيعٍ برمجيٍّ؛ فشلُ الوحدةِ رفضٌ لا مسارٌ بديل.`,
++        'وحدةُ الأمانِ لم تُوقِّعْ، وتفصيلُ خطئِها لا يُنسَخُ هنا — ولا رجوعَ من هنا إلى توقيعٍ برمجيٍّ؛ فشلُ الوحدةِ رفضٌ لا مسارٌ بديل.',
+         { kind: this.#declaration.kind },
+       );
+     }
