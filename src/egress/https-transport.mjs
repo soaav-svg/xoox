@@ -34,7 +34,13 @@ import { checkServerIdentity } from 'node:tls';
 
 import { secureClientOptions } from '../transport/tls.mjs';
 
-import { EgressError, sealEgressTransport, transportFailureDiagnostic } from './egress-gate.mjs';
+import { isHaltFencedTransport, runHaltFenced } from '../fence/effects.mjs';
+import {
+  EGRESS_ERRORS,
+  EgressError,
+  sealEgressTransport,
+  transportFailureDiagnostic,
+} from './egress-gate.mjs';
 
 /** سقفُ الردِّ الصلبُ للناقل؛ والمُنادي يُخفِّضُه ولا يرفعُه. */
 export const EGRESS_HTTPS_MAX_RESPONSE_BYTES = 1_048_576;
@@ -116,10 +122,21 @@ function refuse(code, message, detail = {}) {
  * `EgressGate.send` بعدَ التفويضِ وقيدِ المحاولة. ودالّةُ النقلِ أدناه لا تُرَدُّ ولا تُصدَّرُ ولا تُعلَّقُ
  * على المقبض. والحاجزُ `scripts/guard-inference.mjs` (‏`I13`/`I14`) يبقى طبقةً ساكنةً فوقَ هذا.
  *
- * @param {{ requestFn?: typeof httpsRequest, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number }} [options]
+ * ‏`LIVE-83` (‏`WL-704`): `fence` ضابطُ إيقافٍ (‏`HaltFencedTransport`) يلفُّ دالّةَ النقلِ **قبلَ** ختمِها: يقرأُ
+ * الحارسَ قبلَ كلِّ نقل، ويدمجُ إشارتَه في `envelope.signal` الذي تمرّرُه هذه الدالّةُ إلى `requestFn`، فإغلاقُه
+ * يُجهِضُ الطلبَ الجاريَ ويرفضُ الجديد. والدالّةُ لا تخرجُ إلى الضابط؛ وما ليس ضابطاً صادراً عن صنفِه يُرفَضُ عندَ البناء.
+ *
+ * @param {{ requestFn?: typeof httpsRequest, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number, fence?: import('../fence/effects.mjs').HaltFencedTransport }} [options]
  * @returns {Readonly<{ label: string }>}
  */
 export function createHttpsEgressTransport(options = {}) {
+  const fence = options.fence;
+  if (fence !== undefined && !isHaltFencedTransport(fence)) {
+    throw new EgressError(
+      EGRESS_ERRORS.DEPENDENCY_MISSING,
+      'ضابطُ الإيقافِ ليس `HaltFencedTransport` صادراً عن صنفِه (‏LIVE-83): ضابطٌ مزيَّفٌ لا يُجهِضُ ولا يُعطى ما يُغلِّفُه.',
+    );
+  }
   const requestFn = options.requestFn ?? httpsRequest;
   const env = options.env ?? process.env;
   const hardCap = Math.min(
@@ -313,10 +330,19 @@ export function createHttpsEgressTransport(options = {}) {
       call.end(body);
     });
   };
+  const impl =
+    fence === undefined
+      ? httpsEgressTransport
+      : (/** @type {Parameters<typeof httpsEgressTransport>[0]} */ record) =>
+          runHaltFenced(
+            fence,
+            /** @type {import('../fence/effects.mjs').FencedTransportFn} */ (
+              /** @type {unknown} */ (httpsEgressTransport)
+            ),
+            record,
+          );
   return sealEgressTransport(
-    /** @type {Parameters<typeof sealEgressTransport>[0]} */ (
-      /** @type {unknown} */ (httpsEgressTransport)
-    ),
-    'https',
+    /** @type {Parameters<typeof sealEgressTransport>[0]} */ (/** @type {unknown} */ (impl)),
+    fence === undefined ? 'https' : 'https+halt-fence',
   );
 }

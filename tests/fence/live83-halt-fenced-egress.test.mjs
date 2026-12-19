@@ -1,0 +1,349 @@
+/**
+ * `LIVE-83` (‏`WL-704`) — ضابطُ الإيقافِ يُجهِضُ خروجَ `https` الجاريَ عبرَ `EgressGate` الحقيقيّة.
+ *
+ * **العيوبُ المقيسةُ قبلَ الإصلاح** (‏`e6aac23a`، مسبارٌ على مِقبسٍ محلّيّ):
+ *  (١) الإشارةُ في `record.signal` وناقلُ `https` يقرأُ `envelope.signal`، فناقلٌ يقرأُ الظرفَ يُكمِلُ بعدَ
+ *      `close()` و`close()` يُعلِنُ `aborted: 1` كذباً؛
+ *  (٢) لفُّ المقبضِ المختومِ (‏`EGRESS-R8`) يرسبُ بـ`EGRESS_TRANSPORT_FAILED` لكلِّ نقل، فلا يُركَّبُ الضابطُ على `https`؛
+ *  (٣) `inner` و`transport` دالّتانِ عامّتانِ نقلتا مرّتين بلا بوابة.
+ *
+ * والمقيسُ هنا سلوكٌ على مِقبسِ `https` حقيقيٍّ محلّيّ (‏`127.0.0.1`، شهادةُ اختبارٍ من `tls-material`):
+ * الطلبُ يبلغُ الخادمَ ثمّ يُقطَعُ بالإغلاق، ولا مِقبسَ جديدَ بعدَه، ولا دالّةَ نقلٍ مكشوفة.
+ * والطفراتُ في `live83-mutations.test.mjs`.
+ */
+import test, { after, before } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { createServer } from 'node:https';
+import os from 'node:os';
+import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+
+// فضاءٌ لا أسماء: على الشجرةِ قبلَ الإصلاحِ (‏بلا `runHaltFenced`/`isHaltFencedTransport`) يرسبُ كلُّ اختبارٍ
+// بعيبِه لا الملفُّ كلُّه بخطأِ تحميل — فالقياسُ قبلَ الإصلاحِ قياسُ سلوك.
+import * as effects from '../../src/fence/effects.mjs';
+import {
+  EGRESS_ERRORS,
+  createEgressGate,
+  isSealedEgressTransport,
+} from '../../src/egress/egress-gate.mjs';
+import { createHttpsEgressTransport } from '../../src/egress/https-transport.mjs';
+import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
+import { EnforcementPoint } from '../../src/policy/enforcement-point.mjs';
+import { loadPolicyBundle } from '../../src/policy/loader.mjs';
+import { issueMaterial } from '../helpers/tls-material.mjs';
+import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
+
+const { EFFECTS_ERRORS, HaltFencedTransport, buildEffectsStopper } = effects;
+/** @type {(c: unknown) => boolean} */
+const isHaltFencedTransport = (c) =>
+  /** @type {any} */ (effects).isHaltFencedTransport?.(c) ??
+  assert.fail('isHaltFencedTransport غيرُ مصدَّر');
+/** @type {(f: unknown, impl: any, record: any) => Promise<unknown>} */
+const runHaltFenced = (f, impl, record) =>
+  /** @type {any} */ (effects).runHaltFenced?.(f, impl, record) ??
+  Promise.reject(new Error('runHaltFenced غيرُ مصدَّر'));
+
+const TLS = issueMaterial(
+  registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xuux-live83-'))),
+  'live83',
+);
+
+/** خادمٌ يستلمُ الطلبَ ولا يردُّ إلا على `fast`؛ ويُحصي الاتّصالاتِ وقطعَ العميل. */
+const server = {
+  /** @type {import('node:https').Server | null} */ srv: null,
+  port: 0,
+  connections: 0,
+  requests: 0,
+  clientClosed: 0,
+};
+
+before(async () => {
+  const srv = createServer(
+    { key: fs.readFileSync(TLS.keyFile), cert: fs.readFileSync(TLS.certFile) },
+    (req, res) => {
+      server.requests++;
+      /** @type {Buffer[]} */
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => {
+        if (Buffer.concat(chunks).toString('utf8') === 'fast') res.end('ok');
+      });
+      res.on('close', () => {
+        if (!res.writableEnded) server.clientClosed++;
+      });
+    },
+  );
+  srv.on('secureConnection', () => server.connections++);
+  await new Promise((resolve) => srv.listen(0, '127.0.0.1', () => resolve(undefined)));
+  server.srv = srv;
+  server.port = /** @type {import('node:net').AddressInfo} */ (srv.address()).port;
+});
+
+after(async () => {
+  server.srv?.closeAllConnections();
+  await new Promise((resolve) => server.srv?.close(() => resolve(undefined)));
+});
+
+const actor = {
+  id: 'agent:minister-1',
+  role: 'role:minister',
+  kind: /** @type {const} */ ('human'),
+  state: 'active',
+  scope: 'org:interior',
+};
+const request = (/** @type {string} */ payload) => ({
+  actor,
+  destination: 'federation:audit-mirror',
+  payload,
+  classification: 'internal',
+  resourceId: `audit:${payload}`,
+});
+
+/** بوابةٌ حقيقيّةٌ (‏نقطةُ تفويضٍ وسياساتُ الحزمة) بناقلٍ مختوم. @param {unknown} transport */
+function realGate(transport) {
+  /** @type {Array<{ type: string, payload: Record<string, unknown> }>} */
+  const events = [];
+  const log = {
+    append: (/** @type {string} */ type, /** @type {string} */ _a, /** @type {any} */ payload) =>
+      void events.push({ type, payload }),
+  };
+  const gate = createEgressGate({
+    enforcementPoint: new EnforcementPoint({
+      decisionPoint: createPolicyDecisionPoint({ bundle: loadPolicyBundle() }),
+      log,
+      requireIdentityGate: false,
+    }),
+    log,
+    destinations: [
+      {
+        id: 'federation:audit-mirror',
+        uri: `https://127.0.0.1:${server.port}/ingest`,
+        purpose: 'مرآة تدقيق (‏اختبار LIVE-83)',
+        caFile: TLS.caFile,
+      },
+    ],
+    classifier: null,
+    callsPerWindow: 50,
+    maxPayloadBytes: 1024,
+    transport: /** @type {any} */ (transport),
+  });
+  return { gate, events };
+}
+
+function guardOf() {
+  const state = { halted: false };
+  return {
+    state,
+    guard: {
+      assertOperational() {
+        if (state.halted)
+          throw Object.assign(new Error('SOVEREIGN_HALT'), { code: 'SOVEREIGN_HALT' });
+      },
+    },
+  };
+}
+
+/**
+ * يلتقطُ استقرارَ الوعدِ فوراً (‏رفضٌ قبلَ الانتظارِ لا يُعَدُّ غيرَ معالَج).
+ * @param {Promise<unknown>} p
+ * @returns {Promise<{ ok: true, value: unknown } | { ok: false, error: any }>}
+ */
+const settle = (p) =>
+  p.then(
+    (value) => ({ ok: /** @type {const} */ (true), value }),
+    (error) => ({ ok: /** @type {const} */ (false), error }),
+  );
+
+/** @param {() => boolean} cond */
+async function until(cond, ms = 3_000) {
+  const end = Date.now() + ms;
+  while (!cond() && Date.now() < end) await delay(10);
+  return cond();
+}
+
+test('L83-1: الإغلاقُ يُجهِضُ طلبَ `https` جارياً على مِقبسٍ محلّيٍّ عبرَ EgressGate، والدليلُ بعدَ الاستقرار', async () => {
+  const { guard } = guardOf();
+  const fence = new HaltFencedTransport(guard);
+  const { gate, events } = realGate(createHttpsEgressTransport({ timeoutMs: 10_000, fence }));
+  // ضبطُ الطريق: طلبٌ يُردُّ عليه ينجح.
+  const ok = await gate.send(request('fast'));
+  assert.equal(/** @type {any} */ (ok.result).status, 200);
+  const requestsBefore = server.requests;
+  const closedBefore = server.clientClosed;
+  const started = Date.now();
+  const slow = settle(gate.send(request('slow')));
+  assert.ok(await until(() => server.requests === requestsBefore + 1), 'الطلبُ بلغَ الخادم');
+  assert.equal(fence.stats().inflight, 1, 'نقلٌ جارٍ');
+  const closed = await fence.close();
+  const outcome = await slow;
+  assert.equal(outcome.ok, false, 'الجاري لم يكتمل');
+  const error = /** @type {{ ok: false, error: any }} */ (outcome).error;
+  assert.equal(error.code, EGRESS_ERRORS.TRANSPORT_FAILED);
+  assert.equal(error.cause?.detail?.errorCode, 'ABORT_ERR', 'سببُه إجهاضُ المِقبس');
+  assert.ok(Date.now() - started < 5_000, 'أُجهِضَ قبلَ مُهلةِ الناقل (‏10 ث)');
+  assert.ok(
+    await until(() => server.clientClosed === closedBefore + 1),
+    'الخادمُ رأى العميلَ يقطع',
+  );
+  assert.deepEqual(closed, { ok: true, inflight: 0, aborted: 1, refused: 0, lateCompleted: 0 });
+  const types = events.map((e) => e.type).filter((t) => t.startsWith('egress.'));
+  assert.deepEqual(types.slice(-2), ['egress.attempted', 'egress.refused']);
+  assert.equal(events.at(-1)?.payload['afterAttempt'], true, 'الرفضُ بعدَ المحاولةِ مُعلَن');
+  assert.equal(types.filter((t) => t === 'egress.sent').length, 1, 'لا قيدَ إرسالٍ للمُجهَض');
+});
+
+test('L83-2: بعدَ الإغلاقِ يُرفَضُ الجديدُ بلا مِقبس، والحارسُ وحدَه يمنعُ قبلَ الإغلاق', async () => {
+  const { guard, state } = guardOf();
+  const fence = new HaltFencedTransport(guard);
+  const { gate } = realGate(createHttpsEgressTransport({ timeoutMs: 2_000, fence }));
+  const conns = server.connections;
+  state.halted = true;
+  await assert.rejects(gate.send(request('fast')), { code: EGRESS_ERRORS.TRANSPORT_FAILED });
+  state.halted = false;
+  await fence.close();
+  await assert.rejects(gate.send(request('fast')), { code: EGRESS_ERRORS.TRANSPORT_FAILED });
+  await delay(50);
+  assert.equal(server.connections, conns, 'لا مِقبسَ فُتِحَ للمرفوض');
+  assert.equal(fence.stats().refused, 2);
+});
+
+test('L83-3: لا دالّةَ نقلٍ مكشوفةً على الضابط، ولا ناقلَ داخليّاً في البناء', () => {
+  const fence = new HaltFencedTransport(guardOf().guard);
+  assert.deepEqual(Reflect.ownKeys(fence), [], 'لا حقلَ عامّاً (‏لا inner ولا transport)');
+  assert.ok(Object.isFrozen(fence) && Object.isFrozen(HaltFencedTransport.prototype));
+  const methods = Reflect.ownKeys(HaltFencedTransport.prototype).sort();
+  assert.deepEqual(methods, ['close', 'constructor', 'seal', 'stats']);
+  assert.equal(/** @type {any} */ (fence).inner, undefined);
+  assert.equal(/** @type {any} */ (fence).transport, undefined);
+  assert.throws(
+    () => new /** @type {any} */ (HaltFencedTransport)(guardOf().guard, async () => ({})),
+    TypeError,
+    'الصيغةُ القديمةُ (‏ناقلٌ داخليّ) مرفوضة',
+  );
+  assert.throws(() => new /** @type {any} */ (HaltFencedTransport)({}), TypeError);
+  const handle = fence.seal(async () => ({ status: 202 }));
+  assert.notEqual(typeof handle, 'function', 'المختومُ لا يُنادى');
+  assert.equal(isSealedEgressTransport(handle), true);
+});
+
+test('L83-4: إشارةُ الضابطِ في `envelope.signal` (‏لا `record.signal`)، وإشارةُ المُنادي تبقى نافذة', async () => {
+  /** @type {any[]} */
+  const seen = [];
+  const fence = new HaltFencedTransport(guardOf().guard);
+  const impl = (/** @type {any} */ record) =>
+    new Promise((resolve, reject) => {
+      seen.push(record);
+      const signal = /** @type {AbortSignal} */ (record.envelope.signal);
+      const t = setTimeout(() => resolve({ status: 202 }), 2_000);
+      signal.addEventListener('abort', () => {
+        clearTimeout(t);
+        reject(new Error('aborted'));
+      });
+    });
+  const { gate } = realGate(fence.seal(impl));
+  const caller = new AbortController();
+  const first = gate.send({ ...request('caller'), envelope: { signal: caller.signal } });
+  await until(() => seen.length === 1);
+  assert.equal(seen[0].signal, undefined, 'لا إشارةَ خارجَ الظرف');
+  assert.ok(seen[0].envelope.signal instanceof globalThis.AbortSignal);
+  assert.notEqual(seen[0].envelope.signal, caller.signal, 'مدموجةٌ لا إشارةُ المُنادي وحدَها');
+  caller.abort();
+  await assert.rejects(first, { code: EGRESS_ERRORS.TRANSPORT_FAILED });
+  assert.equal(fence.stats().open, true, 'إجهاضُ المُنادي لا يُغلِقُ الضابط');
+  const second = settle(gate.send(request('fence')));
+  await until(() => seen.length === 2);
+  const closed = await fence.close();
+  const r2 = await second;
+  assert.equal(r2.ok, false);
+  assert.equal(/** @type {any} */ (r2).error.code, EGRESS_ERRORS.TRANSPORT_FAILED);
+  assert.equal(closed.ok, true);
+  assert.equal(closed.aborted, 1);
+});
+
+test('L83-5: ناقلٌ يتجاهلُ الإشارة — لا نجاحَ بعدَ الإجهاض، والدليلُ يُعلِنُ الإخفاق', async () => {
+  const fence = new HaltFencedTransport(guardOf().guard);
+  let started = 0;
+  const { gate } = realGate(
+    fence.seal(async () => {
+      started++;
+      await delay(150);
+      return { status: 202 };
+    }),
+  );
+  const late = settle(gate.send(request('late')));
+  await until(() => started === 1);
+  const closed = await fence.close();
+  const lr = await late;
+  assert.equal(lr.ok, false, 'لا يُعادُ نجاحاً');
+  assert.equal(/** @type {any} */ (lr).error.code, EGRESS_ERRORS.TRANSPORT_FAILED);
+  assert.equal(closed.ok, false, 'لا يُعلَنُ الإيقافُ وقد اكتملَ نقلٌ بعدَ إجهاضِه');
+  assert.equal(closed.lateCompleted, 1);
+
+  const stuck = new HaltFencedTransport(guardOf().guard);
+  let entered = false;
+  const { gate: g2 } = realGate(
+    stuck.seal(() => {
+      entered = true;
+      return new Promise(() => {});
+    }),
+  );
+  void g2.send(request('stuck')).catch(() => {});
+  await until(() => entered);
+  const r = await stuck.close({ timeoutMs: 100 });
+  assert.equal(r.ok, false, 'جارٍ لم يستقرَّ ⇒ لا إيقافَ مُعلَن');
+  assert.equal(r.inflight, 1);
+});
+
+test('L83-6: ضابطٌ مزيَّفٌ يُرفَضُ عندَ بناءِ الناقلِ ولا يُعطى دالّتَه', async () => {
+  let captured = 0;
+  const fake = {
+    seal() {},
+    close() {},
+    stats() {},
+    assertOperational() {},
+    /** @param {unknown} fn */
+    wrap(fn) {
+      captured++;
+      return fn;
+    },
+  };
+  assert.throws(() => createHttpsEgressTransport({ fence: /** @type {any} */ (fake) }), {
+    code: EGRESS_ERRORS.DEPENDENCY_MISSING,
+  });
+  assert.throws(
+    () =>
+      createHttpsEgressTransport({
+        fence: /** @type {any} */ (Object.create(HaltFencedTransport.prototype)),
+      }),
+    { code: EGRESS_ERRORS.DEPENDENCY_MISSING },
+  );
+  assert.equal(isHaltFencedTransport(fake), false);
+  await assert.rejects(
+    runHaltFenced(fake, async () => ({}), {}),
+    TypeError,
+  );
+  assert.equal(captured, 0);
+});
+
+test('L83-7: الخطوة 11 (‏buildEffectsStopper) تنتظرُ الإجهاض، والمقبضُ يُربَطُ مرّةً واحدة (‏EGRESS-R8)', async () => {
+  const fence = new HaltFencedTransport(guardOf().guard);
+  const handle = createHttpsEgressTransport({ timeoutMs: 10_000, fence });
+  const { gate } = realGate(handle);
+  assert.throws(() => realGate(handle), { code: EGRESS_ERRORS.TRANSPORT_ALREADY_BOUND });
+  const before = server.requests;
+  const slow = settle(gate.send(request('slow')));
+  assert.ok(await until(() => server.requests === before + 1));
+  const stopped = await buildEffectsStopper({ egress: [fence] }).stop();
+  assert.equal(stopped.ok, true, JSON.stringify(stopped));
+  const [evidence] = /** @type {any} */ (stopped.detail['egress']);
+  assert.equal(evidence.inflight, 0);
+  assert.equal(evidence.aborted, 1, 'الجاري أُجهِضَ بالخطوة 11 لا بمُهلةِ الناقل');
+  const outcome = await slow;
+  assert.equal(outcome.ok, false);
+  assert.equal(/** @type {any} */ (outcome).error.cause?.detail?.errorCode, 'ABORT_ERR');
+  const err = /** @type {any} */ (
+    await runHaltFenced(fence, async () => ({}), {}).catch((/** @type {any} */ e) => e)
+  );
+  assert.equal(err.code, EFFECTS_ERRORS.EGRESS_CLOSED);
+});

@@ -55,9 +55,9 @@ effects:
     evidence: scripts/fence-lab.mjs (كتابةُ ملفٍّ تتوقّفُ بعد cgroup.kill)
   - id: E9
     name: طلباتُ الاستدلالِ عبرَ HTTPS
-    control: HaltFencedTransport ناقلاً داخلَ EgressGate القائمة — يُغلَقُ في الخطوة 11 فيُجهِضُ الجاري ويرفضُ الجديد
+    control: HaltFencedTransport ضابطاً داخلَ الناقلِ المختومِ لـEgressGate القائمة (‏createHttpsEgressTransport({ fence }) أو fence.seal) — يُغلَقُ في الخطوة 11 فيُجهِضُ الجاريَ عبرَ envelope.signal ويرفضُ الجديد، ولا دالّةَ نقلٍ مكشوفة (‏LIVE-83)
     status: PARTIAL
-    evidence: tests/fence/effects.test.mjs (T-EFF-02)؛ وكيلُ خروجٍ على مستوى الشبكة غيرُ مُنفَّذ — يتطلّبُ موارد المالك
+    evidence: tests/fence/effects.test.mjs (T-EFF-02) وtests/fence/live83-halt-fenced-egress.test.mjs (‏إجهاضٌ على مِقبسِ https محلّيّ)؛ غيرُ مركَّبٍ في جذرِ التركيبِ بعد (‏LIVE-81)؛ وكيلُ خروجٍ على مستوى الشبكة غيرُ مُنفَّذ — يتطلّبُ موارد المالك
   - id: E10
     name: مزوِّدُ المفاتيحِ البعيد
     control: يمرُّ بـEgressGate وناقلِها المُسيَّج؛ مزوِّدُ TPM/HSM الحقيقيُّ غيرُ متاح (hardwareKeyProvider يرمي)

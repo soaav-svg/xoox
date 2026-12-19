@@ -126,7 +126,7 @@ test('E6: بلا cgroup مفوَّض يرفضُ CgroupScope الإنشاءَ ص�
 });
 
 /** بوّابةُ الخروجِ الحقيقيّة (`createEgressGate`) بناقلٍ مُسيَّج. */
-function realGate(/** @type {HaltFencedTransport} */ fenced) {
+function realGate(/** @type {Readonly<{ label: string }>} */ sealed) {
   /** @type {Array<{ type: string }>} */
   const events = [];
   const log = { append: (/** @type {string} */ type) => void events.push({ type }) };
@@ -149,7 +149,7 @@ function realGate(/** @type {HaltFencedTransport} */ fenced) {
     classifier: null,
     callsPerWindow: 30,
     maxPayloadBytes: 1024,
-    transport: fenced.transport,
+    transport: sealed,
   });
   return { gate, events };
 }
@@ -178,9 +178,13 @@ test('T-EFF-02: الخروجُ عبرَ EgressGate القائمة — الإيق
   };
   /** @type {string[]} */
   const delivered = [];
-  const fenced = new HaltFencedTransport(guard, async (record) => {
-    const signal = /** @type {AbortSignal} */ (record.signal);
-    if (String(record.payload) === 'slow') {
+  // ‏`LIVE-83` (‏`WL-704`): الضابطُ بلا ناقلٍ داخليّ؛ يختمُ دالّةً يملكُها المُنادي، والإشارةُ في `envelope.signal`.
+  const fenced = new HaltFencedTransport(guard);
+  const sealed = fenced.seal(async (record) => {
+    const signal = /** @type {AbortSignal} */ (
+      /** @type {{ signal: AbortSignal }} */ (record.envelope).signal
+    );
+    if (String(record['payload']) === 'slow') {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(resolve, 5_000);
         signal.addEventListener('abort', () => {
@@ -189,31 +193,35 @@ test('T-EFF-02: الخروجُ عبرَ EgressGate القائمة — الإيق
         });
       });
     }
-    delivered.push(String(record.payload));
+    delivered.push(String(record['payload']));
     return { status: 202 };
   });
-  const { gate } = realGate(fenced);
+  const { gate } = realGate(sealed);
   await gate.send(request('one'));
   assert.deepEqual(delivered, ['one']);
-  const slow = gate.send(request('slow'));
+  const slow = gate.send(request('slow')).then(
+    () => 'delivered',
+    () => 'aborted',
+  );
   await delay(30);
-  assert.equal(fenced.inflight.size, 1, 'نقلٌ جارٍ');
+  assert.equal(fenced.stats().inflight, 1, 'نقلٌ جارٍ');
   const stopper = buildEffectsStopper({ egress: [fenced] });
   const stopped = await stopper.stop();
   assert.equal(stopped.ok, true, JSON.stringify(stopped));
-  await assert.rejects(slow, 'الجاري أُجهِض');
+  assert.equal(await slow, 'aborted', 'الجاري أُجهِض');
   assert.deepEqual(delivered, ['one'], 'لم يُسلَّم الجاري');
   await assert.rejects(() => gate.send(request('after')), 'الجديدُ مرفوض');
   assert.deepEqual(delivered, ['one']);
   // الحارسُ وحده (بلا close) يمنعُ أيضاً: ناقلٌ ثانٍ لم يُغلَق.
   halted = true;
-  const fenced2 = new HaltFencedTransport(guard, async () => {
+  const fenced2 = new HaltFencedTransport(guard);
+  const sealed2 = fenced2.seal(async () => {
     delivered.push('leak');
     return { status: 202 };
   });
-  await assert.rejects(() => realGate(fenced2).gate.send(request('guarded')));
+  await assert.rejects(() => realGate(sealed2).gate.send(request('guarded')));
   assert.ok(!delivered.includes('leak'));
-  assert.ok(fenced2.refused >= 1);
+  assert.ok(fenced2.stats().refused >= 1);
 });
 
 test('T-EFF-03: المستقبِلُ يرفضُ العهدَ القديمَ والتكرارَ وغيرَ RUNNING (رمزُ السياج)', async () => {
