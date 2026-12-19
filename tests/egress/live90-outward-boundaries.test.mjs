@@ -338,10 +338,12 @@ test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراج
       getSmtpConfig: () => SMTP,
       egressGate: throwingGate(make),
     }).send(message(), 'user@example.com');
-    for (const [name, result] of [
+    /** @type {Array<[string, import('../../src/notifications/dispatcher.mjs').NotificationResult]>} */
+    const results = [
       ['telegram', tg],
       ['email', em],
-    ]) {
+    ];
+    for (const [name, result] of results) {
       assert.equal(result.state, 'failed', name);
       assert.equal(result.failureReason, expected, name);
       assert.ok(!flat(result).includes(SECRET), `${name}: ${flat(result)}`);
