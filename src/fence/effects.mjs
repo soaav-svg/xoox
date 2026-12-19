@@ -22,8 +22,6 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { sealEgressTransport } from '../egress/egress-gate.mjs';
-
 export const EFFECTS_ERRORS = Object.freeze({
   CGROUP_UNAVAILABLE: 'EFFECTS_CGROUP_UNAVAILABLE',
   SCOPE_CLOSED: 'EFFECTS_SCOPE_CLOSED',
@@ -146,10 +144,11 @@ export class CgroupScope {
 // `envelope.signal` وحدَه، فلا يُجهَضُ طلبٌ جارٍ ويُعلِنُ `close()` «أُجهِض» كذباً؛ (٢) لا يلفُّ مقبضاً مختوماً
 // (‏`EGRESS-R8`) لأنَّ `inner` يُنادى دالّةً؛ (٣) يكشفُ `inner` و`transport` دالّتَين تنقلانِ بلا بوابة.
 // **العلاج:** لا دالّةَ نقلٍ على الضابطِ أصلاً — حالتُه كلُّها حقولٌ خاصّة. والدخولُ من موضعَين لا ثالثَ لهما:
-//  - `fence.seal(impl)`: يختمُ دالّةً خامّةً **يملكُها المُنادي** ملفوفةً بالضابطِ، فيُرجِعُ مقبضاً مختوماً لا
-//    يُنادى إلا من داخلِ `EgressGate.send`؛ ومن يختمُ دالّتَه لا يكسبُ قدرةً لم تكن له.
-//  - `createHttpsEgressTransport({ fence })`: الناقلُ المختومُ نفسُه يلفُّ دالّتَه بـ`runHaltFenced` **قبلَ** ختمِها،
+//  - خيارُ `fence` في مصنعِ ناقلِ `https`: الناقلُ المختومُ نفسُه يلفُّ دالّتَه بـ`runHaltFenced` **قبلَ** ختمِها،
 //    فلا تخرجُ دالّتُه إلى الضابطِ ولا إلى غيرِه.
+//  - `runHaltFenced(fence, impl, record)` داخلَ دالّةٍ يختمُها **مالكُها** بـ`sealEgressTransport` في طبقةِ الخروج.
+// **والضابطُ لا يختمُ بنفسِه** ولا يستوردُ `egress-gate`: الختمُ لطبقةِ الخروجِ وحدَها (‏`EGRESS-R8`)، واستيرادُه
+// هنا جعلَ `src/egress` مبلوغاً من نصوصِ `scripts/` فكذَّبَ تصنيفَه «غيرَ مركَّب» (‏`LIVE-81`، مقيسٌ بـ`unmounted-libraries`).
 // والإشارةُ تُدمَجُ في `envelope.signal` (‏مع إشارةِ المُنادي إن وُجدت، `AbortSignal.any`). و`close()` لا يُعلِنُ
 // الإيقافَ قبلَ أن يستقرَّ كلُّ جارٍ، ويُعدُّ «اكتملَ بعدَ الإجهاض» إخفاقاً لا نجاحاً.
 
@@ -184,7 +183,7 @@ export class HaltFencedTransport {
     }
     if (arguments.length > 1) {
       throw new TypeError(
-        'HaltFencedTransport لا يأخذُ ناقلاً داخليّاً (‏LIVE-83): استعملْ fence.seal(impl) أو خيارَ `fence` في مصنعِ ناقلِ https.',
+        'HaltFencedTransport لا يأخذُ ناقلاً داخليّاً (‏LIVE-83): استعملْ خيارَ `fence` في مصنعِ ناقلِ https أو runHaltFenced داخلَ ناقلٍ مختوم.',
       );
     }
     this.#guard = haltGuard;
@@ -229,17 +228,6 @@ export class HaltFencedTransport {
         fence.#inflight.delete(controller);
       }
     };
-  }
-
-  /**
-   * يختمُ دالّةَ نقلٍ خامّةً يملكُها المُنادي ملفوفةً بالضابط؛ الدالّةُ الملفوفةُ لا تُرَدّ.
-   * @param {FencedTransportFn} impl
-   * @param {string} [label]
-   * @returns {Readonly<{ label: string }>}
-   */
-  seal(impl, label = 'halt-fenced') {
-    if (typeof impl !== 'function') throw new TypeError('لا يُختَمُ ناقلٌ ليس دالّة.');
-    return sealEgressTransport((record) => runFence(this, impl, record), label);
   }
 
   /** @returns {{ open: boolean, inflight: number, aborted: number, refused: number, lateCompleted: number }} */

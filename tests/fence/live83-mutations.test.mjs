@@ -95,7 +95,7 @@ const MUTANTS = [
     edits: [
       [
         "isFence = (c) => typeof c === 'object' && c !== null && #guard in c;",
-        "isFence = (c) => typeof c === 'object' && c !== null && typeof (/** @type {any} */ (c).seal) === 'function';",
+        "isFence = (c) => typeof c === 'object' && c !== null && typeof (/** @type {any} */ (c).stats) === 'function';",
       ],
     ],
   },

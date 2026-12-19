@@ -26,6 +26,7 @@ import {
   EGRESS_ERRORS,
   createEgressGate,
   isSealedEgressTransport,
+  sealEgressTransport,
 } from '../../src/egress/egress-gate.mjs';
 import { createHttpsEgressTransport } from '../../src/egress/https-transport.mjs';
 import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
@@ -43,6 +44,10 @@ const isHaltFencedTransport = (c) =>
 const runHaltFenced = (f, impl, record) =>
   /** @type {any} */ (effects).runHaltFenced?.(f, impl, record) ??
   Promise.reject(new Error('runHaltFenced غيرُ مصدَّر'));
+
+/** يختمُ دالّةً يملكُها الاختبارُ ملفوفةً بالضابط — الختمُ في طبقةِ الخروجِ لا في الضابط (‏`WL-704`). */
+const sealFenced = (/** @type {any} */ fence, /** @type {any} */ impl, label = 'halt-fenced') =>
+  sealEgressTransport((record) => runHaltFenced(fence, impl, record), label);
 
 const TLS = issueMaterial(
   registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xuux-live83-'))),
@@ -213,7 +218,7 @@ test('L83-3: لا دالّةَ نقلٍ مكشوفةً على الضابط، و�
   assert.deepEqual(Reflect.ownKeys(fence), [], 'لا حقلَ عامّاً (‏لا inner ولا transport)');
   assert.ok(Object.isFrozen(fence) && Object.isFrozen(HaltFencedTransport.prototype));
   const methods = Reflect.ownKeys(HaltFencedTransport.prototype).sort();
-  assert.deepEqual(methods, ['close', 'constructor', 'seal', 'stats']);
+  assert.deepEqual(methods, ['close', 'constructor', 'stats']);
   assert.equal(/** @type {any} */ (fence).inner, undefined);
   assert.equal(/** @type {any} */ (fence).transport, undefined);
   assert.throws(
@@ -222,7 +227,7 @@ test('L83-3: لا دالّةَ نقلٍ مكشوفةً على الضابط، و�
     'الصيغةُ القديمةُ (‏ناقلٌ داخليّ) مرفوضة',
   );
   assert.throws(() => new /** @type {any} */ (HaltFencedTransport)({}), TypeError);
-  const handle = fence.seal(async () => ({ status: 202 }));
+  const handle = sealFenced(fence, async () => ({ status: 202 }));
   assert.notEqual(typeof handle, 'function', 'المختومُ لا يُنادى');
   assert.equal(isSealedEgressTransport(handle), true);
 });
@@ -241,7 +246,7 @@ test('L83-4: إشارةُ الضابطِ في `envelope.signal` (‏لا `record
         reject(new Error('aborted'));
       });
     });
-  const { gate } = realGate(fence.seal(impl));
+  const { gate } = realGate(sealFenced(fence, impl));
   const caller = new AbortController();
   const first = gate.send({ ...request('caller'), envelope: { signal: caller.signal } });
   await until(() => seen.length === 1);
@@ -265,7 +270,7 @@ test('L83-5: ناقلٌ يتجاهلُ الإشارة — لا نجاحَ بعد
   const fence = new HaltFencedTransport(guardOf().guard);
   let started = 0;
   const { gate } = realGate(
-    fence.seal(async () => {
+    sealFenced(fence, async () => {
       started++;
       await delay(150);
       return { status: 202 };
@@ -283,7 +288,7 @@ test('L83-5: ناقلٌ يتجاهلُ الإشارة — لا نجاحَ بعد
   const stuck = new HaltFencedTransport(guardOf().guard);
   let entered = false;
   const { gate: g2 } = realGate(
-    stuck.seal(() => {
+    sealFenced(stuck, () => {
       entered = true;
       return new Promise(() => {});
     }),
@@ -298,7 +303,6 @@ test('L83-5: ناقلٌ يتجاهلُ الإشارة — لا نجاحَ بعد
 test('L83-6: ضابطٌ مزيَّفٌ يُرفَضُ عندَ بناءِ الناقلِ ولا يُعطى دالّتَه', async () => {
   let captured = 0;
   const fake = {
-    seal() {},
     close() {},
     stats() {},
     assertOperational() {},

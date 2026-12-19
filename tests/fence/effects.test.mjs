@@ -32,14 +32,19 @@ import {
   cgroupDelegated,
   fencingToken,
   loadCapabilityPolicy,
+  runHaltFenced,
 } from '../../src/fence/effects.mjs';
-import { createEgressGate } from '../../src/egress/egress-gate.mjs';
+import { createEgressGate, sealEgressTransport } from '../../src/egress/egress-gate.mjs';
 import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
 import { EnforcementPoint } from '../../src/policy/enforcement-point.mjs';
 import { loadPolicyBundle } from '../../src/policy/loader.mjs';
 import { down as migratorDown } from '../../src/persistence/migrator.mjs';
 import { quoteIdent, skipWithoutDatabase } from '../helpers/pg.mjs';
 import { NO_EFFECTS, harness, rejection, rejectsWith } from '../helpers/fence-harness.mjs';
+
+/** يختمُ دالّةً يملكُها الاختبارُ ملفوفةً بالضابط — الختمُ في طبقةِ الخروجِ لا في الضابط (‏`WL-704`). */
+const sealFenced = (/** @type {any} */ fence, /** @type {any} */ impl, label = 'halt-fenced') =>
+  sealEgressTransport((record) => runHaltFenced(fence, impl, record), label);
 
 /** @param {number} pid */
 function alive(pid) {
@@ -178,9 +183,9 @@ test('T-EFF-02: الخروجُ عبرَ EgressGate القائمة — الإيق
   };
   /** @type {string[]} */
   const delivered = [];
-  // ‏`LIVE-83` (‏`WL-704`): الضابطُ بلا ناقلٍ داخليّ؛ يختمُ دالّةً يملكُها المُنادي، والإشارةُ في `envelope.signal`.
+  // ‏`LIVE-83` (‏`WL-704`): الضابطُ بلا ناقلٍ داخليّ؛ والمُنادي يختمُ دالّتَه ملفوفةً بـ`runHaltFenced`، والإشارةُ في `envelope.signal`.
   const fenced = new HaltFencedTransport(guard);
-  const sealed = fenced.seal(async (record) => {
+  const sealed = sealFenced(fenced, async (/** @type {any} */ record) => {
     const signal = /** @type {AbortSignal} */ (
       /** @type {{ signal: AbortSignal }} */ (record.envelope).signal
     );
@@ -215,7 +220,7 @@ test('T-EFF-02: الخروجُ عبرَ EgressGate القائمة — الإيق
   // الحارسُ وحده (بلا close) يمنعُ أيضاً: ناقلٌ ثانٍ لم يُغلَق.
   halted = true;
   const fenced2 = new HaltFencedTransport(guard);
-  const sealed2 = fenced2.seal(async () => {
+  const sealed2 = sealFenced(fenced2, async () => {
     delivered.push('leak');
     return { status: 202 };
   });
