@@ -567,6 +567,41 @@ test('S-6: خطأُ الناقلِ يحملُ المفتاحَ فيُحجَبُ 
   assert.ok(JSON.stringify(refused).includes('[محجوب]'), 'الحجبُ ظاهرٌ لا صامت');
 });
 
+test('S-6b (‏`WL-730`، مراجعةُ `#2` الحاجبة): فشلُ قيدِ الخاتمةِ بعدَ نقلٍ تمَّ ⇒ `TRANSPORT_FAILED` «ربّما وصلَ الطلب» لا `EGRESS_REFUSED`', async () => {
+  let transportedCount = 0;
+  const egress = egressBindingFor({
+    uri: 'https://127.0.0.1:8443/v1/infer',
+    caFile: TRUSTED.caFile,
+    transport: async () => {
+      transportedCount += 1;
+      return { status: 200, body: '{}' };
+    },
+  });
+  const append = egress.log.append.bind(egress.log);
+  egress.log.append = (
+    /** @type {string} */ type,
+    /** @type {string} */ actor,
+    /** @type {any} */ payload,
+  ) => {
+    if (type === 'egress.sent') throw new Error(`ledger down password=${SECRET}`);
+    return append(type, actor, payload);
+  };
+  const execute = httpsExecutor({ ...options(8443, { egress: egress.binding }) });
+  /** @type {any} */
+  let caught;
+  await assert.rejects(execute(CALL), (/** @type {any} */ error) => {
+    caught = error;
+    return true;
+  });
+  assert.equal(transportedCount, 1, 'النقلُ تمَّ');
+  assert.equal(caught.code, ADAPTER_ERRORS.TRANSPORT_FAILED, String(caught.message));
+  assert.equal(caught.detail['egressCode'], EGRESS_ERRORS.OUTCOME_LOG_FAILED);
+  assert.equal(caught.detail['afterAttempt'], true);
+  const attempted = egress.log.events.find((event) => event.type === 'egress.attempted');
+  assert.equal(caught.detail['attemptId'], attempted?.payload.attemptId);
+  assert.ok(!String(caught.message).includes(SECRET), 'لا سرّ');
+});
+
 test('S-3/S-7: الإعلانُ يرفضُ ترويسةً ثابتةً محظورة، والمفتاحُ بمحرفٍ خارجَ ASCII المرئيِّ لا يُرسَل', async () => {
   const egress = egressBindingFor({
     caFile: TRUSTED.caFile,

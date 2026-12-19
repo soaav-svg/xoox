@@ -54,7 +54,11 @@ import fs from 'node:fs';
 import process from 'node:process';
 
 import { EgressError, EgressGate } from '../../egress/egress-gate.mjs';
-import { formatTransportAttempt, transportAttemptOf } from '../../egress/attempt-facts.mjs';
+import {
+  AFTER_ATTEMPT_CODES,
+  formatTransportAttempt,
+  transportAttemptOf,
+} from '../../egress/attempt-facts.mjs';
 
 import {
   ADAPTER_ERRORS,
@@ -568,7 +572,9 @@ async function sendThroughGate(egress, call) {
     // سرّاً غيرَ المفتاحِ أو تفصيلاً داخليّاً، فلا يُنسَخُ ولو حُجِبَ منه المفتاح.
     const named = EgressError.namedText(error);
     if (named !== null) {
-      const transport = named.code === 'EGRESS_TRANSPORT_FAILED';
+      // ‏`WL-730` (‏مراجعةُ `#2` الحاجبة): «بعدَ المحاولة» من القائمةِ المغلقةِ في `attempt-facts`، فيشملُ فشلَ قيدِ
+      // الخاتمةِ بعدَ نقلٍ تمَّ (‏`EGRESS_OUTCOME_LOG_FAILED`) — المزوّدُ ربّما نفّذَ وحاسب، فلا يُقرأُ «رُفِضَ» فيُعادُ أعمى.
+      const transport = AFTER_ATTEMPT_CODES.has(named.code);
       // ط-٢ (‏`WL-715`، ع-٣): فشلُ النقلِ بعدَ قيدِ المحاولةِ «ربّما وصلَ الطلب» — والمزوّدُ ربّما نفّذَه وحاسبَ عليه؛
       // فالرسالةُ والتفصيلُ يحملانِ `afterAttempt` و`attemptId` ليُربَطَ الخطأُ بقيدِ `egress.attempted`، ولا يُقرأَ
       // `TRANSPORT_FAILED` «لم يخرج» فيُعادَ النداءُ أعمى.

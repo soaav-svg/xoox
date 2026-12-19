@@ -14,13 +14,22 @@ import { EGRESS_ERRORS, EgressError } from './egress-gate.mjs';
  */
 
 /**
- * حقائقُ المحاولةِ لخطأِ فشلِ النقلِ المسمّى، و`null` لما سواه (‏رفضٌ قبلَ النقل، أو خطأٌ غيرُ مسمّى).
+ * رموزُ البوابةِ التي تعني «المحاولةُ قُيِّدَت والنقلُ ربّما وقع» (‏`WL-730`، مراجعةُ `#2` الحاجبة): فشلُ النقلِ نفسِه،
+ * وفشلُ قيدِ الخاتمةِ بعدَ نقلٍ **تمَّ** (‏`EGRESS_OUTCOME_LOG_FAILED`). قائمةٌ مغلقةٌ لا نمط؛ وما سواها رفضٌ قبلَ النقل.
+ * @type {ReadonlySet<string>}
+ */
+export const AFTER_ATTEMPT_CODES = Object.freeze(
+  new Set([EGRESS_ERRORS.TRANSPORT_FAILED, EGRESS_ERRORS.OUTCOME_LOG_FAILED]),
+);
+
+/**
+ * حقائقُ المحاولةِ لخطأٍ مسمّى برمزٍ من `AFTER_ATTEMPT_CODES`، و`null` لما سواه (‏رفضٌ قبلَ النقل، أو خطأٌ غيرُ مسمّى).
  * @param {unknown} error
  * @returns {TransportAttempt | null}
  */
 export function transportAttemptOf(error) {
   const named = EgressError.namedText(error);
-  if (named === null || named.code !== EGRESS_ERRORS.TRANSPORT_FAILED) return null;
+  if (named === null || !AFTER_ATTEMPT_CODES.has(named.code)) return null;
   const detail = ownValue(error, 'detail');
   const attemptId = ownValue(detail, 'attemptId');
   return {

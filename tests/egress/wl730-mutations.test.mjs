@@ -17,7 +17,7 @@ const TARGET = path.join('tests', 'egress', 'wl730-gate-internal-throws.test.mjs
 const GATE = path.join('src', 'egress', 'egress-gate.mjs');
 
 /**
- * @typedef {{ name: string, expect: string[], edits: Array<[string | RegExp, string]> }} Mutant
+ * @typedef {{ name: string, expect: string[], edits: Array<[string | RegExp, string]>, file?: string }} Mutant
  * @type {Mutant[]}
  */
 const MUTANTS = [
@@ -86,6 +86,28 @@ const MUTANTS = [
     expect: ['W730-9'],
     edits: [['allowed: raw.allowed === true,', 'allowed: Boolean(raw.allowed),']],
   },
+  {
+    name: '«بعدَ المحاولة» لفشلِ النقلِ وحدَه (‏العيبُ قبلَ إصلاحِ مراجعةِ `#2`)',
+    expect: ['W730-11'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        'new Set([EGRESS_ERRORS.TRANSPORT_FAILED, EGRESS_ERRORS.OUTCOME_LOG_FAILED])',
+        'new Set([EGRESS_ERRORS.TRANSPORT_FAILED])',
+      ],
+    ],
+  },
+  {
+    name: 'البريدُ يُصنِّفُ «بعدَ المحاولة» برمزِ فشلِ النقلِ وحدَه',
+    expect: ['W730-11'],
+    file: 'src/notifications/channels/email.mjs',
+    edits: [
+      [
+        "code.startsWith('EGRESS_') && transportAttemptOf(error) === null",
+        "code.startsWith('EGRESS_') && code !== 'EGRESS_TRANSPORT_FAILED'",
+      ],
+    ],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار، و`node_modules` رابطاً. */
@@ -116,13 +138,13 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 10$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 11$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {
   test(`W730-M: ${mutant.name} ⇒ يرسبُ ${mutant.expect.join('، ')}`, () => {
     const dir = copyTree();
-    const file = path.join(dir, GATE);
+    const file = path.join(dir, mutant.file ?? GATE);
     let text = fs.readFileSync(file, 'utf8');
     for (const [from, to] of mutant.edits) {
       const after = text.replace(from, to);

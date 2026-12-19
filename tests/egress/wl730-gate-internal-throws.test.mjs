@@ -17,6 +17,8 @@ import { loadPolicyBundle } from '../../src/policy/loader.mjs';
 import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
 import { EnforcementPoint } from '../../src/policy/enforcement-point.mjs';
 import { EGRESS_ERRORS, createEgressGate } from '../../src/egress/egress-gate.mjs';
+import { EmailChannel } from '../../src/notifications/channels/email.mjs';
+import { TelegramBotChannel } from '../../src/notifications/channels/telegram-bot.mjs';
 
 // قيمةُ اختبارٍ لا سرٌّ حقيقيّ؛ صيغتُها كلمةُ مرورِ قاعدة.
 const SECRET = 'pg-pw-0xC0FFEE-wl730'; // secret-scan:allow
@@ -264,4 +266,53 @@ test('W730-10 (‏ضابط): المسارُ السليمُ ينقلُ ويُقي
     log.events.map((e) => e.type).filter((t) => t.startsWith('egress.')),
     ['egress.attempted', 'egress.sent'],
   );
+});
+
+test('W730-11: فشلُ قيدِ الخاتمةِ بعدَ نقلٍ تمَّ تقرؤه قناتا البريدِ وTelegram «ربّما وصل» لا «رُفِض» (‏مراجعةُ `#2` الحاجبة)', async () => {
+  /** @type {Array<[string, (gate: { send(r: object): Promise<unknown> }) => { send(m: object, d: string): Promise<any> }, string]>} */
+  const channels = [
+    [
+      'email',
+      (egressGate) =>
+        EmailChannel({
+          getSmtpConfig: () => ({ host: 'smtp.example', port: 587, user: 'u', password: 'p' }),
+          egressGate,
+        }),
+      'owner@example.org',
+    ],
+    [
+      'telegram',
+      (egressGate) => TelegramBotChannel({ getToken: () => 't', egressGate }),
+      '123456789',
+    ],
+  ];
+  for (const [name, make, destination] of channels) {
+    const { gate, log, calls } = setup({ failOn: 'egress.sent' });
+    const req = request();
+    const forward = {
+      send: (/** @type {object} */ r) =>
+        gate.send({
+          ...r,
+          actor: req.actor,
+          destination: req.destination,
+          resourceId: req.resourceId,
+        }),
+    };
+    const result = await make(forward).send(
+      { ownerId: 'owner:wl730', channel: name, subject: 's', body: 'b', sentAtMs: 1 },
+      destination,
+    );
+    assert.equal(calls.count, 1, `${name}: النقلُ تمَّ`);
+    assert.equal(result.state, 'failed', name);
+    const attempted = log.events.find((e) => e.type === 'egress.attempted');
+    const reason = String(result.failureReason);
+    assert.ok(
+      reason.startsWith('EGRESS_TRANSPORT_FAILED (afterAttempt=true'),
+      `${name}: ${reason}`,
+    );
+    assert.ok(!reason.startsWith('EGRESS_REFUSED'), `${name}: لا «لم يخرج»`);
+    assert.ok(reason.includes(String(attempted?.payload.attemptId)), `${name}: معرِّفُ المحاولة`);
+    assert.ok(!reason.includes(SECRET), `${name}: لا سرّ`);
+    ledgerClean(log);
+  }
 });
