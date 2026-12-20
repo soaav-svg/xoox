@@ -282,8 +282,12 @@ const hRun = (o) => ({
   check_suite_id: 70,
   head_sha: H_SHA,
   path: '.github/workflows/ci.yml',
+  head_branch: 'chore/skip-baseline-x',
+  head_repository: 'o/r',
+  pull_requests: [{ number: 42, base_ref: 'main' }],
   ...o,
 });
+const hBinding = { pr: 42, headRef: 'chore/skip-baseline-x', repo: 'o/r', waitedRunId: 7 };
 const hCheck = {
   name: REQUIRED_CONTEXT,
   status: 'completed',
@@ -304,7 +308,7 @@ export function humanJudgeFailures(judge) {
   /** @type {string[]} */
   const f = [];
   const base = { headSha: H_SHA, runs: [hRun({})], checks: [hCheck], rollup: [hRoll] };
-  const ok = judge({ ...base, approval: 'human' });
+  const ok = judge({ ...base, approval: 'human', binding: hBinding });
   if (!ok.ok || ok.code !== 'BOT_PR_CI_OK_HUMAN_APPROVED') f.push('H-9 human ok');
   // الوضعُ الافتراضيُّ لم يتغيّر: إقرارُ إنسانٍ ليس حكماً آليّاً.
   if (judge(base).code !== 'BOT_PR_CI_NO_AUTOMATIC_RUN') f.push('H-9 bot default changed');
@@ -317,8 +321,59 @@ export function humanJudgeFailures(judge) {
     ['no-rollup', { rollup: [] }],
     ['rollup-fail', { rollup: [{ ...hRoll, conclusion: 'FAILURE' }] }],
   ];
-  for (const [n, o] of bad) if (judge({ ...base, ...o, approval: 'human' }).ok) f.push(`H-9 ${n}`);
+  for (const [n, o] of bad)
+    if (judge({ ...base, ...o, approval: 'human', binding: hBinding }).ok) f.push(`H-9 ${n}`);
   if (judge({ ...base, approval: /** @type {any} */ ('anyone') }).ok) f.push('H-9 bad mode');
+  // ‏F1 (‏مراجعةُ `#8` الثانية): التشغيلةُ مربوطةٌ بطلبِ البوتِ نفسِه لا بالكوميتِ وحدَه.
+  // تشغيلةُ الدخيلِ (‏id 2، مجموعة 20) على البصمةِ نفسِها من طلبٍ آخرَ وقاعدةٍ أخرى ناجحة،
+  // وتشغيلةُ البوتِ (‏id 7) محجوزةٌ بلا فحوص — كانَ وضعُ human يقبلُها.
+  const mallory = hRun({
+    id: 2,
+    check_suite_id: 20,
+    head_branch: 'chore/skip-baseline-x',
+    pull_requests: [{ number: 99, base_ref: 'weak' }],
+  });
+  const botPending = hRun({ conclusion: 'action_required' });
+  const mCheck = { ...hCheck, check_suite_id: 20 };
+  const mRoll = { ...hRoll, check_suite_id: 20 };
+  /** @type {Array<[string, Record<string, unknown>]>} */
+  const unbound = [
+    ['no-binding', { binding: null }],
+    ['bad-binding', { binding: { ...hBinding, pr: 0 } }],
+    // ربطٌ فارغٌ يطابقُ حقولاً غابت عن ردِّ API (‏`collect` يُعيدُها '') — لا يُقبَل.
+    [
+      'empty-binding',
+      {
+        runs: [hRun({ head_branch: '', head_repository: '' })],
+        binding: { ...hBinding, headRef: '', repo: '' },
+      },
+    ],
+    ['other-pr', { runs: [hRun({ pull_requests: [{ number: 99, base_ref: 'main' }] })] }],
+    ['other-base', { runs: [hRun({ pull_requests: [{ number: 42, base_ref: 'weak' }] })] }],
+    ['no-prs', { runs: [hRun({ pull_requests: [] })] }],
+    ['other-branch', { runs: [hRun({ head_branch: 'evil' })] }],
+    ['other-repo', { runs: [hRun({ head_repository: 'attacker/r' })] }],
+    ['waited-not-accepted', { binding: { ...hBinding, waitedRunId: 8 } }],
+    [
+      'mallory-run',
+      {
+        runs: [botPending, mallory],
+        checks: [mCheck],
+        rollup: [mRoll],
+        binding: { ...hBinding, waitedRunId: 2 },
+      },
+    ],
+    [
+      'rollup-other-suite',
+      {
+        runs: [hRun({}), hRun({ id: 9, check_suite_id: 90 })],
+        checks: [hCheck, { ...hCheck, check_suite_id: 90 }],
+        rollup: [{ ...hRoll, check_suite_id: 90 }],
+      },
+    ],
+  ];
+  for (const [n, o] of unbound)
+    if (judge({ ...base, binding: hBinding, ...o, approval: 'human' }).ok) f.push(`H-9 ${n}`);
   return f;
 }
 
@@ -494,7 +549,7 @@ async function mutatedVerifier(from, to) {
   return import(pathToFileURL(file).href);
 }
 
-test('H-7ب: طفراتُ المُحكِّمِ (‏M11 · M12) تُكتشَف', async () => {
+test('H-7ب: طفراتُ المُحكِّمِ (‏M11…M18) تُكتشَف', async () => {
   const m11 = await mutatedVerifier(
     "(human ? r.path === '.github/workflows/ci.yml' : r.path.endsWith('ci.yml'))",
     "r.path.endsWith('ci.yml')",
@@ -506,4 +561,22 @@ test('H-7ب: طفراتُ المُحكِّمِ (‏M11 · M12) تُكتشَف', 
   );
   const w = await waitPolls(m12.waitForRun);
   assert.notEqual(w.conclusion, 'success', 'M12 المحجوزُ يُعادُ مكتملاً');
+  // ‏F1: طفراتُ ربطِ التشغيلةِ بالطلب.
+  /** @type {Array<[string, string, string]>} */
+  const bindMutants = [
+    ['M13 بلا فحصِ الطلبِ والقاعدة', "p.number === binding.pr && p.base_ref === 'main'", 'true'],
+    ['M14 بلا فحصِ فرعِ الرأس', 'r.head_branch === binding.headRef &&', ''],
+    ['M15 بلا فحصِ مستودعِ الرأس', 'r.head_repository === binding.repo &&', ''],
+    [
+      'M16 التشغيلةُ المنتظَرةُ لا تُشترَط',
+      'if (waitedRunId !== null && !waited) {',
+      'if (false) {',
+    ],
+    ['M17 الـrollup من أيِّ مجموعةٍ مقبولة', '(waited ? [waited] : automatic)', 'automatic'],
+    ['M18 وضعُ human بلا ربط', '    human &&\n    !(', '    false &&\n    !('],
+  ];
+  for (const [n, from, to] of bindMutants) {
+    const m = await mutatedVerifier(from, to);
+    assert.ok(humanJudgeFailures(m.judgeBotPrCi).length > 0, n);
+  }
 });
