@@ -11,7 +11,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
@@ -1268,22 +1268,115 @@ test('ع١٨ — سيرُ النشرِ لا يُطلَقُ تلقائيّاً، 
   assert.match(text, /PUBLISH_CONFIRM_REQUIRED/);
 });
 
-test('ع١٨ب — لا سيرَ عملٍ يُرسِلُ `workflow_dispatch` للنشرِ: `confirm` المطلوبُ لا يُمرَّرُ تلقائيّاً (‏F-03)', () => {
+/**
+ * مخالفاتُ إطلاقِ سيرِ النشرِ في مجموعةِ سيرِ عمل — تُقاسُ على الشجرةِ **المُحلَّلة** وحدَها:
+ * التعليقاتُ لا تُقرأُ، وأجسادُ الـheredoc تُنزَعُ بـ`shellCommands`، فلا يمرُّ إطلاقٌ مكتوبٌ في
+ * تعليقٍ ولا يسقُطُ الفحصُ على شرحٍ صادقٍ يَذكُرُ ما أُزيل.
+ *
+ * وتُفحَصُ ثلاثُ صيغٍ لإثباتِ الإطلاقِ من الشيفرة: اسمُ سيرِ النشرِ أو مسارُه في أيِّ سطرِ أمرٍ،
+ * والإطلاقُ بمعرّفٍ رقميٍّ (يُرفَضُ رفضاً مغلقاً لأنّ الهدفَ لا يُثبَتُ من الشيفرة)، وكلُّ إطلاقٍ
+ * آخرَ يُفحَصُ هدفُه المحلّيُّ وكلُّ مُدخَلٍ `required: true` فيه.
+ *
+ * @param {Record<string, string>} workflows
+ * @returns {string[]}
+ */
+export function publishDispatchViolations(workflows) {
+  /** @type {string[]} */
+  const violations = [];
+  const files = Object.keys(workflows);
+  const PUBLISH = 'publish-skip-baseline.yml';
+  for (const rel of files) {
+    if (rel === PUBLISH) continue;
+    const doc = parseYaml(workflows[rel] ?? '');
+    for (const raw of collect(doc, 'run')) {
+      const script = shellCommands(String(raw));
+      for (const line of script) {
+        if (/publish-skip-baseline/iu.test(line)) {
+          violations.push(`${rel}: إطلاقُ سيرِ النشرِ خارجَ ملفِّه — ${line.trim()}`);
+        }
+        if (/actions\/workflows\/\d+\/dispatches|gh\s+workflow\s+run\s+\d+/u.test(line)) {
+          violations.push(
+            `${rel}: إطلاقٌ بمعرّفٍ رقميٍّ لا يُثبَتُ هدفُه من الشيفرة — ${line.trim()}`,
+          );
+        }
+        /** @type {string[]} */
+        const targets = [];
+        const api = /actions\/workflows\/([^\s"'`]+)\/dispatches/u.exec(line);
+        if (api?.[1] !== undefined) targets.push(api[1]);
+        const gh = /gh\s+workflow\s+run\s+([A-Za-z0-9_./-]+)/u.exec(line);
+        if (gh?.[1] !== undefined) targets.push(gh[1]);
+        for (const target of targets) {
+          if (!files.includes(target)) {
+            violations.push(`${rel}: يُطلِقُ سيراً غيرَ موجودٍ (${target}).`);
+            continue;
+          }
+          const targetDoc = parseYaml(workflows[target] ?? '');
+          const inputs = targetDoc?.on?.workflow_dispatch?.inputs ?? {};
+          const body = script.join('\n');
+          for (const key of Object.keys(inputs)) {
+            if (inputs[key]?.required !== true) continue;
+            // الاسمُ يجبُ أن يَظهَرَ **داخلَ كائنِ `inputs`** في الحمولة، لا في أيِّ موضعٍ آخرَ
+            // (‏`ref: 'main'` في الحمولةِ نفسِها لا يُغنِي عن `inputs.ref`).
+            if (!new RegExp(`inputs\\s*:\\s*\\{[^}]*\\b${key}\\s*:`, 'u').test(body)) {
+              violations.push(
+                `${rel}: حمولةُ الإطلاقِ إلى ${target} لا تُمرِّرُ المُدخَلَ الإلزاميَّ \`${key}\`.`,
+              );
+            }
+          }
+        }
+      }
+    }
+  }
+  return violations;
+}
+
+/**
+ * كلُّ سيرِ العملِ في الشجرةِ الحاليّة: اسمٌ ⇒ نصّ.
+ * @returns {Record<string, string>}
+ */
+function allWorkflows() {
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (const rel of readdirSync(path.join(REPO_ROOT, '.github', 'workflows'))) {
+    if (rel.endsWith('.yml')) out[rel] = workflow(rel);
+  }
+  return out;
+}
+
+test('ع١٨ب — لا إطلاقَ لسيرِ النشرِ خارجَ ملفِّه بأيِّ صيغة، وكلُّ إطلاقٍ آخرَ يُمرِّرُ مُدخَلاتِه الإلزاميّة (‏F-03 · F-10)', () => {
   // العيبُ المقيسُ قبلَ الإصلاح: `dispatch-publish` في `measure-skip-baseline` كانَ يُرسِلُ
   // حمولةً بلا `confirm`، وهو مُدخَلٌ `required: true` في سيرِ النشرِ — فالإطلاقُ التلقائيُّ
   // كانَ يفشلُ بـ422، والأخطرُ أنّ وجودَ المسارِ يُغرِي بتمريرِ تأكيدٍ آليٍّ لاحقاً.
-  // فالعزلُ البنيويُّ: لا مُرسِلَ تلقائيَّ إطلاقاً؛ النشرُ بيدٍ بشريّةٍ من `main` وحدَها.
-  for (const rel of [
-    'measure-skip-baseline.yml',
-    'auto-measure-skip-baseline.yml',
-    'publish-skip-baseline.yml',
-  ]) {
-    assert.equal(
-      workflow(rel).includes('publish-skip-baseline.yml/dispatches'),
-      false,
-      `${rel}: لا إطلاقَ تلقائيَّ للنشرِ — الـ\`confirm\` لا يُمرَّرُ إلّا بشريّاً.`,
-    );
-  }
+  // والفجوةُ في الصياغةِ الأولى: الفحصُ كانَ يَبحثُ عن مسارٍ واحدٍ حرفيّاً في ثلاثةِ ملفّاتٍ
+  // فقط، فلا يَكشِفُ إطلاقاً بالاسمِ ولا بـ`gh workflow run` ولا بمعرّفٍ رقميّ، ولا يُفحَصُ
+  // مُدخَلٌ إلزاميٌّ في إطلاقٍ آخر. هذا الفحصُ يَشمَلُ الشجرةَ كلَّها بثلاثِ صيغٍ.
+  assert.deepEqual(publishDispatchViolations(allWorkflows()), []);
+});
+
+test('ع١٨ج — طفرةٌ: إدخالُ `gh workflow run publish-skip-baseline.yml` في `auto-measure` يُسقِطُ الفحص (‏F-10)', () => {
+  const workflows = allWorkflows();
+  const name = 'auto-measure-skip-baseline.yml';
+  const original = workflows[name] ?? '';
+  const anchor = '          set -euo pipefail\n';
+  const at = original.indexOf(anchor);
+  assert.notEqual(at, -1, 'مرساةُ الطفرةِ لم تُوجَد — حدِّثْها ولا تُسقِطْها.');
+  const injected = `          gh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\n`;
+  const mutated =
+    original.slice(0, at + anchor.length) + injected + original.slice(at + anchor.length);
+  const violations = publishDispatchViolations({ ...workflows, [name]: mutated });
+  assert.ok(
+    violations.some((v) => v.includes(name) && v.includes('publish-skip-baseline')),
+    `الإطلاقُ المُدخَلُ لم يُكتشَف: ${violations.join(' | ')}`,
+  );
+
+  // وطفرةٌ ثانيةٌ: حذفُ المُدخَلِ الإلزاميِّ `ref` من حمولةِ القياسِ يُكتشَفُ بالفحصِ العامّ.
+  const withoutRef = original.replaceAll('inputs: { ref:', 'inputs: { other:');
+  assert.notEqual(withoutRef, original, 'مرساةُ طفرةِ الحمولةِ لم تُوجَد.');
+  const missing = publishDispatchViolations({ ...workflows, [name]: withoutRef });
+  assert.ok(
+    missing.some((v) => v.includes('measure-skip-baseline.yml') && v.includes('`ref`')),
+    `حذفُ المدخلِ الإلزاميِّ لم يُكتشَف: ${missing.join(' | ')}`,
+  );
 });
 
 test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في أيِّ موضعٍ مُنفَّذٍ', () => {
