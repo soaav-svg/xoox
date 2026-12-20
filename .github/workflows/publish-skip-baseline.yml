@@ -76,17 +76,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: publish-skip-baseline
-    # `actions: write` (‏`OPS-1/BOT-PR-CI` · `WL-318`): لإقرارِ تشغيلةِ `pull_request`
-    # المحجوزةِ على طلبِ النشرِ وحدَهُ — لا يَكتُبُ محتوىً ولا يَتجاوزُ البيئةَ، فهوَ
-    # يُنفَّذُ **بعدَ** موافقتِها. ويَشملُ `actions: read` الذي يَحتاجُهُ تنزيلُ الأثرِ.
+    # ‏`WL-733` (‏A-3، قرارُ المالك): `actions: read` لا `write` — كانت `write` لإقرارِ تشغيلةِ `pull_request`
+    # المحجوزةِ على طلبِ النشرِ آليّاً (‏`ci-approve`)، فأُزيلَ الإقرارُ الآليّ: الوظيفةُ لا تُقِرُّ تشغيلةً
+    # على محتوىً كتبَته هي. و`actions: read` يحتاجُها تنزيلُ الأثرِ من تشغيلةِ القياس.
     permissions:
       contents: write
       pull-requests: write
-      actions: write
+      actions: read
     outputs:
       changed: ${{ steps.delta.outputs.changed }}
       pr_number: ${{ steps.pr.outputs.number }}
-      ci_run_id: ${{ steps.ci-approve.outputs.run_id }}
+      ci_run_id: ${{ steps.ci-locate.outputs.run_id }}
     steps:
       # ── فحصُ الأصلِ: `workflow_ref` لا `workflow_sha` ──
       # `workflow_sha` **لا يُقابَلُ بـ`measured_sha`** — ذاكَ خطأٌ صُحِّحَ: الأوّلُ
@@ -427,35 +427,28 @@ jobs:
             });
           "
 
-      # ── إقرارُ تشغيلةِ `pull_request` المحجوزةِ (‏`OPS-1/BOT-PR-CI` · `WL-318`) ──
+      # ── تحديدُ تشغيلةِ `pull_request` على طلبِ النشرِ — **بلا إقرار** (‏`WL-733` · A-3، قرارُ المالك) ──
       #
-      # طلبُ الدمجِ المُنشَأُ بـ`GITHUB_TOKEN` **يُنشئُ** تشغيلةَ `pull_request` لكنَّ GitHub
-      # يحجزُها `action_required` بصفرِ وظائفَ (‏`37085393507` · `37105451227` · `37120430426`).
-      # و`WL-311` التفَّ بـ`workflow_dispatch` على الفرعِ، **وقِيسَ في `WL-318` أنَّ فحصَه لا
-      # يدخلُ `statusCheckRollup` للطلبِ** فبقيَ `#237` `BLOCKED` بعدَ الموافقةِ وفحصُ
-      # الإرسالِ ناجحٌ — والحمايةُ تقرأُ الـrollup. **والمقيسُ أيضاً** أنَّ `GITHUB_TOKEN`
-      # بـ`actions: write` يُقِرُّ التشغيلةَ المحجوزةَ (‏`POST …/approve` ⇒ `201`، تجربةُ
-      # `37120971215`) فتجري **تشغيلةُ الطلبِ نفسُها** بحدثِ `pull_request` وفاعلِ
-      # `github-actions[bot]` (‏`37120430426` المحاولةُ 2) ويدخلُ فحصُها الـrollup.
-      #
-      # فهذه الخطوةُ تَجِدُ تشغيلةَ `ci.yml` بحدثِ `pull_request` على البصمةِ المدفوعةِ
-      # بعينِها وتُقِرُّها. **حاسمةٌ:** غيابُ التشغيلةِ خلالَ 120 ثانيةً ⇒ `BOT_PR_RUN_NOT_FOUND`،
-      # وغيرُ `201` ⇒ `BOT_PR_APPROVE_FAILED`. وإن وُجِدَت جاريةً بلا حجزٍ (‏تغيَّرَ سلوكُ
-      # GitHub) مضَت بلا إقرار. **ولا** سرَّ جديداً ولا PAT ولا تطبيقَ، ولا مساسَ بالحمايةِ،
-      # ولا تجاوزَ للبيئةِ (‏بعدَها)، ولا دمجَ — الدمجُ والمراجعةُ يبقيانِ بيدٍ. والإقرارُ
-      # يقعُ على **محتوىً كتبَته هذه الوظيفةُ نفسُها** بكودِ `main` بعدَ `V1`…`V7`.
-      - name: إقرارُ تشغيلةِ CI على طلبِ النشرِ (OPS-1/BOT-PR-CI)
+      # كانت خطوةُ `ci-approve` (‏`WL-318`) تُقِرُّ بـ`GITHUB_TOKEN` و`actions: write` تشغيلةَ `pull_request`
+      # المحجوزةَ `action_required` على البصمةِ التي دفعَتها هذه الوظيفةُ نفسُها — أي أنّ كاتبَ المحتوى
+      # يُقِرُّ تشغيلَ CI عليه، فتُتجاوَزُ بوابةُ «إقرارِ تشغيلِ سيرِ العمل» البشريّة. فأُزيلت.
+      # وهذه الخطوةُ تقرأُ ولا تكتب: تَجِدُ تشغيلةَ `.github/workflows/ci.yml` (‏مسارٌ تامٌّ لا لاحقة) بحدثِ
+      # `pull_request` على البصمةِ المدفوعةِ بعينِها وتُسلِّمُ معرِّفَها إلى `bot-pr-verdict`. فإن كانت محجوزةً
+      # `action_required` بقيَت محجوزةً حتّى يُقِرَّها إنسانٌ ذو صلاحيةٍ من واجهةِ GitHub، ولا تُقِرُّها الوظيفة.
+      # **حاسمةٌ:** غيابُ التشغيلةِ خلالَ 120 ثانيةً ⇒ `BOT_PR_RUN_NOT_FOUND`.
+      - name: تحديدُ تشغيلةِ CI على طلبِ النشرِ (بلا إقرار — WL-733)
         if: steps.delta.outputs.changed == 'true'
-        id: ci-approve
+        id: ci-locate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: ${{ steps.branch.outputs.branch }}
           HEAD_SHA: ${{ steps.branch.outputs.head_sha }}
         run: |
           set -euo pipefail
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::BOT_PR_HEAD_SHA_SHAPE: بصمةُ الرأسِ ليست كاملة."; exit 1; }
           API="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions"
           RUN_ID=''
-          RUN_CONCLUSION=''
+          RUN_STATE=''
           for attempt in $(seq 1 12); do
             sleep 10
             FOUND=$(curl -fsS \
@@ -463,10 +456,10 @@ jobs:
               -H "Authorization: Bearer $GH_TOKEN" \
               -H 'X-GitHub-Api-Version: 2022-11-28' \
               "$API/runs?event=pull_request&head_sha=$HEAD_SHA&per_page=10" \
-              | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));const r=(j.workflow_runs||[]).find(x=>x.head_sha===process.argv[1]&&String(x.path).endsWith('ci.yml'));process.stdout.write(r?r.id+' '+(r.conclusion||r.status):'')})" "$HEAD_SHA")
+              | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));const r=(j.workflow_runs||[]).find(x=>x.head_sha===process.argv[1]&&x.event==='pull_request'&&x.path==='.github/workflows/ci.yml');process.stdout.write(r&&/^[1-9][0-9]{0,19}$/.test(String(r.id))?r.id+' '+String(r.conclusion||r.status).replace(/[^a-z_]/g,''):'')})" "$HEAD_SHA")
             if [ -n "$FOUND" ]; then
               RUN_ID="${FOUND%% *}"
-              RUN_CONCLUSION="${FOUND#* }"
+              RUN_STATE="${FOUND#* }"
               break
             fi
             echo "محاولةٌ $attempt: لم تَظهرْ تشغيلةُ pull_request على $HEAD_SHA بعدُ"
@@ -475,30 +468,19 @@ jobs:
             echo "::error::BOT_PR_RUN_NOT_FOUND: لا تشغيلةَ pull_request لـci.yml على $HEAD_SHA خلالَ 120 ثانيةً."
             exit 1
           fi
-          if [ "$RUN_CONCLUSION" = 'action_required' ]; then
-            HTTP_CODE=$(curl -sS -o "$RUNNER_TEMP/ci-approve.json" -w '%{http_code}' -X POST \
-              -H 'Accept: application/vnd.github+json' \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H 'X-GitHub-Api-Version: 2022-11-28' \
-              "$API/runs/$RUN_ID/approve")
-            if [ "$HTTP_CODE" != '201' ]; then
-              echo "::error::BOT_PR_APPROVE_FAILED: HTTP $HTTP_CODE — لم تُقَرَّ التشغيلةُ $RUN_ID."
-              cat "$RUNNER_TEMP/ci-approve.json"
-              exit 1
-            fi
-            echo "أُقِرَّت التشغيلةُ $RUN_ID (‏كانت action_required)."
+          if [ "$RUN_STATE" = 'action_required' ]; then
+            echo "::notice::BOT_PR_RUN_NEEDS_HUMAN_APPROVAL: التشغيلةُ $RUN_ID محجوزةٌ وتنتظرُ إقرارَ إنسانٍ ذي صلاحية — هذه الوظيفةُ لا تُقِرُّها."
           else
-            echo "::notice::التشغيلةُ $RUN_ID حالُها $RUN_CONCLUSION — لا حجزَ فلا إقرار."
+            echo "::notice::التشغيلةُ $RUN_ID حالُها $RUN_STATE."
           fi
           echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
-          echo "✅ CI على $BRANCH @ $HEAD_SHA: التشغيلةُ $RUN_ID"
 
       - name: خلاصةٌ مقيسةٌ
         if: always()
         env:
           S_CHANGED: ${{ steps.delta.outputs.changed }}
           S_BRANCH: ${{ steps.branch.outputs.branch }}
-          S_CI_RUN_ID: ${{ steps.ci-approve.outputs.run_id }}
+          S_CI_RUN_ID: ${{ steps.ci-locate.outputs.run_id }}
           S_MEASURED_SHA: ${{ steps.prov.outputs.measured_sha }}
           S_ARTIFACT_SHA256: ${{ steps.prov.outputs.artifact_sha256 }}
         run: |
@@ -517,7 +499,7 @@ jobs:
   # ── حكمُ CI على طلبِ النشرِ الآليِّ (‏`OPS-1/BOT-PR-CI` · `WL-315` · `WL-318`) ──
   #
   # النشرُ الأخضرُ يعني طلباً **مُحاكَماً** لا طلباً مفتوحاً فحسب. فهذه الوظيفةُ تنتظرُ
-  # تشغيلةَ `pull_request` التي أقرَّها `ci-approve` بعينِها، ثمَّ تَحكُمُ بـ
+  # تشغيلةَ `pull_request` التي حدّدَها `ci-locate` بعينِها (‏وتنتظرُ إقرارَها البشريَّ إن كانت محجوزة)، ثمَّ تَحكُمُ بـ
   # `scripts/verify-bot-pr-ci.mjs` على **`statusCheckRollup` للطلبِ** — ما تقرأُه الحمايةُ
   # نفسُها: «فحص الجودة الكامل» ناجحٌ فيه من تشغيلةِ `pull_request` فاعلُها
   # `github-actions[bot]`، وأحدثُ فحصٍ بالاسمِ ناجحٌ. **وتصحيحُ `WL-318`:** حكمُ `WL-315`
@@ -566,4 +548,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --pr "$PR_NUMBER" \
             --wait-run "$CI_RUN_ID" \
+            --approval human \
             --timeout-sec 4500

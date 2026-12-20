@@ -20,6 +20,12 @@
  * على البصمةِ ناجحٌ. وتشغيلاتُ `pull_request` المحجوزةُ `action_required` بلا فحوصٍ
  * تُسمّى أشباحاً ولا تُحتسَب.
  *
+ * **وتعديلُ `WL-733` (‏A-3، قرارُ المالك):** أُزيلَ إقرارُ `ci-approve` الآليّ، فتشغيلةُ الطلبِ تنتظرُ
+ * إقرارَ إنسان. ووضعُ `--approval human` يقبلُ تشغيلةَ `pull_request` على `.github/workflows/ci.yml` (‏مسارٌ تامّ)
+ * على رأسِ الطلبِ **أيّاً كانَ مُطلِقُها بعدَ الإقرار**، بالشروطِ نفسِها: فحوصٌ في مجموعتِها، والسياقُ المطلوبُ
+ * ناجحٌ في الـrollup منها، وأحدثُ فحصٍ بالاسمِ ناجح. والوضعُ الافتراضيُّ (‏`bot`) لم يتغيّر. وفي الانتظار
+ * تُعَدُّ `action_required` **معلّقةً** لا مكتملة — فلا يُحكَمُ على تشغيلةٍ لم يُقِرَّها أحد.
+ *
  * رموزُ الخروجِ: `0` حكمٌ ناجحٌ · `1` حكمٌ راسبٌ · `2` عجزٌ عن الحكم (‏لا يُقرَأُ نجاحاً).
  * يَقرأُ ولا يَكتُبُ.
  *
@@ -55,7 +61,7 @@ export const BOT_ACTOR = 'github-actions[bot]';
  * الحكمُ الخالصُ — بلا شبكةٍ، فيُقاسُ على شواهدَ مسجَّلةٍ.
  *
  * @param {{ headSha: string, runs: RunInfo[], checks: CheckInfo[], rollup: RollupInfo[] | null,
- *   requiredContext?: string }} input
+ *   requiredContext?: string, approval?: 'bot' | 'human' }} input
  * @returns {Verdict}
  */
 export function judgeBotPrCi({
@@ -64,7 +70,18 @@ export function judgeBotPrCi({
   checks,
   rollup,
   requiredContext = REQUIRED_CONTEXT,
+  approval = 'bot',
 }) {
+  if (approval !== 'bot' && approval !== 'human') {
+    return {
+      ok: false,
+      code: 'BOT_PR_CI_BAD_APPROVAL_MODE',
+      detail: 'وضعُ الإقرارِ ليسَ bot ولا human.',
+      automaticRunIds: [],
+      phantomRunIds: [],
+    };
+  }
+  const human = approval === 'human';
   if (!/^[0-9a-f]{40}$/.test(headSha)) {
     return {
       ok: false,
@@ -74,7 +91,11 @@ export function judgeBotPrCi({
       phantomRunIds: [],
     };
   }
-  const onHead = runs.filter((r) => r.head_sha === headSha && r.path.endsWith('ci.yml'));
+  const onHead = runs.filter(
+    (r) =>
+      r.head_sha === headSha &&
+      (human ? r.path === '.github/workflows/ci.yml' : r.path.endsWith('ci.yml')),
+  );
   const suitesWithChecks = new Set(checks.map((c) => c.check_suite_id));
   const phantom = onHead.filter(
     (r) =>
@@ -83,10 +104,11 @@ export function judgeBotPrCi({
       !suitesWithChecks.has(r.check_suite_id),
   );
   // آليٌّ = تشغيلةُ `pull_request` أطلقَها وأقرَّها `GITHUB_TOKEN` وحملت فحوصاً.
+  // وفي وضعِ `human`: تشغيلةُ `pull_request` حملت فحوصاً بعدَ إقرارِ إنسانٍ، فمُطلِقُها قد لا يكونُ البوت.
   const automatic = onHead.filter(
     (r) =>
       r.event === 'pull_request' &&
-      r.triggering_actor === BOT_ACTOR &&
+      (human || r.triggering_actor === BOT_ACTOR) &&
       suitesWithChecks.has(r.check_suite_id),
   );
   const base = {
@@ -149,10 +171,10 @@ export function judgeBotPrCi({
   return {
     ...base,
     ok: true,
-    code: 'BOT_PR_CI_OK',
-    detail: `«${requiredContext}» ناجحٌ في statusCheckRollup لرأسِ الطلبِ ${headSha} من تشغيلةِ pull_request آليّةٍ (${automatic
-      .map((r) => r.id)
-      .join(', ')}) بلا تدخُّل.`,
+    code: human ? 'BOT_PR_CI_OK_HUMAN_APPROVED' : 'BOT_PR_CI_OK',
+    detail: `«${requiredContext}» ناجحٌ في statusCheckRollup لرأسِ الطلبِ ${headSha} من تشغيلةِ pull_request ${
+      human ? 'أقرَّها إنسان' : 'آليّةٍ بلا تدخُّل'
+    } (${automatic.map((r) => r.id).join(', ')}).`,
   };
 }
 
@@ -248,7 +270,8 @@ export async function waitForRun({ token, repo, runId, timeoutSec, intervalSec =
   const deadline = Date.now() + timeoutSec * 1000;
   for (;;) {
     const run = await gh(token, `${API_ROOT}/repos/${repo}/actions/runs/${runId}`);
-    if (run.status === 'completed') return run;
+    // ‏`WL-733`: المحجوزةُ `action_required` لم تَجرِ بعد — تنتظرُ إقرارَ إنسانٍ ولا تُعَدُّ مكتملة.
+    if (run.status === 'completed' && run.conclusion !== 'action_required') return run;
     if (Date.now() > deadline) return null;
     console.log(`التشغيلةُ ${runId}: ${run.status} — انتظار…`);
     await new Promise((r) => setTimeout(r, intervalSec * 1000));
@@ -273,9 +296,16 @@ async function main() {
   const token = process.env.GH_TOKEN ?? '';
   const repo = args.repo ?? process.env.GITHUB_REPOSITORY ?? '';
   const pr = Number(args.pr);
-  if (!token || !repo || !Number.isInteger(pr) || pr <= 0) {
+  const approval = args.approval ?? 'bot';
+  if (
+    !token ||
+    !repo ||
+    !Number.isInteger(pr) ||
+    pr <= 0 ||
+    (approval !== 'bot' && approval !== 'human')
+  ) {
     console.error(
-      'الاستعمال: GH_TOKEN=… node scripts/verify-bot-pr-ci.mjs --repo o/r --pr N [--wait-run ID --timeout-sec S]',
+      'الاستعمال: GH_TOKEN=… node scripts/verify-bot-pr-ci.mjs --repo o/r --pr N [--wait-run ID --timeout-sec S] [--approval bot|human]',
     );
     process.exit(2);
   }
@@ -295,7 +325,10 @@ async function main() {
     console.log(`التشغيلةُ ${done.id}: ${done.status}/${done.conclusion}`);
   }
   const evidence = await collect({ token, repo, pr });
-  const verdict = judgeBotPrCi(evidence);
+  const verdict = judgeBotPrCi({
+    ...evidence,
+    approval: /** @type {'bot' | 'human'} */ (approval),
+  });
   console.log(
     JSON.stringify({ pr, author: evidence.author, headSha: evidence.headSha, ...verdict }, null, 2),
   );

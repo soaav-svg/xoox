@@ -1,4 +1,4 @@
-// WL-733 — تقويةُ سيرِ عملِ النشرِ (‏A-1 · A-2 · A-5 · A-6 من مراجعةِ أمنِ Actions؛ وA-3 وA-4 قرارانِ للمالكِ لا يمسُّهما).
+// WL-733 — تقويةُ سيرِ عملِ النشرِ (‏A-1 · A-2 · A-3 · A-5 · A-6 من مراجعةِ أمنِ Actions؛ وA-4 قيدُ خطّةٍ لا يُغيَّرُ هنا).
 //
 // ما يُثبِتُه هذا الملفّ محلّيّاً (‏ليسَ تشغيلاً لـActions ولا يَدّعي CI):
 //   H-1 كلُّ `uses:` مُثبَّتٌ ببصمةٍ كاملةٍ من 40 حرفاً ومعها تعليقُ الإصدار.
@@ -8,6 +8,10 @@
 //   H-5 سكربتُ `prov` يرفضُ حقلاً بسطرٍ جديدٍ أو بغيرِ شكلِه، ولا يكتبُ مُخرَجاً مزوَّراً.
 //   H-6 المسارُ السليمُ يمرّ: مُدخلاتٌ صحيحةٌ واستجابةُ API صحيحةٌ تُنتجُ المُخرَجاتِ المتوقَّعة.
 //   H-7 الطفراتُ: كلُّ تراجعٍ عن قاعدةٍ أعلاه يُكتشَف.
+//   H-8 (‏A-3، قرارُ المالك) لا سيرَ عملٍ يُقِرُّ تشغيلةً (‏لا `/approve`)، ووظيفةُ النشرِ بلا `actions: write`،
+//       وخطوةُ `ci-locate` تقرأُ ولا تكتب، والحكمُ يُطلَبُ بـ`--approval human`.
+//   H-9 المُحكِّمُ في وضعِ `human`: يقبلُ تشغيلةَ `pull_request` أقرَّها إنسانٌ بمسارِ `ci.yml` التامّ، ويرفضُ غيرَها؛
+//       والانتظارُ لا يَعُدُّ `action_required` مكتملة.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -22,9 +26,10 @@ import {
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import YAML from 'yaml';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
+import { judgeBotPrCi, waitForRun, REQUIRED_CONTEXT } from '../../scripts/verify-bot-pr-ci.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WF_DIR = path.join(ROOT, '.github', 'workflows');
@@ -240,6 +245,122 @@ test('H-5/H-6: prov يرفضُ الحقلَ المشوَّهَ ويُمرِّر�
 });
 
 /**
+ * مخالفاتُ A-3 في نصوصِ سيرِ العمل.
+ * @param {Record<string, string>} texts
+ * @returns {string[]}
+ */
+export function approvalViolations(texts) {
+  /** @type {string[]} */
+  const v = [];
+  for (const [name, text] of Object.entries(texts)) {
+    if (/\/runs\/[^\s"']*\/approve|\/approve\b/.test(text)) v.push(`H-8 approve ${name}`);
+  }
+  const pub = YAML.parse(texts[PUBLISH] ?? '');
+  const job = pub?.jobs?.publish;
+  if (job?.permissions?.actions === 'write' || job?.permissions === 'write-all')
+    v.push('H-8 publish actions:write');
+  const steps = /** @type {Array<{ id?: string, run?: string }>} */ (job?.steps ?? []);
+  if (steps.some((st) => st.id === 'ci-approve')) v.push('H-8 ci-approve step');
+  const locate = steps.find((st) => st.id === 'ci-locate');
+  if (!locate) v.push('H-8 ci-locate missing');
+  else if (/-X\s+(POST|PUT|PATCH|DELETE)/.test(String(locate.run))) v.push('H-8 ci-locate writes');
+  const verdictRun = (pub?.jobs?.['bot-pr-verdict']?.steps ?? []).find(
+    (/** @type {{ run?: string }} */ st) => String(st.run ?? '').includes('verify-bot-pr-ci'),
+  );
+  if (!/--approval human\b/.test(String(verdictRun?.run ?? ''))) v.push('H-8 verdict not human');
+  return v;
+}
+
+const H_SHA = 'd'.repeat(40);
+/** @param {Record<string, unknown>} o */
+const hRun = (o) => ({
+  id: 7,
+  event: 'pull_request',
+  status: 'completed',
+  conclusion: 'success',
+  triggering_actor: 'some-human',
+  check_suite_id: 70,
+  head_sha: H_SHA,
+  path: '.github/workflows/ci.yml',
+  ...o,
+});
+const hCheck = {
+  name: REQUIRED_CONTEXT,
+  status: 'completed',
+  conclusion: 'success',
+  app: 'github-actions',
+  check_suite_id: 70,
+  head_sha: H_SHA,
+  started_at: '2026-12-20T00:00:00Z',
+};
+const hRoll = { name: REQUIRED_CONTEXT, conclusion: 'SUCCESS', check_suite_id: 70 };
+
+/**
+ * إخفاقاتُ H-9 لمُحكِّمٍ مُعطى.
+ * @param {typeof judgeBotPrCi} judge
+ * @returns {string[]}
+ */
+export function humanJudgeFailures(judge) {
+  /** @type {string[]} */
+  const f = [];
+  const base = { headSha: H_SHA, runs: [hRun({})], checks: [hCheck], rollup: [hRoll] };
+  const ok = judge({ ...base, approval: 'human' });
+  if (!ok.ok || ok.code !== 'BOT_PR_CI_OK_HUMAN_APPROVED') f.push('H-9 human ok');
+  // الوضعُ الافتراضيُّ لم يتغيّر: إقرارُ إنسانٍ ليس حكماً آليّاً.
+  if (judge(base).code !== 'BOT_PR_CI_NO_AUTOMATIC_RUN') f.push('H-9 bot default changed');
+  /** @type {Array<[string, Partial<typeof base>]>} */
+  const bad = [
+    ['other-path', { runs: [hRun({ path: 'evil/ci.yml' })] }],
+    ['dispatch', { runs: [hRun({ event: 'workflow_dispatch' })] }],
+    ['other-sha', { runs: [hRun({ head_sha: 'e'.repeat(40) })] }],
+    ['no-checks', { checks: [] }],
+    ['no-rollup', { rollup: [] }],
+    ['rollup-fail', { rollup: [{ ...hRoll, conclusion: 'FAILURE' }] }],
+  ];
+  for (const [n, o] of bad) if (judge({ ...base, ...o, approval: 'human' }).ok) f.push(`H-9 ${n}`);
+  if (judge({ ...base, approval: /** @type {any} */ ('anyone') }).ok) f.push('H-9 bad mode');
+  return f;
+}
+
+/**
+ * يُعيدُ عددَ استطلاعاتِ `waitForRun` قبلَ أن تُعيدَ تشغيلةً محجوزةً ثمّ مُقَرَّة.
+ * @param {typeof waitForRun} wait
+ */
+async function waitPolls(wait) {
+  const states = [
+    { status: 'completed', conclusion: 'action_required' },
+    { status: 'queued', conclusion: null },
+    { status: 'completed', conclusion: 'success' },
+  ];
+  let i = 0;
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = /** @type {any} */ (
+    async () => ({ ok: true, json: async () => ({ id: 7, ...states[Math.min(i++, 2)] }) })
+  );
+  const realLog = console.log;
+  console.log = () => {};
+  try {
+    const run = await wait({ token: 't', repo: 'o/r', runId: 7, timeoutSec: 30, intervalSec: 0 });
+    return { polls: i, conclusion: run?.conclusion };
+  } finally {
+    // الاستعادةُ بعدَ الانتظار: لا تعديلَ لاحقٌ على `globalThis` في هذا الملفّ.
+    Object.assign(globalThis, { fetch: realFetch });
+    Object.assign(console, { log: realLog });
+  }
+}
+
+test('H-8: لا إقرارَ آليّاً لتشغيلةِ CI (‏A-3)', () => {
+  assert.deepEqual(approvalViolations(loadWorkflows()), []);
+});
+
+test('H-9: المُحكِّمُ يقبلُ الإقرارَ البشريَّ وحدَه بشروطِه، والانتظارُ يتخطّى action_required', async () => {
+  assert.deepEqual(humanJudgeFailures(judgeBotPrCi), []);
+  const w = await waitPolls(waitForRun);
+  assert.equal(w.conclusion, 'success', 'لا يُعادُ المحجوزُ مكتملاً');
+  assert.equal(w.polls, 3);
+});
+
+/**
  * @param {string} text
  * @param {string} from
  * @param {string} to
@@ -321,7 +442,68 @@ test('H-7: الطفراتُ تُكتشَف', () => {
           mutate(measure, 'measure_run_id: e.D_RUN_ID,', "measure_run_id: '${{ github.run_id }}',"),
         ).length > 0,
     ],
+    [
+      'M8 إعادةُ نداءِ /approve في ci-locate',
+      () =>
+        approvalViolations({
+          ...loadWorkflows(),
+          [PUBLISH]: mutate(
+            pub,
+            'echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"',
+            'curl -sS -X POST "$API/runs/$RUN_ID/approve"\n          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"',
+          ),
+        }).length > 0,
+    ],
+    [
+      'M9 إعادةُ actions: write لوظيفةِ النشر',
+      () =>
+        approvalViolations({
+          ...loadWorkflows(),
+          [PUBLISH]: mutate(
+            pub,
+            '      pull-requests: write\n      actions: read',
+            '      pull-requests: write\n      actions: write',
+          ),
+        }).length > 0,
+    ],
+    [
+      'M10 الحكمُ بلا --approval human',
+      () =>
+        approvalViolations({
+          ...loadWorkflows(),
+          [PUBLISH]: mutate(pub, '            --approval human \\\n', ''),
+        }).length > 0,
+    ],
   ];
   const survivors = mutants.filter(([, killed]) => !killed()).map(([n]) => n);
   assert.deepEqual(survivors, []);
+});
+
+const VERIFIER = path.join(ROOT, 'scripts', 'verify-bot-pr-ci.mjs');
+
+/**
+ * يُحمِّلُ نسخةً مُطفَّرةً من المُحكِّمِ في جذرٍ مؤقّتٍ (‏لا يمسُّ الشجرة).
+ * @param {string} from
+ * @param {string} to
+ * @returns {Promise<typeof import('../../scripts/verify-bot-pr-ci.mjs')>}
+ */
+async function mutatedVerifier(from, to) {
+  const dir = registerTmpRoot(mkdtempSync(path.join(tmpdir(), 'wl733-verifier-')));
+  const file = path.join(dir, 'verify-bot-pr-ci.mjs');
+  writeFileSync(file, mutate(readFileSync(VERIFIER, 'utf8'), from, to));
+  return import(pathToFileURL(file).href);
+}
+
+test('H-7ب: طفراتُ المُحكِّمِ (‏M11 · M12) تُكتشَف', async () => {
+  const m11 = await mutatedVerifier(
+    "(human ? r.path === '.github/workflows/ci.yml' : r.path.endsWith('ci.yml'))",
+    "r.path.endsWith('ci.yml')",
+  );
+  assert.ok(humanJudgeFailures(m11.judgeBotPrCi).length > 0, 'M11 مسارٌ بلاحقةٍ يُقبَل');
+  const m12 = await mutatedVerifier(
+    "if (run.status === 'completed' && run.conclusion !== 'action_required') return run;",
+    "if (run.status === 'completed') return run;",
+  );
+  const w = await waitPolls(m12.waitForRun);
+  assert.notEqual(w.conclusion, 'success', 'M12 المحجوزُ يُعادُ مكتملاً');
 });

@@ -1410,13 +1410,13 @@ test('ب٦ — مرحلةُ النشرِ تُشغِّلُ الحاجزَ حاس�
   assert.ok(prIndex > pushIndex, 'وطلبُ الدمجِ بعدَ الدفعِ — ودفعٌ بلا طلبٍ أنتجَ REPO-1.');
 });
 
-test('ب٧ — مسارُ النشرِ يُقِرُّ تشغيلةَ `pull_request` المحجوزةَ على طلبِه حاسماً (OPS-1/BOT-PR-CI · WL-318)', () => {
+test('ب٧ — مسارُ النشرِ يُحدِّدُ تشغيلةَ `pull_request` على طلبِه حاسماً ولا يُقِرُّها (OPS-1/BOT-PR-CI · WL-318 · WL-733)', () => {
   // `WL-311` أرسلَ `workflow_dispatch` إلى الفرعِ؛ وقِيسَ في `WL-318` أنَّ فحصَه لا يدخلُ
-  // `statusCheckRollup` للطلبِ (‏`#237` بقيَ `BLOCKED`). فالمقيسُ الآنَ: خطوةٌ تَجِدُ تشغيلةَ
-  // `pull_request` على البصمةِ المدفوعةِ بعينِها وتُقِرُّها بـ`GITHUB_TOKEN`، حاسمةً.
+  // `statusCheckRollup` للطلبِ (‏`#237` بقيَ `BLOCKED`). و`WL-318` أقرَّ التشغيلةَ المحجوزةَ آليّاً؛
+  // و`WL-733` (‏A-3، قرارُ المالك) أزالَ الإقرارَ: الخطوةُ تَجِدُ التشغيلةَ على البصمةِ المدفوعةِ بعينِها ولا تُقِرُّها.
   const doc = workflowDoc('publish-skip-baseline.yml');
   const job = doc.jobs?.publish;
-  assert.equal(job?.permissions?.actions, 'write', 'الإقرارُ يَحتاجُ actions:write.');
+  assert.equal(job?.permissions?.actions, 'read', 'لا إقرارَ آليّاً، فلا actions:write (‏WL-733).');
   assert.equal(
     job?.environment,
     'publish-skip-baseline',
@@ -1429,11 +1429,16 @@ test('ب٧ — مسارُ النشرِ يُقِرُّ تشغيلةَ `pull_reque
     -1,
     'إرسالُ workflow_dispatch أُزيلَ: فحصُه لا تراه الحماية.',
   );
-  const approveIndex = steps.findIndex((s) => s.id === 'ci-approve');
+  assert.equal(
+    steps.findIndex((s) => s.id === 'ci-approve'),
+    -1,
+    'خطوةُ ci-approve أُزيلَت (‏WL-733 · A-3).',
+  );
+  const locateIndex = steps.findIndex((s) => s.id === 'ci-locate');
   const prIndex = steps.findIndex((s) => String(s.run ?? '').includes('/pulls'));
-  assert.ok(approveIndex > -1, 'خطوةُ ci-approve قائمةٌ.');
-  assert.ok(prIndex > -1 && approveIndex > prIndex, 'والإقرارُ بعدَ إنشاءِ طلبِ الدمجِ.');
-  const step = steps[approveIndex];
+  assert.ok(locateIndex > -1, 'خطوةُ ci-locate قائمةٌ.');
+  assert.ok(prIndex > -1 && locateIndex > prIndex, 'والتحديدُ بعدَ إنشاءِ طلبِ الدمجِ.');
+  const step = steps[locateIndex];
   assert.equal(step?.if, "steps.delta.outputs.changed == 'true'");
   assert.equal(step?.env?.HEAD_SHA, '${{ steps.branch.outputs.head_sha }}');
   assert.equal(step?.env?.GH_TOKEN, '${{ secrets.GITHUB_TOKEN }}', 'بلا سرٍّ جديدٍ ولا PAT.');
@@ -1443,10 +1448,14 @@ test('ب٧ — مسارُ النشرِ يُقِرُّ تشغيلةَ `pull_reque
     /runs\?event=pull_request&head_sha=\$HEAD_SHA/,
     'التشغيلةُ على البصمةِ المدفوعةِ بعينِها وبحدثِ pull_request.',
   );
-  assert.match(commands, /endsWith\('ci\.yml'\)/, 'وتشغيلةُ ci.yml لا غيرُها.');
-  assert.match(commands, /\/runs\/\$RUN_ID\/approve/);
-  assert.match(commands, /"\$HTTP_CODE" != '201'/, 'غيرُ 201 يُسقِطُ الخطوةَ.');
-  assert.match(commands, /BOT_PR_APPROVE_FAILED/);
+  assert.match(
+    commands,
+    /x\.path==='\.github\/workflows\/ci\.yml'/,
+    'وتشغيلةُ ci.yml بمسارِها التامّ لا غيرُها.',
+  );
+  assert.doesNotMatch(commands, /\/approve/, 'ولا نداءَ لإقرارِ التشغيلة.');
+  assert.doesNotMatch(commands, /-X POST/, 'والخطوةُ تقرأُ ولا تكتب.');
+  assert.match(commands, /BOT_PR_RUN_NEEDS_HUMAN_APPROVAL/);
   assert.match(commands, /BOT_PR_RUN_NOT_FOUND/, 'وغيابُ التشغيلةِ يُسقِطُها.');
   assert.doesNotMatch(commands, /\|\| true/);
   const branchStep = steps.find((s) => s.id === 'branch');
@@ -1469,7 +1478,7 @@ test('ب٨ — النشرُ لا يَخضرُّ حتّى يقعَ حكمُ CI ا
   assert.deepEqual(Object.keys(doc.jobs ?? {}), ['publish', 'bot-pr-verdict']);
   const publish = doc.jobs.publish;
   assert.equal(publish.outputs?.pr_number, '${{ steps.pr.outputs.number }}');
-  assert.equal(publish.outputs?.ci_run_id, '${{ steps.ci-approve.outputs.run_id }}');
+  assert.equal(publish.outputs?.ci_run_id, '${{ steps.ci-locate.outputs.run_id }}');
   assert.equal(publish.outputs?.changed, '${{ steps.delta.outputs.changed }}');
   /** @type {Array<{ id?: string, run?: string }>} */
   const steps = publish.steps ?? [];
@@ -1495,6 +1504,7 @@ test('ب٨ — النشرُ لا يَخضرُّ حتّى يقعَ حكمُ CI ا
   assert.equal(run.env?.GH_TOKEN, '${{ secrets.GITHUB_TOKEN }}');
   const commands = shellCommands(String(run.run)).join('\n');
   assert.match(commands, /--wait-run "\$CI_RUN_ID"/, 'تنتظرُ التشغيلةَ المُقَرَّةَ بعينِها.');
+  assert.match(commands, /--approval human/, 'والإقرارُ بشريٌّ لا آليّ (‏WL-733 · A-3).');
   assert.match(commands, /--pr "\$PR_NUMBER"/);
   assert.doesNotMatch(commands, /\|\| true|continue-on-error/, 'الحكمُ حاسمٌ.');
   assert.equal(run['continue-on-error'], undefined);
