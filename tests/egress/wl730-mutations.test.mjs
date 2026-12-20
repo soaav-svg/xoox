@@ -84,7 +84,7 @@ const MUTANTS = [
   {
     name: 'الإذنُ يُقرأُ صدقاً لا `true` حرفاً',
     expect: ['W730-9'],
-    edits: [['allowed: raw.allowed === true,', 'allowed: Boolean(raw.allowed),']],
+    edits: [['allowed: allowed === true,', 'allowed: Boolean(allowed),']],
   },
   {
     name: '«بعدَ المحاولة» لفشلِ النقلِ وحدَه (‏العيبُ قبلَ إصلاحِ مراجعةِ `#2`)',
@@ -103,15 +103,15 @@ const MUTANTS = [
     file: 'src/notifications/channels/email.mjs',
     edits: [
       [
-        "code.startsWith('EGRESS_') && transportAttemptOf(error) === null",
-        "code.startsWith('EGRESS_') && code !== 'EGRESS_TRANSPORT_FAILED'",
+        'named !== null && transportAttemptOf(error) === null',
+        "named !== null && named.code !== 'EGRESS_TRANSPORT_FAILED'",
       ],
     ],
   },
   {
     name: 'رمزُ القرارِ يُقرأُ خامّاً فيُحوَّلُ في قالبِ الرسالةِ خارجَ الحراسة (‏مراجعةُ `#2` الحاجبة)',
     expect: ['W730-12', 'W730-13', 'W730-14'],
-    edits: [['code: decisionCodeText(raw.code),', 'code: raw.code,']],
+    edits: [['code: decisionCodeText(code),', 'code,']],
   },
   {
     name: 'سببُ القرارِ يُقرأُ خامّاً فيُحوَّلُ في قالبِ الرسالةِ خارجَ الحراسة',
@@ -171,7 +171,7 @@ const MUTANTS = [
   {
     name: 'الفحصُ بـ`has` غيرِ مأسور',
     expect: ['W730-19'],
-    edits: [['Reflect.apply(setHas, DECISION_CODES, [code]) === true', 'DECISION_CODES.has(code)']],
+    edits: [['apply(setHas, DECISION_CODES, [code]) === true', 'DECISION_CODES.has(code)']],
   },
   {
     name: 'رموزُ «بعدَ المحاولة»: المجموعةُ الداخليّةُ تُصدَّرُ نفسُها',
@@ -188,7 +188,59 @@ const MUTANTS = [
     name: 'رموزُ «بعدَ المحاولة»: الفحصُ بـ`has` غيرِ مأسور',
     expect: ['W730-20'],
     file: 'src/egress/attempt-facts.mjs',
-    edits: [['Reflect.apply(setHas, AFTER_ATTEMPT, [code]) === true', 'AFTER_ATTEMPT.has(code)']],
+    edits: [['apply(setHas, AFTER_ATTEMPT, [code]) === true', 'AFTER_ATTEMPT.has(code)']],
+  },
+  {
+    name: '`policyId` يُقرأُ مرّتين (‏فحصٌ ثمّ نسخ)',
+    expect: ['W730-21'],
+    edits: [
+      [
+        "policyId: typeof policyId === 'string' ? policyId : null,",
+        "policyId: typeof raw.policyId === 'string' ? raw.policyId : null,",
+      ],
+    ],
+  },
+  {
+    name: '`attemptId` نصٌّ حرٌّ غيرُ مقيَّدٍ بشكلِ UUID',
+    expect: ['W730-22'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        'attemptId: isAttemptIdShape(attemptId) ? attemptId : null,',
+        "attemptId: typeof attemptId === 'string' && attemptId !== '' ? attemptId : null,",
+      ],
+    ],
+  },
+  {
+    name: '`Reflect.apply` غيرُ مأسورٍ في فحصِ رموزِ القرار',
+    expect: ['W730-23'],
+    edits: [
+      [
+        'apply(setHas, DECISION_CODES, [code]) === true',
+        'Reflect.apply(setHas, DECISION_CODES, [code]) === true',
+      ],
+    ],
+  },
+  {
+    name: '`Reflect.apply` غيرُ مأسورٍ في فحصِ رموزِ «بعدَ المحاولة»',
+    expect: ['W730-23'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        'apply(setHas, AFTER_ATTEMPT, [code]) === true',
+        'Reflect.apply(setHas, AFTER_ATTEMPT, [code]) === true',
+      ],
+    ],
+  },
+  {
+    name: 'قيدُ `egress.sent` لا يُنتظَر',
+    expect: ['W730-24'],
+    edits: [["await this.#log.append('egress.sent'", "this.#log.append('egress.sent'"]],
+  },
+  {
+    name: 'قيدُ `egress.refused` لا يُنتظَر',
+    expect: ['W730-25'],
+    edits: [["await this.#log.append('egress.refused'", "this.#log.append('egress.refused'"]],
   },
 ];
 
@@ -220,7 +272,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 20$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 25$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

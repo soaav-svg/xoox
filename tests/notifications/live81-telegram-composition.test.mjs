@@ -502,7 +502,7 @@ test('TG-10: سببُ فشلِ النقلِ يُقرأُ أوصافاً ذاتي
   const proxied = transportFailed();
   Object.defineProperty(proxied, 'detail', {
     value: new Proxy(
-      { afterAttempt: true, attemptId: 'att-from-proxy' },
+      { afterAttempt: true, attemptId: '5d2c6f1a-8b3e-4c7d-9a1f-2e4b6c8d0a13' },
       {
         get() {
           calls += 1;
@@ -534,7 +534,7 @@ test('TG-10: سببُ فشلِ النقلِ يُقرأُ أوصافاً ذاتي
     [
       'فخُّ وكيل',
       proxied,
-      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=att-from-proxy؛ ربّما وصلت الرسالة): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
+      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=5d2c6f1a-8b3e-4c7d-9a1f-2e4b6c8d0a13؛ ربّما وصلت الرسالة): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
     ],
     ['صنفٌ فرعيّ', subclassed, PLAIN],
   ])) {

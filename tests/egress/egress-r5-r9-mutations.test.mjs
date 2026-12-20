@@ -46,8 +46,9 @@ const MUTANTS = [
         '      const namedText = named ? safe.text : null;\n      await lateAttempt();\n      const refusal = await this.#refuse(',
       ],
       [
-        "      this.#log.append('egress.sent', actorId, {",
-        "      await lateAttempt();\n      this.#log.append('egress.sent', actorId, {",
+        // مراجعةُ `#2` الخامسة: قيدُ الخاتمةِ يُنتظَرُ الآن، فالمرساةُ سطرُه المنتظَر.
+        "      await this.#log.append('egress.sent', actorId, {",
+        "      await lateAttempt();\n      await this.#log.append('egress.sent', actorId, {",
       ],
     ],
   },

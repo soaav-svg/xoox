@@ -29,6 +29,36 @@ const DISPATCHER = path.join('src', 'notifications', 'dispatcher.mjs');
 const MUTANTS = [
   // ‏`WL-732` (‏بقيّةُ ③ بعدَ مراجعةِ `#1` الحاجبةِ A): القناتانِ لا تنسخانِ نصَّ المسمّى ولا رمزَه غيرَ المُدرَج.
   {
+    name: 'البريدُ يصنِّفُ الرفضَ ببادئةِ `EGRESS_` (‏الشكلُ قبلَ المراجعةِ الخامسة)',
+    file: EMAIL,
+    expect: ['V90-27'],
+    edits: [
+      [
+        'const isRefusal = named !== null && transportAttemptOf(error) === null;',
+        "const isRefusal = code.startsWith('EGRESS_') && transportAttemptOf(error) === null;",
+      ],
+    ],
+  },
+  {
+    name: 'فحصُ القائمةِ المُدرَجةِ بـ`.has` غيرِ مأسور',
+    file: path.join('src', 'egress', 'attempt-facts.mjs'),
+    expect: ['V90-28'],
+    edits: [
+      ['apply(setHas, LISTED_EGRESS_CODES, [code]) === true', 'LISTED_EGRESS_CODES.has(code)'],
+    ],
+  },
+  {
+    name: 'فحصُ القائمةِ المُدرَجةِ بـ`Reflect.apply` غيرِ مأسور',
+    file: path.join('src', 'egress', 'attempt-facts.mjs'),
+    expect: ['V90-28'],
+    edits: [
+      [
+        'apply(setHas, LISTED_EGRESS_CODES, [code]) === true',
+        'Reflect.apply(setHas, LISTED_EGRESS_CODES, [code]) === true',
+      ],
+    ],
+  },
+  {
     name: 'Telegram ينسخُ نصَّ رفضِ المسمّى (‏الشكلُ قبلَ `WL-732`)',
     file: TELEGRAM,
     expect: ['V90-26'],
@@ -74,8 +104,8 @@ const MUTANTS = [
     expect: ['V90-26'],
     edits: [
       [
-        'return LISTED_EGRESS_CODES.has(code) ? code : UNLISTED_NAMED_CODE;',
-        "return code.startsWith('EGRESS_') ? code : UNLISTED_NAMED_CODE;",
+        "typeof code === 'string' && apply(setHas, LISTED_EGRESS_CODES, [code]) === true",
+        "code.startsWith('EGRESS_')",
       ],
     ],
   },

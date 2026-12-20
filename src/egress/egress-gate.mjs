@@ -284,8 +284,9 @@ const DECISION_CODES = new Set(
     'QUOTA_AMOUNT_UNMEASURED',
   ]),
 );
-/** `Set.prototype.has` مأسورٌ عندَ التحميل. */
+/** `Set.prototype.has` و`Reflect.apply` مأسوران عندَ التحميل (‏مراجعةُ `#2` الخامسة: ترقيعُ `Reflect.apply` لاحقاً لا يُغيِّرُ الفحص). */
 const setHas = Set.prototype.has;
+const apply = Reflect.apply;
 /** نسخةٌ للقراءة: مصفوفةٌ مجمَّدةٌ لا تُغيِّرُ المجموعةَ الداخليّة. */
 export const KNOWN_DECISION_CODES = Object.freeze([...DECISION_CODES]);
 
@@ -295,7 +296,7 @@ export const KNOWN_DECISION_CODES = Object.freeze([...DECISION_CODES]);
  * @returns {code is string}
  */
 export function isKnownDecisionCode(code) {
-  return typeof code === 'string' && Reflect.apply(setHas, DECISION_CODES, [code]) === true;
+  return typeof code === 'string' && apply(setHas, DECISION_CODES, [code]) === true;
 }
 /** رمزُ القرارِ حينَ لا يكونُ من القائمةِ المغلقة. */
 export const DECISION_CODE_UNLISTED = 'DECISION_CODE_UNLISTED';
@@ -777,8 +778,10 @@ export class EgressGate {
     // (‏`quarantineReported: false`) — على نمطِ `refusalRecorded` في بوابةِ الاستدلال (‏`WL-724`). لا نصَّ خامّاً.
     /** @type {Record<string, unknown>} */
     const outcome = { ...facts };
+    // مراجعةُ `#2` الخامسة: القيدُ **يُنتظَر** كقيدِ المحاولة — سجلٌّ يُعيدُ وعداً مرفوضاً يُقرأُ فشلاً
+    // (‏`refusalRecorded: false`) ولا يبقى رفضاً غيرَ معالَجٍ بنصِّه الخامّ.
     try {
-      this.#log.append('egress.refused', facts.actorId, {
+      await this.#log.append('egress.refused', facts.actorId, {
         code,
         reason: message,
         ...facts,
@@ -957,11 +960,16 @@ export class EgressGate {
       // مراجعةُ `#2` (‏حاجبةٌ، ثمّ الثالثة): الرمزُ يُحوَّلُ **هنا داخلَ الحراسة**، فكائنٌ بـ`toString`/`Symbol.toPrimitive`
       // عدائيٍّ لا يُنادى أصلاً. الرمزُ من قائمةٍ مغلقةٍ وإلّا `DECISION_CODE_UNLISTED`؛ والسببُ **لا يُقرأُ** أصلاً (‏نصٌّ ثابت).
       // و`policyId` نصٌّ أوّليٌّ أو `null` (‏حدٌّ معلَن: لا يُطابَقُ بسياساتِ الحزمة).
+      // مراجعةُ `#2` الخامسة (‏حاجبة): كلُّ حقلٍ يُقرأُ **مرّةً واحدةً** في متغيّرٍ محلّي؛ فمُحصِّلٌ يُعيدُ نصّاً للفحصِ
+      // ثمّ كائناً للنسخِ لا يُدخِلُ الكائنَ السجلَّ ولا قيمةَ الإرجاع.
+      const allowed = raw.allowed;
+      const code = raw.code;
+      const policyId = raw.policyId;
       decision = {
-        allowed: raw.allowed === true,
-        code: decisionCodeText(raw.code),
+        allowed: allowed === true,
+        code: decisionCodeText(code),
         reason: DECISION_REASON_WITHHELD,
-        policyId: typeof raw.policyId === 'string' ? raw.policyId : null,
+        policyId: typeof policyId === 'string' ? policyId : null,
       };
     } catch (error) {
       authorizeThrew = true;
@@ -1078,8 +1086,9 @@ export class EgressGate {
     // ‏`LIVE-90` ④ (‏`WL-730`): النقلُ تمَّ، وفشلُ قيدِ خاتمتِه لا يُرفَعُ خامّاً كأنّ شيئاً لم يخرج: خطأٌ مسمّى بـ
     // `afterAttempt: true` ومعرِّفِ المحاولة (‏ربّما وصل — وهو وصلَ في الحقيقة)، وقيدُ `egress.attempted` قائمٌ قبلَه.
     let outcomeLogFailed = false;
+    // مراجعةُ `#2` الخامسة: قيدُ الخاتمةِ **يُنتظَر** — وعدٌ مرفوضٌ يُرفَعُ `EGRESS_OUTCOME_LOG_FAILED` لا نجاحاً بلا قيد.
     try {
-      this.#log.append('egress.sent', actorId, {
+      await this.#log.append('egress.sent', actorId, {
         attemptId,
         destination: destination.id,
         uri: destination.uri,

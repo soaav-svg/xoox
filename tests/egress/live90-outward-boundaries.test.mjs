@@ -15,6 +15,7 @@ import path from 'node:path';
 import process from 'node:process';
 
 import { EgressError } from '../../src/egress/egress-gate.mjs';
+import { listedEgressCode } from '../../src/egress/attempt-facts.mjs';
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
 import {
   boundedTelegramText,
@@ -324,9 +325,9 @@ test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراج
       () =>
         new EgressError('EGRESS_TRANSPORT_FAILED', `socket said password=${SECRET}`, {
           afterAttempt: true,
-          attemptId: 'attempt-26',
+          attemptId: '3c9a1e7f-5b2d-4f8e-a6c1-9d0e2b4f6a81',
         }),
-      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=attempt-26؛ ربّما وصلت الرسالة): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
+      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=3c9a1e7f-5b2d-4f8e-a6c1-9d0e2b4f6a81؛ ربّما وصلت الرسالة): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
     ],
   ];
   for (const [make, expected] of cases) {
@@ -350,6 +351,56 @@ test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراج
       assert.ok(!flat(result).includes('EGRESS_SECRET_CANARY'), `${name}: ${flat(result)}`);
     }
   }
+});
+
+test('V90-27: (‏مراجعةُ `#6` الخامسة) رمزٌ مسمّى بلا بادئةِ `EGRESS_` يُصنَّفُ رفضاً في القناتينِ معاً، ورمزُه لا يُنسَخ', async () => {
+  const SHAPED = 'SMTP_PW_0XC0FFEE_WL732';
+  const expected = 'EGRESS_REFUSED (EGRESS_UNLISTED_NAMED_CODE): نصُّ الخطأِ محجوبٌ (‏LIVE-90)';
+  const make = () => new EgressError(SHAPED, `upstream said password=${SECRET}`);
+  const tg = await TelegramBotChannel({
+    getToken: () => 't',
+    egressGate: throwingGate(make),
+  }).send(message(), '123456789');
+  const em = await EmailChannel({
+    getSmtpConfig: () => SMTP,
+    egressGate: throwingGate(make),
+  }).send(message(), 'user@example.com');
+  /** @type {Array<[string, import('../../src/notifications/dispatcher.mjs').NotificationResult]>} */
+  const results = [
+    ['telegram', tg],
+    ['email', em],
+  ];
+  for (const [name, result] of results) {
+    assert.equal(result.failureReason, expected, name);
+    assert.ok(!flat(result).includes(SHAPED), `${name}: ${flat(result)}`);
+    assert.ok(!flat(result).includes(SECRET), `${name}: ${flat(result)}`);
+  }
+});
+
+test('V90-28: (‏مراجعةُ `#6` الخامسة) ترقيعُ `Set.prototype.has` أو `Reflect.apply` بعدَ التحميلِ لا يجعلُ رمزاً حرّاً «مُدرَجاً»', () => {
+  const SHAPED = `EGRESS_${SECRET}`;
+  /** @type {string[]} */
+  const seen = [];
+  /** @type {Array<[object, string]>} */
+  const patches = [
+    [Set.prototype, 'has'],
+    [Reflect, 'apply'],
+  ];
+  for (const [target, key] of patches) {
+    const original = Reflect.get(target, key);
+    Reflect.set(target, key, () => true);
+    try {
+      seen.push(listedEgressCode(SHAPED));
+    } finally {
+      Reflect.set(target, key, original);
+    }
+  }
+  assert.deepEqual(seen, ['EGRESS_UNLISTED_NAMED_CODE', 'EGRESS_UNLISTED_NAMED_CODE']);
+  assert.equal(
+    listedEgressCode('EGRESS_DESTINATION_UNKNOWN'),
+    'EGRESS_DESTINATION_UNKNOWN',
+    'ضابط',
+  );
 });
 
 // ── `LIVE-90` ⑤ (‏`WL-723`): بوابةُ الاستدلال — نصُّ الخطأِ الداخليِّ لا يبلغُ رسالةَ الرفضِ ولا قيدَ `inference.refused` ──
