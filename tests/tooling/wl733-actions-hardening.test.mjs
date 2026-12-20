@@ -29,6 +29,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const WF_DIR = path.join(ROOT, '.github', 'workflows');
 const PUBLISH = 'publish-skip-baseline.yml';
 
+/**
+ * @param {string} name
+ * @returns {string}
+ */
+function workflow(name) {
+  const text = loadWorkflows()[name];
+  assert.ok(typeof text === 'string', `workflow ${name}`);
+  return text;
+}
+
 /** @returns {Record<string, string>} */
 function loadWorkflows() {
   /** @type {Record<string, string>} */
@@ -57,8 +67,10 @@ export function staticViolations(name, text) {
   for (const line of text.split('\n')) {
     const m = line.match(/^\s*-?\s*uses:\s*(\S+)(.*)$/);
     if (!m) continue;
-    if (m[1].startsWith('./')) continue;
-    if (!/@[0-9a-f]{40}$/.test(m[1]) || !/#\s*v\d/.test(m[2])) v.push(`H-1 ${name}: ${m[1]}`);
+    const ref = m[1] ?? '';
+    const rest = m[2] ?? '';
+    if (ref.startsWith('./')) continue;
+    if (!/@[0-9a-f]{40}$/.test(ref) || !/#\s*v\d/.test(rest)) v.push(`H-1 ${name}: ${ref}`);
   }
   const wf = YAML.parse(text);
   for (const [jobId, job] of Object.entries(wf.jobs ?? {})) {
@@ -219,11 +231,11 @@ test('H-1/H-2/H-3: سيرُ العملِ الحاليُّ بلا مخالفة', 
 });
 
 test('H-4/H-6: resolve-run يرفضُ الحقنَ قبلَ الشبكةِ ويُمرِّرُ السليم', () => {
-  assert.deepEqual(resolveFailures(stepScript(loadWorkflows()[PUBLISH], 'resolve-run')), []);
+  assert.deepEqual(resolveFailures(stepScript(workflow(PUBLISH), 'resolve-run')), []);
 });
 
 test('H-5/H-6: prov يرفضُ الحقلَ المشوَّهَ ويُمرِّرُ السليم', () => {
-  assert.deepEqual(provFailures(stepScript(loadWorkflows()[PUBLISH], 'prov')), []);
+  assert.deepEqual(provFailures(stepScript(workflow(PUBLISH), 'prov')), []);
 });
 
 /**
@@ -237,8 +249,8 @@ function mutate(text, from, to) {
 }
 
 test('H-7: الطفراتُ تُكتشَف', () => {
-  const wfs = loadWorkflows();
-  const pub = wfs[PUBLISH];
+  const pub = workflow(PUBLISH);
+  const measure = workflow('measure-skip-baseline.yml');
   /** @type {Array<[string, () => boolean]>} */
   const mutants = [
     [
@@ -305,11 +317,7 @@ test('H-7: الطفراتُ تُكتشَف', () => {
       () =>
         staticViolations(
           'measure-skip-baseline.yml',
-          mutate(
-            wfs['measure-skip-baseline.yml'],
-            'measure_run_id: e.D_RUN_ID,',
-            "measure_run_id: '${{ github.run_id }}',",
-          ),
+          mutate(measure, 'measure_run_id: e.D_RUN_ID,', "measure_run_id: '${{ github.run_id }}',"),
         ).length > 0,
     ],
   ];
