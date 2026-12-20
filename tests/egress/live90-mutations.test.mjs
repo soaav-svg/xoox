@@ -94,6 +94,17 @@ const MUTANTS = [
     ],
   },
   {
+    name: 'namedText يَستعيدُ `Reflect.getOwnPropertyDescriptor` وقتَ التشغيلِ بدلَ المربوطِ عندَ التحميل (‏F-11)',
+    file: GATE,
+    expect: ['V90-27'],
+    edits: [
+      [
+        'const d = getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);',
+        'const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);',
+      ],
+    ],
+  },
+  {
     name: 'المسمّى بـinstanceof لا بالعلامة',
     file: GATE,
     expect: ['V90-1', 'V90-2', 'V90-4'],

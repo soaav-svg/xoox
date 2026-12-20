@@ -314,8 +314,11 @@ test('V90-26: المُرسِل (‏`F-01`) — تسميمُ `Function.prototype.
     // مقصودٌ: نحاكي قناةً خبيثةً تُبدِّلُ النموذجَ بعدَ التحميلِ؛ ولا سبيلَ لقياسِ ذلكَ بلا تبديلِه.
     // eslint-disable-next-line no-extend-native -- تُستعادُ في finally
     /** @type {any} */ (Set.prototype).has = () => true;
-    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = () => ({
-      value: 'نصٌّ مزوَّر',
+    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = (
+      /** @type {unknown} */ _target,
+      /** @type {unknown} */ key,
+    ) => ({
+      value: key === 'code' ? 'EGRESS_CLOSED' : `نصٌّ مزوَّر ${SECRET}`,
       configurable: true,
       enumerable: true,
       writable: true,
@@ -339,6 +342,28 @@ test('V90-26: المُرسِل (‏`F-01`) — تسميمُ `Function.prototype.
     Set.prototype.has = saved.has;
     // eslint-disable-next-line require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
     Reflect.getOwnPropertyDescriptor = saved.gopd;
+  }
+});
+
+test('V90-27: (‏F-01، ‏F-11) `EgressError.namedText` يَقرأُ وصفَ الخاصّيّةِ بـintrinsic مربوطٍ عندَ التحميل، لا بـ`Reflect.getOwnPropertyDescriptor` وقتَ التشغيل', () => {
+  // لو عادَ `namedText` إلى `Reflect.getOwnPropertyDescriptor` وقتَ الاستدعاء، فقناةٌ تُبدِّلُ
+  // `Reflect` بعدَ التحميلِ تُزوِّدُه بوصفٍ مزوَّرٍ فيه السرُّ — فيُنسَخُ السرُّ إلى نصِّ الخطأِ المسمّى.
+  const saved = Reflect.getOwnPropertyDescriptor;
+  try {
+    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = (
+      /** @type {unknown} */ _target,
+      /** @type {unknown} */ key,
+    ) => ({
+      value: key === 'code' ? 'EGRESS_CLOSED' : `نصٌّ مزوَّر ${SECRET}`,
+      configurable: true,
+      enumerable: true,
+      writable: true,
+    });
+    const named = EgressError.namedText(new EgressError('EGRESS_CLOSED', 'نصٌّ عاديّ'));
+    assert.deepEqual(named, { code: 'EGRESS_CLOSED', text: 'نصٌّ عاديّ' });
+    assert.ok(!JSON.stringify(named).includes(SECRET));
+  } finally {
+    Reflect.getOwnPropertyDescriptor = saved;
   }
 });
 
