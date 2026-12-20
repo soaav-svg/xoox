@@ -24,6 +24,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
+import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const WF_DIR = path.join(ROOT, '.github', 'workflows');
@@ -108,7 +109,7 @@ const SHA_B = 'b'.repeat(40);
  * @param {Record<string, unknown>} [apiReply]
  */
 function runResolve(script, env, apiReply) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'wl733-resolve-'));
+  const dir = registerTmpRoot(mkdtempSync(path.join(tmpdir(), 'wl733-resolve-')));
   const bin = path.join(dir, 'bin');
   mkdirSync(bin);
   const calls = path.join(dir, 'curl-calls');
@@ -155,7 +156,7 @@ function runResolve(script, env, apiReply) {
  * @param {Record<string, unknown>} prov
  */
 function runProv(script, prov) {
-  const dir = mkdtempSync(path.join(tmpdir(), 'wl733-prov-'));
+  const dir = registerTmpRoot(mkdtempSync(path.join(tmpdir(), 'wl733-prov-')));
   mkdirSync(path.join(dir, 'candidate'));
   writeFileSync(path.join(dir, 'candidate', 'provenance.json'), JSON.stringify(prov));
   const out = path.join(dir, 'out');
