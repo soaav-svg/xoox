@@ -22,8 +22,15 @@ import {
   DECISION_REASON_WITHHELD,
   KNOWN_DECISION_CODES,
   EGRESS_ERRORS,
+  EgressError,
   createEgressGate,
+  isKnownDecisionCode,
 } from '../../src/egress/egress-gate.mjs';
+import {
+  AFTER_ATTEMPT_CODES,
+  isAfterAttemptCode,
+  transportAttemptOf,
+} from '../../src/egress/attempt-facts.mjs';
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
 import { TelegramBotChannel } from '../../src/notifications/channels/telegram-bot.mjs';
 
@@ -462,4 +469,73 @@ test('W730-18: نقطةُ التفويضِ الحقيقيّة: مخزنُ حصّ
   assert.equal(calls.count, 0);
   // حدٌّ معلَنٌ خارجَ هذه البوابة: قيدُ `policy.decision` الذي تكتبُه نقطةُ التفويضِ نفسُها يحملُ السببَ الحرّ.
   assert.ok(flat(epLog.events).includes(SECRET), 'المقياسُ لا يقيس: السرُّ لم يبلغْ نقطةَ التفويض');
+});
+
+/**
+ * يحاولُ توسيعَ قائمةٍ مصدَّرةٍ بكلِّ طريقٍ متاحٍ لمستهلكٍ خارجيّ، ويُعيدُ عددَ المحاولاتِ التي لم ترمِ.
+ * @param {any} exported
+ * @param {string} value
+ */
+function tryExtend(exported, value) {
+  let silent = 0;
+  for (const attempt of [
+    () => exported.add(value),
+    () => exported.push(value),
+    () => {
+      exported[exported.length] = value;
+    },
+    () => Set.prototype.add.call(exported, value),
+    () => Array.prototype.push.call(exported, value),
+  ]) {
+    try {
+      attempt();
+      silent += 1;
+    } catch {
+      // متوقَّع: مصفوفةٌ مجمَّدةٌ ترمي، و`Set#add` على غيرِ مجموعةٍ يرمي.
+    }
+  }
+  return silent;
+}
+
+test('W730-19 (‏مراجعةُ `#2` الرابعة): مستهلكٌ خارجيٌّ لا يوسِّعُ قائمةَ رموزِ القرار — لا بالتصديرِ ولا بتعديلِ `Set.prototype.has`', async () => {
+  const SHAPED = 'PG_PW_0XC0FFEE_WL730';
+  assert.ok(Object.isFrozen(KNOWN_DECISION_CODES), 'التصديرُ مجمَّد');
+  assert.ok(!(KNOWN_DECISION_CODES instanceof Set), 'التصديرُ ليس المجموعةَ الداخليّة');
+  tryExtend(KNOWN_DECISION_CODES, SHAPED);
+  assert.ok(!KNOWN_DECISION_CODES.includes(SHAPED), 'النسخةُ المصدَّرةُ لم تتّسع');
+  assert.equal(isKnownDecisionCode(SHAPED), false, 'الفحصُ لم يتّسع');
+  const { gate, log } = setup({ enforcementPoint: denying({ code: SHAPED, reason: 'r' }) });
+  const error = await rejectsNamed(gate.send(request()), EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.ok(error.message.includes(DECISION_CODE_UNLISTED), error.message);
+  assert.ok(!flat(log.events).includes(SHAPED), 'الرمزُ في السجلّ');
+  // تعديلُ النموذجِ الأوّليِّ بعدَ التحميلِ لا يقبلُ رمزاً (‏فحصٌ متزامنٌ لا يتركُ النموذجَ معدَّلاً لغيرِه).
+  const original = Set.prototype.has;
+  Reflect.set(Set.prototype, 'has', () => true);
+  let poisoned;
+  try {
+    poisoned = isKnownDecisionCode(SHAPED);
+  } finally {
+    Reflect.set(Set.prototype, 'has', original);
+  }
+  assert.equal(poisoned, false, '`Set.prototype.has` المعدَّلُ وسَّعَ القائمة');
+  assert.equal(isKnownDecisionCode('POLICY_DENY'), true, 'ضابط: الرمزُ المعروفُ مقبول');
+});
+
+test('W730-20 (‏مراجعةُ `#2` الرابعة): مستهلكٌ خارجيٌّ لا يوسِّعُ رموزَ «بعدَ المحاولة» فيُقرأُ رفضٌ قبلَ النقلِ «ربّما وصل»', () => {
+  const refused = new EgressError(EGRESS_ERRORS.NOT_AUTHORIZED, 'رُفِض', { afterAttempt: true });
+  assert.ok(Object.isFrozen(AFTER_ATTEMPT_CODES), 'التصديرُ مجمَّد');
+  assert.ok(!(AFTER_ATTEMPT_CODES instanceof Set), 'التصديرُ ليس المجموعةَ الداخليّة');
+  tryExtend(AFTER_ATTEMPT_CODES, EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.equal(isAfterAttemptCode(EGRESS_ERRORS.NOT_AUTHORIZED), false);
+  assert.equal(transportAttemptOf(refused), null, 'رفضٌ قبلَ النقلِ قُرِئَ «بعدَ المحاولة»');
+  const original = Set.prototype.has;
+  Reflect.set(Set.prototype, 'has', () => true);
+  let poisoned;
+  try {
+    poisoned = isAfterAttemptCode(EGRESS_ERRORS.NOT_AUTHORIZED);
+  } finally {
+    Reflect.set(Set.prototype, 'has', original);
+  }
+  assert.equal(poisoned, false, '`Set.prototype.has` المعدَّلُ وسَّعَ القائمة');
+  assert.equal(isAfterAttemptCode(EGRESS_ERRORS.TRANSPORT_FAILED), true, 'ضابط');
 });
