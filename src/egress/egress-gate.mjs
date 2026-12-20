@@ -59,7 +59,55 @@ export const EGRESS_ERRORS = Object.freeze({
   CLASSIFICATION_SEALED: 'EGRESS_CLASSIFICATION_SEALED',
   REQUEST_INVALID: 'EGRESS_REQUEST_INVALID',
   TRANSPORT_ALREADY_BOUND: 'EGRESS_TRANSPORT_ALREADY_BOUND',
+  DESTINATION_SECRET_IN_URI: 'EGRESS_DESTINATION_SECRET_IN_URI',
 });
+
+const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::|%3a)/iu;
+
+/**
+ * ‏`LIVE-93`/`WL-734`: عنوانُ جهةٍ يحملُ شكلَ رمزِ Bot API (`/bot<أرقام>:<بقيّة>`) يُرفَضُ
+ * **قبلَ أيِّ قيدِ خروجٍ**، لأنّ البوابةَ تكتبُ `uri` حرفيّاً في `egress.attempted`/`egress.sent`.
+ * ولأنّ المسجَّلَ هو `uri` كلُّه لا `pathname` المُطبَّعَ وحدَه، يُفحَصُ الخامُّ كلُّه أيضاً:
+ * عنوانٌ مثل `/bot<أرقام>:<سرّ>/../sendMessage` يُطبَّعُ مسارُه إلى `/sendMessage`، و`\` قد
+ * تفصلُ مساراً يفهمُه `URL`، والاستعلامُ والجزءُ والمستخدمُ تُسجَّلُ كما هي. ويُفحَصُ معَ ذلك
+ * `pathname` مفكوكَ الترميزِ مرّتَينِ وكلُّ مقطعٍ من مقاطعِه (لئلّا يُخفي `%3A` أو `%ZZ` مجاورٌ
+ * الرمزَ)، وبلا حساسيةٍ لحالةِ `bot`. مضايقةُ مضيفٍ اسمُه `bot<أرقام>` مع منفذٍ مرفوضةٌ أيضاً:
+ * الرفضُ الاحتياطيُّ المقصودُ أهونُ من تسجيلِ سرٍّ.
+ * @param {string} uri
+ * @returns {boolean}
+ */
+function uriCarriesBotToken(uri) {
+  /** @type {string} */
+  let pathname;
+  try {
+    pathname = new URL(uri).pathname;
+  } catch {
+    // عنوانٌ لا يُحلُّه `URL` (‏مخطَّطٌ ناقصٌ أو فراغٌ) يُسجَّلُ خامّاً أيضاً، فيُفحَصُ الخامُّ وحدَه
+    // بدلَ تمريرِه أعمى (‏حاجبُ المراجعةِ B2).
+    return BOT_TOKEN_IN_URI.test(uri);
+  }
+  /** @type {string[]} */
+  const candidates = [uri, pathname];
+  /** @param {string} text */
+  const addDecoded = (text) => {
+    let current = text;
+    for (let round = 0; round < 2; round += 1) {
+      try {
+        const decoded = decodeURIComponent(current);
+        if (decoded === current) break;
+        candidates.push(decoded);
+        current = decoded;
+      } catch {
+        // ترميزٌ غيرُ صالحٍ في هذا المقطعِ لا يُلغي فحصَ الخامِّ وبقيّةِ المقاطع.
+        break;
+      }
+    }
+  };
+  addDecoded(uri);
+  addDecoded(pathname);
+  for (const segment of pathname.split('/')) addDecoded(segment);
+  return candidates.some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
+}
 
 /**
  * مصدرُ التصنيفِ المسجَّلِ للمورد (‏`R5-B-05`). يُعيدُ التصنيفَ كما سُجِّلَ أو `null`
@@ -616,6 +664,15 @@ export class EgressGate {
     this.#maxPayloadBytes = maxPayloadBytes;
     this.#now = now ?? (() => new Date());
     for (const destination of destinations) {
+      // ‏`LIVE-93`/`WL-734`: لا تُسجَّلُ جهةٌ مسارُها يحملُ شكلَ رمزِ Bot API — البوابةُ تكتبُ العنوانَ
+      // في قيدِ المحاولةِ والإرسال، فالتسجيلُ نفسُه يجعلُ السجلَّ حاملاً للسرّ. والرفضُ **قبل** `bindHandle`
+      // فلا تستهلكُ بوابةٌ مرفوضةٌ مقبضاً مختوماً (‏`EGRESS-R8`). والرسالةُ بالمعرِّفِ وحدَه، لا بالعنوان.
+      if (uriCarriesBotToken(destination.uri)) {
+        throw new EgressError(
+          EGRESS_ERRORS.DESTINATION_SECRET_IN_URI,
+          `الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ ولا تُسجَّل جهةٌ يُكتَب عنوانها في سجل الخروج.`,
+        );
+      }
       // نسخةٌ مجمَّدةٌ لا مرجعُ المُنادي: تعديلُ القائمةِ بعدَ البناءِ لا يُعيدُ توجيهَ جهةٍ مأذونة.
       // R-6: نسخةٌ بلا نموذج — حقلٌ غائبٌ (‏`caFile`) لا يُقرأُ من `Object.prototype` ملوَّثاً.
       this.#destinations.set(
@@ -801,6 +858,17 @@ export class EgressGate {
       throw await this.#refuse(
         EGRESS_ERRORS.DESTINATION_UNKNOWN,
         `الجهة «${destinationId}» غير معلَنة في سجل الجهات؛ الخروج إلى جهة غير معلَنة ممنوع ولو كان الفاعل مأذوناً بالخروج.`,
+        facts,
+      );
+    }
+    // ‏`LIVE-93`/`WL-734`: دفاعٌ ثانٍ عندَ الإرسال، **قبل** الحجمِ وحدِّ المعدَّلِ والتفويضِ وقيدِ
+    // المحاولة. (‏`REQUEST_INVALID` يسبقُه لأنه يفحصُ شكلَ الطلبِ نفسَه؛ فالضمانُ: لا محاولةَ محسوبةٌ
+    // ولا تذكرةُ تفويضٍ تُستهلَكُ ولا `egress.attempted`/`egress.sent`؛ والرفضُ نفسُه يُقيَّدُ
+    // `egress.refused` بالمعرِّفِ وحدَه بلا عنوان.) والرسالةُ بالمعرِّفِ وحدَه.
+    if (uriCarriesBotToken(destination.uri)) {
+      throw await this.#refuse(
+        EGRESS_ERRORS.DESTINATION_SECRET_IN_URI,
+        `الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ والخروج إليها ممنوع قبل أي قيد أو تفويض.`,
         facts,
       );
     }

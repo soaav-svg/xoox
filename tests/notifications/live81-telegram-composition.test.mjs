@@ -48,10 +48,25 @@ import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
 const TMP = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'live81-telegram-')));
 const TLS = issueMaterial(TMP, 'live81-telegram');
 const TEST_ONLY_TOKEN = 'TEST-ONLY-NOT-A-BOT-TOKEN';
+// ‏`LIVE-93`: شكلُ رمزِ Bot API بقيمةِ اختبارٍ صريحة — لا رمزَ حقيقيّاً. والاسمُ يطابقُ صيغةَ العلامة.
+const TEST_ONLY_BOT_TOKEN = '000000:TEST-ONLY-NOT-A-BOT-TOKEN';
+const TEST_ONLY_SECRET_NAME = 'TELEGRAM_BOT_TOKEN';
+const TEST_ONLY_SECRET_REF = `__XUUX-SECRET_${TEST_ONLY_SECRET_NAME}__`;
 // أصفارٌ: معرِّفٌ لا يوجدُ في Telegram، وشكلُه يجتازُ `TELEGRAM_CHAT_RE` (‏أرقامٌ وحدَها).
 const TEST_ONLY_CHAT = '000000000000';
 const TELEGRAM_DESTINATION = 'telegram-api';
 const APPROVED_LINE = "value: ['federation:audit-mirror', 'federation:archive']";
+
+/**
+ * مزوِّدُ سرٍّ بديلُ اختبار: يُعيدُ القيمةَ للاسمِ المتوقَّعِ وحدَه، ولا يقرأُ شيئاً من البيئة.
+ * @param {unknown} value
+ */
+function testSecretResolver(value) {
+  return {
+    /** @param {string} name */
+    read: (name) => (name === TEST_ONLY_SECRET_NAME ? value : null),
+  };
+}
 
 /** حزمةُ السياساتِ الحقيقيّةُ بـ`telegram-api` معتمدةً **في نسخةٍ مؤقّتة** (‏م7 للمالك). */
 function bundleWithTelegramTestDestination() {
@@ -108,7 +123,9 @@ function onDisk(file) {
  * و`ok-5xx` يردُّ 502 بجسمِ `ok: true` (‏وسيطٌ يُعيدُ جسماً قديماً): الحالةُ لا الجسمُ وحدَه.
  * و`ok-4xx` يردُّ 403 بجسمِ `ok: true`، و`not-ok-200` يردُّ 200 بجسمِ `ok: false` (‏مراجعةُ `#705`، C-5): كلٌّ من
  * الشرطَين وحدَه لا يكفي.
- * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200'} mode
+ * و`echo-path` يردُّ 400 بوصفٍ يحملُ المسارَ المطلوبَ كما وصل (صدى صفحةِ خطأٍ)، و`echo-path-encoded`
+ * يردُّ الوصفَ مُرمَّزاً بـ`encodeURIComponent` — لقياسِ حجبِ القيمةِ المحلولةِ من نصِّ الردِّ (‏`LIVE-93`/م-١).
+ * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200' | 'echo-path' | 'echo-path-encoded'} mode
  */
 async function botApiDouble(mode) {
   /** @type {Array<{ url: string, headers: import('node:http').IncomingHttpHeaders, body: string }>} */
@@ -144,6 +161,19 @@ async function botApiDouble(mode) {
         } else if (mode === 'not-ok') {
           response.writeHead(400, { 'content-type': 'application/json' });
           response.end('{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}');
+        } else if (mode === 'echo-path' || mode === 'echo-path-encoded') {
+          const echoed =
+            mode === 'echo-path'
+              ? String(request.url ?? '')
+              : encodeURIComponent(String(request.url ?? ''));
+          response.writeHead(400, { 'content-type': 'application/json' });
+          response.end(
+            JSON.stringify({
+              ok: false,
+              error_code: 400,
+              description: `Bad Request: no endpoint ${echoed}`,
+            }),
+          );
         } else {
           request.socket.destroy();
         }
@@ -161,6 +191,10 @@ async function botApiDouble(mode) {
     uri: `https://127.0.0.1:${port}/sendMessage`,
     /** شكلُ Bot API الحقيقيّ (‏`/bot<token>/METHOD`) برمزِ اختبار — لقياسِ `LIVE-93`. @param {string} token */
     uriWithToken: (token) => `https://127.0.0.1:${port}/bot${token}/sendMessage`,
+    /** علامةُ سرٍّ في المسارِ بدلَ الرمزِ — ما يُسجَّلُ في `egress.*` ولا يحملُ السرّ. @param {string} ref */
+    uriWithSecretRef: (ref) => `https://127.0.0.1:${port}/bot${ref}/sendMessage`,
+    /** علامةُ سرٍّ خارجَ المسارِ (في الاستعلام) — يجب أن تُرفَضَ لا أن تُحَلَّ. @param {string} ref */
+    uriWithSecretInQuery: (ref) => `https://127.0.0.1:${port}/sendMessage?token=${ref}`,
     received,
     close: async () => {
       for (const socket of sockets) socket.destroy();
@@ -172,8 +206,9 @@ async function botApiDouble(mode) {
 /**
  * السلسلةُ كلُّها: هويّةُ المالكِ ⇒ المُرسِل ⇒ القناة ⇒ البوابة ⇒ الناقل، والسجلُّ الواحدُ على القرص.
  * @param {string} uri
+ * @param {{ secretResolver?: { read: (name: string) => unknown } | null }} [options]
  */
-function compose(uri) {
+function compose(uri, options = {}) {
   const file = path.join(registerTmpRoot(fs.mkdtempSync(path.join(TMP, 'log-'))), 'events.jsonl');
   const persistent = new PersistentEventLog(file, { sealer: TEST_ONLY_PLAINTEXT_SEALER, env: {} });
   const audit = sealedAudit(persistent);
@@ -190,7 +225,10 @@ function compose(uri) {
     classifier: null,
     callsPerWindow: 30,
     maxPayloadBytes: 4096,
-    transport: createHttpsEgressTransport({ timeoutMs: 2000 }),
+    transport: createHttpsEgressTransport({
+      timeoutMs: 2000,
+      secretResolver: /** @type {any} */ (options.secretResolver ?? null),
+    }),
   });
   const dispatcher = new NotificationDispatcher({
     channels: [
@@ -213,7 +251,7 @@ function compose(uri) {
     consentStatus: 'consented',
     createdAtMs: 1_700_000_000_000,
   });
-  return { file, persistent, audit, dispatcher, identity };
+  return { file, persistent, audit, gate, dispatcher, identity };
 }
 
 /** @param {ReturnType<typeof compose>} chain */
@@ -402,28 +440,49 @@ test('TG-8: ردُّ 4xx بجسمِ `ok: true` لا يُقرأُ `sent` — ال
 });
 
 /**
- * ‏`LIVE-93` (‏حدٌّ مقيس، مراجعةُ `#705` C-3): Bot API يطلبُ الرمزَ في مسارِ العنوان، ولا موضعَ له اليومَ إلا `uri` الجهة،
- * والبوابةُ تكتبُ `uri` في قيودِ `egress.*` في السجلِّ الإلحاقيِّ المختوم. **هذا الاختبارُ يُثبِتُ العيبَ كما هو** (‏الرمزُ
- * يصلُ السلكَ **ويُكتَبُ** في `egress.attempted`/`egress.sent`)، ولا يُثبِتُ إصلاحاً. ومعيارُ الإغلاقِ في صفِّ `LIVE-93`
- * عكسُه: الرمزُ على السلكِ وغائبٌ عن كلِّ قيدٍ وعن بايتاتِ الملفِّ وعن `failureReason` في مساراتِ النجاحِ والرفضِ و`afterAttempt`.
- * فإن أُصلِحَ العيبُ رسبَ هذا الاختبارُ فيُقلَبُ تأكيدُه ويُغلَقُ الصفّ — لا يُحذَف.
+ * ‏`LIVE-93` (‏`WL-734`): الرمزُ لا يُوضَعُ في `uri` الجهةِ المسجَّلة — البوابةُ تكتبُ `uri` حرفيّاً في
+ * `egress.attempted`/`egress.sent` — بل يُوضَعُ فيها **علامةُ سرٍّ** (`__XUUX-SECRET_<NAME>__`)، ويحلُّها
+ * الناقلُ عندَ الإرسالِ من مزوِّدٍ محقونٍ من جذرِ التركيب. فهذه الاختباراتُ تُثبِتُ الضمانَ: الرمزُ يصلُ
+ * السلكَ، وغائبٌ عن كلِّ قيدٍ وعن بايتاتِ الملفِّ وعن نتيجةِ القناةِ وسببِها — في النجاحِ والرفضِ و
+ * `afterAttempt` وصدى صفحةِ خطأٍ تردُّ المسار.
  */
-test('TG-9 (حدٌّ مقيس، LIVE-93): الرمزُ في مسارِ `uri` يصلُ السلكَ ويُكتَبُ في `egress.attempted`/`egress.sent` — لا في قيدِ الإشعارِ ولا في النتيجة', async () => {
-  // شكلُ رمزِ بوتٍ (‏أرقامٌ ثمّ `:`) بقيمةِ اختبارٍ صريحة — لا رمزٌ حقيقيّ.
-  const TOKEN_IN_PATH = '000000:TEST-ONLY-NOT-A-BOT-TOKEN';
-  /** @type {Array<{ mode: 'ok' | 'destroy', body: string, wire: number, carrying: string[] }>} */
+test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ مسارٍ سرّيّةٍ — يصلُ السلكَ وغائبٌ عن كلِّ قيدٍ وبايتٍ وسبب', async () => {
+  /** @type {Array<{ mode: 'ok' | 'destroy' | 'echo-path' | 'echo-path-encoded', body: string, wire: number, state: 'sent' | 'failed', recorded: string[] }>} */
   const paths = [
-    // نجاح: الرمزُ في قيدَي المحاولةِ والإرسال.
-    { mode: 'ok', body: 'تمرين', wire: 1, carrying: ['egress.attempted', 'egress.sent'] },
-    // ‏`afterAttempt`: في قيدِ المحاولة؛ و`egress.refused` اليومَ بلا `uri`.
-    { mode: 'destroy', body: 'تمرين', wire: 1, carrying: ['egress.attempted'] },
-    // رفضٌ قبلَ النقل (‏حمولةٌ فوقَ الحدّ): لا سلكَ ولا قيدَ يحملُه.
-    { mode: 'ok', body: 'x'.repeat(8192), wire: 0, carrying: [] },
+    // نجاح: قيدا المحاولة والإرسال يحملان العلامة لا الرمز.
+    {
+      mode: 'ok',
+      body: 'تمرين',
+      wire: 1,
+      state: 'sent',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
+    // afterAttempt: قيد المحاولة وحده، والرفض بعدها.
+    { mode: 'destroy', body: 'تمرين', wire: 1, state: 'failed', recorded: ['egress.attempted'] },
+    // رفض قبل النقل (حمولة فوق الحدّ): لا سلك ولا قيد محاولة.
+    { mode: 'ok', body: 'x'.repeat(8192), wire: 0, state: 'failed', recorded: [] },
+    // صدى صفحة خطأ تحمل المسار الخام: الحجب في الناقل قبل أن تبلغ القناة.
+    {
+      mode: 'echo-path',
+      body: 'تمرين',
+      wire: 1,
+      state: 'failed',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
+    // والصدى المرمَّز بـencodeURIComponent: `:` قد يُرمَّز، فالحجب يشمل الشكلين.
+    {
+      mode: 'echo-path-encoded',
+      body: 'تمرين',
+      wire: 1,
+      state: 'failed',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
   ];
-  for (const { mode, body, wire, carrying: expected } of paths) {
+  for (const { mode, body, wire, state, recorded } of paths) {
     const server = await botApiDouble(mode);
     try {
-      const chain = compose(server.uriWithToken(TOKEN_IN_PATH));
+      const refUri = server.uriWithSecretRef(TEST_ONLY_SECRET_REF);
+      const chain = compose(refUri, { secretResolver: testSecretResolver(TEST_ONLY_BOT_TOKEN) });
       const result = await chain.dispatcher.dispatch(
         {
           ownerId: chain.identity.ownerId,
@@ -440,30 +499,254 @@ test('TG-9 (حدٌّ مقيس، LIVE-93): الرمزُ في مسارِ `uri` ي�
       if (wire > 0) {
         assert.equal(
           server.received[0]?.url,
-          `/bot${TOKEN_IN_PATH}/sendMessage`,
+          `/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
           `${label}: الرمزُ لم يصلْ في المسار`,
         );
+        assert.ok(
+          !String(server.received[0]?.url).includes('__XUUX-SECRET_'),
+          `${label}: العلامةُ وصلت السلكَ بلا حلّ`,
+        );
       }
-      const carrying = events
-        .filter((e) => JSON.stringify(e.data).includes(TOKEN_IN_PATH))
-        .map((e) => e.type);
-      assert.deepEqual(carrying, expected, `${label}: القيودُ الحاملةُ للرمز`);
-      assert.equal(
-        fs.readFileSync(chain.file, 'utf8').includes(TOKEN_IN_PATH),
-        expected.length > 0,
-        `${label}: بايتاتُ الملفّ`,
+      const egressTypes = events
+        .map((e) => e.type)
+        .filter((t) => t === 'egress.attempted' || t === 'egress.sent');
+      assert.deepEqual(egressTypes, recorded, `${label}: قيودُ المحاولةِ والإرسال`);
+      // الحضور: العنوانُ المسجَّلُ في القيدِ هو العلامةُ حرفيّاً — لا محلولاً ولا غائباً.
+      for (const type of recorded) {
+        const event = events.find((e) => e.type === type);
+        assert.equal(
+          event?.data.uri,
+          refUri,
+          `${label}: ${type} لا يحملُ الشكلَ المسجَّلَ بالعلامة`,
+        );
+      }
+      // الغياب: الرمزُ في أيِّ قيدٍ أو بايتِ ملفٍّ أو نتيجةٍ أو سببٍ.
+      const surface = [
+        JSON.stringify(events),
+        fs.readFileSync(chain.file, 'utf8'),
+        JSON.stringify(result),
+        String(result.failureReason ?? ''),
+      ].join('\n');
+      assert.ok(
+        !surface.includes(TEST_ONLY_BOT_TOKEN),
+        `${label}: الرمزُ ظهرَ في قيدٍ أو ملفٍّ أو نتيجة`,
       );
       assert.ok(
-        !JSON.stringify(result).includes(TOKEN_IN_PATH),
-        `${label}: الرمزُ في نتيجةِ القناة`,
+        !surface.includes(encodeURIComponent(TEST_ONLY_BOT_TOKEN)),
+        `${label}: الرمزُ المرمَّزُ ظهرَ في قيدٍ أو ملفٍّ أو نتيجة`,
+      );
+      assert.equal(result.state, state, `${label}: حالةُ القناة`);
+    } finally {
+      await server.close();
+    }
+  }
+});
+
+test('TG-9R (LIVE-93): عنوانُ جهةٍ يحملُ رمزاً حرفيّاً يُرفَضُ برمزٍ مسمّى قبلَ أيِّ قيدٍ أو سلك', async () => {
+  const server = await botApiDouble('ok');
+  try {
+    const literals = [
+      // عنوانٌ لا يُحلُّه `URL` (‏مخطَّطٌ ناقصٌ أو فراغٌ) يُفحَصُ خامّاً أيضاً (B2).
+      `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
+      `https//api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
+      ` api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
+      `https://api.telegram.org /bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
+      // الشكلُ المباشر.
+      server.uriWithToken(TEST_ONLY_BOT_TOKEN),
+      // حالةُ `bot` لا تُخفي المسارَ.
+      server.uri.replace('/sendMessage', `/BoT${TEST_ONLY_BOT_TOKEN}/sendMessage`),
+      // `%3A` هو النقطتانِ نفسُهما وظيفيّاً.
+      server.uri.replace(
+        '/sendMessage',
+        `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}/sendMessage`,
+      ),
+      // المسارُ المُطبَّعُ يُخفي `..`، لكنّ `uri` المسجَّلَ يبقى حاملاً الرمز (‏حاجبُ مراجعةِ التنفيذ B1).
+      server.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/../sendMessage`),
+      server.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/%2e%2e/sendMessage`),
+      server.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/.%2e/sendMessage`),
+      // مقطعٌ مجاورٌ بترميزٍ غيرِ صالحٍ لا يُسقِطُ فحصَ المقاطعِ الأخرى.
+      server.uri.replace(
+        '/sendMessage',
+        `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}/%ZZ/sendMessage`,
+      ),
+      // ترميزٌ مزدوجٌ للنقطتينِ لا يراه النمطُ الخامُّ؛ يفكُّه فحصُ المسارِ مرّتَين.
+      server.uri.replace(
+        '/sendMessage',
+        `/bot${encodeURIComponent(encodeURIComponent(TEST_ONLY_BOT_TOKEN))}/sendMessage`,
+      ),
+      // حدُّ الرمزِ ليس شرطةً فقط: استعلامٌ أو جزءٌ أو معاملُ مسارٍ أو مستخدمٌ أو `%2F` (R5).
+      server.uri + `?token=bot${TEST_ONLY_BOT_TOKEN}&y=1`,
+      server.uri + `#bot${TEST_ONLY_BOT_TOKEN}`,
+      server.uri.replace('/sendMessage', `/sendMessage;bot${TEST_ONLY_BOT_TOKEN}`),
+      server.uri.replace('https://', `https://user:bot${TEST_ONLY_BOT_TOKEN}@`),
+      server.uri.replace('/sendMessage', `/x=bot${TEST_ONLY_BOT_TOKEN}`),
+      server.uri + `?x=%2Fbot${TEST_ONLY_BOT_TOKEN}`,
+      // فاصلٌ مُرمَّزٌ قبل الرمزِ يفكُّه فحصُ `uri` كاملاً (R6).
+      server.uri + `?x%3Dbot${TEST_ONLY_BOT_TOKEN}`,
+      server.uri + `?a=%2Ebot${TEST_ONLY_BOT_TOKEN}`,
+      // الشرطةُ الخلفيّةُ تفصلُ مساراً عند `URL`، والاستعلامُ والجزءُ والمستخدمُ تُسجَّلُ كما هي (R1/R3).
+      server.uri.replace('/sendMessage', `\\bot${TEST_ONLY_BOT_TOKEN}\\..\\sendMessage`),
+      server.uri + `?x=/bot${TEST_ONLY_BOT_TOKEN}`,
+      server.uri + `#/bot${TEST_ONLY_BOT_TOKEN}`,
+      server.uri.replace('https://', `https://bot${TEST_ONLY_BOT_TOKEN}@`),
+      // `%3A` في مقطعٍ يحملُ ترميزاً غيرَ صالحٍ لا يُسقِطُ فحصَ الخامِّ (R2).
+      server.uri.replace(
+        '/sendMessage',
+        `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}%ZZ/sendMessage`,
+      ),
+    ];
+    for (const uri of literals) {
+      assert.throws(
+        () => compose(uri),
+        (error) => {
+          assert.ok(error instanceof EgressError, 'الرفضُ ليس `EgressError`');
+          assert.equal(error.code, 'EGRESS_DESTINATION_SECRET_IN_URI');
+          assert.ok(
+            !String(error.message).includes(TEST_ONLY_BOT_TOKEN),
+            'رسالةُ الرفضِ تحملُ الرمز',
+          );
+          assert.ok(!String(error.message).includes('/bot'), 'رسالةُ الرفضِ تحملُ المسار');
+          return true;
+        },
+      );
+    }
+    assert.equal(server.received.length, 0, 'الرفضُ لم يمنعِ السلك');
+  } finally {
+    await server.close();
+  }
+});
+
+test('TG-9M (LIVE-93): علامةُ سرٍّ خارجَ المسارِ تُرفَضُ ولا تُحَلُّ — ولا بايتَ يخرج', async () => {
+  const server = await botApiDouble('ok');
+  try {
+    const chain = compose(server.uriWithSecretInQuery(TEST_ONLY_SECRET_REF), {
+      secretResolver: testSecretResolver(TEST_ONLY_BOT_TOKEN),
+    });
+    const result = await dispatch(chain);
+    const events = await settle(chain);
+    assert.equal(server.received.length, 0, 'علامةٌ خارجَ المسارِ بلغتِ السلك');
+    assert.equal(result.state, 'failed');
+    assert.match(String(result.failureReason), /EGRESS_HTTPS_SECRET_MISPLACED/u);
+    assert.ok(!JSON.stringify(events).includes(TEST_ONLY_BOT_TOKEN), 'الرمزُ ظهرَ في قيد');
+    // العلامةُ نفسُها في قيدِ المحاولةِ ليست سرّاً؛ والرفضُ بعدَ المحاولةِ يقول «ربّما وصلت» احتياطاً
+    // مع أنّ صفرَ مِقبسٍ فُتح — دلالةٌ معلَنةٌ لا ضمنيّة.
+    assert.equal(events.find((e) => e.type === 'egress.refused')?.data.afterAttempt, true);
+  } finally {
+    await server.close();
+  }
+});
+
+test('TG-9P (LIVE-93): علامةُ سرٍّ مُرمَّزةٌ في المسارِ تُرفَضُ ولا يفكُّها الخادمُ إلى نصِّها', async () => {
+  const server = await botApiDouble('ok');
+  try {
+    // `encodeURIComponent` لا يرمّز `_`، فنرمّزها نحن لتصير العلامةُ مُرمَّزةً فعلاً في المسار.
+    const encodedRef = TEST_ONLY_SECRET_REF.replaceAll('_', '%5F');
+    const chain = compose(server.uri.replace('/sendMessage', `/${encodedRef}/sendMessage`), {
+      secretResolver: testSecretResolver(TEST_ONLY_BOT_TOKEN),
+    });
+    const result = await dispatch(chain);
+    const events = await settle(chain);
+    assert.equal(server.received.length, 0, 'العلامةُ المرمَّزةُ بلغتِ السلك');
+    assert.equal(result.state, 'failed');
+    assert.match(String(result.failureReason), /EGRESS_HTTPS_SECRET_MISPLACED/u);
+    assert.ok(!JSON.stringify(events).includes(TEST_ONLY_BOT_TOKEN), 'الرمزُ ظهرَ في قيد');
+    // علامةٌ حرفيّةٌ صالحةٌ مع أخرى مُرمَّزةٍ في المسارِ نفسِه: المُرمَّزةُ تُرفَضُ ولا تُمرَّرُ حرفيّاً (R4).
+    const mixed = compose(
+      server.uri.replace('/sendMessage', `/${TEST_ONLY_SECRET_REF}/${encodedRef}/sendMessage`),
+      { secretResolver: testSecretResolver(TEST_ONLY_BOT_TOKEN) },
+    );
+    const mixedResult = await dispatch(mixed);
+    const mixedEvents = await settle(mixed);
+    assert.equal(server.received.length, 0, 'العلامةُ المرمَّزةُ المختلطةُ بلغتِ السلك');
+    assert.equal(mixedResult.state, 'failed');
+    assert.match(String(mixedResult.failureReason), /EGRESS_HTTPS_SECRET_MISPLACED/u);
+    assert.ok(!JSON.stringify(mixedEvents).includes(TEST_ONLY_BOT_TOKEN), 'الرمزُ ظهرَ في قيد');
+  } finally {
+    await server.close();
+  }
+});
+
+test('TG-9U (LIVE-93): علامةُ سرٍّ بلا مزوِّدٍ أو بقيمةٍ غيرِ صالحةٍ تُرفَضُ قبلَ السلكِ برمزٍ مسمّى', async () => {
+  const cases = [
+    { label: 'no-resolver', resolver: null },
+    {
+      label: 'throw',
+      resolver: {
+        read: () => {
+          throw new Error(`provider failed with ${TEST_ONLY_BOT_TOKEN}`);
+        },
+      },
+    },
+    { label: 'reject', resolver: { read: () => Promise.reject(new Error('provider rejected')) } },
+    { label: 'null', resolver: testSecretResolver(null) },
+    { label: 'empty', resolver: testSecretResolver('') },
+    { label: 'invalid', resolver: testSecretResolver('bad value/with-slash') },
+    { label: 'non-string', resolver: testSecretResolver(123) },
+  ];
+  for (const { label, resolver } of cases) {
+    const server = await botApiDouble('ok');
+    try {
+      const chain = compose(server.uriWithSecretRef(TEST_ONLY_SECRET_REF), {
+        secretResolver: /** @type {any} */ (resolver),
+      });
+      const result = await dispatch(chain);
+      const events = await settle(chain);
+      assert.equal(server.received.length, 0, `${label}: خرجَ طلبٌ بلا سرٍّ محلول`);
+      assert.equal(result.state, 'failed', `${label}: الحالةُ ليست فشلاً`);
+      assert.match(
+        String(result.failureReason),
+        /EGRESS_HTTPS_SECRET_UNAVAILABLE/u,
+        `${label}: الرمزُ المسمّى غائب`,
+      );
+      // م-٥: الرفضُ بعدَ قيدِ المحاولةِ وقبلَ أيِّ مِقبس؛ والعبارةُ الاحتياطيّةُ معلَنة.
+      assert.match(
+        String(result.failureReason),
+        /afterAttempt=true/u,
+        `${label}: afterAttempt غائب`,
+      );
+      assert.match(
+        String(result.failureReason),
+        /ربّما وصلت الرسالة/u,
+        `${label}: العبارةُ الاحتياطيّة`,
       );
       assert.ok(
-        !String(result.failureReason ?? '').includes(TOKEN_IN_PATH),
-        `${label}: الرمزُ في السبب`,
+        !JSON.stringify(events).includes(TEST_ONLY_BOT_TOKEN),
+        `${label}: نصُّ خطأِ المزوِّدِ أو الرمزُ بلغَ السجلّ`,
       );
     } finally {
       await server.close();
     }
+  }
+});
+
+test('TG-9E (LIVE-93): عنوانٌ محلولٌ في `expectedUri` لا يؤكِّدُ تخمينَ السرّ — المقارنةُ قبلَ الاستبدال', async () => {
+  const server = await botApiDouble('ok');
+  try {
+    const chain = compose(server.uriWithSecretRef(TEST_ONLY_SECRET_REF), {
+      secretResolver: testSecretResolver(TEST_ONLY_BOT_TOKEN),
+    });
+    await assert.rejects(
+      () =>
+        chain.gate.send({
+          actor: minister(),
+          destination: TELEGRAM_DESTINATION,
+          payload: '{}',
+          classification: 'internal',
+          // المُنادي يخمِّنُ الرمزَ ويمرِّرُ العنوانَ المحلول؛ لو قُورِنَ بعدَ الاستبدالِ لقُبِلَ — أوراكلُ تأكيد.
+          envelope: { expectedUri: server.uriWithToken(TEST_ONLY_BOT_TOKEN) },
+        }),
+      (error) => {
+        assert.ok(error instanceof EgressError);
+        assert.match(String(error.message), /EGRESS_HTTPS_DESTINATION_MISMATCH/u);
+        assert.ok(!String(error.message).includes(TEST_ONLY_BOT_TOKEN));
+        return true;
+      },
+    );
+    const events = await settle(chain);
+    assert.equal(server.received.length, 0, 'المقارنةُ وقعت بعدَ الاستبدالِ فخرجَ الطلب');
+    assert.ok(!JSON.stringify(events).includes(TEST_ONLY_BOT_TOKEN));
+  } finally {
+    await server.close();
   }
 });
 

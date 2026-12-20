@@ -50,7 +50,61 @@ export const EGRESS_HTTPS_ERRORS = Object.freeze({
   TRUST_MISMATCH: 'EGRESS_HTTPS_TRUST_MISMATCH',
   TIMEOUT: 'EGRESS_HTTPS_TIMEOUT',
   REQUEST_FAILED: 'EGRESS_HTTPS_REQUEST_FAILED',
+  SECRET_UNAVAILABLE: 'EGRESS_HTTPS_SECRET_UNAVAILABLE',
+  SECRET_MISPLACED: 'EGRESS_HTTPS_SECRET_MISPLACED',
 });
+
+/**
+ * علامةُ سرٍّ في **مسار** عنوانِ جهةٍ مسجَّلة (‏`LIVE-93`/`WL-734`): البوابةُ تكتبُ `uri` كما سُجِّلَ
+ * في `egress.attempted`/`egress.sent`، فلا يجوزُ أن يحملَ العنوانُ السرَّ نفسَه. العلامةُ تُحلُّ في
+ * الناقلِ عندَ الإرسالِ وحدَه، من مزوِّدٍ يُحقَنُ من جذرِ التركيب (لا من القناة).
+ *
+ * **الحدُّ المعلَن:** العلامةُ لا تُقبَلُ خارجَ `pathname`؛ وظهورُها في المضيفِ أو المنفذِ أو الاستعلامِ
+ * أو بياناتِ المستخدمِ رفضٌ مسمّى، لأنّ «الحلَّ في المسارِ وحدَه» بلا هذا الفحصِ ليس ضماناً.
+ */
+export const EGRESS_HTTPS_SECRET_PREFIX = '__XUUX-SECRET_';
+
+const SECRET_MARKER = /__XUUX-SECRET_([A-Z][A-Z0-9_]{0,127})__/gu;
+const SECRET_NAME = /^[A-Z][A-Z0-9_]{0,127}$/u;
+const SECRET_VALUE = /^[A-Za-z0-9:_-]{1,512}$/u;
+
+/**
+ * مزوِّدُ قيمةِ سرٍّ بالاسمِ، يُحقَنُ في الناقلِ من **جذرِ التركيب** لا من مستهلِكٍ غيرِ مخوَّل.
+ * رميُه أو وعدُه المرفوضُ أو قيمةٌ غيرُ نصّيّةٍ أو فارغةٌ أو خارجَ `SECRET_VALUE` ⇒
+ * `EGRESS_HTTPS_SECRET_UNAVAILABLE`، **ولا يُنسَخُ نصُّ خطئِه** لأنه قد يحملُ السرَّ.
+ * @typedef {{ read: (name: string) => string | null | undefined | Promise<string | null | undefined> }} EgressSecretResolver
+ */
+
+/**
+ * @param {string} text
+ * @returns {Array<{ marker: string, name: string }>}
+ */
+function secretMarkersIn(text) {
+  /** @type {Array<{ marker: string, name: string }>} */
+  const markers = [];
+  for (const match of text.matchAll(SECRET_MARKER)) {
+    markers.push({ marker: match[0], name: match[1] ?? '' });
+  }
+  return markers;
+}
+
+/**
+ * يحجبُ قيمةَ السرِّ من نصٍّ يُعادُ إلى المُنادي (ردُّ الخادمِ قد يردُّ صدى المسار). يُحجَبُ الشكلُ
+ * الخامُ والشكلُ المُرمَّزُ بـ`encodeURIComponent`، لأنّ وسيطاً قد يُرمِّزُ `:` في المسار.
+ * @param {string} text
+ * @param {readonly string[]} secrets
+ * @returns {string}
+ */
+function redactSecretValues(text, secrets) {
+  let out = text;
+  for (const secret of secrets) {
+    if (secret === '') continue;
+    out = out.split(secret).join('[محجوب]');
+    const encoded = encodeURIComponent(secret);
+    if (encoded !== secret) out = out.split(encoded).join('[محجوب]');
+  }
+  return out;
+}
 
 /**
  * ترويساتٌ لا يضعُها المُنادي (‏`WL-686`/S-3): `host` يُغيِّرُ هويّةَ TLS والمضيفَ المطلوبَ عن الجهةِ
@@ -116,12 +170,22 @@ function refuse(code, message, detail = {}) {
  * `EgressGate.send` بعدَ التفويضِ وقيدِ المحاولة. ودالّةُ النقلِ أدناه لا تُرَدُّ ولا تُصدَّرُ ولا تُعلَّقُ
  * على المقبض. والحاجزُ `scripts/guard-inference.mjs` (‏`I13`/`I14`) يبقى طبقةً ساكنةً فوقَ هذا.
  *
- * @param {{ requestFn?: typeof httpsRequest, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number }} [options]
+ * @param {{ requestFn?: typeof httpsRequest, env?: NodeJS.ProcessEnv, maxResponseBytes?: number, timeoutMs?: number, secretResolver?: EgressSecretResolver | null }} [options]
  * @returns {Readonly<{ label: string }>}
  */
 export function createHttpsEgressTransport(options = {}) {
   const requestFn = options.requestFn ?? httpsRequest;
   const env = options.env ?? process.env;
+  const secretResolver = options.secretResolver ?? null;
+  if (
+    secretResolver !== null &&
+    (typeof secretResolver !== 'object' || typeof secretResolver.read !== 'function')
+  ) {
+    refuse(
+      EGRESS_HTTPS_ERRORS.SECRET_UNAVAILABLE,
+      'مزوِّدُ السرِّ لا يملكُ `read`؛ وناقلٌ لا يستطيعُ حلَّ علامةِ سرٍّ لا يجوزُ أن يُرسِلَها حرفيّةً.',
+    );
+  }
   const hardCap = Math.min(
     options.maxResponseBytes ?? EGRESS_HTTPS_MAX_RESPONSE_BYTES,
     EGRESS_HTTPS_MAX_RESPONSE_BYTES,
@@ -210,6 +274,95 @@ export function createHttpsEgressTransport(options = {}) {
         { destination: destination.id },
       );
     }
+    // ‏`LIVE-93`/`WL-734`: حلُّ علامةِ السرِّ **بعد** مطابقةِ `expectedUri` على العنوانِ المسجَّلِ (‏فلا
+    // يملكُ المُنادي تمريرَ عنوانٍ محلولٍ ولا يستطيعُ تأكيدَ تخمينٍ من رمزِ الرفض)، وبعدَ قيودِ الظرفِ،
+    // وقبلَ بناءِ أيِّ كائنِ عنوانٍ جديدٍ: الاستبدالُ في سلسلةِ المسارِ وحدَها. والعلامةُ خارجَ `pathname`
+    // رفضٌ مسمّى، لا حلٌّ صامتٌ ولا خروجٌ بعنوانٍ ناقص.
+    // علامةٌ مُرمَّزةٌ لا يراها النمطُ الحرفيُّ؛ فتُرفَضُ بدلَ أن تُرسَلَ حرفيّاً فيفكَّها الخادمُ
+    // إلى نصِّ العلامةِ (‏مراجعةُ التنفيذ N1/R4). والمقارنةُ بعددِ البادئاتِ لا بوجودِها،
+    // فلا تُرفَضُ علامةٌ حرفيّةٌ صالحةٌ معها ترميزٌ لا يخصُّ العلامة.
+    {
+      const literalPrefixes = target.pathname.split(EGRESS_HTTPS_SECRET_PREFIX).length - 1;
+      let probe = target.pathname;
+      for (let round = 0; round < 2; round += 1) {
+        /** @type {string} */
+        let decoded;
+        try {
+          decoded = decodeURIComponent(probe);
+        } catch {
+          break;
+        }
+        // زيادةُ عددِ البادئةِ بعدَ الفكِّ تعني علامةً مُرمَّزةً لم يرَها النمطُ الحرفيُّ؛
+        // وعلامةٌ حرفيّةٌ صالحةٌ معها ترميزٌ آخرُ لا تزيدُ العددَ فلا تُرفَضُ ظلماً (R4).
+        if (decoded.split(EGRESS_HTTPS_SECRET_PREFIX).length - 1 > literalPrefixes) {
+          refuse(
+            EGRESS_HTTPS_ERRORS.SECRET_MISPLACED,
+            `علامةُ سرٍّ في عنوانِ الجهةِ «${destination.id}» مُرمَّزةٌ في المسارِ؛ ولا تُرسَلُ علامةٌ يفكُّها الخادمُ إلى نصِّها.`,
+            { destination: destination.id },
+          );
+        }
+        if (decoded === probe) break;
+        probe = decoded;
+      }
+    }
+    const rawMarkers = secretMarkersIn(destination.uri);
+    /** @type {string[]} */
+    const secretValues = [];
+    let pathname = target.pathname;
+    if (rawMarkers.length > 0 || destination.uri.includes(EGRESS_HTTPS_SECRET_PREFIX)) {
+      const pathMarkers = secretMarkersIn(target.pathname);
+      const prefixOccurrences = destination.uri.split(EGRESS_HTTPS_SECRET_PREFIX).length - 1;
+      if (
+        rawMarkers.length === 0 ||
+        prefixOccurrences !== rawMarkers.length ||
+        pathMarkers.length !== rawMarkers.length ||
+        rawMarkers.some(({ name }) => !SECRET_NAME.test(name))
+      ) {
+        refuse(
+          EGRESS_HTTPS_ERRORS.SECRET_MISPLACED,
+          `علامةُ سرٍّ في عنوانِ الجهةِ «${destination.id}» خارجَ المسارِ أو بصيغةٍ غيرِ صالحة؛ ولا تُحلُّ علامةٌ إلا في مسارٍ ولا يُرسَلُ عنوانٌ ناقص.`,
+          { destination: destination.id },
+        );
+      }
+      /** @type {Map<string, string>} */
+      const values = new Map();
+      for (const { name } of rawMarkers) {
+        if (values.has(name)) continue;
+        if (secretResolver === null) {
+          refuse(
+            EGRESS_HTTPS_ERRORS.SECRET_UNAVAILABLE,
+            `الجهةُ «${destination.id}» تحملُ علامةَ سرٍّ ولا مزوِّدَ سرٍّ في الناقل؛ ولا يُرسَلُ العنوانُ بعلامةٍ حرفيّة.`,
+            { destination: destination.id },
+          );
+        }
+        /** @type {unknown} */
+        let value;
+        try {
+          value = await secretResolver.read(name);
+        } catch {
+          refuse(
+            EGRESS_HTTPS_ERRORS.SECRET_UNAVAILABLE,
+            `تعذَّرَ حلُّ سرِّ الجهةِ «${destination.id}»؛ ونصُّ خطأِ المزوِّدِ لا يُنسَخُ لأنه قد يحملُ السرّ.`,
+            { destination: destination.id },
+          );
+        }
+        if (typeof value !== 'string' || !SECRET_VALUE.test(value)) {
+          refuse(
+            EGRESS_HTTPS_ERRORS.SECRET_UNAVAILABLE,
+            `قيمةُ سرِّ الجهةِ «${destination.id}» غائبةٌ أو غيرُ صالحةٍ للعنوان؛ ولا يُرسَلُ عنوانٌ بقيمةٍ غيرِ متحقَّقة.`,
+            { destination: destination.id },
+          );
+        }
+        values.set(name, value);
+        // القيمةُ المحلولةُ تُحجَبُ من أيِّ نصِّ ردٍّ يُعادُ إلى المُنادي (‏م-١: صدى المسارِ في صفحةِ خطأ).
+        secretValues.push(value);
+      }
+      for (const { marker, name } of rawMarkers) {
+        const value = values.get(name);
+        // استبدالٌ حرفيٌّ بلا دلالةِ `$` في `String.replace`.
+        if (value !== undefined) pathname = pathname.split(marker).join(value);
+      }
+    }
     const cap = Math.min(envelope.maxResponseBytes ?? hardCap, hardCap);
     const body = payload instanceof Uint8Array ? payload : Buffer.from(String(payload), 'utf8');
     // التعميةُ من موضعِها الواحدِ في الدولة؛ ومن المُنادي **مسارُ** جهةِ الإصدارِ وحدَه.
@@ -264,7 +417,7 @@ export function createHttpsEgressTransport(options = {}) {
           ...(isIP(hostname) === 0 ? { servername: hostname } : {}),
           checkServerIdentity: verifyIdentity,
           ...(target.port === '' ? {} : { port: Number(target.port) }),
-          path: `${target.pathname}${target.search}`,
+          path: `${pathname}${target.search}`,
           headers: { ...headers, host: target.host, 'content-length': String(body.byteLength) },
           ...(envelope.signal === undefined ? {} : { signal: envelope.signal }),
         },
@@ -289,7 +442,9 @@ export function createHttpsEgressTransport(options = {}) {
             if (overflow) return;
             done({
               status: response.statusCode ?? 0,
-              text: Buffer.concat(chunks).toString('utf8'),
+              // ‏م-١: ردُّ الخادمِ قد يردُّ صدى المسارِ (صفحةُ خطأٍ من وسيطٍ أو خادم). فالقيمةُ المحلولةُ
+              // تُحجَبُ قبلَ أن تبلغَ القناةَ ومنها `failureReason`/`providerResult` وسجلَّ `notification.*`.
+              text: redactSecretValues(Buffer.concat(chunks).toString('utf8'), secretValues),
               overflow: false,
             });
           });
