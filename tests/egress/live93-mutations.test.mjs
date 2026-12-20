@@ -23,6 +23,12 @@ const HTTPS = path.join('src', 'egress', 'https-transport.mjs');
 /** @type {Array<{ name: string, file: string, expect: string[], edits?: Array<[string | RegExp, string]>, create?: string }>} */
 const MUTANTS = [
   {
+    name: 'الحجبُ لا يعرفُ الترميزَ بحروفٍ صغيرة — فالسرُّ يُعادُ في `%3a` (‏F-04)',
+    file: HTTPS,
+    expect: ['TG-9'],
+    edits: [[/ {2}forms\.push\(encoded\.replace\([^\n]*\n/u, '']],
+  },
+  {
     name: 'العلامةُ تبقى في المسارِ بلا استبدال (‏شكلُ ما قبلَ الحلّ)',
     file: HTTPS,
     expect: ['TG-9'],
@@ -129,7 +135,7 @@ const MUTANTS = [
     name: 'الحجبُ يشملُ الشكلَ الخامَّ وحدَه لا المرمَّز',
     file: HTTPS,
     expect: ['TG-9'],
-    edits: [["if (encoded !== secret) out = out.split(encoded).join('[محجوب]');", 'void encoded;']],
+    edits: [[/const forms = \[secret\];/u, 'const forms = [secret];\n  return forms;']],
   },
   {
     name: 'العلامةُ خارجَ المسارِ تُحَلُّ أو تُمرَّرُ بلا رفض',

@@ -125,7 +125,7 @@ function onDisk(file) {
  * الشرطَين وحدَه لا يكفي.
  * و`echo-path` يردُّ 400 بوصفٍ يحملُ المسارَ المطلوبَ كما وصل (صدى صفحةِ خطأٍ)، و`echo-path-encoded`
  * يردُّ الوصفَ مُرمَّزاً بـ`encodeURIComponent` — لقياسِ حجبِ القيمةِ المحلولةِ من نصِّ الردِّ (‏`LIVE-93`/م-١).
- * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200' | 'echo-path' | 'echo-path-encoded'} mode
+ * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon'} mode
  */
 async function botApiDouble(mode) {
   /** @type {Array<{ url: string, headers: import('node:http').IncomingHttpHeaders, body: string }>} */
@@ -161,11 +161,23 @@ async function botApiDouble(mode) {
         } else if (mode === 'not-ok') {
           response.writeHead(400, { 'content-type': 'application/json' });
           response.end('{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}');
-        } else if (mode === 'echo-path' || mode === 'echo-path-encoded') {
-          const echoed =
-            mode === 'echo-path'
-              ? String(request.url ?? '')
-              : encodeURIComponent(String(request.url ?? ''));
+        } else if (mode.startsWith('echo-path')) {
+          const raw = String(request.url ?? '');
+          const echoes = {
+            'echo-path': raw,
+            'echo-path-encoded': encodeURIComponent(raw),
+            // ‏`F-04`: ترميزٌ بحروفٍ صغيرةٍ — `encodeURIComponent` يُخرِجُ كبيرةً وحدَها.
+            'echo-path-lower': encodeURIComponent(raw).replace(/%[0-9A-F]{2}/gu, (h) =>
+              h.toLowerCase(),
+            ),
+            // ‏`F-04`: تهريبُ JSON لمحرفِ `:` بحروفٍ صغيرةٍ وكبيرة.
+            'echo-path-json': raw.replace(/:/gu, '\u003a'),
+            'echo-path-json-upper': raw.replace(/:/gu, '\u003A'),
+            // ‏`F-04`: مرجعُ HTML رقميٌّ ومسمّى.
+            'echo-path-html': raw.replace(/:/gu, '&#58;'),
+            'echo-path-colon': raw.replace(/:/gu, '&colon;'),
+          };
+          const echoed = /** @type {Record<string, string>} */ (echoes)[mode] ?? raw;
           response.writeHead(400, { 'content-type': 'application/json' });
           response.end(
             JSON.stringify({
@@ -447,7 +459,7 @@ test('TG-8: ردُّ 4xx بجسمِ `ok: true` لا يُقرأُ `sent` — ال
  * `afterAttempt` وصدى صفحةِ خطأٍ تردُّ المسار.
  */
 test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ مسارٍ سرّيّةٍ — يصلُ السلكَ وغائبٌ عن كلِّ قيدٍ وبايتٍ وسبب', async () => {
-  /** @type {Array<{ mode: 'ok' | 'destroy' | 'echo-path' | 'echo-path-encoded', body: string, wire: number, state: 'sent' | 'failed', recorded: string[] }>} */
+  /** @type {Array<{ mode: 'ok' | 'destroy' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon', body: string, wire: number, state: 'sent' | 'failed', recorded: string[] }>} */
   const paths = [
     // نجاح: قيدا المحاولة والإرسال يحملان العلامة لا الرمز.
     {
@@ -472,6 +484,42 @@ test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ م�
     // والصدى المرمَّز بـencodeURIComponent: `:` قد يُرمَّز، فالحجب يشمل الشكلين.
     {
       mode: 'echo-path-encoded',
+      body: 'تمرين',
+      wire: 1,
+      state: 'failed',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
+    // ‏`F-04`: كلُّ شكلٍ آخرَ يمكنُ أن يظهرَ به `:` في نصٍّ يُعادُ إلينا — والسرُّ غائبٌ عن الكلّ.
+    {
+      mode: 'echo-path-lower',
+      body: 'تمرين',
+      wire: 1,
+      state: 'failed',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
+    {
+      mode: 'echo-path-json',
+      body: 'تمرين',
+      wire: 1,
+      state: 'failed',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
+    {
+      mode: 'echo-path-json-upper',
+      body: 'تمرين',
+      wire: 1,
+      state: 'failed',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
+    {
+      mode: 'echo-path-html',
+      body: 'تمرين',
+      wire: 1,
+      state: 'failed',
+      recorded: ['egress.attempted', 'egress.sent'],
+    },
+    {
+      mode: 'echo-path-colon',
       body: 'تمرين',
       wire: 1,
       state: 'failed',
@@ -535,6 +583,21 @@ test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ م�
         !surface.includes(encodeURIComponent(TEST_ONLY_BOT_TOKEN)),
         `${label}: الرمزُ المرمَّزُ ظهرَ في قيدٍ أو ملفٍّ أو نتيجة`,
       );
+      // ‏`F-04`: كلُّ شكلٍ يُعيدُ به الخادمُ السرَّ يجبُ أن يكونَ محجوباً — لا الخامُ
+      // و`encodeURIComponent` وحدَهما. والمُولِّدُ هنا مستقلٌّ عن الشيفرةِ المقيسة.
+      const secretForms = {
+        'ترميزٌ بحروفٍ صغيرة': encodeURIComponent(TEST_ONLY_BOT_TOKEN).replace(
+          /%[0-9A-F]{2}/gu,
+          (hex) => hex.toLowerCase(),
+        ),
+        'تهريبُ JSON صغير': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '\\u003a'),
+        'تهريبُ JSON كبير': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '\\u003A'),
+        'مرجعُ HTML رقميّ': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '&#58;'),
+        'مرجعُ HTML مسمّى': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '&colon;'),
+      };
+      for (const [formName, form] of Object.entries(secretForms)) {
+        assert.ok(!surface.includes(form), `${label}: الرمزُ ظهرَ بشكلِ «${formName}»`);
+      }
       assert.equal(result.state, state, `${label}: حالةُ القناة`);
     } finally {
       await server.close();

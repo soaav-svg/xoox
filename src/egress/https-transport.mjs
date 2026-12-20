@@ -99,11 +99,47 @@ function redactSecretValues(text, secrets) {
   let out = text;
   for (const secret of secrets) {
     if (secret === '') continue;
-    out = out.split(secret).join('[محجوب]');
-    const encoded = encodeURIComponent(secret);
-    if (encoded !== secret) out = out.split(encoded).join('[محجوب]');
+    for (const form of secretEncodings(secret)) {
+      if (form !== '') out = out.split(form).join('[محجوب]');
+    }
   }
   return out;
+}
+
+/**
+ * كلُّ شكلٍ يمكنُ أن يظهرَ به السرُّ في نصٍّ يُعادُ إلينا (‏`F-04`).
+ *
+ * **العيبُ المقيس:** الحجبُ كانَ يعرفُ الخامَ و`encodeURIComponent` وحدَهما؛ فنصٌّ
+ * يُرمِّزُ `:` بحروفٍ صغيرة (`%3a`) أو يُهرِّبُه JSON (`\u003a`) أو HTML
+ * (`&#58;`/`&colon;`) يُعيدُ السرَّ كاملاً. والقائمةُ مغلقةٌ ومحدودةٌ لأنّ محارفَ
+ * `SECRET_VALUE` هي `[A-Za-z0-9:_-]`، فلا ترميزَ آخرُ ممكنٌ لها في هذه اللغات.
+ * @param {string} secret
+ * @returns {string[]}
+ */
+function secretEncodings(secret) {
+  /** @type {string[]} */
+  const forms = [secret];
+  const encoded = encodeURIComponent(secret);
+  forms.push(encoded);
+  // `encodeURIComponent` يُخرِجُ الستَّ عشريّةَ كبيرةً؛ والمُرمِّزُ قد يُصغِّرُها.
+  forms.push(encoded.replace(/%[0-9A-F]{2}/gu, (hex) => hex.toLowerCase()));
+  // ‏JSON: كلُّ محرفٍ يجوزُ تهريبُه، والمُهرَّبُ قد يكونُ بحروفٍ كبيرةٍ أو صغيرة.
+  forms.push(
+    secret.replace(/[^A-Za-z0-9_-]/gu, (ch) => {
+      const code = /** @type {number} */ (ch.codePointAt(0));
+      return `\\u${code.toString(16).padStart(4, '0')}`;
+    }),
+  );
+  forms.push(
+    secret.replace(/[^A-Za-z0-9_-]/gu, (ch) => {
+      const code = /** @type {number} */ (ch.codePointAt(0));
+      return `\\u${code.toString(16).padStart(4, '0').toUpperCase()}`;
+    }),
+  );
+  // ‏HTML: مرجعٌ رقميٌّ ومرجعٌ مسمّى للـ`:`. والباقي لا مرجعَ مسمّى له.
+  forms.push(secret.replace(/:/gu, '&#58;'));
+  forms.push(secret.replace(/:/gu, '&colon;'));
+  return [...new Set(forms)];
 }
 
 /**
