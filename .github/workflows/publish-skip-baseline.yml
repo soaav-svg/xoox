@@ -1,15 +1,15 @@
 # نشرُ أثرِ خطِّ أساسِ التخطّي — **الحائزُ الوحيدُ لصلاحيّةِ الكتابةِ** (‏`OPS-1` · `WL-246`).
 #
-# ── لماذا ملفٌّ منفصلٌ ولماذا `workflow_run` بعينِهِ ──
+# ── لماذا ملفٌّ منفصلٌ، وكيفَ يُضمَنُ أنّ التعريفَ من `main` ──
 #
 # مرحلتانِ في ملفٍّ واحدٍ تُؤخَذانِ من **تعريفٍ واحدٍ**. فلو أُطلِقَ سيرُ العملِ من فرعٍ،
 # أُخِذَ تعريفُ مرحلةِ النشرِ — ذاتِ صلاحيّةِ الكتابةِ — من ذلكَ الفرعِ، فيَعودُ أصلُ
 # العَطَبِ من بابٍ آخرَ: كودٌ غيرُ موثوقٍ يَملِكُ رمزَ كتابةٍ.
 #
-# و`workflow_run` يَحسِمُ هذا **بنيةً لا باتّفاقٍ**: GitHub يَأخُذُ تعريفَ سيرِ عملٍ
-# مُحرَّكٍ بهِ **من الفرعِ الافتراضيِّ دائماً**، فلا تُوجَدُ نسخةُ نشرٍ من فرعٍ أصلاً.
-# ومعَ ذلكَ يُفحَصُ `workflow_ref` صريحاً — فحاجزٌ يَعتمِدُ على ضمانِ منصّةٍ بلا قياسٍ
-# هوَ ضمانٌ غيرُ مقيسٍ.
+# بعدَ عزلِ `A-4` صارَ الإطلاقُ يدويّاً، فالضمانُ المنصّيُّ الذي كانَ يَأتي من
+# `workflow_run` لم يَبقَ. فالحاجزُ صريحٌ ومقيسٌ: أوّلُ خطوةٍ تَفحَصُ `workflow_ref`
+# أنّه `@refs/heads/main`، فلا تُكمِلُ تشغيلةٌ تعريفُها من فرعٍ — فحاجزٌ يَعتمِدُ
+# على ضمانِ منصّةٍ بلا قياسٍ هوَ ضمانٌ غيرُ مقيسٍ.
 #
 # ── وما يَحكُمُ هنا هوَ `V1`…`V7`، و`V5` هوَ جوابُ لحظةِ السباقِ ──
 #
@@ -26,12 +26,15 @@
 name: نشرُ أثرِ خطِّ أساسِ التخطّي
 
 on:
-  workflow_run:
-    workflows: ['قياسُ خطِّ أساسِ التخطّي']
-    types: [completed]
-    branches: [main]
+  # ‏`A-4` (‏`WL-733`): أُزيلَ `workflow_run` — لا نشرَ تلقائيّاً. البيئةُ لا تدعمُ
+  # مراجعينَ مطلوبين على خطةِ المستودعِ (‏HTTP 422 مقيس)، فالعزلُ بنيويٌّ: النشرُ
+  # لا يقعُ إلا بإطلاقٍ بشريٍّ صريحٍ من `main` مع تأكيدٍ مكتوبٍ (‏`confirm`).
   workflow_dispatch:
     inputs:
+      confirm:
+        description: 'اكتب publish-skip-baseline حرفياً لتأكيد إطلاق النشر يدوياً'
+        required: true
+        type: string
       measure_run_id:
         description: 'معرِّفُ تشغيلةِ القياسِ'
         required: true
@@ -53,12 +56,13 @@ on:
         required: true
         type: string
 
-# ── لماذا workflow_dispatch إلى جانب workflow_run (LIVE-22) ──
+# ── لماذا `workflow_dispatch` وحدَهُ بعدَ `A-4` ──
 #
-# GitHub لا يُطلِقُ workflow_run للأحداثِ المُطلَقةِ بـGITHUB_TOKEN.
-# القياسُ الآلي يُطلَقُ بـworkflow_dispatch من auto-measure بـGITHUB_TOKEN،
-# فلا تُطلَقُ workflow_run للنشر. workflow_dispatch استثناءٌ موثَّقٌ.
-# القياسُ اليدويّ لا يُرسِلُ workflow_dispatch، فيَعتمِدُ على workflow_run — فلا ازدواجَ.
+# كانَ المسارُ يُطلَقُ تلقائيّاً بـ`workflow_run` عندَ نجاحِ القياس. والبيئةُ
+# `publish-skip-baseline` بلا مراجعينَ مطلوبين، وفرضُهم يرفضُه GitHub على خطةِ
+# هذا المستودعِ (‏HTTP 422 مقيس) — فبيئةٌ بلا قيدٍ لا تُغني عن قيدٍ في الشيفرة.
+# فالعزلُ بنيويٌّ: لا مُحرِّكَ تلقائيّاً، ولا نشرَ إلا بإطلاقٍ بشريٍّ من `main`
+# بتأكيدٍ حرفيٍّ. ويُعادُ `workflow_run` عندَ توفُّرِ حمايةِ بيئةٍ قابلةٍ للفرض.
 
 permissions:
   contents: read
@@ -70,9 +74,7 @@ concurrency:
 jobs:
   publish:
     name: تحقُّقٌ ونشرٌ (كودُ main وحدَهُ)
-    if: |
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
-      github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: publish-skip-baseline
@@ -92,6 +94,19 @@ jobs:
       # `workflow_sha` **لا يُقابَلُ بـ`measured_sha`** — ذاكَ خطأٌ صُحِّحَ: الأوّلُ
       # كوميتُ تعريفِ سيرِ العملِ والثاني كوميتُ الشجرةِ المقاسةِ، واختلافُهما
       # **ليسَ عَطَباً**. والمحروسُ أنَّ تعريفَ النشرِ من `main`.
+      - name: تأكيدُ الإطلاقِ البشريِّ الصريحِ (‏A-4)
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          set -euo pipefail
+          # ‏`A-4`: لا نشرَ بلا إرادةٍ بشريةٍ مكتوبةٍ في كلِّ تشغيلة. والبيئةُ بلا
+          # مراجعينَ مطلوبين على خطةِ المستودعِ (‏422 مقيس)، فهذا هو القيدُ القابلُ
+          # للفرضِ داخلَ الشيفرةِ: تشغيلٌ يدويٌّ بتأكيدٍ حرفيٍّ لا يُخمَّن.
+          if [ "$CONFIRM" != 'publish-skip-baseline' ]; then
+            echo "::error::PUBLISH_CONFIRM_REQUIRED: لا نشرَ بلا تأكيدٍ بشريٍّ حرفيٍّ 'publish-skip-baseline'."
+            exit 1
+          fi
+
       - name: أصلُ تعريفِ النشرِ من main
         env:
           WORKFLOW_REF: ${{ github.workflow_ref }}
@@ -107,8 +122,7 @@ jobs:
           esac
 
       # ── حلُّ معرِّفِ التشغيلةِ المقاسةِ (LIVE-22) ──
-      # workflow_run: المعرِّفُ في الحدثِ مباشرةً.
-      # workflow_dispatch: المعرِّفُ في inputs، ويجبُ التحقُّقُ عبرَ API.
+      # المعرِّفُ في inputs، ويجبُ التحقُّقُ منه عبرَ API قبلَ أيِّ استعمال.
       - name: حلُّ معرِّفِ التشغيلةِ المقاسةِ والتحقُّقُ منها
         id: resolve-run
         # ‏`WL-733` (‏A-1): المُدخلاتُ تمرُّ عبرَ `env` **لا** بإدراجِ `${{ }}` في الصدفة — كانَ
@@ -116,9 +130,7 @@ jobs:
         # (‏`1'; أمر; echo '`) في وظيفةٍ بصلاحياتِ كتابة. وكلُّ مُدخلٍ يُفحَصُ شكلُه قبلَ أيِّ استعمال.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
           REPO: ${{ github.repository }}
-          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
           IN_RUN_ID: ${{ github.event.inputs.measure_run_id }}
           IN_RUN_ATTEMPT: ${{ github.event.inputs.measure_run_attempt }}
           IN_MEASURED_SHA: ${{ github.event.inputs.measured_sha }}
@@ -128,58 +140,48 @@ jobs:
           set -euo pipefail
           is_id() { [[ "$1" =~ ^[1-9][0-9]{0,19}$ ]]; }
           is_sha() { [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
-          if [ "$EVENT_NAME" = 'workflow_run' ]; then
-            RUN_ID="$EVENT_RUN_ID"
-            is_id "$RUN_ID" || { echo "::error::RUN_ID_SHAPE: معرِّفُ تشغيلةِ الحدثِ ليسَ رقماً."; exit 1; }
-            {
-              echo "measure_run_id=$RUN_ID"
-              echo "dispatch=false"
-            } >> "$GITHUB_OUTPUT"
-            echo "المصدرُ: workflow_run — معرِّفُ التشغيلةِ $RUN_ID"
-          else
-            # فحصُ الشكلِ أوّلاً: لا يُستعمَلُ مُدخلٌ قبلَ أن يُثبَتَ أنّه رقمٌ أو بصمةٌ كاملة.
-            is_id "$IN_RUN_ID" || { echo "::error::DISPATCH_INPUT_SHAPE: measure_run_id ليسَ رقماً موجباً."; exit 1; }
-            [[ "$IN_RUN_ATTEMPT" =~ ^[1-9][0-9]{0,3}$ ]] || { echo "::error::DISPATCH_INPUT_SHAPE: measure_run_attempt ليسَ رقماً موجباً."; exit 1; }
-            is_sha "$IN_MEASURED_SHA" || { echo "::error::DISPATCH_INPUT_SHAPE: measured_sha ليسَ بصمةً كاملةً بأحرفٍ صغيرة."; exit 1; }
-            is_sha "$IN_MAIN_HEAD" || { echo "::error::DISPATCH_INPUT_SHAPE: main_head_at_measure ليسَ بصمةً كاملةً بأحرفٍ صغيرة."; exit 1; }
-            [ "$IN_ARTIFACT_NAME" = 'baseline' ] || { echo "::error::DISPATCH_INPUT_SHAPE: artifact_name ليسَ 'baseline'."; exit 1; }
-            RUN_ID="$IN_RUN_ID"
-            # التحقُّقُ عبرَ API أنَّ التشغيلةَ حقيقيّةٌ وناجحةٌ ومن مسارِ القياسِ
-            RESPONSE=$(curl -fsS \
-              -H 'Accept: application/vnd.github+json' \
-              -H "Authorization: Bearer $GH_TOKEN" \
-              -H 'X-GitHub-Api-Version: 2022-11-28' \
-              "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID")
-            NAME=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.name||'')})")
-            STATUS=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.status||'')})")
-            CONCLUSION=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.conclusion||'')})")
-            BRANCH=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.head_branch||'')})")
-            ATTEMPT=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(String(j.run_attempt??''))})")
-            if [ "$NAME" != 'قياسُ خطِّ أساسِ التخطّي' ]; then
-              echo "::error::DISPATCH_RUN_WRONG_WORKFLOW: اسمُ التشغيلةِ ليسَ 'قياسُ خطِّ أساسِ التخطّي'."
-              exit 1
-            fi
-            if [ "$STATUS" != 'completed' ] || [ "$CONCLUSION" != 'success' ]; then
-              echo "::error::DISPATCH_RUN_NOT_SUCCESS: التشغيلةُ لم تكتملْ بنجاح."
-              exit 1
-            fi
-            if [ "$BRANCH" != 'main' ]; then
-              echo "::error::DISPATCH_RUN_WRONG_BRANCH: فرعُ التشغيلةِ ليسَ 'main'."
-              exit 1
-            fi
-            if [ "$ATTEMPT" != "$IN_RUN_ATTEMPT" ]; then
-              echo "::error::DISPATCH_RUN_WRONG_ATTEMPT: محاولةُ التشغيلةِ لا تطابقُ measure_run_attempt."
-              exit 1
-            fi
-            {
-              echo "measure_run_id=$RUN_ID"
-              echo "dispatch=true"
-              echo "in_measured_sha=$IN_MEASURED_SHA"
-              echo "in_main_head=$IN_MAIN_HEAD"
-              echo "in_run_attempt=$IN_RUN_ATTEMPT"
-            } >> "$GITHUB_OUTPUT"
-            echo "المصدرُ: workflow_dispatch — معرِّفُ التشغيلةِ $RUN_ID (‏مُتحقَّقٌ: الاسمُ والحالُ والفرعُ والمحاولة)"
+          # فحصُ الشكلِ أوّلاً: لا يُستعمَلُ مُدخلٌ قبلَ أن يُثبَتَ أنّه رقمٌ أو بصمةٌ كاملة.
+          is_id "$IN_RUN_ID" || { echo "::error::DISPATCH_INPUT_SHAPE: measure_run_id ليسَ رقماً موجباً."; exit 1; }
+          [[ "$IN_RUN_ATTEMPT" =~ ^[1-9][0-9]{0,3}$ ]] || { echo "::error::DISPATCH_INPUT_SHAPE: measure_run_attempt ليسَ رقماً موجباً."; exit 1; }
+          is_sha "$IN_MEASURED_SHA" || { echo "::error::DISPATCH_INPUT_SHAPE: measured_sha ليسَ بصمةً كاملةً بأحرفٍ صغيرة."; exit 1; }
+          is_sha "$IN_MAIN_HEAD" || { echo "::error::DISPATCH_INPUT_SHAPE: main_head_at_measure ليسَ بصمةً كاملةً بأحرفٍ صغيرة."; exit 1; }
+          [ "$IN_ARTIFACT_NAME" = 'baseline' ] || { echo "::error::DISPATCH_INPUT_SHAPE: artifact_name ليسَ 'baseline'."; exit 1; }
+          RUN_ID="$IN_RUN_ID"
+          # التحقُّقُ عبرَ API أنَّ التشغيلةَ حقيقيّةٌ وناجحةٌ ومن مسارِ القياسِ
+          RESPONSE=$(curl -fsS \
+            -H 'Accept: application/vnd.github+json' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'X-GitHub-Api-Version: 2022-11-28' \
+            "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID")
+          NAME=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.name||'')})")
+          STATUS=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.status||'')})")
+          CONCLUSION=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.conclusion||'')})")
+          BRANCH=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.head_branch||'')})")
+          ATTEMPT=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(String(j.run_attempt??''))})")
+          if [ "$NAME" != 'قياسُ خطِّ أساسِ التخطّي' ]; then
+            echo "::error::DISPATCH_RUN_WRONG_WORKFLOW: اسمُ التشغيلةِ ليسَ 'قياسُ خطِّ أساسِ التخطّي'."
+            exit 1
           fi
+          if [ "$STATUS" != 'completed' ] || [ "$CONCLUSION" != 'success' ]; then
+            echo "::error::DISPATCH_RUN_NOT_SUCCESS: التشغيلةُ لم تكتملْ بنجاح."
+            exit 1
+          fi
+          if [ "$BRANCH" != 'main' ]; then
+            echo "::error::DISPATCH_RUN_WRONG_BRANCH: فرعُ التشغيلةِ ليسَ 'main'."
+            exit 1
+          fi
+          if [ "$ATTEMPT" != "$IN_RUN_ATTEMPT" ]; then
+            echo "::error::DISPATCH_RUN_WRONG_ATTEMPT: محاولةُ التشغيلةِ لا تطابقُ measure_run_attempt."
+            exit 1
+          fi
+          {
+            echo "measure_run_id=$RUN_ID"
+            echo "dispatch=true"
+            echo "in_measured_sha=$IN_MEASURED_SHA"
+            echo "in_main_head=$IN_MAIN_HEAD"
+            echo "in_run_attempt=$IN_RUN_ATTEMPT"
+          } >> "$GITHUB_OUTPUT"
+          echo "المصدرُ: workflow_dispatch — معرِّفُ التشغيلةِ $RUN_ID (‏مُتحقَّقٌ: الاسمُ والحالُ والفرعُ والمحاولة)"
 
       - name: جلبُ الشجرةِ الموثوقةِ (main)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

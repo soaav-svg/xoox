@@ -544,6 +544,79 @@ test('H-8: لا إقرارَ آليّاً لتشغيلةِ CI (‏A-3)', () => {
   assert.deepEqual(approvalViolations(loadWorkflows()), []);
 });
 
+/**
+ * مفاتيحُ محفِّزاتِ سيرِ عملٍ كما يفهمُها GitHub — لقياسِ عزلِ `A-4` بنيةً لا نصّاً.
+ * @param {string} text
+ * @returns {string[]}
+ */
+function triggerKeys(text) {
+  const doc = /** @type {{ on?: unknown }} */ (YAML.parse(text));
+  const on = doc.on;
+  if (on === null || typeof on !== 'object') return [];
+  return Object.keys(on);
+}
+
+/**
+ * مخالفاتُ عزلِ النشرِ (`A-4`): لا محفِّزَ تلقائيّاً، وتأكيدٌ بشريٌّ حرفيٌّ إلزاميٌّ
+ * يُفحَصُ في الصدفةِ من `env` لا بإدراجٍ، ولا وظيفةَ نشرٍ تُقبلُ بغيرِ إطلاقٍ يدويٍّ.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function publishIsolationViolations(text) {
+  /** @type {string[]} */
+  const v = [];
+  const triggers = triggerKeys(text);
+  if (triggers.length !== 1 || triggers[0] !== 'workflow_dispatch') {
+    v.push(`A-4: محفِّزاتُ النشرِ ليستِ الإطلاقَ اليدويَّ وحدَهُ: ${triggers.join(',')}`);
+  }
+  const doc = /** @type {any} */ (YAML.parse(text));
+  const dispatch = doc?.on?.workflow_dispatch;
+  const confirm = dispatch?.inputs?.confirm;
+  if (!confirm || confirm.required !== true || typeof confirm.type !== 'string') {
+    v.push('A-4: لا مُدخلَ تأكيدٍ إلزاميّاً في workflow_dispatch.');
+  }
+  const job = doc?.jobs?.publish;
+  if (typeof job?.if !== 'string' || job.if.trim() !== "github.event_name == 'workflow_dispatch'") {
+    v.push('A-4: وظيفةُ النشرِ ليستْ محصورةً بالإطلاقِ اليدويِّ.');
+  }
+  if (!text.includes('PUBLISH_CONFIRM_REQUIRED')) {
+    v.push('A-4: لا حرسَ تأكيدٍ بشريٍّ في خطواتِ النشر.');
+  }
+  if (!text.includes('if [ "$CONFIRM" != \'publish-skip-baseline\' ]; then')) {
+    v.push('A-4: المقارنةُ الحرفيّةُ للتأكيدِ غائبةٌ أو مُخفَّفة.');
+  }
+  // القيمةُ تَدخلُ عبرَ `env` ولا تُدرَجُ في نصِّ الصدفة.
+  if (
+    /\$\{\{\s*github\.event\.inputs\.confirm\s*\}\}/.test(
+      text.split('run: |').slice(1).join('run: |'),
+    )
+  ) {
+    v.push('A-4: تأكيدُ النشرِ مُدرَجٌ في نصِّ الصدفة.');
+  }
+  return v;
+}
+
+test('H-11: النشرُ معزولٌ عن التشغيلِ التلقائيِّ ويشترطُ تأكيداً بشريّاً (‏A-4)', () => {
+  assert.deepEqual(publishIsolationViolations(workflow(PUBLISH)), []);
+  // طفرةُ العَودةِ: إعادةُ `workflow_run` تُكتشَف.
+  const withAuto = mutate(
+    workflow(PUBLISH),
+    'on:\n  # ‏`A-4`',
+    "on:\n  workflow_run:\n    workflows: ['قياسُ خطِّ أساسِ التخطّي']\n    types: [completed]\n  # ‏`A-4`",
+  );
+  assert.ok(
+    publishIsolationViolations(withAuto).length > 0,
+    'إعادةُ التشغيلِ التلقائيِّ لم تُكتشَف',
+  );
+  // وطفرةُ حذفِ حرسِ التأكيدِ تُكتشَف.
+  const noGate = mutate(
+    workflow(PUBLISH),
+    'if [ "$CONFIRM" != \'publish-skip-baseline\' ]; then',
+    'if false; then',
+  );
+  assert.ok(publishIsolationViolations(noGate).length > 0, 'حذفُ حرسِ التأكيدِ لم يُكتشَف');
+});
+
 test('H-9: المُحكِّمُ يقبلُ الإقرارَ البشريَّ وحدَه بشروطِه، والانتظارُ يتخطّى action_required', async () => {
   assert.deepEqual(humanJudgeFailures(judgeBotPrCi), []);
   const w = await waitPolls(waitForRun);

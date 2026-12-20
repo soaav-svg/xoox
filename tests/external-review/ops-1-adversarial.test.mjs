@@ -1243,12 +1243,29 @@ function collect(node, key) {
   return found;
 }
 
-test('ع١٨ — سيرُ النشرِ يَفحَصُ أنَّ تعريفَهُ من `refs/heads/main` ويُحرَّكُ بـ`workflow_run`', () => {
+// ‏`A-4` (‏`WL-733`): كانَ هذا الحاجزُ يَشترطُ `workflow_run` و`branches: [main]`، لأنَّ
+// ضمانَ «التعريفُ من `main`» كانَ يَأتي من قيدِ المُحرِّكِ. وبعدَ عزلِ النشرِ عن أيِّ
+// إطلاقٍ تلقائيٍّ لم يَبقَ ذلكَ المُحرِّكُ — فبدلَ أن يُحذَفَ الضمانُ نُقِلَ إلى الشيفرةِ
+// ويُقاسُ هنا: أوّلُ خطوةٍ تَفحَصُ `github.workflow_ref` أنّه `@refs/heads/main`، فلا
+// تُكمِلُ تشغيلةٌ تعريفُها من فرعٍ ولو أُطلِقَت يدويّاً. والتوكيدُ صارَ على الشجرةِ
+// المُحلَّلةِ: `workflow_dispatch` وحدَهُ مُحرِّكاً، وتأكيدٌ بشريٌّ حرفيٌّ إلزاميٌّ —
+// وهوَ أقوى من `branches: [main]` لأنّه يَحكُمُ التعريفَ المُنفَّذَ لا الحدثَ المُرسَلَ.
+test('ع١٨ — سيرُ النشرِ لا يُطلَقُ تلقائيّاً، ويَفحَصُ أنَّ تعريفَهُ من `refs/heads/main`، ويَشترطُ تأكيداً بشريّاً (‏A-4)', () => {
   const text = workflow('publish-skip-baseline.yml');
-  assert.match(text, /workflow_run:/);
-  assert.match(text, /branches:\s*\[main\]/);
+  const doc = workflowDoc('publish-skip-baseline.yml');
+  assert.deepEqual(
+    Object.keys(doc.on ?? {}),
+    ['workflow_dispatch'],
+    'النشرُ لا يُحرَّكُ إلا يدويّاً — لا `workflow_run` ولا مُحرِّكَ دفعٍ.',
+  );
+  assert.equal(
+    doc.on?.workflow_dispatch?.inputs?.confirm?.required,
+    true,
+    'تأكيدُ الإطلاقِ البشريِّ مُدخَلٌ إلزاميٌّ لا اختياريٌّ.',
+  );
   assert.match(text, /publish-skip-baseline\.yml@refs\/heads\/main/);
   assert.match(text, /PUBLISH_WORKFLOW_REF_NOT_MAIN/);
+  assert.match(text, /PUBLISH_CONFIRM_REQUIRED/);
 });
 
 test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في أيِّ موضعٍ مُنفَّذٍ', () => {
