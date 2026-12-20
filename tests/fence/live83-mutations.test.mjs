@@ -24,6 +24,12 @@ const HT = path.join('src', 'egress', 'https-transport.mjs');
  */
 const MUTANTS = [
   {
+    name: 'حارسٌ يُعيدُ قيمةً يُمرَّرُ بلا فحصٍ — فالنقلُ يقعُ بلا قرارِ إيقاف (‏F-06)',
+    file: FX,
+    expect: ['L83-7'],
+    edits: [['if (verdict !== undefined) {', 'if (false) {']],
+  },
+  {
     name: 'بديلُ ما قبلَ Node 20.3 لا يُمرِّرُ إجهاضَ المُنادي',
     file: FX,
     expect: ['L83-10'],
@@ -126,7 +132,7 @@ const MUTANTS = [
     name: 'الحارسُ لا يُقرأُ قبلَ النقل',
     file: FX,
     expect: ['L83-2'],
-    edits: [['        fence.#guard.assertOperational();\n', '']],
+    edits: [['        verdict = /** @type {unknown} */ (fence.#guard.assertOperational());\n', '']],
   },
   {
     name: 'الناقلُ الداخليُّ يعودُ حقلاً عامّاً (‏العيبُ (٣) قبلَ الإصلاح)',

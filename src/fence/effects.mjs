@@ -29,6 +29,7 @@ export const EFFECTS_ERRORS = Object.freeze({
   STALE_EPOCH: 'EFFECTS_STALE_EPOCH',
   NOT_RUNNING: 'EFFECTS_NOT_RUNNING',
   REPLAY: 'EFFECTS_REPLAY',
+  GUARD_INVALID: 'EFFECTS_GUARD_INVALID',
 });
 
 export class EffectsError extends Error {
@@ -230,11 +231,24 @@ export class HaltFencedTransport {
         fence.#refused++;
         throw new EffectsError(EFFECTS_ERRORS.EGRESS_CLOSED, 'الناقلُ مغلقٌ بالإيقاف — لا نقل');
       }
+      /** @type {unknown} */
+      let verdict;
       try {
-        fence.#guard.assertOperational();
+        verdict = /** @type {unknown} */ (fence.#guard.assertOperational());
       } catch (error) {
         fence.#refused++;
         throw error;
+      }
+      // ‏`F-06`: `assertOperational` عقدُه أن يُعيدَ `undefined` أو يرمي. وأيُّ قيمةٍ
+      // عائدةٍ — ولو وعداً محلولاً — تعني أنّ الحارسَ لم يُقَرِّرْ بعد، فالمضِيُّ
+      // يفتحُ نقلاً بلا قرارِ إيقاف. نرفضُ رفضاً مغلقاً ولا ننتظرُ الوعدَ: الانتظارُ
+      // يُؤجِّلُ النقلَ بلا حدٍّ ويُحوِّلُ الحارسَ إلى طابورٍ لا حاجز.
+      if (verdict !== undefined) {
+        fence.#refused++;
+        throw new EffectsError(
+          EFFECTS_ERRORS.GUARD_INVALID,
+          'حارسُ الإيقافِ أعادَ قيمةً بدلَ `undefined` — لا نقلَ بلا قرارٍ صريح (‏LIVE-83).',
+        );
       }
       const controller = new AbortController();
       const envelope = /** @type {Record<string, unknown> | undefined} */ (record.envelope);

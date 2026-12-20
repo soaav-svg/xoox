@@ -330,6 +330,37 @@ test('L83-6: ضابطٌ مزيَّفٌ يُرفَضُ عندَ بناءِ الن
   assert.equal(captured, 0);
 });
 
+test('L83-7: حارسٌ يُعيدُ قيمةً أو وعداً بدلَ `undefined` يُرفَضُ رفضاً مغلقاً قبلَ أيِّ نقل (‏F-06)', async () => {
+  const rejection = Promise.reject(new Error('وعدٌ مرفوضٌ من الحارس'));
+  rejection.catch(() => {});
+  const verdicts = [Promise.resolve(), rejection, /** @type {any} */ ({ ok: true }), 0, ''];
+  for (const verdict of verdicts) {
+    let calls = 0;
+    let ran = 0;
+    const fence = new HaltFencedTransport({
+      assertOperational() {
+        calls++;
+        return /** @type {any} */ (verdict);
+      },
+    });
+    const outcome = await settle(
+      runHaltFenced(
+        fence,
+        () => {
+          ran++;
+          return 'nقلٌ تمّ';
+        },
+        {},
+      ),
+    );
+    assert.equal(outcome.ok, false, `قيمةُ الحارسِ (${String(verdict)}) يجبُ أن تُرفَض.`);
+    if (outcome.ok) throw new Error('unreachable');
+    assert.equal(outcome.error?.code, EFFECTS_ERRORS.GUARD_INVALID);
+    assert.equal(calls, 1, 'الحارسُ يُنادى مرّةً واحدة.');
+    assert.equal(ran, 0, 'لا تنفيذَ للنقلِ بعدَ حارسٍ لم يُقَرِّرْ.');
+  }
+});
+
 test('L83-7: الخطوة 11 (‏buildEffectsStopper) تنتظرُ الإجهاض، والمقبضُ يُربَطُ مرّةً واحدة (‏EGRESS-R8)', async () => {
   const fence = new HaltFencedTransport(guardOf().guard);
   const handle = createHttpsEgressTransport({ timeoutMs: 10_000, fence });
