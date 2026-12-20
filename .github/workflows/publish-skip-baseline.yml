@@ -111,60 +111,93 @@ jobs:
       # workflow_dispatch: المعرِّفُ في inputs، ويجبُ التحقُّقُ عبرَ API.
       - name: حلُّ معرِّفِ التشغيلةِ المقاسةِ والتحقُّقُ منها
         id: resolve-run
+        # ‏`WL-733` (‏A-1): المُدخلاتُ تمرُّ عبرَ `env` **لا** بإدراجِ `${{ }}` في الصدفة — كانَ
+        # `RUN_ID='${{ github.event.inputs.measure_run_id }}'` يُنفِّذُ ما يكتبُه كلُّ ذي صلاحيةِ كتابةٍ
+        # (‏`1'; أمر; echo '`) في وظيفةٍ بصلاحياتِ كتابة. وكلُّ مُدخلٍ يُفحَصُ شكلُه قبلَ أيِّ استعمال.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          EVENT_RUN_ID: ${{ github.event.workflow_run.id }}
+          IN_RUN_ID: ${{ github.event.inputs.measure_run_id }}
+          IN_RUN_ATTEMPT: ${{ github.event.inputs.measure_run_attempt }}
+          IN_MEASURED_SHA: ${{ github.event.inputs.measured_sha }}
+          IN_MAIN_HEAD: ${{ github.event.inputs.main_head_at_measure }}
+          IN_ARTIFACT_NAME: ${{ github.event.inputs.artifact_name }}
         run: |
           set -euo pipefail
+          is_id() { [[ "$1" =~ ^[1-9][0-9]{0,19}$ ]]; }
+          is_sha() { [[ "$1" =~ ^[0-9a-f]{40}$ ]]; }
           if [ "$EVENT_NAME" = 'workflow_run' ]; then
-            RUN_ID='${{ github.event.workflow_run.id }}'
-            echo "measure_run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+            RUN_ID="$EVENT_RUN_ID"
+            is_id "$RUN_ID" || { echo "::error::RUN_ID_SHAPE: معرِّفُ تشغيلةِ الحدثِ ليسَ رقماً."; exit 1; }
+            {
+              echo "measure_run_id=$RUN_ID"
+              echo "dispatch=false"
+            } >> "$GITHUB_OUTPUT"
             echo "المصدرُ: workflow_run — معرِّفُ التشغيلةِ $RUN_ID"
           else
-            RUN_ID='${{ github.event.inputs.measure_run_id }}'
-            MEASURED_SHA='${{ github.event.inputs.measured_sha }}'
-            MAIN_HEAD='${{ github.event.inputs.main_head_at_measure }}'
+            # فحصُ الشكلِ أوّلاً: لا يُستعمَلُ مُدخلٌ قبلَ أن يُثبَتَ أنّه رقمٌ أو بصمةٌ كاملة.
+            is_id "$IN_RUN_ID" || { echo "::error::DISPATCH_INPUT_SHAPE: measure_run_id ليسَ رقماً موجباً."; exit 1; }
+            [[ "$IN_RUN_ATTEMPT" =~ ^[1-9][0-9]{0,3}$ ]] || { echo "::error::DISPATCH_INPUT_SHAPE: measure_run_attempt ليسَ رقماً موجباً."; exit 1; }
+            is_sha "$IN_MEASURED_SHA" || { echo "::error::DISPATCH_INPUT_SHAPE: measured_sha ليسَ بصمةً كاملةً بأحرفٍ صغيرة."; exit 1; }
+            is_sha "$IN_MAIN_HEAD" || { echo "::error::DISPATCH_INPUT_SHAPE: main_head_at_measure ليسَ بصمةً كاملةً بأحرفٍ صغيرة."; exit 1; }
+            [ "$IN_ARTIFACT_NAME" = 'baseline' ] || { echo "::error::DISPATCH_INPUT_SHAPE: artifact_name ليسَ 'baseline'."; exit 1; }
+            RUN_ID="$IN_RUN_ID"
             # التحقُّقُ عبرَ API أنَّ التشغيلةَ حقيقيّةٌ وناجحةٌ ومن مسارِ القياسِ
             RESPONSE=$(curl -fsS \
               -H 'Accept: application/vnd.github+json' \
               -H "Authorization: Bearer $GH_TOKEN" \
               -H 'X-GitHub-Api-Version: 2022-11-28' \
-              "https://api.github.com/repos/${{ github.repository }}/actions/runs/$RUN_ID")
+              "https://api.github.com/repos/$REPO/actions/runs/$RUN_ID")
             NAME=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.name||'')})")
             STATUS=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.status||'')})")
             CONCLUSION=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.conclusion||'')})")
             BRANCH=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(j.head_branch||'')})")
+            ATTEMPT=$(echo "$RESPONSE" | node -e "const c=[];process.stdin.on('data',d=>c.push(d));process.stdin.on('end',()=>{const j=JSON.parse(Buffer.concat(c));process.stdout.write(String(j.run_attempt??''))})")
             if [ "$NAME" != 'قياسُ خطِّ أساسِ التخطّي' ]; then
-              echo "::error::DISPATCH_RUN_WRONG_WORKFLOW: اسمُ التشغيلةِ '$NAME' ليسَ 'قياسُ خطِّ أساسِ التخطّي'."
+              echo "::error::DISPATCH_RUN_WRONG_WORKFLOW: اسمُ التشغيلةِ ليسَ 'قياسُ خطِّ أساسِ التخطّي'."
               exit 1
             fi
             if [ "$STATUS" != 'completed' ] || [ "$CONCLUSION" != 'success' ]; then
-              echo "::error::DISPATCH_RUN_NOT_SUCCESS: status=$STATUS conclusion=$CONCLUSION."
+              echo "::error::DISPATCH_RUN_NOT_SUCCESS: التشغيلةُ لم تكتملْ بنجاح."
               exit 1
             fi
             if [ "$BRANCH" != 'main' ]; then
-              echo "::error::DISPATCH_RUN_WRONG_BRANCH: الفرعُ '$BRANCH' ليسَ 'main'."
+              echo "::error::DISPATCH_RUN_WRONG_BRANCH: فرعُ التشغيلةِ ليسَ 'main'."
               exit 1
             fi
-            echo "measure_run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
-            echo "المصدرُ: workflow_dispatch — معرِّفُ التشغيلةِ $RUN_ID (مُتحقَّقٌ: name=$NAME status=$STATUS conclusion=$CONCLUSION branch=$BRANCH)"
+            if [ "$ATTEMPT" != "$IN_RUN_ATTEMPT" ]; then
+              echo "::error::DISPATCH_RUN_WRONG_ATTEMPT: محاولةُ التشغيلةِ لا تطابقُ measure_run_attempt."
+              exit 1
+            fi
+            {
+              echo "measure_run_id=$RUN_ID"
+              echo "dispatch=true"
+              echo "in_measured_sha=$IN_MEASURED_SHA"
+              echo "in_main_head=$IN_MAIN_HEAD"
+              echo "in_run_attempt=$IN_RUN_ATTEMPT"
+            } >> "$GITHUB_OUTPUT"
+            echo "المصدرُ: workflow_dispatch — معرِّفُ التشغيلةِ $RUN_ID (‏مُتحقَّقٌ: الاسمُ والحالُ والفرعُ والمحاولة)"
           fi
 
       - name: جلبُ الشجرةِ الموثوقةِ (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
 
       - name: تبعيّاتُ المُتحقِّقِ الموثوقِ
-        run: npm ci
+        # ‏`WL-733` (‏A-6): وظيفةٌ بصلاحيةِ كتابةٍ لا تُشغِّلُ سكربتاتِ تثبيتِ الحزم؛ وما تُشغِّلُه بعدُ سكربتاتُ
+        # `node` من `main` لا تحتاجُ وحدةً أصليّةً مبنيّة (‏مقيسٌ محلّيّاً بـ`npm ci --ignore-scripts`).
+        run: npm ci --ignore-scripts
 
       - name: تنزيلُ الأثرِ المُرشَّحِ وبيانِ المنشأِ
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: baseline
           path: candidate
@@ -178,23 +211,56 @@ jobs:
           test -f candidate/provenance.json || {
             echo "::error::PUBLISH_PROVENANCE_MISSING: لا بيانَ منشأٍ — لا نشرَ."; exit 1; }
           cat candidate/provenance.json
+          # ‏`WL-733` (‏A-2): كلُّ حقلٍ يُفحَصُ **شكلُه** قبلَ أن يُكتَبَ في `GITHUB_OUTPUT` — قيمةٌ بسطرٍ جديدٍ
+          # كانت تُضيفُ مُخرَجاً مزوَّراً، وقيمةٌ باقتباسٍ مفردٍ كانت تكسرُ ما يُدرِجُها في الصدفة.
           for key in measured_sha main_head_at_measure artifact_sha256 test_exit github_run_id github_run_attempt; do
-            VALUE="$(node -e "const p=require('./candidate/provenance.json');process.stdout.write(String(p['$key'] ?? ''))")"
-            if [ -z "$VALUE" ]; then
-              echo "::error::PUBLISH_PROVENANCE_FIELD: الحقلُ $key فارغٌ."; exit 1
+            VALUE="$(KEY="$key" node -e "const p=require('./candidate/provenance.json');const v=p[process.env.KEY];process.stdout.write(typeof v==='string'||typeof v==='number'?String(v):'')")"
+            case "$key" in
+              measured_sha|main_head_at_measure) PATTERN='^[0-9a-f]{40}$' ;;
+              artifact_sha256) PATTERN='^[0-9a-f]{64}$' ;;
+              test_exit) PATTERN='^[0-9]{1,3}$' ;;
+              github_run_id) PATTERN='^[1-9][0-9]{0,19}$' ;;
+              github_run_attempt) PATTERN='^[1-9][0-9]{0,3}$' ;;
+            esac
+            if ! [[ "$VALUE" =~ $PATTERN ]]; then
+              echo "::error::PUBLISH_PROVENANCE_FIELD: الحقلُ $key فارغٌ أو بغيرِ شكلِه."; exit 1
             fi
             echo "$key=$VALUE" >> "$GITHUB_OUTPUT"
           done
 
+      # ‏`WL-733`: مُدخلاتُ الإطلاقِ اليدويِّ تُطابِقُ بيانَ المنشأِ نفسَه — كانت تُقرأُ ولا تُستعمَل.
+      - name: مطابقةُ مُدخلاتِ الإطلاقِ ببيانِ المنشأ
+        if: steps.resolve-run.outputs.dispatch == 'true'
+        env:
+          IN_MEASURED_SHA: ${{ steps.resolve-run.outputs.in_measured_sha }}
+          IN_MAIN_HEAD: ${{ steps.resolve-run.outputs.in_main_head }}
+          IN_RUN_ID: ${{ steps.resolve-run.outputs.measure_run_id }}
+          IN_RUN_ATTEMPT: ${{ steps.resolve-run.outputs.in_run_attempt }}
+          PROV_MEASURED_SHA: ${{ steps.prov.outputs.measured_sha }}
+          PROV_MAIN_HEAD: ${{ steps.prov.outputs.main_head_at_measure }}
+          PROV_RUN_ID: ${{ steps.prov.outputs.github_run_id }}
+          PROV_RUN_ATTEMPT: ${{ steps.prov.outputs.github_run_attempt }}
+        run: |
+          set -euo pipefail
+          if [ "$IN_MEASURED_SHA" != "$PROV_MEASURED_SHA" ] || [ "$IN_MAIN_HEAD" != "$PROV_MAIN_HEAD" ] \
+            || [ "$IN_RUN_ID" != "$PROV_RUN_ID" ] || [ "$IN_RUN_ATTEMPT" != "$PROV_RUN_ATTEMPT" ]; then
+            echo "::error::DISPATCH_PROVENANCE_MISMATCH: مُدخلاتُ الإطلاقِ لا تطابقُ بيانَ المنشأ — لا نشرَ."
+            exit 1
+          fi
+
       # ── V1…V7 · والمُتحقِّقُ يَقرأُ ويَحكُمُ ولا يَكتُبُ ──
       - name: المُتحقِّقُ الموثوقُ (V1…V7)
+        env:
+          ARTIFACT_SHA256: ${{ steps.prov.outputs.artifact_sha256 }}
+          MEASURED_SHA: ${{ steps.prov.outputs.measured_sha }}
+          MAIN_HEAD_AT_MEASURE: ${{ steps.prov.outputs.main_head_at_measure }}
         run: |
           set -euo pipefail
           node scripts/verify-skip-baseline-artifact.mjs \
             --artifact candidate/skip-baseline.json \
-            --artifact-sha256 '${{ steps.prov.outputs.artifact_sha256 }}' \
-            --measured-sha '${{ steps.prov.outputs.measured_sha }}' \
-            --main-head-at-measure '${{ steps.prov.outputs.main_head_at_measure }}' \
+            --artifact-sha256 "$ARTIFACT_SHA256" \
+            --measured-sha "$MEASURED_SHA" \
+            --main-head-at-measure "$MAIN_HEAD_AT_MEASURE" \
             --trusted-root .
 
       - name: وضعُ الأثرِ في الشجرةِ الموثوقةِ
@@ -234,23 +300,31 @@ jobs:
       - name: فرعٌ ودفعٌ
         if: steps.delta.outputs.changed == 'true'
         id: branch
+        # ‏`WL-733`: قيمُ المنشأِ (‏مفحوصةُ الشكلِ في `prov`) تمرُّ عبرَ `env` لا بإدراجِها في الصدفةِ ورسالةِ الكوميت.
+        env:
+          P_MEASURED_SHA: ${{ steps.prov.outputs.measured_sha }}
+          P_MAIN_HEAD_AT_MEASURE: ${{ steps.prov.outputs.main_head_at_measure }}
+          P_ARTIFACT_SHA256: ${{ steps.prov.outputs.artifact_sha256 }}
+          P_TEST_EXIT: ${{ steps.prov.outputs.test_exit }}
+          P_GITHUB_RUN_ID: ${{ steps.prov.outputs.github_run_id }}
+          P_GITHUB_RUN_ATTEMPT: ${{ steps.prov.outputs.github_run_attempt }}
         run: |
           set -euo pipefail
-          BRANCH="chore/skip-baseline-${{ steps.prov.outputs.github_run_id }}-${{ steps.prov.outputs.github_run_attempt }}"
+          BRANCH="chore/skip-baseline-${P_GITHUB_RUN_ID}-${P_GITHUB_RUN_ATTEMPT}"
           git config user.name 'soaav-svg'
           git config user.email '320014418+soaav-svg@users.noreply.github.com'
           git checkout -b "$BRANCH"
           git add docs/external-review/
-          git commit -m "chore: قياسُ خطِّ أساسِ التخطّي على ${{ steps.prov.outputs.measured_sha }}
+          git commit -m "chore: قياسُ خطِّ أساسِ التخطّي على ${P_MEASURED_SHA}
 
           عقدُ الهويّةِ (OPS-1): الأثرُ مقيسٌ على رأسِ main وحدَهُ، مُصنَّفٌ ومكتوبٌ بأداةٍ
           موثوقةٍ من main، ومُتحقَّقٌ منهُ بـV1…V7 قبلَ أيِّ كتابةٍ.
 
-          measured_sha: ${{ steps.prov.outputs.measured_sha }}
-          main_head_at_measure: ${{ steps.prov.outputs.main_head_at_measure }}
-          artifact_sha256: ${{ steps.prov.outputs.artifact_sha256 }}
-          test_exit: ${{ steps.prov.outputs.test_exit }}
-          run: ${{ steps.prov.outputs.github_run_id }} محاولةٌ ${{ steps.prov.outputs.github_run_attempt }}
+          measured_sha: ${P_MEASURED_SHA}
+          main_head_at_measure: ${P_MAIN_HEAD_AT_MEASURE}
+          artifact_sha256: ${P_ARTIFACT_SHA256}
+          test_exit: ${P_TEST_EXIT}
+          run: ${P_GITHUB_RUN_ID} محاولةٌ ${P_GITHUB_RUN_ATTEMPT}
 
           Refs: WL-246"
           git push origin "$BRANCH"
@@ -264,6 +338,13 @@ jobs:
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.branch.outputs.branch }}
+          P_MEASURED_SHA: ${{ steps.prov.outputs.measured_sha }}
+          P_MAIN_HEAD_AT_MEASURE: ${{ steps.prov.outputs.main_head_at_measure }}
+          P_ARTIFACT_SHA256: ${{ steps.prov.outputs.artifact_sha256 }}
+          P_TEST_EXIT: ${{ steps.prov.outputs.test_exit }}
+          P_GITHUB_RUN_ID: ${{ steps.prov.outputs.github_run_id }}
+          P_GITHUB_RUN_ATTEMPT: ${{ steps.prov.outputs.github_run_attempt }}
         run: |
           set -euo pipefail
           BODY="$(cat <<'EOF'
@@ -295,12 +376,12 @@ jobs:
           **وأُغلِقَت نافذةُ الانزياحِ (`OPS-1/MAIN-DRIFT-WINDOW`) في `WL-527`** بعدَ أن حُسِمَ الشطرانِ (‏`M5` في `WL-289` و`M6` بقرارِ المالكِ في `WL-526`) — ولا يُخلطُ هذا بجاهزيّةِ الإنتاجِ (`RISK-0054 = NO-GO` باقٍ).
           EOF
           )"
-          BODY="${BODY//__MEASURED__/${{ steps.prov.outputs.measured_sha }}}"
-          BODY="${BODY//__MAINHEAD__/${{ steps.prov.outputs.main_head_at_measure }}}"
-          BODY="${BODY//__ARTSHA__/${{ steps.prov.outputs.artifact_sha256 }}}"
-          BODY="${BODY//__EXIT__/${{ steps.prov.outputs.test_exit }}}"
-          BODY="${BODY//__RUNID__/${{ steps.prov.outputs.github_run_id }}}"
-          BODY="${BODY//__ATTEMPT__/${{ steps.prov.outputs.github_run_attempt }}}"
+          BODY="${BODY//__MEASURED__/${P_MEASURED_SHA}}"
+          BODY="${BODY//__MAINHEAD__/${P_MAIN_HEAD_AT_MEASURE}}"
+          BODY="${BODY//__ARTSHA__/${P_ARTIFACT_SHA256}}"
+          BODY="${BODY//__EXIT__/${P_TEST_EXIT}}"
+          BODY="${BODY//__RUNID__/${P_GITHUB_RUN_ID}}"
+          BODY="${BODY//__ATTEMPT__/${P_GITHUB_RUN_ATTEMPT}}"
           # إنشاءُ طلبِ الدمجِ عبرَ REST API — بلا اعتمادٍ على `gh` CLI
           # و`node` يَبني حمولةَ JSON آمنةً من النصِّ العربيِّ متعدِّدِ الأسطرِ.
           PAYLOAD=$(printf '%s' "$BODY" | node -e "
@@ -316,15 +397,15 @@ jobs:
               }));
             });
           " \
-            "chore: قياسُ خطِّ أساسِ التخطّي على ${{ steps.prov.outputs.measured_sha }}" \
-            "${{ steps.branch.outputs.branch }}")
+            "chore: قياسُ خطِّ أساسِ التخطّي على ${P_MEASURED_SHA}" \
+            "$BRANCH")
 
           HTTP_RESPONSE=$(curl -sS -w '\n%{http_code}' -X POST \
             -H 'Accept: application/vnd.github+json' \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
             -H 'Content-Type: application/json' \
-            "https://api.github.com/repos/${{ github.repository }}/pulls" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pulls" \
             -d "$PAYLOAD")
 
           HTTP_CODE=$(echo "$HTTP_RESPONSE" | tail -1)
@@ -372,7 +453,7 @@ jobs:
           HEAD_SHA: ${{ steps.branch.outputs.head_sha }}
         run: |
           set -euo pipefail
-          API="https://api.github.com/repos/${{ github.repository }}/actions"
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions"
           RUN_ID=''
           RUN_CONCLUSION=''
           for attempt in $(seq 1 12); do
@@ -414,15 +495,21 @@ jobs:
 
       - name: خلاصةٌ مقيسةٌ
         if: always()
+        env:
+          S_CHANGED: ${{ steps.delta.outputs.changed }}
+          S_BRANCH: ${{ steps.branch.outputs.branch }}
+          S_CI_RUN_ID: ${{ steps.ci-approve.outputs.run_id }}
+          S_MEASURED_SHA: ${{ steps.prov.outputs.measured_sha }}
+          S_ARTIFACT_SHA256: ${{ steps.prov.outputs.artifact_sha256 }}
         run: |
           {
             echo "### النشرُ"
             echo ""
-            echo "- تغيَّرَ الأثرُ: \`${{ steps.delta.outputs.changed }}\`"
-            echo "- الفرعُ: \`${{ steps.branch.outputs.branch }}\`"
-            echo "- تشغيلةُ CI على الطلبِ: \`${{ steps.ci-approve.outputs.run_id }}\`"
-            echo "- \`measured_sha\`: \`${{ steps.prov.outputs.measured_sha }}\`"
-            echo "- \`artifact_sha256\`: \`${{ steps.prov.outputs.artifact_sha256 }}\`"
+            echo "- تغيَّرَ الأثرُ: \`${S_CHANGED}\`"
+            echo "- الفرعُ: \`${S_BRANCH}\`"
+            echo "- تشغيلةُ CI على الطلبِ: \`${S_CI_RUN_ID}\`"
+            echo "- \`measured_sha\`: \`${S_MEASURED_SHA}\`"
+            echo "- \`artifact_sha256\`: \`${S_ARTIFACT_SHA256}\`"
             echo ""
             echo "**وأُغلِقَت نافذةُ الانزياحِ (‏\`OPS-1/MAIN-DRIFT-WINDOW\`) في \`WL-527\`** بعدَ حسمِ الشطرينِ (‏\`M5\` في \`WL-289\` و\`M6\` بقرارِ المالكِ في \`WL-526\`) — ولا يُخلطُ هذا بجاهزيّةِ الإنتاجِ (\`RISK-0054 = NO-GO\` باقٍ)."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -458,11 +545,11 @@ jobs:
       pull-requests: read
     steps:
       - name: جلبُ الشجرةِ الموثوقةِ (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
 
@@ -476,7 +563,7 @@ jobs:
           test -n "$PR_NUMBER" || { echo "::error::BOT_PR_NUMBER_MISSING: لا رقمَ طلبٍ من النشرِ."; exit 1; }
           test -n "$CI_RUN_ID" || { echo "::error::BOT_PR_RUN_ID_MISSING: لا تشغيلةَ CI من النشرِ."; exit 1; }
           node scripts/verify-bot-pr-ci.mjs \
-            --repo '${{ github.repository }}' \
+            --repo "$GITHUB_REPOSITORY" \
             --pr "$PR_NUMBER" \
             --wait-run "$CI_RUN_ID" \
             --timeout-sec 4500

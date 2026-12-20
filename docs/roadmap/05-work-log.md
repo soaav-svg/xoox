@@ -1,3 +1,22 @@
+### [2026-12-20] — WL-733 — **تقويةُ سيرِ عملِ النشرِ (‏`OPS-2`، مراجعةُ أمنِ Actions A-1/A-2/A-5/A-6): لا `${{ }}` في صدفةِ وظيفةِ كتابة، وفحصُ شكلِ كلِّ مُدخلٍ وحقلِ منشأ، وبصماتٌ كاملةٌ، و`--ignore-scripts` — بلا تشغيلِ سيرِ عملٍ ولا تغييرِ إعدادات**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ (‏2026-12-20) اعتماداً على رأيٍ خارجيٍّ أحالَه إليه: «طلبٌ منفصلٌ يقوّي `publish-skip-baseline.yml`… لا تعدّل إعداداتِ المستودعِ أو البيئة، ولا تفعّل أو تعطّل Actions».
+- **المسار والخطوة:** الفرعُ `wl-733-actions-publish-hardening` من `main` ‏`e6aac23a`. ملفّاتُ سيرِ العملِ واختبارٌ واحدٌ والسجلّات؛ لا ملفَّ في `src/` ولا ملفَّ محميّ. **لم يُشغَّلْ أيُّ سيرِ عمل** (‏Actions معطَّلةٌ في المستودع).
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج، بلا CI وبلا مراجعةٍ مستقلّة. `OPS-2` **مفتوحٌ** (‏`C`).
+- **ما تمَّ فعلاً:**
+  1. **A-1 (‏`resolve-run`):** المُدخلاتُ الخمسةُ تَدخلُ `env` لا نصَّ الصدفة؛ ويُفحَصُ شكلُها قبلَ أيِّ طلبِ شبكة: `measure_run_id` ‏`^[1-9][0-9]{0,19}$`، و`measure_run_attempt` ‏`^[1-9][0-9]{0,3}$`، والبصمتانِ 40 ستّ عشريّاً صغيراً، و`artifact_name` ‏=`baseline`؛ ومحاولةُ التشغيلةِ تُطابَقُ بما يعيدُه API.
+  2. **A-2 (‏`prov`):** كلُّ حقلٍ من `provenance.json` يُفحَصُ شكلُه قبلَ `GITHUB_OUTPUT` (‏سطرٌ جديدٌ أو اقتباسٌ يُرفَض)؛ وخطوةٌ جديدةٌ تُطابِقُ مُدخلاتِ الإطلاقِ اليدويِّ ببيانِ المنشأ؛ وخطواتُ المُتحقِّقِ والفرعِ والكوميتِ ونصِّ الطلبِ والخلاصةِ تقرأُ القيمَ من `env`.
+  3. **A-1 في `measure-skip-baseline.yml` (‏`dispatch-publish`، `actions: write`):** الحمولةُ تُبنى من `process.env` لا بتضمينٍ في شيفرةِ `node`؛ و`github.repository` في نصوصِ الصدفةِ صارَ `$GITHUB_REPOSITORY` في وظائفِ الكتابة.
+  4. **A-5:** كلُّ `uses:` في الملفّاتِ الخمسةِ مثبَّتٌ ببصمةٍ كاملةٍ مع تعليقِ الإصدار (‏`checkout` v4.4.0، `setup-node` v4.4.0، `upload-artifact` v4.6.2، `download-artifact` v4.3.0).
+  5. **A-6:** `npm ci --ignore-scripts` في وظيفتَي `publish` و`auto-measure` (‏وظائفُ القياسِ تُشغِّلُ الحزمةَ فتبقى بسكربتاتِها، وصلاحيتُها قراءة).
+  6. **الاختبار:** `tests/tooling/wl733-actions-hardening.test.mjs` — H-1…H-3 قواعدُ ساكنةٌ على كلِّ سيرِ عمل، وH-4…H-6 تُشغِّلُ سكربتَي `resolve-run` و`prov` في `bash` بـ`curl` مزيَّف (‏الحقنُ يُرفَضُ قبلَ الشبكةِ ولا يُنفَّذ، والسليمُ يمرّ)، وH-7 سبعُ طفراتٍ تُكتشَفُ كلُّها. **قبلَ التقوية 0/4، وبعدَها 4/4** (‏محلّيّاً).
+  7. **القياسُ الساكن:** `actionlint` 1.7.7 مع `shellcheck`: تحذيرا `SC2034` في `publish-skip-baseline.yml` زالا؛ والباقي ثلاثٌ قديمةٌ في `ci.yml` و`measure-skip-baseline.yml` لم تُمسّ.
+- **ما لم يُمسّ (‏قرارُ المالك):** A-3 خطوةُ `ci-approve` باقيةٌ كما هي؛ A-4 بيئةُ `publish-skip-baseline` بلا مراجعينَ وتجاوزُ المسؤول — إعدادٌ لا يُغيِّرُه المنفِّذ؛ وتفعيلُ Actions نفسُه.
+- **حدٌّ مُعلَن:** الاختبارُ يُشغِّلُ نصَّ السكربتِ محلّيّاً لا على عدّاءِ GitHub؛ وسلوكُ `${{ }}` في البيئةِ تقريرُ توثيقِ GitHub لا قياسٌ هنا. **لا CI.**
+- **الديون:** `OPS-2` جديدٌ مفتوحٌ (‏§6، وصفُّه في §8 صنفَ `C`)؛ ولا يُغلَقُ بهذا الطلب. `RISK-0054 = NO-GO`، و`M0.06` للمالك.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `.github/workflows/auto-measure-skip-baseline.yml`، `.github/workflows/ci.yml`، `.github/workflows/delete-merged-branch.yml`، `.github/workflows/measure-skip-baseline.yml`، `.github/workflows/publish-skip-baseline.yml`، `tests/tooling/wl733-actions-hardening.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`.
+
 ### [2026-12-18] — WL-728 — **تصحيحُ حالةِ الدمج: `#736` (‏`WL-724`..`WL-727`) مدموجٌ بكوميتِ الدمج `be216480` وفقَ `WL-711` — سجلّاتٌ وحدَها، بلا تغييرِ شيفرة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-17). **نجاحُ CI ليس دليلَ إغلاق.**

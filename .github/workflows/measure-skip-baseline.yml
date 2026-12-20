@@ -59,7 +59,7 @@ jobs:
       workflow_sha: ${{ github.sha }}
     steps:
       - name: جلبُ الشجرةِ الموثوقةِ (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           fetch-depth: 0
@@ -117,7 +117,7 @@ jobs:
       tap_sha256: ${{ steps.suite.outputs.tap_sha256 }}
     steps:
       - name: جلبُ الشجرةِ المقاسةِ ببصمتِها
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.resolve.outputs.measured_sha }}
           path: measured
@@ -139,7 +139,7 @@ jobs:
           fi
           echo "I4 ✓ الشجرةُ المقاسةُ $HEAD_SHA نقيّةٌ."
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: measured/.nvmrc
 
@@ -214,7 +214,7 @@ jobs:
           cp "$ERRLOG" "$RUNNER_TEMP/upload-skip-baseline.stderr"
 
       - name: رفعُ TAP
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tap
           path: |
@@ -245,20 +245,20 @@ jobs:
       artifact_sha256: ${{ steps.write.outputs.artifact_sha256 }}
     steps:
       - name: جلبُ الشجرةِ الموثوقةِ (main) — مصدرُ الأداةِ
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           fetch-depth: 0
           path: trusted
 
       - name: جلبُ الشجرةِ المقاسةِ — **بياناتٌ تُقرأُ لا برنامجٌ يُنفَّذُ**
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ needs.resolve.outputs.measured_sha }}
           fetch-depth: 0
           path: measured
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: trusted/.nvmrc
 
@@ -267,7 +267,7 @@ jobs:
         run: npm ci
 
       - name: تنزيلُ TAP
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: tap
           path: tapdir
@@ -339,7 +339,7 @@ jobs:
           cat out/provenance.json
 
       - name: رفعُ الأثرِ المُرشَّحِ وبيانِ المنشأِ
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: baseline
           path: out/
@@ -381,17 +381,23 @@ jobs:
       actions: write
     steps:
       - name: إطلاقُ workflow_dispatch للنشرِ
+        # ‏`WL-733` (‏A-1): وظيفةٌ بـ`actions: write` — القيمُ تَدخلُ بيئةً لا نصَّ سكربتٍ، وتُبنى الحمولةُ
+        # بـ`process.env` لا بتضمينٍ داخلَ شيفرةِ `node`.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          D_RUN_ID: ${{ github.run_id }}
+          D_RUN_ATTEMPT: ${{ github.run_attempt }}
+          D_MEASURED_SHA: ${{ needs.resolve.outputs.measured_sha }}
+          D_MAIN_HEAD: ${{ needs.resolve.outputs.main_head_at_measure }}
         run: |
           set -euo pipefail
-          PAYLOAD=$(node -e "console.log(JSON.stringify({
+          PAYLOAD=$(node -e "const e = process.env; console.log(JSON.stringify({
             ref: 'main',
             inputs: {
-              measure_run_id: '${{ github.run_id }}',
-              measure_run_attempt: '${{ github.run_attempt }}',
-              measured_sha: '${{ needs.resolve.outputs.measured_sha }}',
-              main_head_at_measure: '${{ needs.resolve.outputs.main_head_at_measure }}',
+              measure_run_id: e.D_RUN_ID,
+              measure_run_attempt: e.D_RUN_ATTEMPT,
+              measured_sha: e.D_MEASURED_SHA,
+              main_head_at_measure: e.D_MAIN_HEAD,
               artifact_name: 'baseline'
             }
           }))")
@@ -400,7 +406,7 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
             -H 'Content-Type: application/json' \
-            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/publish-skip-baseline.yml/dispatches" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/publish-skip-baseline.yml/dispatches" \
             -d "$PAYLOAD")
           HTTP_CODE=$(echo "$HTTP_RESPONSE" | tail -1)
           if [ "$HTTP_CODE" != '204' ]; then

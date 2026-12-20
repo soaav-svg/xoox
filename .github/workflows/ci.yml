@@ -93,7 +93,7 @@ jobs:
 
     steps:
       - name: جلب المستودع
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # تاريخٌ كاملٌ: حارسُ `R6-A-10` يقرأُ كوميتَ المراجعةِ المُصرَّحَ به
           # في العقدِ ليثبتَ أنّ خطّةَ الجولةِ كانت في الشجرةِ التي رآها المجلسُ؛
@@ -101,7 +101,7 @@ jobs:
           fetch-depth: 0
 
       - name: تهيئة Node.js من .nvmrc
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -452,7 +452,7 @@ jobs:
 
       - name: رفع مُخرَج TAP وخلاصته أثراً (LIVE-17)
         if: always() && steps.tests.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ci-tests-tap
           path: |
@@ -631,13 +631,13 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: جلب المستودع
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # تاريخٌ كاملٌ كما في `validate`: `tpm-ceremony-guard` يقرأُ كوميتَ التجميدِ المعلَنَ.
           fetch-depth: 0
 
       - name: تهيئة Node.js من .nvmrc
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -720,7 +720,7 @@ jobs:
       # وخطوةُ الرفعِ تُسقِطُ إن غابَ الملفُّ (لا عودةَ للفجوةِ صامتةً).
       - name: رفع TAP للمحاكي أثرًا دائمًا (WL-434/WL-461)
         if: always() && steps.tpmsim.outcome != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tpm-sim-tap
           path: ${{ runner.temp }}/xuux-sim-tap/sim.tap
@@ -743,7 +743,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: جلب ملف الحكم وحده
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           sparse-checkout: scripts/ci-needs-verdict.mjs
           sparse-checkout-cone-mode: false

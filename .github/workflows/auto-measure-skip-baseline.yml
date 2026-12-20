@@ -65,17 +65,19 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: جلبُ الشجرةِ الموثوقةِ (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: .nvmrc
 
       - name: تبعيّاتُ الأداةِ
-        run: npm ci
+        # ‏`WL-733` (‏A-6): وظيفةٌ بصلاحيةِ كتابةٍ لا تُشغِّلُ سكربتاتِ تثبيتِ الحزم؛ وما تُشغِّلُه بعدُ سكربتاتُ
+        # `node` من `main` لا تحتاجُ وحدةً أصليّةً مبنيّة (‏مقيسٌ محلّيّاً بـ`npm ci --ignore-scripts`).
+        run: npm ci --ignore-scripts
 
       - name: جلبُ رأسِ main طازجاً (مادّةُ فحصِ الانزياحِ)
         run: git fetch --no-tags origin main
@@ -90,7 +92,7 @@ jobs:
             -H 'Accept: application/vnd.github+json' \
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
-            "https://api.github.com/repos/${{ github.repository }}/actions/runs/$RUN_ID/jobs?per_page=100" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/$RUN_ID/jobs?per_page=100" \
             -o "$RUNNER_TEMP/trigger-jobs.json"
 
       - name: فحصُ انزياحِ النطاقِ
@@ -133,7 +135,7 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             -H 'X-GitHub-Api-Version: 2022-11-28' \
             -H 'Content-Type: application/json' \
-            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/measure-skip-baseline.yml/dispatches" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/measure-skip-baseline.yml/dispatches" \
             -d "$PAYLOAD")
           HTTP_CODE=$(echo "$HTTP_RESPONSE" | tail -1)
           RESPONSE_BODY=$(echo "$HTTP_RESPONSE" | sed '$d')
