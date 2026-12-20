@@ -21,13 +21,9 @@ const GATE = path.join('src', 'egress', 'egress-gate.mjs');
 const HTTPS = path.join('src', 'egress', 'https-transport.mjs');
 
 /** @type {Array<{ name: string, file: string, expect: string[], edits?: Array<[string | RegExp, string]>, create?: string }>} */
+// ‏`F-04`: طفرةُ «الترميز بحروفٍ صغيرة» القديمة أُسقِطت: صارَ حجبُ المكوِّنِ الحسّاسِ مستقلاً
+// يغطّيها، فلم تبقَ قابلةً للكشف. الغطاءُ المقابلُ في طفرةِ «حجبُ المكوِّنِ الحسّاسِ وحدَه يُزال».
 const MUTANTS = [
-  {
-    name: 'الحجبُ لا يعرفُ الترميزَ بحروفٍ صغيرة — فالسرُّ يُعادُ في `%3a` (‏F-04)',
-    file: HTTPS,
-    expect: ['TG-9'],
-    edits: [[/ {2}forms\.push\(encoded\.replace\([^\n]*\n/u, '']],
-  },
   {
     name: 'العلامةُ تبقى في المسارِ بلا استبدال (‏شكلُ ما قبلَ الحلّ)',
     file: HTTPS,
@@ -135,7 +131,9 @@ const MUTANTS = [
     name: 'الحجبُ يشملُ الشكلَ الخامَّ وحدَه لا المرمَّز',
     file: HTTPS,
     expect: ['TG-9'],
-    edits: [[/const forms = \[secret\];/u, 'const forms = [secret];\n  return forms;']],
+    edits: [
+      ['const forms = new Set([secret]);', 'const forms = new Set([secret]);\n  return forms;'],
+    ],
   },
   {
     name: 'العلامةُ خارجَ المسارِ تُحَلُّ أو تُمرَّرُ بلا رفض',
@@ -162,6 +160,17 @@ const MUTANTS = [
       [
         '`الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ ولا تُسجَّل جهةٌ يُكتَب عنوانها في سجل الخروج.`',
         '`الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها ${destination.uri}؛ ولا تُسجَّل جهةٌ يُكتَب عنوانها في سجل الخروج.`',
+      ],
+    ],
+  },
+  {
+    name: 'حجبُ المكوِّنِ الحسّاسِ وحدَه يُزال فيظهرُ ما بعدَ `:` بلا فاصل (‏F-04)',
+    file: HTTPS,
+    expect: ['TG-9'],
+    edits: [
+      [
+        "for (const part of secret.split(':')) {\n    if (part.length >= MIN_INDEPENDENT_SECRET_PART) forms.add(part);\n  }",
+        'void MIN_INDEPENDENT_SECRET_PART;',
       ],
     ],
   },

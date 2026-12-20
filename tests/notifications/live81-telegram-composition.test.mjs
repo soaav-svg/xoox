@@ -125,7 +125,7 @@ function onDisk(file) {
  * الشرطَين وحدَه لا يكفي.
  * و`echo-path` يردُّ 400 بوصفٍ يحملُ المسارَ المطلوبَ كما وصل (صدى صفحةِ خطأٍ)، و`echo-path-encoded`
  * يردُّ الوصفَ مُرمَّزاً بـ`encodeURIComponent` — لقياسِ حجبِ القيمةِ المحلولةِ من نصِّ الردِّ (‏`LIVE-93`/م-١).
- * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon'} mode
+ * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon' | 'echo-path-html-hex' | 'echo-path-html-hex-upper' | 'echo-path-html-padded' | 'echo-path-double' | 'echo-path-jshex' | 'echo-path-tail'} mode
  */
 async function botApiDouble(mode) {
   /** @type {Array<{ url: string, headers: import('node:http').IncomingHttpHeaders, body: string }>} */
@@ -176,6 +176,15 @@ async function botApiDouble(mode) {
             // ‏`F-04`: مرجعُ HTML رقميٌّ ومسمّى.
             'echo-path-html': raw.replace(/:/gu, '&#58;'),
             'echo-path-colon': raw.replace(/:/gu, '&colon;'),
+            // ‏`F-04`: مرجعُ HTML ستَّ عشريٌّ بحالتَيه، وعشريٌّ محشوٌّ.
+            'echo-path-html-hex': raw.replace(/:/gu, '&#x3a;'),
+            'echo-path-html-hex-upper': raw.replace(/:/gu, '&#x3A;'),
+            'echo-path-html-padded': raw.replace(/:/gu, '&#058;'),
+            // ‏`F-04`: ترميزٌ مزدوجٌ للفاصل، وتهريبُ JavaScript.
+            'echo-path-double': raw.replace(/:/gu, '%253A'),
+            'echo-path-jshex': raw.replace(/:/gu, String.fromCharCode(92) + 'x3a'),
+            // ‏`F-04`: الخادمُ يُعيدُ ما بعدَ `:` وحدَه — المكوِّنُ الحسّاسُ بلا فاصلٍ يُطابِقُ السرَّ.
+            'echo-path-tail': raw.slice(raw.lastIndexOf(':') + 1),
           };
           const echoed = /** @type {Record<string, string>} */ (echoes)[mode] ?? raw;
           response.writeHead(400, { 'content-type': 'application/json' });
@@ -459,7 +468,7 @@ test('TG-8: ردُّ 4xx بجسمِ `ok: true` لا يُقرأُ `sent` — ال
  * `afterAttempt` وصدى صفحةِ خطأٍ تردُّ المسار.
  */
 test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ مسارٍ سرّيّةٍ — يصلُ السلكَ وغائبٌ عن كلِّ قيدٍ وبايتٍ وسبب', async () => {
-  /** @type {Array<{ mode: 'ok' | 'destroy' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon', body: string, wire: number, state: 'sent' | 'failed', recorded: string[] }>} */
+  /** @type {Array<{ mode: 'ok' | 'destroy' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon' | 'echo-path-html-hex' | 'echo-path-html-hex-upper' | 'echo-path-html-padded' | 'echo-path-double' | 'echo-path-jshex' | 'echo-path-tail', body: string, wire: number, state: 'sent' | 'failed', recorded: string[] }>} */
   const paths = [
     // نجاح: قيدا المحاولة والإرسال يحملان العلامة لا الرمز.
     {
@@ -525,6 +534,20 @@ test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ م�
       state: 'failed',
       recorded: ['egress.attempted', 'egress.sent'],
     },
+    .../** @type {const} */ ([
+      'echo-path-html-hex',
+      'echo-path-html-hex-upper',
+      'echo-path-html-padded',
+      'echo-path-double',
+      'echo-path-jshex',
+      'echo-path-tail',
+    ]).map((mode) => ({
+      mode,
+      body: 'تمرين',
+      wire: 1,
+      state: /** @type {const} */ ('failed'),
+      recorded: ['egress.attempted', 'egress.sent'],
+    })),
   ];
   for (const { mode, body, wire, state, recorded } of paths) {
     const server = await botApiDouble(mode);
@@ -594,6 +617,12 @@ test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ م�
         'تهريبُ JSON كبير': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '\\u003A'),
         'مرجعُ HTML رقميّ': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '&#58;'),
         'مرجعُ HTML مسمّى': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '&colon;'),
+        'مرجعُ HTML ستَّ عشريٌّ صغير': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '&#x3a;'),
+        'مرجعُ HTML ستَّ عشريٌّ كبير': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '&#x3A;'),
+        'مرجعُ HTML عشريٌّ محشوّ': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '&#058;'),
+        'ترميزٌ مزدوجٌ للفاصل': TEST_ONLY_BOT_TOKEN.replace(/:/gu, '%253A'),
+        'تهريبُ JavaScript': TEST_ONLY_BOT_TOKEN.replace(/:/gu, String.fromCharCode(92) + 'x3a'),
+        'المكوِّنُ الحسّاسُ وحدَه': TEST_ONLY_BOT_TOKEN.slice(TEST_ONLY_BOT_TOKEN.indexOf(':') + 1),
       };
       for (const [formName, form] of Object.entries(secretForms)) {
         assert.ok(!surface.includes(form), `${label}: الرمزُ ظهرَ بشكلِ «${formName}»`);
@@ -604,6 +633,18 @@ test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ م�
     }
   }
 });
+
+/** ‏`F-04`: ترميزٌ متكرّرٌ `rounds` مرّةً — يقيسُ فكَّ الترميزِ إلى نقطةٍ ثابتة. */
+/**
+ * @param {string} value
+ * @param {number} rounds
+ * @returns {string}
+ */
+function encodeTimes(value, rounds) {
+  let out = value;
+  for (let index = 0; index < rounds; index += 1) out = encodeURIComponent(out);
+  return out;
+}
 
 test('TG-9R (LIVE-93): عنوانُ جهةٍ يحملُ رمزاً حرفيّاً يُرفَضُ برمزٍ مسمّى قبلَ أيِّ قيدٍ أو سلك', async () => {
   const server = await botApiDouble('ok');
@@ -637,6 +678,15 @@ test('TG-9R (LIVE-93): عنوانُ جهةٍ يحملُ رمزاً حرفيّا�
         '/sendMessage',
         `/bot${encodeURIComponent(encodeURIComponent(TEST_ONLY_BOT_TOKEN))}/sendMessage`,
       ),
+      // ‏`F-04`: ترميزٌ متكرّرٌ أربعاً وستّاً — جولتانِ لا تكفيانِ، والفكُّ إلى نقطةٍ ثابتةٍ يكفي.
+      ...[4, 6].map((rounds) =>
+        server.uri.replace(
+          '/sendMessage',
+          `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, rounds)}/sendMessage`,
+        ),
+      ),
+      // ‏`F-04`: تسعُ مرّاتٍ تتجاوزُ حدَّ الثمانِ جولاتٍ، فيُرفَضُ احتياطاً (فشلٌ مُغلَق) بدلَ تمريرٍ أعمى.
+      server.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 9)}/sendMessage`),
       // حدُّ الرمزِ ليس شرطةً فقط: استعلامٌ أو جزءٌ أو معاملُ مسارٍ أو مستخدمٌ أو `%2F` (R5).
       server.uri + `?token=bot${TEST_ONLY_BOT_TOKEN}&y=1`,
       server.uri + `#bot${TEST_ONLY_BOT_TOKEN}`,

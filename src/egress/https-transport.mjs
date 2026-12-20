@@ -89,8 +89,41 @@ function secretMarkersIn(text) {
 }
 
 /**
+ * صيغُ الفاصلِ `:` التي يمكنُ أن يظهرَ بها في نصٍّ يُعادُ إلينا (‏`F-04`): خامٌ، ونسبيٌّ بحالتَي
+ * الحروفِ، ونسبيٌّ مزدوجٌ (`%253A` من ترميزٍ مرّتَين)، وتهريبُ JSON (`\u003A`) وJavaScript
+ * (`\x3A`)، ومرجعُ HTML رقميٌّ عشريٌّ بلا حشوٍ وبحشوٍ (`&#58;`/`&#058;`/`&#0058;`) وستَّ
+ * عشريٌّ (`&#x3a;`/`&#x3A;`) ومرجعُه المسمّى (`&colon;`). القائمةُ مغلقةٌ ومحدودةٌ لأنّ محارفَ
+ * `SECRET_VALUE` هي `[A-Za-z0-9:_-]`، والفاصلُ وحدَه هو ما يُرمَّز.
+ */
+const BS = String.fromCharCode(92);
+const COLON_FORMS = Object.freeze([
+  ':',
+  '%3A',
+  '%3a',
+  '%253A',
+  '%253a',
+  `${BS}u003A`,
+  `${BS}u003a`,
+  `${BS}x3A`,
+  `${BS}x3a`,
+  '&#58;',
+  '&#058;',
+  '&#0058;',
+  '&#x3a;',
+  '&#x3A;',
+  '&#X3a;',
+  '&#X3A;',
+  '&colon;',
+  '&COLON;',
+]);
+
+/** أدنى طولٍ لمكوِّنِ سرٍّ يُحجَبُ **مستقلاً** (‏`F-04`): دونَه يُخشى حجبُ أرقامٍ عامّةٍ في نصِّ خطأ. */
+const MIN_INDEPENDENT_SECRET_PART = 12;
+
+/**
  * يحجبُ قيمةَ السرِّ من نصٍّ يُعادُ إلى المُنادي (ردُّ الخادمِ قد يردُّ صدى المسار). يُحجَبُ الشكلُ
- * الخامُ والشكلُ المُرمَّزُ بـ`encodeURIComponent`، لأنّ وسيطاً قد يُرمِّزُ `:` في المسار.
+ * الخامُ وكلُّ شكلٍ مُرمَّزٍ للفاصلِ (`COLON_FORMS`)، و**كلُّ مكوِّنٍ حسّاسٍ مستقلاً**: فقد يظهرُ ما
+ * بعدَ `:` وحدَه بعدَ نصٍّ عاديّ أو بعدَ فاصلٍ مُرمَّزٍ لا يُطابقُ السرَّ كاملاً (‏`F-04`).
  * @param {string} text
  * @param {readonly string[]} secrets
  * @returns {string}
@@ -99,7 +132,9 @@ function redactSecretValues(text, secrets) {
   let out = text;
   for (const secret of secrets) {
     if (secret === '') continue;
-    for (const form of secretEncodings(secret)) {
+    // الأطولُ أوّلاً: حجبُ الشكلِ الكاملِ قبلَ مكوِّنِه يمنعُ بقاءَ ذيلٍ غيرِ محجوب.
+    const forms = [...secretEncodings(secret)].sort((a, b) => b.length - a.length);
+    for (const form of forms) {
       if (form !== '') out = out.split(form).join('[محجوب]');
     }
   }
@@ -110,36 +145,44 @@ function redactSecretValues(text, secrets) {
  * كلُّ شكلٍ يمكنُ أن يظهرَ به السرُّ في نصٍّ يُعادُ إلينا (‏`F-04`).
  *
  * **العيبُ المقيس:** الحجبُ كانَ يعرفُ الخامَ و`encodeURIComponent` وحدَهما؛ فنصٌّ
- * يُرمِّزُ `:` بحروفٍ صغيرة (`%3a`) أو يُهرِّبُه JSON (`\u003a`) أو HTML
- * (`&#58;`/`&colon;`) يُعيدُ السرَّ كاملاً. والقائمةُ مغلقةٌ ومحدودةٌ لأنّ محارفَ
- * `SECRET_VALUE` هي `[A-Za-z0-9:_-]`، فلا ترميزَ آخرُ ممكنٌ لها في هذه اللغات.
+ * يُرمِّزُ `:` بحروفٍ صغيرة (`%3a`) أو مرّتَين (`%253A`) أو يُهرِّبُه JSON (`\u003a`)
+ * أو JavaScript (`\x3a`) أو HTML (`&#58;`/`&#058;`/`&#x3a;`/`&colon;`) يُعيدُ
+ * السرَّ كاملاً، أو يُعيدُ ما بعدَ `:` وحدَه فلا يُطابقُ شيئاً. فالقائمةُ تشملُ كلَّ
+ * صيغِ الفاصلِ أعلاه، **وكلَّ مكوِّنٍ حسّاسٍ مستقلاً**.
  * @param {string} secret
- * @returns {string[]}
+ * @returns {Set<string>}
  */
 function secretEncodings(secret) {
-  /** @type {string[]} */
-  const forms = [secret];
+  /** @type {Set<string>} */
+  const forms = new Set([secret]);
   const encoded = encodeURIComponent(secret);
-  forms.push(encoded);
-  // `encodeURIComponent` يُخرِجُ الستَّ عشريّةَ كبيرةً؛ والمُرمِّزُ قد يُصغِّرُها.
-  forms.push(encoded.replace(/%[0-9A-F]{2}/gu, (hex) => hex.toLowerCase()));
-  // ‏JSON: كلُّ محرفٍ يجوزُ تهريبُه، والمُهرَّبُ قد يكونُ بحروفٍ كبيرةٍ أو صغيرة.
-  forms.push(
+  forms.add(encoded);
+  forms.add(encoded.replace(/%[0-9A-F]{2}/gu, (hex) => hex.toLowerCase()));
+  // ترميزٌ مزدوجٌ: وسيطٌ يُرمِّزُ ما رمَّزَه غيرُه يُنتجُ `%253A` ونحوَه.
+  const twice = encodeURIComponent(encoded);
+  forms.add(twice);
+  forms.add(twice.replace(/%[0-9A-F]{2}/gu, (hex) => hex.toLowerCase()));
+  // كلُّ صيغةِ فاصلٍ: السرُّ نفسُه بفاصلٍ مُرمَّزٍ بشكلٍ آخرَ.
+  for (const colon of COLON_FORMS) {
+    if (colon === ':') continue;
+    forms.add(secret.split(':').join(colon));
+  }
+  // ‏JSON: كلُّ محرفٍ غيرِ آمنٍ مُهرَّبٌ، والمُهرَّبُ قد يكونُ بحروفٍ كبيرةٍ أو صغيرة.
+  /** @param {boolean} upper */
+  const jsonEscape = (upper) =>
     secret.replace(/[^A-Za-z0-9_-]/gu, (ch) => {
       const code = /** @type {number} */ (ch.codePointAt(0));
-      return `\\u${code.toString(16).padStart(4, '0')}`;
-    }),
-  );
-  forms.push(
-    secret.replace(/[^A-Za-z0-9_-]/gu, (ch) => {
-      const code = /** @type {number} */ (ch.codePointAt(0));
-      return `\\u${code.toString(16).padStart(4, '0').toUpperCase()}`;
-    }),
-  );
-  // ‏HTML: مرجعٌ رقميٌّ ومرجعٌ مسمّى للـ`:`. والباقي لا مرجعَ مسمّى له.
-  forms.push(secret.replace(/:/gu, '&#58;'));
-  forms.push(secret.replace(/:/gu, '&colon;'));
-  return [...new Set(forms)];
+      const hex = code.toString(16).padStart(4, '0');
+      return `${BS}u${upper ? hex.toUpperCase() : hex}`;
+    });
+  forms.add(jsonEscape(false));
+  forms.add(jsonEscape(true));
+  // وكلُّ مكوِّنٍ حسّاسٍ مستقلاً: يظهرُ وحدَه إذا حُذِفَ الفاصلُ أو رُمِّزَ بما لا يُطابِق.
+  for (const part of secret.split(':')) {
+    if (part.length >= MIN_INDEPENDENT_SECRET_PART) forms.add(part);
+  }
+  forms.delete('');
+  return forms;
 }
 
 /**

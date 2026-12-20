@@ -62,6 +62,7 @@ export const EGRESS_ERRORS = Object.freeze({
   DESTINATION_SECRET_IN_URI: 'EGRESS_DESTINATION_SECRET_IN_URI',
 });
 
+const MAX_DECODE_ROUNDS = 8;
 const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::|%3a)/iu;
 
 /**
@@ -88,24 +89,32 @@ function uriCarriesBotToken(uri) {
   }
   /** @type {string[]} */
   const candidates = [uri, pathname];
+  /** ترميزٌ لم يستقرَّ بعدَ `MAX_DECODE_ROUNDS` جولةً: ما يخفيه غيرُ مرئيٍّ، فيُرفَضُ احتياطاً. */
+  let unstable = false;
   /** @param {string} text */
   const addDecoded = (text) => {
     let current = text;
-    for (let round = 0; round < 2; round += 1) {
+    for (let round = 0; round < MAX_DECODE_ROUNDS; round += 1) {
+      /** @type {string} */
+      let decoded;
       try {
-        const decoded = decodeURIComponent(current);
-        if (decoded === current) break;
-        candidates.push(decoded);
-        current = decoded;
+        decoded = decodeURIComponent(current);
       } catch {
         // ترميزٌ غيرُ صالحٍ في هذا المقطعِ لا يُلغي فحصَ الخامِّ وبقيّةِ المقاطع.
-        break;
+        return;
       }
+      if (decoded === current) return;
+      candidates.push(decoded);
+      current = decoded;
     }
+    unstable = true;
   };
   addDecoded(uri);
   addDecoded(pathname);
   for (const segment of pathname.split('/')) addDecoded(segment);
+  // ‏`F-04`: ترميزٌ متكرّرٌ (أربعٌ، ستٌّ، تسعُ مرّاتٍ) لا يُخفى بالاقتصارِ على جولتَين، وعدمُ
+  // الاستقرارِ بعدَ ثمانٍ يُرفَضُ بدلَ تمريرِ نصٍّ لم يُفحَص.
+  if (unstable) return true;
   return candidates.some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
 }
 
