@@ -133,8 +133,8 @@ const MUTANTS = [
     expect: ['W730-14'],
     edits: [
       [
-        "typeof code === 'string' && KNOWN_DECISION_CODES.has(code)",
-        "typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/u.test(code)",
+        'isKnownDecisionCode(code) ? code : DECISION_CODE_UNLISTED',
+        "typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/u.test(code) ? code : DECISION_CODE_UNLISTED",
       ],
     ],
   },
@@ -153,10 +153,42 @@ const MUTANTS = [
     expect: ['W730-15', 'W730-17', 'W730-18'],
     edits: [
       [
-        'KNOWN_DECISION_CODES.has(code) ? code : DECISION_CODE_UNLISTED',
-        'KNOWN_DECISION_CODES.has(code) ? DECISION_CODE_UNLISTED : DECISION_CODE_UNLISTED',
+        'isKnownDecisionCode(code) ? code : DECISION_CODE_UNLISTED',
+        'isKnownDecisionCode(code) ? DECISION_CODE_UNLISTED : DECISION_CODE_UNLISTED',
       ],
     ],
+  },
+  {
+    name: 'المجموعةُ الداخليّةُ تُصدَّرُ نفسُها (‏مراجعةُ `#2` الرابعة)',
+    expect: ['W730-19'],
+    edits: [
+      [
+        'export const KNOWN_DECISION_CODES = Object.freeze([...DECISION_CODES]);',
+        'export const KNOWN_DECISION_CODES = Object.freeze(DECISION_CODES);',
+      ],
+    ],
+  },
+  {
+    name: 'الفحصُ بـ`has` غيرِ مأسور',
+    expect: ['W730-19'],
+    edits: [['Reflect.apply(setHas, DECISION_CODES, [code]) === true', 'DECISION_CODES.has(code)']],
+  },
+  {
+    name: 'رموزُ «بعدَ المحاولة»: المجموعةُ الداخليّةُ تُصدَّرُ نفسُها',
+    expect: ['W730-20'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        'export const AFTER_ATTEMPT_CODES = Object.freeze([...AFTER_ATTEMPT]);',
+        'export const AFTER_ATTEMPT_CODES = Object.freeze(AFTER_ATTEMPT);',
+      ],
+    ],
+  },
+  {
+    name: 'رموزُ «بعدَ المحاولة»: الفحصُ بـ`has` غيرِ مأسور',
+    expect: ['W730-20'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [['Reflect.apply(setHas, AFTER_ATTEMPT, [code]) === true', 'AFTER_ATTEMPT.has(code)']],
   },
 ];
 
@@ -188,7 +220,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 18$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 20$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

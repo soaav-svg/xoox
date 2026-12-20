@@ -16,11 +16,24 @@ import { EGRESS_ERRORS, EgressError } from './egress-gate.mjs';
 /**
  * رموزُ البوابةِ التي تعني «المحاولةُ قُيِّدَت والنقلُ ربّما وقع» (‏`WL-730`، مراجعةُ `#2` الحاجبة): فشلُ النقلِ نفسِه،
  * وفشلُ قيدِ الخاتمةِ بعدَ نقلٍ **تمَّ** (‏`EGRESS_OUTCOME_LOG_FAILED`). قائمةٌ مغلقةٌ لا نمط؛ وما سواها رفضٌ قبلَ النقل.
- * @type {ReadonlySet<string>}
+ *
+ * مراجعةُ `#2` الرابعة: المجموعةُ **داخليّةٌ غيرُ مصدَّرة** (‏`Object.freeze` لا يمنعُ `Set#add`، ومجموعةٌ مصدَّرةٌ
+ * كانت تُوسَّعُ فيُقرأُ رفضٌ قبلَ النقلِ «ربّما وصل»). المصدَّرُ مصفوفةٌ مجمَّدةٌ للقراءة، ودالّةُ فحصٍ بـ`has` مأسور.
  */
-export const AFTER_ATTEMPT_CODES = Object.freeze(
-  new Set([EGRESS_ERRORS.TRANSPORT_FAILED, EGRESS_ERRORS.OUTCOME_LOG_FAILED]),
-);
+const AFTER_ATTEMPT = new Set([EGRESS_ERRORS.TRANSPORT_FAILED, EGRESS_ERRORS.OUTCOME_LOG_FAILED]);
+/** `Set.prototype.has` مأسورٌ عندَ التحميل. */
+const setHas = Set.prototype.has;
+/** نسخةٌ للقراءة: مصفوفةٌ مجمَّدة. */
+export const AFTER_ATTEMPT_CODES = Object.freeze([...AFTER_ATTEMPT]);
+
+/**
+ * هل الرمزُ من رموزِ «بعدَ المحاولة»؟
+ * @param {unknown} code
+ * @returns {boolean}
+ */
+export function isAfterAttemptCode(code) {
+  return typeof code === 'string' && Reflect.apply(setHas, AFTER_ATTEMPT, [code]) === true;
+}
 
 /**
  * رموزُ البوابةِ المُدرَجةُ (‏`WL-732`، بقيّةُ `LIVE-90` ③ بعدَ مراجعةِ `#1`): الاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ رمزِه —
@@ -51,7 +64,7 @@ export function listedEgressCode(code) {
  */
 export function transportAttemptOf(error) {
   const named = EgressError.namedText(error);
-  if (named === null || !AFTER_ATTEMPT_CODES.has(named.code)) return null;
+  if (named === null || !isAfterAttemptCode(named.code)) return null;
   const detail = ownValue(error, 'detail');
   const attemptId = ownValue(detail, 'attemptId');
   return {

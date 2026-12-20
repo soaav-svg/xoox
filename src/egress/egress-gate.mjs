@@ -258,9 +258,13 @@ export function transportFailureDiagnostic(error) {
  * `src/policy/enforcement-point.mjs` و`src/policy/engine.mjs`. فحصُ الشكلِ وحدَه كانَ يقبلُ نصّاً بشكلِ رمزٍ يحملُ
  * سرّاً (‏`TOKEN_ABC123…`)؛ والقائمةُ لا تقبلُ إلّا رمزاً معروفاً، وما سواه `DECISION_CODE_UNLISTED`. ورمزٌ جديدٌ في
  * نقطةِ التفويضِ يظهرُ هنا محجوباً حتّى يُضافَ صراحةً (‏إغلاقٌ عندَ الشكّ، والاختبارُ W730-16 يقارنُ القائمتين).
+ *
+ * مراجعةُ `#2` الرابعة: المجموعةُ **داخليّةٌ غيرُ مصدَّرة**. `Object.freeze(new Set(…))` لا يمنعُ `add`، فمجموعةٌ
+ * مصدَّرةٌ كانت تُوسَّعُ من أيِّ وحدةٍ تستوردُها. والمصدَّرُ نسخةٌ مصفوفةٌ مجمَّدةٌ للقراءةِ وحدَها، والفحصُ بـ`has`
+ * مأسورٍ عندَ التحميل، فلا يُغيِّرُه تعديلُ `Set.prototype.has` بعدَه (‏`W730-19`).
  */
-export const KNOWN_DECISION_CODES = Object.freeze(
-  new Set([
+const DECISION_CODES = new Set(
+  /** @type {readonly string[]} */ ([
     'STATE_HALTED',
     'IDENTITY_GATE_REQUIRED',
     'IDENTITY_UNVERIFIED',
@@ -280,6 +284,19 @@ export const KNOWN_DECISION_CODES = Object.freeze(
     'QUOTA_AMOUNT_UNMEASURED',
   ]),
 );
+/** `Set.prototype.has` مأسورٌ عندَ التحميل. */
+const setHas = Set.prototype.has;
+/** نسخةٌ للقراءة: مصفوفةٌ مجمَّدةٌ لا تُغيِّرُ المجموعةَ الداخليّة. */
+export const KNOWN_DECISION_CODES = Object.freeze([...DECISION_CODES]);
+
+/**
+ * هل الرمزُ من القائمةِ المغلقة؟ نصٌّ أوّليٌّ فقط، ولا مُحصِّلَ يُنادى.
+ * @param {unknown} code
+ * @returns {code is string}
+ */
+export function isKnownDecisionCode(code) {
+  return typeof code === 'string' && Reflect.apply(setHas, DECISION_CODES, [code]) === true;
+}
 /** رمزُ القرارِ حينَ لا يكونُ من القائمةِ المغلقة. */
 export const DECISION_CODE_UNLISTED = 'DECISION_CODE_UNLISTED';
 /**
@@ -290,12 +307,12 @@ export const DECISION_CODE_UNLISTED = 'DECISION_CODE_UNLISTED';
 export const DECISION_REASON_WITHHELD = 'سببُ نقطةِ التفويضِ محجوبٌ عن نصِّ الرفض (‏LIVE-90)';
 
 /**
- * رمزُ قرارٍ آمنٌ للنصّ: `typeof` لا يُنادي فخّاً، و`Set#has` على نصٍّ أوّليٍّ لا يُنادي `toString`.
+ * رمزُ قرارٍ آمنٌ للنصّ: `typeof` لا يُنادي فخّاً، والفحصُ على نصٍّ أوّليٍّ لا يُنادي `toString`.
  * @param {unknown} code
  * @returns {string}
  */
 function decisionCodeText(code) {
-  return typeof code === 'string' && KNOWN_DECISION_CODES.has(code) ? code : DECISION_CODE_UNLISTED;
+  return isKnownDecisionCode(code) ? code : DECISION_CODE_UNLISTED;
 }
 
 export class EgressError extends Error {
