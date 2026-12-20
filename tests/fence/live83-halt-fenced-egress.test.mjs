@@ -330,7 +330,7 @@ test('L83-6: ضابطٌ مزيَّفٌ يُرفَضُ عندَ بناءِ الن
   assert.equal(captured, 0);
 });
 
-test('L83-8: حارسٌ يُعيدُ قيمةً أو وعداً بدلَ `undefined` يُرفَضُ رفضاً مغلقاً قبلَ أيِّ نقل (‏F-06)', async () => {
+test('L83-13: حارسٌ يُعيدُ قيمةً أو وعداً بدلَ `undefined` يُرفَضُ رفضاً مغلقاً قبلَ أيِّ نقل (‏F-06)', async () => {
   const rejection = Promise.reject(new Error('وعدٌ مرفوضٌ من الحارس'));
   rejection.catch(() => {});
   const verdicts = [Promise.resolve(), rejection, /** @type {any} */ ({ ok: true }), 0, ''];

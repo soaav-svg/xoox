@@ -26,7 +26,7 @@ const MUTANTS = [
   {
     name: 'حارسٌ يُعيدُ قيمةً يُمرَّرُ بلا فحصٍ — فالنقلُ يقعُ بلا قرارِ إيقاف (‏F-06)',
     file: FX,
-    expect: ['L83-8'],
+    expect: ['L83-13'],
     edits: [['if (verdict !== undefined) {', 'if (false) {']],
   },
   {
