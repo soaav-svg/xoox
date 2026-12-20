@@ -13,6 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { setImmediate } from 'node:timers';
 
 import { loadPolicyBundle } from '../../src/policy/loader.mjs';
 import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
@@ -28,7 +29,9 @@ import {
 } from '../../src/egress/egress-gate.mjs';
 import {
   AFTER_ATTEMPT_CODES,
+  formatTransportAttempt,
   isAfterAttemptCode,
+  isAttemptIdShape,
   transportAttemptOf,
 } from '../../src/egress/attempt-facts.mjs';
 import { EmailChannel } from '../../src/notifications/channels/email.mjs';
@@ -78,10 +81,12 @@ function memoryLog(opts = {}) {
 }
 
 /**
- * @param {{ failOn?: string, enforcementPoint?: any, classifier?: any, quarantine?: any }} [deps]
+ * @param {{ failOn?: string, log?: any, enforcementPoint?: any, classifier?: any, quarantine?: any }} [deps]
  */
 function setup(deps = {}) {
-  const log = memoryLog(deps.failOn === undefined ? {} : { failOn: deps.failOn });
+  const log = /** @type {ReturnType<typeof memoryLog>} */ (
+    deps.log ?? memoryLog(deps.failOn === undefined ? {} : { failOn: deps.failOn })
+  );
   const calls = { count: 0 };
   const point =
     deps.enforcementPoint ??
@@ -538,4 +543,146 @@ test('W730-20 (‏مراجعةُ `#2` الرابعة): مستهلكٌ خارجي
   }
   assert.equal(poisoned, false, '`Set.prototype.has` المعدَّلُ وسَّعَ القائمة');
   assert.equal(isAfterAttemptCode(EGRESS_ERRORS.TRANSPORT_FAILED), true, 'ضابط');
+});
+
+test('W730-21 (‏مراجعةُ `#2` الخامسة): `policyId` يُقرأُ مرّةً واحدة — مُحصِّلٌ يُعيدُ نصّاً ثمّ كائناً لا يُدخِلُ الكائنَ السجلَّ ولا الإرجاع', async () => {
+  let reads = 0;
+  const decision = {
+    allowed: true,
+    code: null,
+    reason: null,
+    get policyId() {
+      reads += 1;
+      return reads === 1 ? 'pol:allow-audit-mirror' : { leak: SECRET };
+    },
+  };
+  const point = { authorize: async () => ({ decision, token: 't' }), verify: () => undefined };
+  const { gate, log, calls } = setup({ enforcementPoint: point });
+  const result = await gate.send(request());
+  assert.equal(reads, 1, 'مُحصِّلُ `policyId` قُرِئَ أكثرَ من مرّة');
+  assert.equal(result.policyId, 'pol:allow-audit-mirror');
+  assert.ok(!flat(result).includes(SECRET), 'الكائنُ في قيمةِ الإرجاع');
+  assert.equal(calls.count, 1);
+  ledgerClean(log);
+});
+
+test('W730-22 (‏مراجعةُ `#6` الحاجبة): `attemptId` بغيرِ شكلِ UUID لا يُنسخُ إلى حقائقِ المحاولةِ ولا إلى وسمِها', () => {
+  const UUID = '0f8e2c4a-1b3d-4e5f-8a9b-0c1d2e3f4a5b';
+  for (const bad of [
+    `${UUID}\nlevel=error ${SECRET}`,
+    SECRET,
+    `${UUID} `,
+    UUID.toUpperCase(),
+    '',
+  ]) {
+    const error = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'فشل', {
+      afterAttempt: true,
+      attemptId: bad,
+    });
+    const attempt = transportAttemptOf(error);
+    assert.ok(attempt !== null);
+    assert.equal(attempt.attemptId, null, `قُبِلَ «${bad}»`);
+    assert.equal(isAttemptIdShape(bad), false);
+    assert.ok(!formatTransportAttempt(attempt).includes(SECRET));
+    assert.ok(!formatTransportAttempt(attempt).includes('\n'));
+  }
+  const good = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'فشل', {
+    afterAttempt: true,
+    attemptId: UUID,
+  });
+  assert.equal(transportAttemptOf(good)?.attemptId, UUID, 'ضابط: المعرِّفُ الصحيحُ يبقى');
+});
+
+test('W730-23 (‏مراجعةُ `#2` الخامسة): ترقيعُ `Reflect.apply` بعدَ التحميلِ لا يوسِّعُ القائمتين', () => {
+  const original = Reflect.apply;
+  /** @type {boolean[]} */
+  let seen;
+  Reflect.set(Reflect, 'apply', () => true);
+  try {
+    seen = [
+      isKnownDecisionCode('PG_PW_0XC0FFEE_WL730'),
+      isAfterAttemptCode(EGRESS_ERRORS.NOT_AUTHORIZED),
+      isAttemptIdShape(SECRET),
+    ];
+  } finally {
+    Reflect.set(Reflect, 'apply', original);
+  }
+  assert.deepEqual(seen, [false, false, false]);
+});
+
+/**
+ * سجلٌّ يُعيدُ لنوعٍ بعينِه **وعداً مرفوضاً** بالسرّ (‏لا رمياً متزامناً).
+ * @param {string} rejectOn
+ */
+function rejectingLog(rejectOn) {
+  /** @type {Array<{ type: string, actor: string, payload: Record<string, unknown> }>} */
+  const events = [];
+  return {
+    events,
+    /**
+     * @param {string} type
+     * @param {string} actor
+     * @param {object} payload
+     */
+    append(type, actor, payload) {
+      if (type === rejectOn) return Promise.reject(RAW());
+      events.push({ type, actor, payload: /** @type {Record<string, unknown>} */ (payload) });
+      return undefined;
+    },
+  };
+}
+
+/**
+ * يُشغِّلُ `fn` ويجمعُ ما ظهرَ من رفضٍ غيرِ معالَجٍ حتّى دورةٍ تالية.
+ * @param {() => Promise<unknown>} fn
+ */
+async function collectUnhandled(fn) {
+  /** @type {unknown[]} */
+  const seen = [];
+  const onUnhandled = (/** @type {unknown} */ reason) => seen.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    const outcome = await fn().then(
+      (value) => ({ value, error: null }),
+      (error) => ({ value: null, error }),
+    );
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    return { ...outcome, seen };
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+}
+
+test('W730-24 (‏مراجعةُ `#2` الخامسة): قيدُ `egress.sent` بوعدٍ مرفوضٍ ⇒ `EGRESS_OUTCOME_LOG_FAILED` لا نجاحٌ بلا قيد، ولا رفضَ غيرَ معالَج', async () => {
+  const log = rejectingLog('egress.sent');
+  const { gate, calls } = setup({ log });
+  const { value, error, seen } = await collectUnhandled(() => gate.send(request()));
+  assert.equal(value, null, 'نجحَ الإرسالُ وقيدُ خاتمتِه مرفوض');
+  assert.ok(error instanceof EgressError, String(error));
+  assert.equal(/** @type {EgressError} */ (error).code, EGRESS_ERRORS.OUTCOME_LOG_FAILED);
+  assert.equal(/** @type {any} */ (error).detail.afterAttempt, true);
+  assert.ok(!String(/** @type {Error} */ (error).message).includes(SECRET));
+  assert.equal(seen.length, 0, `رفضٌ غيرُ معالَج: ${seen.map(String).join(' | ')}`);
+  assert.equal(calls.count, 1);
+  ledgerClean(log);
+});
+
+test('W730-25 (‏مراجعةُ `#2` الخامسة): قيدُ `egress.refused` بوعدٍ مرفوضٍ ⇒ الرفضُ المسمّى يبقى بـ`refusalRecorded: false`، ولا رفضَ غيرَ معالَج', async () => {
+  const log = rejectingLog('egress.refused');
+  const { gate, calls } = setup({
+    log,
+    enforcementPoint: denying({ code: 'POLICY_DENY', reason: 'r' }),
+  });
+  const { error, seen } = await collectUnhandled(() => gate.send(request()));
+  assert.ok(error instanceof EgressError, String(error));
+  assert.equal(/** @type {EgressError} */ (error).code, EGRESS_ERRORS.NOT_AUTHORIZED);
+  assert.equal(
+    /** @type {any} */ (error).detail.refusalRecorded,
+    false,
+    'لم يُعلَن أنّ القيدَ لم يُكتَب',
+  );
+  assert.ok(!String(/** @type {Error} */ (error).message).includes(SECRET));
+  assert.equal(seen.length, 0, `رفضٌ غيرُ معالَج: ${seen.map(String).join(' | ')}`);
+  assert.equal(calls.count, 0);
 });

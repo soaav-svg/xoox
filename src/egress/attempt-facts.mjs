@@ -21,8 +21,15 @@ import { EGRESS_ERRORS, EgressError } from './egress-gate.mjs';
  * كانت تُوسَّعُ فيُقرأُ رفضٌ قبلَ النقلِ «ربّما وصل»). المصدَّرُ مصفوفةٌ مجمَّدةٌ للقراءة، ودالّةُ فحصٍ بـ`has` مأسور.
  */
 const AFTER_ATTEMPT = new Set([EGRESS_ERRORS.TRANSPORT_FAILED, EGRESS_ERRORS.OUTCOME_LOG_FAILED]);
-/** `Set.prototype.has` مأسورٌ عندَ التحميل. */
+/** `Set.prototype.has` و`RegExp.prototype.test` و`Reflect.apply` مأسورةٌ عندَ التحميل (‏مراجعةُ `#2` الخامسة). */
 const setHas = Set.prototype.has;
+const regexpTest = RegExp.prototype.test;
+const apply = Reflect.apply;
+/**
+ * شكلُ `attemptId` المقبولُ وحدَه (‏مراجعةُ `#6` الحاجبة): البوابةُ تولِّدُه بـ`randomUUID()`، فما ليس UUID بأحرفٍ
+ * صغيرةٍ — سرٌّ أو سطرٌ جديدٌ أو نصٌّ حرٌّ — لا يُنسخُ إلى سببِ الفشلِ ولا إلى سجلِّ التدقيق، ويُقرأُ `null`.
+ */
+const ATTEMPT_ID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** نسخةٌ للقراءة: مصفوفةٌ مجمَّدة. */
 export const AFTER_ATTEMPT_CODES = Object.freeze([...AFTER_ATTEMPT]);
 
@@ -32,7 +39,16 @@ export const AFTER_ATTEMPT_CODES = Object.freeze([...AFTER_ATTEMPT]);
  * @returns {boolean}
  */
 export function isAfterAttemptCode(code) {
-  return typeof code === 'string' && Reflect.apply(setHas, AFTER_ATTEMPT, [code]) === true;
+  return typeof code === 'string' && apply(setHas, AFTER_ATTEMPT, [code]) === true;
+}
+
+/**
+ * هل القيمةُ معرِّفُ محاولةٍ بشكلِ UUID؟ نصٌّ أوّليٌّ فقط.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export function isAttemptIdShape(value) {
+  return typeof value === 'string' && apply(regexpTest, ATTEMPT_ID_SHAPE, [value]) === true;
 }
 
 /**
@@ -47,7 +63,7 @@ export function transportAttemptOf(error) {
   const attemptId = ownValue(detail, 'attemptId');
   return {
     afterAttempt: ownValue(detail, 'afterAttempt') === true,
-    attemptId: typeof attemptId === 'string' && attemptId !== '' ? attemptId : null,
+    attemptId: isAttemptIdShape(attemptId) ? attemptId : null,
   };
 }
 
