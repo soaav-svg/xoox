@@ -636,7 +636,6 @@ function mutate(text, from, to) {
 
 test('H-7: الطفراتُ تُكتشَف', () => {
   const pub = workflow(PUBLISH);
-  const measure = workflow('measure-skip-baseline.yml');
   /** @type {Array<[string, () => boolean]>} */
   const mutants = [
     [
@@ -699,11 +698,11 @@ test('H-7: الطفراتُ تُكتشَف', () => {
         ).length > 0,
     ],
     [
-      'M7 تضمينُ قيمةٍ في سكربتِ dispatch-publish',
+      'M7 تضمينُ تعبيرٍ في سكربتِ النشرِ بدلَ المقارنةِ الحرفيّة',
       () =>
         staticViolations(
-          'measure-skip-baseline.yml',
-          mutate(measure, 'measure_run_id: e.D_RUN_ID,', "measure_run_id: '${{ github.run_id }}',"),
+          'publish-skip-baseline.yml',
+          mutate(pub, "'publish-skip-baseline'", "'${{ github.event.inputs.confirm }}'"),
         ).length > 0,
     ],
     [

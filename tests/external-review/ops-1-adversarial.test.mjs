@@ -1268,14 +1268,33 @@ test('ع١٨ — سيرُ النشرِ لا يُطلَقُ تلقائيّاً، 
   assert.match(text, /PUBLISH_CONFIRM_REQUIRED/);
 });
 
+test('ع١٨ب — لا سيرَ عملٍ يُرسِلُ `workflow_dispatch` للنشرِ: `confirm` المطلوبُ لا يُمرَّرُ تلقائيّاً (‏F-03)', () => {
+  // العيبُ المقيسُ قبلَ الإصلاح: `dispatch-publish` في `measure-skip-baseline` كانَ يُرسِلُ
+  // حمولةً بلا `confirm`، وهو مُدخَلٌ `required: true` في سيرِ النشرِ — فالإطلاقُ التلقائيُّ
+  // كانَ يفشلُ بـ422، والأخطرُ أنّ وجودَ المسارِ يُغرِي بتمريرِ تأكيدٍ آليٍّ لاحقاً.
+  // فالعزلُ البنيويُّ: لا مُرسِلَ تلقائيَّ إطلاقاً؛ النشرُ بيدٍ بشريّةٍ من `main` وحدَها.
+  for (const rel of [
+    'measure-skip-baseline.yml',
+    'auto-measure-skip-baseline.yml',
+    'publish-skip-baseline.yml',
+  ]) {
+    assert.equal(
+      workflow(rel).includes('publish-skip-baseline.yml/dispatches'),
+      false,
+      `${rel}: لا إطلاقَ تلقائيَّ للنشرِ — الـ\`confirm\` لا يُمرَّرُ إلّا بشريّاً.`,
+    );
+  }
+});
+
 test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في أيِّ موضعٍ مُنفَّذٍ', () => {
+  const text = workflow('measure-skip-baseline.yml');
   const doc = workflowDoc('measure-skip-baseline.yml');
   assert.equal(doc.permissions?.contents, 'read');
   const permissionBlocks = collect(doc, 'permissions');
   assert.ok(permissionBlocks.length >= 4, 'صلاحيّةٌ مُعلَنةٌ في القمّةِ وفي كلِّ job.');
   // الوظائفُ التي تُنفِّذُ كوداً مقاساً لا تملِكُ إلّا القراءةَ.
-  // `dispatch-publish` (LIVE-22) لا يُنفِّذُ كوداً مقاساً — يُرسِلُ `workflow_dispatch`
-  // فقط، فـ`actions: write` مطلوبةٌ لإرسالِ الحدثِ ولا تُمكِّنُ من كتابةِ المحتوى.
+  // ‏`F-03` (‏`WL-733`): أُزيلَت وظيفةُ `dispatch-publish` كلُّها — لا إطلاقَ تلقائيَّ
+  // للنشرِ من سيرِ القياسِ، فلا حاجةَ إلى `actions: write` في أيِّ وظيفةٍ هنا.
   const executingJobs = ['resolve', 'produce-tap', 'classify-and-write'];
   for (const jobName of executingJobs) {
     const job = doc.jobs?.[jobName];
@@ -1285,25 +1304,20 @@ test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في
       `مرحلةُ القياسِ ${jobName} تُنفِّذُ كوداً مقاساً — فلا صلاحيّةَ كتابةٍ.`,
     );
   }
-  const dispatchJob = doc.jobs?.['dispatch-publish'];
-  if (dispatchJob) {
-    assert.equal(
-      dispatchJob.permissions?.contents,
-      'read',
-      'dispatch-publish لا يملِكُ صلاحيّةَ كتابةِ محتوى.',
-    );
-    assert.equal(
-      dispatchJob.permissions?.actions,
+  assert.equal(doc.jobs?.['dispatch-publish'], undefined, 'لا وظيفةَ إطلاقِ نشرٍ تلقائيٍّ.');
+  for (const block of collect(doc, 'permissions')) {
+    assert.notEqual(
+      /** @type {any} */ (block)?.actions,
       'write',
-      'dispatch-publish يملِكُ actions:write لإرسالِ workflow_dispatch (LIVE-22).',
+      'لا `actions: write` في سيرِ القياسِ بعدَ إزالةِ إطلاقِ النشرِ (‏F-03).',
     );
   }
-  assert.deepEqual(Object.keys(doc.jobs ?? {}), [
-    'resolve',
-    'produce-tap',
-    'classify-and-write',
-    'dispatch-publish',
-  ]);
+  assert.equal(
+    text.includes('publish-skip-baseline.yml/dispatches'),
+    false,
+    'سيرُ القياسِ لا يُرسِلُ `workflow_dispatch` للنشرِ — النشرُ يدويٌّ وحدَه (‏A-4/`F-03`).',
+  );
+  assert.deepEqual(Object.keys(doc.jobs ?? {}), ['resolve', 'produce-tap', 'classify-and-write']);
 });
 
 test('ب١ب — ومرحلةُ النشرِ وحدَها تملِكُ الكتابةَ، ولا تُنفِّذُ كوداً مقاساً', () => {
