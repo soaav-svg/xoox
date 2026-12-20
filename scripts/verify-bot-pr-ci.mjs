@@ -122,7 +122,11 @@ export function judgeBotPrCi({
       r.head_branch === binding.headRef &&
       r.head_repository === binding.repo &&
       Array.isArray(r.pull_requests) &&
-      r.pull_requests.some((p) => p.number === binding.pr && p.base_ref === 'main'));
+      // ‏`pull_requests` في REST هي **كلُّ** الطلباتِ المفتوحةِ على رأسِ التشغيلةِ لا مُطلِقُها (‏مخطّطُ
+      // ‏`workflow-run`)؛ فطلبٌ ثانٍ على فرعِ البوتِ نفسِه يجعلُها تشملُهما. فيُشترَطُ طلبٌ **واحدٌ** هو طلبُ البوت.
+      r.pull_requests.length === 1 &&
+      r.pull_requests[0]?.number === binding.pr &&
+      r.pull_requests[0]?.base_ref === 'main');
   if (!/^[0-9a-f]{40}$/.test(headSha)) {
     return {
       ok: false,
@@ -137,6 +141,17 @@ export function judgeBotPrCi({
       r.head_sha === headSha &&
       (human ? r.path === '.github/workflows/ci.yml' : r.path.endsWith('ci.yml')),
   );
+  // ‏F1: في وضعِ `human` تشغيلتا `pull_request` فأكثرُ على البصمةِ نفسِها التباسٌ لا يُحسَمُ بالاختيار — طلبٌ ثانٍ
+  // على فرعِ البوتِ أُغلِقَ بعدَ إطلاقِ تشغيلتِه يُسقِطُه REST من `pull_requests`، فتبدو تشغيلتُه مربوطةً بطلبِ البوت.
+  if (human && onHead.filter((r) => r.event === 'pull_request').length > 1) {
+    return {
+      ok: false,
+      code: 'BOT_PR_CI_AMBIGUOUS_RUNS',
+      detail: `أكثرُ من تشغيلةِ pull_request لـci.yml على ${headSha} — لا يُختارُ بينها.`,
+      automaticRunIds: [],
+      phantomRunIds: [],
+    };
+  }
   const suitesWithChecks = new Set(checks.map((c) => c.check_suite_id));
   const phantom = onHead.filter(
     (r) =>

@@ -236,6 +236,98 @@ test('H-1/H-2/H-3: سيرُ العملِ الحاليُّ بلا مخالفة', 
   assert.deepEqual(all, []);
 });
 
+/**
+ * يُشغِّلُ `ci-locate` بـ`curl` و`sleep` مزيَّفَين؛ ‏`runs` ردُّ `GET …/runs`.
+ * @param {string} script
+ * @param {unknown[]} runs
+ */
+function runLocate(script, runs) {
+  const dir = registerTmpRoot(mkdtempSync(path.join(tmpdir(), 'wl733-locate-')));
+  const bin = path.join(dir, 'bin');
+  mkdirSync(bin);
+  const reply = path.join(dir, 'reply.json');
+  writeFileSync(reply, JSON.stringify({ workflow_runs: runs }));
+  writeFileSync(path.join(bin, 'curl'), `#!/usr/bin/env bash\ncat '${reply}'\n`);
+  writeFileSync(path.join(bin, 'sleep'), '#!/usr/bin/env bash\nexit 0\n');
+  chmodSync(path.join(bin, 'curl'), 0o755);
+  chmodSync(path.join(bin, 'sleep'), 0o755);
+  const out = path.join(dir, 'out');
+  writeFileSync(out, '');
+  const r = spawnSync('bash', ['-c', script], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: {
+      PATH: `${bin}:${process.env.PATH}`,
+      GITHUB_OUTPUT: out,
+      GITHUB_REPOSITORY: 'o/r',
+      GH_TOKEN: 'x',
+      BRANCH: 'chore/skip-baseline-5-1',
+      HEAD_SHA: SHA_A,
+      PR_NUMBER: '42',
+    },
+  });
+  return { status: r.status, output: readFileSync(out, 'utf8'), log: `${r.stdout}${r.stderr}` };
+}
+
+/** @param {Record<string, unknown>} o */
+const lRun = (o) => ({
+  id: 1,
+  event: 'pull_request',
+  status: 'completed',
+  conclusion: 'action_required',
+  head_sha: SHA_A,
+  path: '.github/workflows/ci.yml',
+  head_branch: 'chore/skip-baseline-5-1',
+  head_repository: { full_name: 'o/r' },
+  pull_requests: [{ number: 42, base: { ref: 'main' } }],
+  ...o,
+});
+
+/**
+ * إخفاقاتُ H-10 (‏F1): ‏`ci-locate` يختارُ تشغيلةَ طلبِ البوتِ وحدَها أو يُغلِق.
+ * @param {string} script
+ * @returns {string[]}
+ */
+export function locateFailures(script) {
+  /** @type {string[]} */
+  const f = [];
+  const ok = runLocate(script, [lRun({})]);
+  if (ok.status !== 0 || !/^run_id=1$/m.test(ok.output)) f.push('H-10 bot run');
+  const twoPrs = [
+    { number: 42, base: { ref: 'main' } },
+    { number: 99, base: { ref: 'weak' } },
+  ];
+  /** @type {Array<[string, unknown[]]>} */
+  const bad = [
+    // الدخيلُ فتحَ طلباً ثانياً على فرعِ البوتِ ثمّ أغلقَه بعدَ إطلاقِ تشغيلتِه: ‏`pull_requests` لا تُدرِجُ إلا
+    // المفتوحَ، فتشغيلتُه تبدو مربوطةً بطلبِ البوتِ وحدَه — ولا يفصلُ بينهما إلا رفضُ الالتباس.
+    ['ambiguous', [lRun({ id: 2, conclusion: 'success' }), lRun({})]],
+    ['two-prs', [lRun({ pull_requests: twoPrs })]],
+    ['other-pr', [lRun({ pull_requests: [{ number: 99, base: { ref: 'main' } }] })]],
+    ['other-base', [lRun({ pull_requests: [{ number: 42, base: { ref: 'weak' } }] })]],
+    ['other-branch', [lRun({ head_branch: 'evil' })]],
+    ['other-repo', [lRun({ head_repository: { full_name: 'attacker/r' } })]],
+    ['other-path', [lRun({ path: 'x/ci.yml' })]],
+  ];
+  for (const [n, runs] of bad) {
+    const r = runLocate(script, runs);
+    if (r.status === 0 || /run_id=/.test(r.output)) f.push(`H-10 ${n}`);
+  }
+  return f;
+}
+
+test('H-10: ci-locate يختارُ تشغيلةَ طلبِ البوتِ وحدَها ويُغلِقُ عندَ الالتباس (‏F1)', () => {
+  assert.deepEqual(locateFailures(stepScript(workflow(PUBLISH), 'ci-locate')), []);
+  const pub = workflow(PUBLISH);
+  const m21 = stepScript(
+    mutate(pub, "if(all.length>1){process.stdout.write('AMBIGUOUS');return;}", ''),
+    'ci-locate',
+  );
+  assert.ok(locateFailures(m21).length > 0, 'M21 بلا رفضِ الالتباس');
+  const m22 = stepScript(mutate(pub, '(x.pull_requests||[]).length===1&&', ''), 'ci-locate');
+  assert.ok(locateFailures(m22).length > 0, 'M22 بلا شرطِ طلبٍ واحد');
+});
+
 test('H-4/H-6: resolve-run يرفضُ الحقنَ قبلَ الشبكةِ ويُمرِّرُ السليم', () => {
   assert.deepEqual(resolveFailures(stepScript(workflow(PUBLISH), 'resolve-run')), []);
 });
@@ -331,9 +423,19 @@ export function humanJudgeFailures(judge) {
     id: 2,
     check_suite_id: 20,
     head_branch: 'chore/skip-baseline-x',
-    pull_requests: [{ number: 99, base_ref: 'weak' }],
+    // ‏`pull_requests` كما يُعيدُها REST: كلُّ طلبٍ مفتوحٍ على الرأس — طلبُ البوتِ وطلبُ الدخيل.
+    pull_requests: [
+      { number: 42, base_ref: 'main' },
+      { number: 99, base_ref: 'weak' },
+    ],
   });
-  const botPending = hRun({ conclusion: 'action_required' });
+  const botPending = hRun({
+    conclusion: 'action_required',
+    pull_requests: [
+      { number: 42, base_ref: 'main' },
+      { number: 99, base_ref: 'weak' },
+    ],
+  });
   const mCheck = { ...hCheck, check_suite_id: 20 };
   const mRoll = { ...hRoll, check_suite_id: 20 };
   /** @type {Array<[string, Record<string, unknown>]>} */
@@ -354,6 +456,40 @@ export function humanJudgeFailures(judge) {
     ['other-branch', { runs: [hRun({ head_branch: 'evil' })] }],
     ['other-repo', { runs: [hRun({ head_repository: 'attacker/r' })] }],
     ['waited-not-accepted', { binding: { ...hBinding, waitedRunId: 8 } }],
+    [
+      'mallory-run-unwaited',
+      {
+        runs: [botPending, mallory],
+        checks: [mCheck],
+        rollup: [mRoll],
+        binding: { ...hBinding, waitedRunId: null },
+      },
+    ],
+    [
+      'closed-second-pr',
+      {
+        runs: [
+          hRun({ conclusion: 'action_required', check_suite_id: 10, id: 1 }),
+          hRun({ id: 2, check_suite_id: 20 }),
+        ],
+        checks: [mCheck],
+        rollup: [mRoll],
+        binding: { ...hBinding, waitedRunId: 2 },
+      },
+    ],
+    [
+      'two-prs-on-head',
+      {
+        runs: [
+          hRun({
+            pull_requests: [
+              { number: 42, base_ref: 'main' },
+              { number: 99, base_ref: 'weak' },
+            ],
+          }),
+        ],
+      },
+    ],
     [
       'mallory-run',
       {
@@ -549,7 +685,7 @@ async function mutatedVerifier(from, to) {
   return import(pathToFileURL(file).href);
 }
 
-test('H-7ب: طفراتُ المُحكِّمِ (‏M11…M18) تُكتشَف', async () => {
+test('H-7ب: طفراتُ المُحكِّمِ (‏M11–M16 وM18–M20 وM23) تُكتشَف', async () => {
   const m11 = await mutatedVerifier(
     "(human ? r.path === '.github/workflows/ci.yml' : r.path.endsWith('ci.yml'))",
     "r.path.endsWith('ci.yml')",
@@ -564,7 +700,8 @@ test('H-7ب: طفراتُ المُحكِّمِ (‏M11…M18) تُكتشَف', a
   // ‏F1: طفراتُ ربطِ التشغيلةِ بالطلب.
   /** @type {Array<[string, string, string]>} */
   const bindMutants = [
-    ['M13 بلا فحصِ الطلبِ والقاعدة', "p.number === binding.pr && p.base_ref === 'main'", 'true'],
+    ['M13 بلا فحصِ رقمِ الطلب', 'r.pull_requests[0]?.number === binding.pr &&', ''],
+    ['M20 بلا فحصِ قاعدةِ الطلب', "r.pull_requests[0]?.base_ref === 'main');", 'true);'],
     ['M14 بلا فحصِ فرعِ الرأس', 'r.head_branch === binding.headRef &&', ''],
     ['M15 بلا فحصِ مستودعِ الرأس', 'r.head_repository === binding.repo &&', ''],
     [
@@ -572,7 +709,10 @@ test('H-7ب: طفراتُ المُحكِّمِ (‏M11…M18) تُكتشَف', a
       'if (waitedRunId !== null && !waited) {',
       'if (false) {',
     ],
-    ['M17 الـrollup من أيِّ مجموعةٍ مقبولة', '(waited ? [waited] : automatic)', 'automatic'],
+    // ‏M17 («الـrollup من أيِّ مجموعةٍ مقبولة») حُذِفَت: صارت مكافئةً بعدَ `BOT_PR_CI_AMBIGUOUS_RUNS` —
+    // تشغيلةُ `pull_request` واحدةٌ على الأكثرِ، فمجموعتُها هي المجموعةُ المقبولةُ الوحيدة.
+    ['M19 بلا شرطِ طلبٍ واحد', 'r.pull_requests.length === 1 &&', ''],
+    ['M23 بلا رفضِ تشغيلاتٍ متعدّدة', 'if (human && onHead.filter', 'if (false && onHead.filter'],
     ['M18 وضعُ human بلا ربط', '    human &&\n    !(', '    false &&\n    !('],
   ];
   for (const [n, from, to] of bindMutants) {
