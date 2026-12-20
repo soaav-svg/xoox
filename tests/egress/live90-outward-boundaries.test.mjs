@@ -272,6 +272,29 @@ test('V90-24: المُرسِل (‏`WL-729`، N-A) — مسمّى `EgressError` 
   }
 });
 
+test('V90-25: المُرسِل (‏`WL-729`) — قناةٌ تُبدِّلُ `Set.prototype.has` لا تُمرِّرُ رمزاً غيرَ مُدرَج', async () => {
+  // العيبُ قبلَ الإصلاح: `LISTED_EGRESS_CODES.has(...)` يَقرأُ `has` من النموذجِ وقتَ التنفيذ،
+  // وكودُ القناةِ يُنفَّذُ قبلَ الفحصِ — فسطرٌ واحدٌ في القناةِ يَجعلُ كلَّ رمزٍ «مُدرَجاً».
+  // الالتقاطُ عندَ تحميلِ الوحدةِ يُفشِلُ هذا المسار: الرمزُ يَبقى غيرَ مُدرَجٍ والنصُّ محجوب.
+  const original = Set.prototype.has;
+  try {
+    // مقصودٌ: الاختبارُ يُحاكي قناةً خبيثةً تُبدِّلُ النموذجَ، ولا سبيلَ لقياسِ ذلكَ بلا تبديلِه.
+    // eslint-disable-next-line no-extend-native -- تُستعادُ في finally
+    Set.prototype.has = () => true;
+    const { dispatcher } = throwingChannelDispatcher(
+      () => new EgressError('EGRESS_SECRET_CANARY', 'نصٌّ عاديّ'),
+    );
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(
+      result.failureReason,
+      'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+    );
+  } finally {
+    // eslint-disable-next-line no-extend-native, require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Set.prototype.has = original;
+  }
+});
+
 // ── `LIVE-90` ⑤ (‏`WL-723`): بوابةُ الاستدلال — نصُّ الخطأِ الداخليِّ لا يبلغُ رسالةَ الرفضِ ولا قيدَ `inference.refused` ──
 
 /**

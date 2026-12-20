@@ -340,9 +340,22 @@ function channelThrowReason(error) {
   // `WL-729` (‏مراجعةُ `WL-727` N-A، المسبار P-B): **الاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ نصِّه** — مُنشئُ `EgressError`
   // مُصدَّرٌ فأيُّ قناةٍ تبني به خطأً بأيِّ نصٍّ وأيِّ رمز. فالمنسوخُ الرمزُ من القائمةِ المغلقةِ وحدَه (‏مبدأُ `WL-724`/`WL-725`
   // في بوابةِ الاستدلال)، وما سواه «غيرُ مُدرَج»، والنصُّ محجوب.
-  const code = LISTED_EGRESS_CODES.has(named.code) ? named.code : 'CHANNEL_UNLISTED_NAMED_CODE';
+  const listed = SET_HAS.call(LISTED_EGRESS_CODES, named.code);
+  const code = listed ? named.code : 'CHANNEL_UNLISTED_NAMED_CODE';
   return `CHANNEL_THREW (${code}): نصُّه محجوبٌ (‏LIVE-90)`;
 }
+
+/**
+ * `Set.prototype.has` **مُلتقَطٌ عندَ تحميلِ الوحدةِ** لا مقروءٌ من النموذجِ عندَ الفحصِ.
+ *
+ * **ولماذا هذا فرقٌ في الأمنِ لا في الأسلوب:** `LISTED_EGRESS_CODES.has(...)` يقرأ
+ * `has` من `Set.prototype` **وقتَ التنفيذ**، وكودُ القناةِ يُنفَّذُ قبلَ `channelThrowReason`
+ * في `dispatch`. فقناةٌ تكتبُ `Set.prototype.has = () => true` تُحوِّلُ القائمةَ المغلقةَ
+ * إلى «كلُّ رمزٍ مُدرَج» بلا أن يُعدَّل سطرٌ في هذا الملفِّ — فيُنسَخُ رمزٌ بنته القناةُ
+ * نفسُها، وهوَ ما تَمنعُه `WL-729`. والالتقاطُ يُجمِّدُ الدالّةَ الأصليّةَ قبلَ أن يَملِك
+ * أحدٌ فرصةَ تبديلِها، ويُنادى بها عبرَ `call` على المجموعةِ نفسِها.
+ */
+const SET_HAS = Set.prototype.has;
 
 /** رموزُ بوابةِ الخروجِ المُدرَجةُ التي تُنسَخُ حرفاً (‏`WL-729`): القائمةُ المغلقةُ لا نمط. */
 /** @type {ReadonlySet<string>} */

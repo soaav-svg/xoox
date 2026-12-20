@@ -544,10 +544,7 @@ const MUTANTS = [
     file: DISPATCHER,
     expect: ['V90-24'],
     edits: [
-      [
-        "LISTED_EGRESS_CODES.has(named.code) ? named.code : 'CHANNEL_UNLISTED_NAMED_CODE'",
-        'named.code',
-      ],
+      ['const listed = SET_HAS.call(LISTED_EGRESS_CODES, named.code);', 'const listed = true;'],
     ],
   },
   {
@@ -556,8 +553,8 @@ const MUTANTS = [
     expect: ['V90-24'],
     edits: [
       [
-        'LISTED_EGRESS_CODES.has(named.code) ? named.code',
-        '/^EGRESS_[A-Z_]+$/u.test(named.code) ? named.code',
+        'const listed = SET_HAS.call(LISTED_EGRESS_CODES, named.code);',
+        'const listed = /^EGRESS_[A-Z_]+$/u.test(named.code);',
       ],
     ],
   },
