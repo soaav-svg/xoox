@@ -88,7 +88,7 @@ const MUTANTS = [
     expect: ['V90-4'],
     edits: [
       [
-        "const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);\n        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;",
+        "const d = getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);\n        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;",
         "const v = /** @type {any} */ (candidate)[key];\n        return typeof v === 'string' ? v : null;",
       ],
     ],
@@ -543,9 +543,7 @@ const MUTANTS = [
     name: 'N-A: المُرسِلُ ينسخُ الرمزَ المسمّى غيرَ المُدرَج',
     file: DISPATCHER,
     expect: ['V90-24'],
-    edits: [
-      ['const listed = SET_HAS.call(LISTED_EGRESS_CODES, named.code);', 'const listed = true;'],
-    ],
+    edits: [['const listed = setHas(LISTED_EGRESS_CODES, named.code);', 'const listed = true;']],
   },
   {
     name: 'N-A: المُرسِلُ يقبلُ أيَّ رمزٍ ببادئةِ `EGRESS_` (‏نمطٌ لا قائمة)',
@@ -553,8 +551,19 @@ const MUTANTS = [
     expect: ['V90-24'],
     edits: [
       [
-        'const listed = SET_HAS.call(LISTED_EGRESS_CODES, named.code);',
+        'const listed = setHas(LISTED_EGRESS_CODES, named.code);',
         'const listed = /^EGRESS_[A-Z_]+$/u.test(named.code);',
+      ],
+    ],
+  },
+  {
+    name: 'N-B: المُرسِلُ يَقرأُ `call` وقتَ التنفيذِ بدلَ الالتقاطِ عندَ التحميلِ (‏`F-01`)',
+    file: DISPATCHER,
+    expect: ['V90-26'],
+    edits: [
+      [
+        'const listed = setHas(LISTED_EGRESS_CODES, named.code);',
+        'const listed = Set.prototype.has.call(LISTED_EGRESS_CODES, named.code);',
       ],
     ],
   },

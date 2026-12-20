@@ -322,8 +322,8 @@ export class NotificationDispatcher {
  * @returns {string}
  */
 export function maskDestination(destination) {
-  if (destination.length <= 4) return '*'.repeat(destination.length);
-  return `${destination.slice(0, 2)}***${destination.slice(-2)}`;
+  if (destination.length <= 4) return stringRepeat('*', destination.length);
+  return `${stringSlice(destination, 0, 2)}***${stringSlice(destination, -2)}`;
 }
 
 /**
@@ -340,22 +340,28 @@ function channelThrowReason(error) {
   // `WL-729` (‏مراجعةُ `WL-727` N-A، المسبار P-B): **الاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ نصِّه** — مُنشئُ `EgressError`
   // مُصدَّرٌ فأيُّ قناةٍ تبني به خطأً بأيِّ نصٍّ وأيِّ رمز. فالمنسوخُ الرمزُ من القائمةِ المغلقةِ وحدَه (‏مبدأُ `WL-724`/`WL-725`
   // في بوابةِ الاستدلال)، وما سواه «غيرُ مُدرَج»، والنصُّ محجوب.
-  const listed = SET_HAS.call(LISTED_EGRESS_CODES, named.code);
+  const listed = setHas(LISTED_EGRESS_CODES, named.code);
   const code = listed ? named.code : 'CHANNEL_UNLISTED_NAMED_CODE';
   return `CHANNEL_THREW (${code}): نصُّه محجوبٌ (‏LIVE-90)`;
 }
 
 /**
- * `Set.prototype.has` **مُلتقَطٌ عندَ تحميلِ الوحدةِ** لا مقروءٌ من النموذجِ عندَ الفحصِ.
+ * كلُّ intrinsic يَلمِسُه هذا الملفُّ **مُلتقَطٌ ومُجرَّدٌ عندَ تحميلِ الوحدةِ**، لا مقروءٌ
+ * من النموذجِ وقتَ التنفيذ.
  *
- * **ولماذا هذا فرقٌ في الأمنِ لا في الأسلوب:** `LISTED_EGRESS_CODES.has(...)` يقرأ
- * `has` من `Set.prototype` **وقتَ التنفيذ**، وكودُ القناةِ يُنفَّذُ قبلَ `channelThrowReason`
+ * **ولماذا هذا فرقٌ في الأمنِ لا في الأسلوب:** كودُ القناةِ يُنفَّذُ قبلَ `channelThrowReason`
  * في `dispatch`. فقناةٌ تكتبُ `Set.prototype.has = () => true` تُحوِّلُ القائمةَ المغلقةَ
- * إلى «كلُّ رمزٍ مُدرَج» بلا أن يُعدَّل سطرٌ في هذا الملفِّ — فيُنسَخُ رمزٌ بنته القناةُ
- * نفسُها، وهوَ ما تَمنعُه `WL-729`. والالتقاطُ يُجمِّدُ الدالّةَ الأصليّةَ قبلَ أن يَملِك
- * أحدٌ فرصةَ تبديلِها، ويُنادى بها عبرَ `call` على المجموعةِ نفسِها.
+ * إلى «كلُّ رمزٍ مُدرَج». والأخطرُ أنّ `SET_HAS.call(...)` نفسَه يقرأُ
+ * `Function.prototype.call` **وقتَ الاستدعاء**، فقناةٌ تكتبُ `Function.prototype.call =
+ * () => true` تُبطِلُ الفحصَ كلَّه وتُخرِجُ رمزاً بنته هي إلى `failureReason` وإلى القيد
+ * المختوم (‏`F-01`، أُعيدَ إنتاجُه). فالتجريدُ `uncurryThis` يُثبِّتُ `call` و`bind`
+ * الأصليَّينِ **قبلَ** أن يَملِك أحدٌ فرصةَ تبديلِهما، ويُنتِجُ دوالَّ لا تَقرأُ النموذجَ
+ * بعدَ ذلك. وكذلك `slice` و`repeat` المستعملتانِ في الإخفاء.
  */
-const SET_HAS = Set.prototype.has;
+const uncurryThis = Function.prototype.bind.bind(Function.prototype.call);
+const setHas = uncurryThis(Set.prototype.has);
+const stringSlice = uncurryThis(String.prototype.slice);
+const stringRepeat = uncurryThis(String.prototype.repeat);
 
 /** رموزُ بوابةِ الخروجِ المُدرَجةُ التي تُنسَخُ حرفاً (‏`WL-729`): القائمةُ المغلقةُ لا نمط. */
 /** @type {ReadonlySet<string>} */

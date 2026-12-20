@@ -295,6 +295,53 @@ test('V90-25: المُرسِل (‏`WL-729`) — قناةٌ تُبدِّلُ `Se
   }
 });
 
+test('V90-26: المُرسِل (‏`F-01`) — تسميمُ `Function.prototype.call` و`apply` و`bind` و`Reflect` و`Set` بعدَ التحميلِ لا يُخرِجُ سرّاً ولا رمزاً غيرَ مُدرَج', async () => {
+  // العيبُ قبلَ الإصلاح: `SET_HAS.call(...)` يَقرأُ `Function.prototype.call` وقتَ الاستدعاء،
+  // فقناةٌ تكتبُ `Function.prototype.call = () => true` تُبطِلُ فحصَ القائمةِ المغلقةِ
+  // وتُخرِجُ رمزاً بنته هي — ورمزٌ فيه كناري يَبلُغُ `failureReason` والقيدَ المختوم.
+  const proto = Function.prototype;
+  const saved = {
+    call: proto.call,
+    apply: proto.apply,
+    bind: proto.bind,
+    has: Set.prototype.has,
+    gopd: Reflect.getOwnPropertyDescriptor,
+  };
+  try {
+    /** @type {any} */ (proto).call = () => true;
+    /** @type {any} */ (proto).apply = () => true;
+    /** @type {any} */ (proto).bind = () => () => true;
+    // مقصودٌ: نحاكي قناةً خبيثةً تُبدِّلُ النموذجَ بعدَ التحميلِ؛ ولا سبيلَ لقياسِ ذلكَ بلا تبديلِه.
+    // eslint-disable-next-line no-extend-native -- تُستعادُ في finally
+    /** @type {any} */ (Set.prototype).has = () => true;
+    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = () => ({
+      value: 'نصٌّ مزوَّر',
+      configurable: true,
+      enumerable: true,
+      writable: true,
+    });
+    const { dispatcher, audit } = throwingChannelDispatcher(
+      () => new EgressError(`EGRESS_SECRET_CANARY_${SECRET}`, 'نصٌّ عاديّ'),
+    );
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(result.state, 'failed');
+    assert.equal(
+      result.failureReason,
+      'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+    );
+    assert.ok(!flat(result).includes(SECRET), flat(result));
+    assert.ok(!flat(audit.entries).includes(SECRET), flat(audit.entries));
+  } finally {
+    proto.call = saved.call;
+    proto.apply = saved.apply;
+    proto.bind = saved.bind;
+    // eslint-disable-next-line no-extend-native, require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Set.prototype.has = saved.has;
+    // eslint-disable-next-line require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Reflect.getOwnPropertyDescriptor = saved.gopd;
+  }
+});
+
 // ── `LIVE-90` ⑤ (‏`WL-723`): بوابةُ الاستدلال — نصُّ الخطأِ الداخليِّ لا يبلغُ رسالةَ الرفضِ ولا قيدَ `inference.refused` ──
 
 /**
