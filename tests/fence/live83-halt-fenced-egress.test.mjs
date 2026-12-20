@@ -330,7 +330,7 @@ test('L83-6: ضابطٌ مزيَّفٌ يُرفَضُ عندَ بناءِ الن
   assert.equal(captured, 0);
 });
 
-test('L83-7: حارسٌ يُعيدُ قيمةً أو وعداً بدلَ `undefined` يُرفَضُ رفضاً مغلقاً قبلَ أيِّ نقل (‏F-06)', async () => {
+test('L83-8: حارسٌ يُعيدُ قيمةً أو وعداً بدلَ `undefined` يُرفَضُ رفضاً مغلقاً قبلَ أيِّ نقل (‏F-06)', async () => {
   const rejection = Promise.reject(new Error('وعدٌ مرفوضٌ من الحارس'));
   rejection.catch(() => {});
   const verdicts = [Promise.resolve(), rejection, /** @type {any} */ ({ ok: true }), 0, ''];
@@ -358,6 +358,47 @@ test('L83-7: حارسٌ يُعيدُ قيمةً أو وعداً بدلَ `undefi
     assert.equal(outcome.error?.code, EFFECTS_ERRORS.GUARD_INVALID);
     assert.equal(calls, 1, 'الحارسُ يُنادى مرّةً واحدة.');
     assert.equal(ran, 0, 'لا تنفيذَ للنقلِ بعدَ حارسٍ لم يُقَرِّرْ.');
+  }
+});
+
+test('L83-12: (‏F-06) وعدٌ مرفوضٌ من الحارسِ لا يُنتِجُ رفضاً غيرَ معالَج — بلا `rejection.catch` (‏لا `then` غيرَ موثوق)', async () => {
+  /** @type {unknown[]} */
+  const unhandled = [];
+  /** @param {unknown} reason */
+  const onUnhandled = (reason) => {
+    unhandled.push(reason);
+  };
+  process.on('unhandledRejection', onUnhandled);
+  try {
+    const fence = new HaltFencedTransport({
+      assertOperational() {
+        // ‏لا `.catch` هنا عمداً: المعالجةُ يجبُ أن تأتي من `runFence` نفسِه.
+        return /** @type {any} */ (Promise.reject(new Error('رفضٌ من الحارس')));
+      },
+    });
+    let ran = 0;
+    const outcome = await settle(
+      runHaltFenced(
+        fence,
+        () => {
+          ran++;
+          return 'نقلٌ تمّ';
+        },
+        {},
+      ),
+    );
+    assert.equal(outcome.ok, false);
+    if (outcome.ok) throw new Error('unreachable');
+    assert.equal(outcome.error?.code, EFFECTS_ERRORS.GUARD_INVALID);
+    assert.equal(ran, 0, 'لا تنفيذَ للنقل.');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.deepEqual(
+      unhandled,
+      [],
+      'الرفضُ العائدُ من الحارسِ يُعالَج ولا يصيرُ رفضاً غيرَ معالَج.',
+    );
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
   }
 });
 

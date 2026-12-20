@@ -26,8 +26,16 @@ const MUTANTS = [
   {
     name: 'حارسٌ يُعيدُ قيمةً يُمرَّرُ بلا فحصٍ — فالنقلُ يقعُ بلا قرارِ إيقاف (‏F-06)',
     file: FX,
-    expect: ['L83-7'],
+    expect: ['L83-8'],
     edits: [['if (verdict !== undefined) {', 'if (false) {']],
+  },
+  {
+    name: 'وعدٌ مرفوضٌ من الحارسِ بلا معالِجِ رفضٍ — فيصيرُ رفضاً غيرَ معالَج (‏F-06)',
+    file: FX,
+    expect: ['L83-12'],
+    edits: [
+      ['          reflectApply(promiseThen, verdict, [swallowVerdict, swallowVerdict]);\n', ''],
+    ],
   },
   {
     name: 'بديلُ ما قبلَ Node 20.3 لا يُمرِّرُ إجهاضَ المُنادي',

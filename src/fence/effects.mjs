@@ -41,6 +41,13 @@ export class EffectsError extends Error {
   }
 }
 
+// ‏`F-06`: مراجعُ intrinsics تُلتقَطُ وقتَ التحميل، فلا يُغيّرُها كودٌ عدائيٌّ لاحقاً (‏لا `.call` ولا
+// `then` من كائنٍ عائد). تُستعملُ فقط لتعليقِ معالِجِ رفضٍ على وعدٍ عائدٍ من الحارس.
+const promiseThen = Promise.prototype.then;
+const reflectApply = Reflect.apply;
+/** معالِجٌ لا يفعلُ شيئاً: القرارُ رفضٌ مغلقٌ، والوعدُ العائدُ لا يُنتظَر. */
+const swallowVerdict = () => {};
+
 // ── E6: العمليات الابنة ──────────────────────────────────────────────────────
 
 /**
@@ -245,6 +252,15 @@ export class HaltFencedTransport {
       // يُؤجِّلُ النقلَ بلا حدٍّ ويُحوِّلُ الحارسَ إلى طابورٍ لا حاجز.
       if (verdict !== undefined) {
         fence.#refused++;
+        // ‏`F-06`: الحارسُ قد يُعيدُ وعداً مرفوضاً — وبلا معالِجٍ يصيرُ رفضاً غيرَ معالَجٍ قد
+        // يُسقِطُ العمليةَ. نُعلِّقُ معالِجاً بـ`Promise.prototype.then` المأخوذِ وقتَ التحميل عبرَ
+        // `Reflect.apply`، لا بـ`then` من الكائنِ العائد؛ وفحصُ العلامةِ نفسُه يرمي `TypeError`
+        // لغيرِ الوعدِ، فلا يُشغَّلُ getter عدائيّ. النتيجةُ تُهمَلُ: الحكمُ رفضٌ مغلق.
+        try {
+          reflectApply(promiseThen, verdict, [swallowVerdict, swallowVerdict]);
+        } catch {
+          // ليس وعداً: لا شيءَ يُعالَج.
+        }
         throw new EffectsError(
           EFFECTS_ERRORS.GUARD_INVALID,
           'حارسُ الإيقافِ أعادَ قيمةً بدلَ `undefined` — لا نقلَ بلا قرارٍ صريح (‏LIVE-83).',
