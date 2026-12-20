@@ -170,16 +170,55 @@ const MESSAGE_BY_CODE = Object.freeze({
 });
 
 /**
- * يستخرجُ رمزَ الرفضِ من خطأٍ إن كان مُسمّىً.
+ * قراءةٌ محصَّنةٌ للخاصيّةِ الذاتيّةِ: القائمةُ المغلقةُ تُقاسُ بـ`hasOwnProperty`
+ * المُلتقَطِ عندَ التحميلِ، لا بالمُشغِّلِ `in` ولا بقراءةٍ قد يُعيدُها نموذجٌ أوليٌّ
+ * مُلوَّث. فالرمزُ المُقبَلُ هو **مفتاحٌ ذاتيٌّ مُعلَنٌ** في `STATUS_BY_CODE` وحدَه.
+ */
+const HAS_OWN = Object.prototype.hasOwnProperty;
+
+/**
+ * @param {unknown} code
+ * @returns {boolean}
+ */
+function isListedCode(code) {
+  return typeof code === 'string' && code !== '' && HAS_OWN.call(STATUS_BY_CODE, code);
+}
+
+/**
+ * يستخرجُ رمزَ الرفضِ من خطأٍ إن كان مُسمّىً **ومُدرَجاً في القائمةِ المغلقةِ**.
+ *
+ * **العيبُ الذي يُغلَقُ هنا، وقد قِيسَ لا افتُرِض:** كانتِ الدالّةُ تُعيدُ
+ * `error.code` الخامَ متى كانَ نصّاً غيرَ فارغٍ، ثمّ يضعُه `problemFor` في جسمِ
+ * `HTTP` كما هو. فأيُّ قيمةٍ يضعُها مصدرٌ غيرُ موثوقٍ في `code` — رمزٌ داخليٌّ غيرُ
+ * مُعلَنٍ، أو قيمةٌ تشبهُ سرّاً، أو نصٌّ يحملُ سطراً جديداً — كانت تبلغُ السلكَ
+ * حرفاً. والرمزُ الآن **لا يُنسَخُ إلا إذا كانَ مفتاحاً مُعلَناً**؛ وما سواه
+ * `TRANSPORT_INTERNAL`. والقيدُ الكاملُ يبقى في سجلِّ الأحداثِ الذي كتبَته
+ * البوابةُ قبلَ الرفضِ، فلا تُفقَدُ قابليةُ التشخيصِ بإغلاقِ السلكِ.
+ *
+ * **والقراءةُ نفسُها محصَّنةٌ:** قراءةُ `code` من `getter` يرمي، أو من `Proxy`
+ * يفخُّ `get` أو `has`، أو من نوعٍ غيرِ نصٍّ، **لا تُفلِتُ استثناءً إلى مسارِ
+ * الردِّ** — تُردُّ `TRANSPORT_INTERNAL` ويُكتَبُ الردُّ. فخطأٌ خبيثٌ لا يُسقِطُ
+ * الخادمَ ولا يَسرِبُ ما في خاصيّتِه.
  * @param {unknown} error
  * @returns {string}
  */
 export function codeOf(error) {
-  if (error !== null && typeof error === 'object' && 'code' in error) {
-    const code = /** @type {{ code: unknown }} */ (error).code;
-    if (typeof code === 'string' && code.trim() !== '') return code;
+  if (error === null || (typeof error !== 'object' && typeof error !== 'function')) {
+    return TRANSPORT_ERRORS.INTERNAL;
   }
-  return TRANSPORT_ERRORS.INTERNAL;
+  /** @type {unknown} */
+  let code;
+  try {
+    // **الخاصيّةُ الذاتيّةُ وحدَها:** `in` يقرأُ سلسلةَ النموذجِ الأوليِّ أيضاً، فنموذجٌ
+    // مُلوَّثٌ يُعلِنُ `code` كانَ يُمرِّرُ رمزاً لم يضعْه الخطأُ نفسُه. و`hasOwnProperty`
+    // المُلتقَطُ يقرأُ المفتاحَ الذاتيَّ وحدَه. وفخُّ `getOwnPropertyDescriptor` في
+    // الوكيلِ وقراءةُ `code` قد يَرميان؛ كلاهما داخلَ الحرسِ.
+    if (!HAS_OWN.call(error, 'code')) return TRANSPORT_ERRORS.INTERNAL;
+    code = /** @type {{ code?: unknown }} */ (error).code;
+  } catch {
+    return TRANSPORT_ERRORS.INTERNAL;
+  }
+  return typeof code === 'string' && isListedCode(code) ? code : TRANSPORT_ERRORS.INTERNAL;
 }
 
 /**
@@ -188,11 +227,17 @@ export function codeOf(error) {
  * @returns {{ status: number, body: { code: string, message: string } }}
  */
 export function problemFor(code) {
-  // رمزٌ لا ترجمةَ له **لا يُسقَطُ إلى نجاحٍ**: يُرَدُّ `500` ويبقى الرمزُ كما هو
-  // في الجسمِ كي يُقرأَ ويُصلَحَ، ويُفشِلُه الحاجزُ في أوّلِ تحقُّقٍ.
+  // **والقائمةُ المغلقةُ تُطبَّقُ هنا أيضاً لا في `codeOf` وحدَها:** `problemFor`
+  // دالّةٌ مُصدَّرةٌ تُنادَى من مواضعَ أُخرى، فحصرُ الحرسِ في المُستخرِجِ يُبقي
+  // البابَ مفتوحاً لمن ناداها برمزٍ خامٍّ. ورمزٌ لا ترجمةَ له **لا يُنسَخُ إلى
+  // الجسمِ**: يُردُّ `TRANSPORT_INTERNAL` بحالتِه ورسالتِه المُعلَنتَين. ورفضٌ
+  // بلا ترجمةٍ يبقى مكشوفاً في سجلِّ الأحداثِ وفي حاجزِ الخريطةِ (`T4`)، فلا
+  // يُخفي هذا الإغلاقُ نقصاً في الخريطةِ — يمنعُ فقط أن يبلغَ السلكَ رمزٌ لم
+  // يُعلَن.
+  const admitted = isListedCode(code) ? code : TRANSPORT_ERRORS.INTERNAL;
   const statuses = /** @type {Readonly<Record<string, number>>} */ (STATUS_BY_CODE);
   const messages = /** @type {Readonly<Record<string, string>>} */ (MESSAGE_BY_CODE);
-  const status = statuses[code] ?? 500;
-  const message = messages[code] ?? 'رفضٌ مُسمّىً بلا ترجمةٍ مُعلَنةٍ في طبقةِ النقلِ.';
-  return { status, body: { code, message } };
+  const status = statuses[admitted] ?? 500;
+  const message = messages[admitted] ?? 'رفضٌ مُسمّىً بلا ترجمةٍ مُعلَنةٍ في طبقةِ النقلِ.';
+  return { status, body: { code: admitted, message } };
 }
