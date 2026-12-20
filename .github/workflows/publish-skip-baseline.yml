@@ -111,19 +111,36 @@ jobs:
       # workflow_dispatch: المعرِّفُ في inputs، ويجبُ التحقُّقُ عبرَ API.
       - name: حلُّ معرِّفِ التشغيلةِ المقاسةِ والتحقُّقُ منها
         id: resolve-run
+        # ── A-1: المُدخلاتُ تَمُرُّ عبرَ `env` لا بالإدراجِ في الصدفةِ ──
+        # الإدراجُ المباشرُ (`RUN_ID='${{ github.event.inputs… }}'`) يَجعَلُ قيمةً مثل
+        # `1'; أمر; echo '` تَكسِرُ الاقتباسَ وتُنفَّذُ في وظيفةٍ تَملِكُ الكتابةَ.
+        # و`env` يَضَعُها متغيّراً في البيئةِ فلا تُفَسَّرُ صدفةً أصلاً، ثمَّ يُفحَصُ
+        # شكلُها قبلَ أيِّ استعمالٍ. و`measured_sha`/`main_head_at_measure` أُزيلا:
+        # كانا يُسنَدانِ ولا يُقرآنِ — والقيمةُ المصدريّةُ لبيانِ المنشأِ هيَ الحاكمة.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           EVENT_NAME: ${{ github.event_name }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
+          DISPATCH_RUN_ID: ${{ github.event.inputs.measure_run_id }}
         run: |
           set -euo pipefail
+          # شكلٌ مغلقٌ: أرقامٌ فقط. والرسالةُ لا تُعيدُ القيمةَ إلى السجلِّ.
+          require_run_id() {
+            case "$1" in
+              '' | *[!0-9]*)
+                echo "::error::PUBLISH_RUN_ID_SHAPE: معرِّفُ التشغيلةِ ليسَ أرقاماً فقط — لا كتابةَ."
+                exit 1
+                ;;
+            esac
+          }
           if [ "$EVENT_NAME" = 'workflow_run' ]; then
-            RUN_ID='${{ github.event.workflow_run.id }}'
+            RUN_ID="$WORKFLOW_RUN_ID"
+            require_run_id "$RUN_ID"
             echo "measure_run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
             echo "المصدرُ: workflow_run — معرِّفُ التشغيلةِ $RUN_ID"
           else
-            RUN_ID='${{ github.event.inputs.measure_run_id }}'
-            MEASURED_SHA='${{ github.event.inputs.measured_sha }}'
-            MAIN_HEAD='${{ github.event.inputs.main_head_at_measure }}'
+            RUN_ID="$DISPATCH_RUN_ID"
+            require_run_id "$RUN_ID"
             # التحقُّقُ عبرَ API أنَّ التشغيلةَ حقيقيّةٌ وناجحةٌ ومن مسارِ القياسِ
             RESPONSE=$(curl -fsS \
               -H 'Accept: application/vnd.github+json' \

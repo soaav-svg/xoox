@@ -11,7 +11,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
@@ -1249,6 +1249,37 @@ test('ع١٨ — سيرُ النشرِ يَفحَصُ أنَّ تعريفَهُ 
   assert.match(text, /branches:\s*\[main\]/);
   assert.match(text, /publish-skip-baseline\.yml@refs\/heads\/main/);
   assert.match(text, /PUBLISH_WORKFLOW_REF_NOT_MAIN/);
+});
+
+test('ع١٩ — مُدخلاتُ `workflow_dispatch` لا تُدرَجُ في `run`، تُمرَّرُ عبرَ `env` وتُفحَصُ (A-1)', () => {
+  // **الثغرةُ المقيسةُ:** `RUN_ID='${{ github.event.inputs… }}'` بينَ علامتَي اقتباسٍ
+  // مفردتَينِ تَكسِرُها قيمةٌ مثل `1'; أمر; echo '` فتُنفَّذُ في وظيفةٍ تَملِكُ
+  // `contents: write` و`pull-requests: write` و`actions: write`. فالمقيسُ الآنَ:
+  // لا مُدخلةَ تُدرَجُ في نصِّ `run` في أيِّ سيرِ عملٍ، وفي سيرِ النشرِ بعينِهِ
+  // يَمُرُّ المعرِّفُ عبرَ `env` ويُفحَصُ شكلُهُ قبلَ استعمالِهِ.
+  for (const rel of readdirSync(path.join(REPO_ROOT, '.github', 'workflows'))) {
+    const doc = workflowDoc(rel);
+    for (const script of collect(doc, 'run').map(String)) {
+      assert.doesNotMatch(
+        script,
+        /\$\{\{\s*(github\.event\.)?inputs\./,
+        `${rel}: قيمةُ مُدخلةٍ تُدرَجُ في الصدفةِ — تمريرُها عبرَ env وفحصُ شكلِها قبلَ الاستعمال (A-1).`,
+      );
+    }
+  }
+  const step = (workflowDoc('publish-skip-baseline.yml').jobs?.publish?.steps ?? []).find(
+    (s) => s?.id === 'resolve-run',
+  );
+  assert.ok(step, 'خطوةُ resolve-run قائمةٌ.');
+  assert.equal(
+    step.env?.DISPATCH_RUN_ID,
+    '${{ github.event.inputs.measure_run_id }}',
+    'والمعرِّفُ يَدخُلُ متغيّرَ بيئةٍ لا نصَّ صدفةٍ.',
+  );
+  const commands = shellCommands(String(step.run ?? '')).join('\n');
+  assert.match(commands, /PUBLISH_RUN_ID_SHAPE/, 'والرفضُ برمزِه لا بفشلٍ عابرٍ.');
+  assert.match(commands, /\*\[!0-9\]\*/, 'والشكلُ المغلقُ: أرقامٌ فقط.');
+  assert.match(commands, /require_run_id "\$RUN_ID"/, 'ويُفحَصُ المعرِّفُ قبلَ أيِّ استعمالٍ.');
 });
 
 test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في أيِّ موضعٍ مُنفَّذٍ', () => {
