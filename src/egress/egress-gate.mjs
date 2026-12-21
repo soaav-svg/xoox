@@ -64,7 +64,73 @@ export const EGRESS_ERRORS = Object.freeze({
   AUTHORIZATION_FAILED: 'EGRESS_AUTHORIZATION_FAILED',
   ATTEMPT_LOG_FAILED: 'EGRESS_ATTEMPT_LOG_FAILED',
   OUTCOME_LOG_FAILED: 'EGRESS_OUTCOME_LOG_FAILED',
+  // ‏`LIVE-93` (‏`WL-734`): عنوانُ جهةٍ يحملُ شكلَ رمزِ Bot API يُرفَضُ قبلَ أيِّ قيدِ خروج.
+  DESTINATION_SECRET_IN_URI: 'EGRESS_DESTINATION_SECRET_IN_URI',
 });
+
+/**
+ * رموزُ ناقلِ `https` التي تعني **رفضاً قاطعاً قبلَ أيِّ بايت** (‏`I-2`): علامةُ سرٍّ خارجَ المسارِ أو
+ * مزوِّدٌ غائبٌ أو قيمةٌ غيرُ صالحة. تُصنَّفُ رفضاً قبلَ السلكِ لا فشلَ نقلٍ محتملَ الوصول.
+ */
+const PRE_ATTEMPT_TRANSPORT_CODES = Object.freeze(
+  new Set(['EGRESS_HTTPS_SECRET_UNAVAILABLE', 'EGRESS_HTTPS_SECRET_MISPLACED']),
+);
+
+const MAX_DECODE_ROUNDS = 8;
+const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::|%3a)/iu;
+
+/**
+ * ‏`LIVE-93`/`WL-734`: عنوانُ جهةٍ يحملُ شكلَ رمزِ Bot API (`/bot<أرقام>:<بقيّة>`) يُرفَضُ
+ * **قبلَ أيِّ قيدِ خروجٍ**، لأنّ البوابةَ تكتبُ `uri` حرفيّاً في `egress.attempted`/`egress.sent`.
+ * ولأنّ المسجَّلَ هو `uri` كلُّه لا `pathname` المُطبَّعَ وحدَه، يُفحَصُ الخامُّ كلُّه أيضاً:
+ * عنوانٌ مثل `/bot<أرقام>:<سرّ>/../sendMessage` يُطبَّعُ مسارُه إلى `/sendMessage`، و`\` قد
+ * تفصلُ مساراً يفهمُه `URL`، والاستعلامُ والجزءُ والمستخدمُ تُسجَّلُ كما هي. ويُفحَصُ معَ ذلك
+ * `pathname` مفكوكَ الترميزِ مرّتَينِ وكلُّ مقطعٍ من مقاطعِه (لئلّا يُخفي `%3A` أو `%ZZ` مجاورٌ
+ * الرمزَ)، وبلا حساسيةٍ لحالةِ `bot`. مضايقةُ مضيفٍ اسمُه `bot<أرقام>` مع منفذٍ مرفوضةٌ أيضاً:
+ * الرفضُ الاحتياطيُّ المقصودُ أهونُ من تسجيلِ سرٍّ.
+ * @param {string} uri
+ * @returns {boolean}
+ */
+function uriCarriesBotToken(uri) {
+  /** @type {string} */
+  let pathname;
+  try {
+    pathname = new URL(uri).pathname;
+  } catch {
+    // عنوانٌ لا يُحلُّه `URL` (‏مخطَّطٌ ناقصٌ أو فراغٌ) يُسجَّلُ خامّاً أيضاً، فيُفحَصُ الخامُّ وحدَه
+    // بدلَ تمريرِه أعمى (‏حاجبُ المراجعةِ B2).
+    return BOT_TOKEN_IN_URI.test(uri);
+  }
+  /** @type {string[]} */
+  const candidates = [uri, pathname];
+  /** ترميزٌ لم يستقرَّ بعدَ `MAX_DECODE_ROUNDS` جولةً: ما يخفيه غيرُ مرئيٍّ، فيُرفَضُ احتياطاً. */
+  let unstable = false;
+  /** @param {string} text */
+  const addDecoded = (text) => {
+    let current = text;
+    for (let round = 0; round < MAX_DECODE_ROUNDS; round += 1) {
+      /** @type {string} */
+      let decoded;
+      try {
+        decoded = decodeURIComponent(current);
+      } catch {
+        // ترميزٌ غيرُ صالحٍ في هذا المقطعِ لا يُلغي فحصَ الخامِّ وبقيّةِ المقاطع.
+        return;
+      }
+      if (decoded === current) return;
+      candidates.push(decoded);
+      current = decoded;
+    }
+    unstable = true;
+  };
+  addDecoded(uri);
+  addDecoded(pathname);
+  for (const segment of pathname.split('/')) addDecoded(segment);
+  // ‏`F-04`: ترميزٌ متكرّرٌ (أربعٌ، ستٌّ، تسعُ مرّاتٍ) لا يُخفى بالاقتصارِ على جولتَين، وعدمُ
+  // الاستقرارِ بعدَ ثمانٍ يُرفَضُ بدلَ تمريرِ نصٍّ لم يُفحَص.
+  if (unstable) return true;
+  return candidates.some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
+}
 
 /**
  * مصدرُ التصنيفِ المسجَّلِ للمورد (‏`R5-B-05`). يُعيدُ التصنيفَ كما سُجِّلَ أو `null`
@@ -685,6 +751,15 @@ export class EgressGate {
     this.#maxPayloadBytes = maxPayloadBytes;
     this.#now = now ?? (() => new Date());
     for (const destination of destinations) {
+      // ‏`LIVE-93`/`WL-734`: لا تُسجَّلُ جهةٌ مسارُها يحملُ شكلَ رمزِ Bot API — البوابةُ تكتبُ العنوانَ
+      // في قيدِ المحاولةِ والإرسال، فالتسجيلُ نفسُه يجعلُ السجلَّ حاملاً للسرّ. والرفضُ **قبل** `bindHandle`
+      // فلا تستهلكُ بوابةٌ مرفوضةٌ مقبضاً مختوماً (‏`EGRESS-R8`). والرسالةُ بالمعرِّفِ وحدَه، لا بالعنوان.
+      if (uriCarriesBotToken(destination.uri)) {
+        throw new EgressError(
+          EGRESS_ERRORS.DESTINATION_SECRET_IN_URI,
+          `الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ ولا تُسجَّل جهةٌ يُكتَب عنوانها في سجل الخروج.`,
+        );
+      }
       // نسخةٌ مجمَّدةٌ لا مرجعُ المُنادي: تعديلُ القائمةِ بعدَ البناءِ لا يُعيدُ توجيهَ جهةٍ مأذونة.
       // R-6: نسخةٌ بلا نموذج — حقلٌ غائبٌ (‏`caFile`) لا يُقرأُ من `Object.prototype` ملوَّثاً.
       this.#destinations.set(
@@ -914,6 +989,17 @@ export class EgressGate {
         facts,
       );
     }
+    // ‏`LIVE-93`/`WL-734`: دفاعٌ ثانٍ عندَ الإرسال، **قبل** الحجمِ وحدِّ المعدَّلِ والتفويضِ وقيدِ
+    // المحاولة. (‏`REQUEST_INVALID` يسبقُه لأنه يفحصُ شكلَ الطلبِ نفسَه؛ فالضمانُ: لا محاولةَ محسوبةٌ
+    // ولا تذكرةُ تفويضٍ تُستهلَكُ ولا `egress.attempted`/`egress.sent`؛ والرفضُ نفسُه يُقيَّدُ
+    // `egress.refused` بالمعرِّفِ وحدَه بلا عنوان.) والرسالةُ بالمعرِّفِ وحدَه.
+    if (uriCarriesBotToken(destination.uri)) {
+      throw await this.#refuse(
+        EGRESS_ERRORS.DESTINATION_SECRET_IN_URI,
+        `الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ والخروج إليها ممنوع قبل أي قيد أو تفويض.`,
+        facts,
+      );
+    }
     if (bytes > this.#maxPayloadBytes) {
       throw await this.#refuse(
         EGRESS_ERRORS.PAYLOAD_TOO_LARGE,
@@ -1072,6 +1158,18 @@ export class EgressGate {
       const safe = EgressError.namedText(error);
       const named = safe !== null;
       const namedText = named ? safe.text : null;
+      // ‏`I-2` (‏مراجعةُ الدورةِ الثالثة): رفضُ الناقلِ **قبلَ فتحِ مِقبس** ليس فشلَ نقلٍ «ربّما وصل».
+      // رموزُ السرِّ المسمّاةُ تُصنَّفُ رفضاً قاطعاً قبلَ السلكِ (`afterAttempt: false`) ويُحفَظُ رمزُها،
+      // فلا يُبلَّغُ المشغّلُ باحتمالِ وصولٍ لم يقع، ولا يُعادُ الطلبُ على أساسِ «ربّما وصل».
+      if (named && PRE_ATTEMPT_TRANSPORT_CODES.has(safe.code)) {
+        const preWire = await this.#refuse(
+          safe.code,
+          `رُفِضَ النقلُ إلى ${destination.id} قبلَ السلك: ${namedText ?? 'نصُّ الخطأِ محجوبٌ'}`,
+          { ...facts, attemptId, afterAttempt: false },
+        );
+        preWire.cause = error;
+        throw preWire;
+      }
       const refusal = await this.#refuse(
         EGRESS_ERRORS.TRANSPORT_FAILED,
         namedText !== null

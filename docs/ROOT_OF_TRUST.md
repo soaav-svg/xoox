@@ -164,7 +164,11 @@
 
 ```bash
 npm run validate   # الحواجزُ مقيسةٌ من `package.json` ثم كل الاختبارات
+<<<<<<< HEAD
 npm test           # 353 ملف اختبار
+=======
+npm test           # 352 ملف اختبار
+>>>>>>> 1211d4245cebc7d4c55ef029c43ba20888793230
 ```
 
 والأدلة موضعية لا مجمَلة: `tests/root-of-trust/` لكل وحدة، و

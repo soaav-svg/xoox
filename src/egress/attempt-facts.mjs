@@ -56,7 +56,19 @@ export function isAttemptIdShape(value) {
  * مُنشئُ `EgressError` مُصدَّر. فالرمزُ يُنسَخُ إن كانَ من `EGRESS_ERRORS` وإلّا `EGRESS_UNLISTED_NAMED_CODE`.
  * @type {ReadonlySet<string>}
  */
-const LISTED_EGRESS_CODES = Object.freeze(new Set(Object.values(EGRESS_ERRORS)));
+/**
+ * ‏`I-2`: رموزُ ناقلِ `https` التي تعني رفضاً **قاطعاً قبلَ السلك** (‏علامةُ سرٍّ خارجَ المسارِ، أو مزوِّدٌ
+ * غائبٌ، أو قيمةٌ غيرُ صالحة). تُدرَجُ صراحةً في القائمةِ المغلقةِ لأنّها رموزٌ مسمّاةٌ معروفةٌ تُنتجها
+ * بوابةُ الخروجِ نفسُها قبلَ أيِّ بايت، فيجوزُ نسخُها؛ وما سواها يبقى `EGRESS_UNLISTED_NAMED_CODE`.
+ */
+const TRANSPORT_PRE_WIRE_CODES = Object.freeze([
+  'EGRESS_HTTPS_SECRET_UNAVAILABLE',
+  'EGRESS_HTTPS_SECRET_MISPLACED',
+]);
+
+const LISTED_EGRESS_CODES = Object.freeze(
+  new Set([...Object.values(EGRESS_ERRORS), ...TRANSPORT_PRE_WIRE_CODES]),
+);
 
 /** الرمزُ البديلُ لرمزٍ مسمّى غيرِ مُدرَج. */
 export const UNLISTED_NAMED_CODE = 'EGRESS_UNLISTED_NAMED_CODE';
