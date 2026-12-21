@@ -61,6 +61,16 @@ function grantsWrite(perms) {
   return false;
 }
 
+/** @param {unknown} perms */
+function grantsActionsWrite(perms) {
+  if (perms === 'write-all') return true;
+  return Boolean(
+    perms &&
+    typeof perms === 'object' &&
+    /** @type {Record<string, unknown>} */ (perms).actions === 'write',
+  );
+}
+
 /**
  * يُعيدُ قائمةَ المخالفاتِ لقواعدِ H-1…H-3 في نصِّ سيرِ عمل.
  * @param {string} name
@@ -83,6 +93,14 @@ export function staticViolations(name, text) {
     const perms = job.permissions ?? wf.permissions;
     if (!grantsWrite(perms)) continue;
     for (const [i, step] of (job.steps ?? []).entries()) {
+      if (grantsActionsWrite(perms) && /^actions\/checkout@/u.test(String(step.uses ?? ''))) {
+        const withBlock = step.with;
+        const persisted =
+          withBlock !== null && typeof withBlock === 'object'
+            ? /** @type {Record<string, unknown>} */ (withBlock)['persist-credentials']
+            : undefined;
+        if (persisted !== false) v.push(`H-12 ${name}/${jobId}#${i}`);
+      }
       if (typeof step.run !== 'string') continue;
       if (step.run.includes('${{')) v.push(`H-2 ${name}/${jobId}#${i}`);
       if (/^\s*npm ci\b/m.test(step.run) && !/^\s*npm ci --ignore-scripts\b/m.test(step.run))

@@ -1200,6 +1200,30 @@ function shellCommands(script) {
 }
 
 /**
+ * أسطرُ الصدفةِ المنطقيّةُ بعدَ ضمِّ استمرارِ `\`، لفحصِ أمرٍ واحدٍ لا نصِّ الخطوةِ كاملاً.
+ * لا تُستثنى أجسادُ الـheredoc هنا أيضاً؛ الضمُّ لا يُخفِي نصّاً، وإنّما يَمنَعُ أن
+ * تُستكمَلَ حمولةُ إطلاقٍ ناقصٍ من أمرٍ آخرَ في الخطوةِ نفسِها.
+ *
+ * @param {string} script
+ * @returns {string[]}
+ */
+function logicalShellLines(script) {
+  /** @type {string[]} */
+  const out = [];
+  let current = '';
+  for (const line of script.split('\n')) {
+    const continued = /\\[ \t]*$/u.test(line);
+    current += continued ? line.replace(/\\[ \t]*$/u, '') : line;
+    if (!continued) {
+      out.push(current);
+      current = '';
+    }
+  }
+  if (current.length > 0) out.push(current);
+  return out;
+}
+
+/**
  * كلُّ قيمةٍ لمفتاحٍ بعينِهِ في الشجرةِ المُحلَّلةِ، على أيِّ عمقٍ.
  *
  * @param {unknown} node
@@ -1274,23 +1298,30 @@ function dynamicDispatchTarget(target) {
  * @returns {boolean}
  */
 function hasRequiredInput(body, key) {
+  /**
+   * القيمةُ الفارغةُ أو المؤلفةُ من فراغٍ فقط ليست قيمةً، سواءٌ كانت مُقتبَسةً أم لا.
+   * @param {string} raw
+   * @returns {boolean}
+   */
+  const hasValue = (raw) => {
+    const value = raw.trim();
+    if (value.length === 0) return false;
+    const quoted = /^(['"])([\s\S]*)\1$/u.exec(value);
+    return (quoted?.[2] ?? value).trim().length > 0;
+  };
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
   const keyPattern = `(?:["']${escaped}["']|${escaped})`;
   const api = new RegExp(
     `(?:^|[^A-Za-z0-9_])["']?inputs["']?[ \\t]*:[ \\t]*[{][^{}]*${keyPattern}[ \\t]*:[ \\t]*([^,}]+)`,
     'u',
   ).exec(body);
-  if (api) {
-    const value = (api[1] ?? '').trim();
-    if (value.length > 0 && !/^(['"])\1$/u.test(value)) return true;
-  }
+  if (api && hasValue(api[1] ?? '')) return true;
   const gh = new RegExp(
     `(?:-f|--field|--raw-field|-F)[ \\t]+["']?${escaped}["']?[ \\t]*=[ \\t]*([^ \\t]+)`,
     'u',
   ).exec(body);
   if (!gh) return false;
-  const value = (gh[1] ?? '').trim();
-  return value.length > 0 && !/^(['"])\1$/u.test(value);
+  return hasValue(gh[1] ?? '');
 }
 
 /**
@@ -1417,8 +1448,10 @@ export function publishDispatchViolations(workflows) {
             `${rel}: إطلاقٌ بمعرّفٍ رقميٍّ لا يُثبَتُ هدفُه من الشيفرة — ${line.trim()}`,
           );
         }
+      }
+      for (const line of logicalShellLines(body)) {
         const api = /actions\/workflows\/([^\s"'`]+)\/dispatches/iu.exec(line);
-        if (api?.[1] !== undefined) checkDispatchTarget(rel, api[1], body, workflows, violations);
+        if (api?.[1] !== undefined) checkDispatchTarget(rel, api[1], line, workflows, violations);
         if (/\bgh\s+alias\b/iu.test(line)) {
           violations.push(`${rel}: \`gh alias\` قد يُخفي إطلاقاً — ${line.trim()}`);
         }
@@ -1473,13 +1506,15 @@ function allWorkflows() {
   return out;
 }
 
-test('ع١٨ب — لا إطلاقَ لسيرِ النشرِ خارجَ ملفِّه بأيِّ صيغة، وكلُّ إطلاقٍ آخرَ يُمرِّرُ مُدخَلاتِه الإلزاميّة (‏F-03 · F-10)', () => {
+test('ع١٨ب — فحصٌ ساكنٌ أفضل جهد: لا إطلاقَ لسيرِ النشرِ خارجَ ملفِّه، وكلُّ إطلاقٍ آخرَ يُمرِّرُ مُدخَلاتِه الإلزاميّة (‏F-03 · F-10)', () => {
   // العيبُ المقيسُ قبلَ الإصلاح: `dispatch-publish` في `measure-skip-baseline` كانَ يُرسِلُ
   // حمولةً بلا `confirm`، وهو مُدخَلٌ `required: true` في سيرِ النشرِ — فالإطلاقُ التلقائيُّ
   // كانَ يفشلُ بـ422، والأخطرُ أنّ وجودَ المسارِ يُغرِي بتمريرِ تأكيدٍ آليٍّ لاحقاً.
   // والفجوةُ في الصياغةِ الأولى: الفحصُ كانَ يَبحثُ عن مسارٍ واحدٍ حرفيّاً في ثلاثةِ ملفّاتٍ
   // فقط، فلا يَكشِفُ إطلاقاً بالاسمِ ولا بـ`gh workflow run` ولا بمعرّفٍ رقميّ، ولا يُفحَصُ
-  // مُدخَلٌ إلزاميٌّ في إطلاقٍ آخر. هذا الفحصُ يَشمَلُ الشجرةَ كلَّها بثلاثِ صيغٍ.
+  // مُدخَلٌ إلزاميٌّ في إطلاقٍ آخر. هذا الفحصُ الساكنُ أفضلُ جهدٍ دفاعٌ في العمقِ، وليسَ
+  // إثباتاً شاملاً: قد تَفلِتُ صيغٌ مُجزَّأةٌ أو مُرمَّزةٌ (‏M5) أو تنفيذُ سكربتٍ محلّيٍّ (‏M8).
+  // الضمانُ التشغيليُّ الملزِمُ هو الحارسُ البنيويُّ في `publish-skip-baseline.yml` (‏P-3).
   assert.deepEqual(publishDispatchViolations(allWorkflows()), []);
 });
 
@@ -1673,6 +1708,12 @@ ${body}
     [],
     'مفتاحُ JSON مُقتبَسٌ بقيمةٍ غيرِ فارغةٍ يجبُ أن يَمرّ.',
   );
+  const multiline = make('          gh workflow run \\\n            target.yml -F ref=main');
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': multiline, 'target.yml': target }),
+    [],
+    'أمرُ `gh` الممتدُّ على أسطرٍ يجبُ أن يَمرّ ولا يُقرأَ نصفَ أمر.',
+  );
   /** @type {Array<[string, string]>} */
   const badPayloads = [
     ['-f الفارغ', '          gh workflow run target.yml -f ref='],
@@ -1683,6 +1724,18 @@ ${body}
     [
       'إطلاقٌ ثانٍ بلا ref',
       '          gh workflow run target.yml -f ref=main\n          gh workflow run target.yml',
+    ],
+    [
+      'إطلاقا curl، ثانيهما بلا ref',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":"main"}}'\n          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches"`,
+    ],
+    [
+      'curl بلا ref ثم echo يحمل ref',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches"\n          echo '{"inputs":{"ref":"main"}}'`,
+    ],
+    [
+      'JSON بقيمة فراغية',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":" "}}'`,
     ],
   ];
   for (const [label, body] of badPayloads) {
