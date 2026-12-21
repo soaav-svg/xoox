@@ -31,7 +31,7 @@ const MUTANTS = [
   {
     name: 'البريدُ يصنِّفُ الرفضَ ببادئةِ `EGRESS_` (‏الشكلُ قبلَ المراجعةِ الخامسة)',
     file: EMAIL,
-    expect: ['V90-27'],
+    expect: ['V90-31'],
     edits: [
       [
         'const isRefusal = named !== null && transportAttemptOf(error) === null;',
@@ -61,7 +61,7 @@ const MUTANTS = [
   {
     name: 'Telegram ينسخُ نصَّ رفضِ المسمّى (‏الشكلُ قبلَ `WL-732`)',
     file: TELEGRAM,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [
       [
         'return `EGRESS_REFUSED (${listedEgressCode(named.code)}): ${NAMED_TEXT_WITHHELD}`;',
@@ -72,13 +72,13 @@ const MUTANTS = [
   {
     name: 'Telegram ينسخُ رمزَ المسمّى غيرَ المُدرَج',
     file: TELEGRAM,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [['EGRESS_REFUSED (${listedEgressCode(named.code)})', 'EGRESS_REFUSED (${named.code})']],
   },
   {
     name: 'Telegram ينسخُ نصَّ فشلِ النقلِ المسمّى',
     file: TELEGRAM,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [
       [
         '${formatTransportAttempt(attempt)}: ${NAMED_TEXT_WITHHELD}`',
@@ -89,19 +89,19 @@ const MUTANTS = [
   {
     name: 'البريدُ ينسخُ نصَّ المسمّى (‏الشكلُ قبلَ `WL-732`)',
     file: EMAIL,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [[': NAMED_TEXT_WITHHELD}`', ': named.text}`']],
   },
   {
     name: 'البريدُ ينسخُ رمزَ المسمّى غيرَ المُدرَج',
     file: EMAIL,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [['` (${listedEgressCode(code)})`', '` (${code})`']],
   },
   {
     name: 'القائمةُ المغلقةُ تُستبدَلُ بنمطِ `EGRESS_`',
     file: path.join('src', 'egress', 'attempt-facts.mjs'),
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [
       [
         "typeof code === 'string' && apply(setHas, LISTED_EGRESS_CODES, [code]) === true",
@@ -157,7 +157,7 @@ const MUTANTS = [
     name: 'المُوائمُ ينسخُ نصَّ الرميِ الخامِّ محجوباً منه المفتاحُ وحدَه (‏العيبُ قبلَ الإصلاح)',
     file: ADAPTER,
     // ‏`WL-730`: رميُ المصنِّفِ صارَ مسمّىً عندَ البوابة، فمسلكُ غيرِ المسمّى يُقاسُ بـ`V90-25`.
-    expect: ['V90-25'],
+    expect: ['V90-29'],
     edits: [
       [
         "'نداءُ المزوّدِ فشلَ في النقلِ: خطأٌ غيرُ مسمّى من بوابةِ الخروج (‏نصُّه محجوبٌ، LIVE-90)',",

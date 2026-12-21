@@ -179,7 +179,7 @@ test('V90-5: مُوائمُ الاستدلال — رميٌ خامٌّ من دا
   assert.equal(egress.transported.length, 0, 'لا نقل');
 });
 
-test('V90-25: مُوائمُ الاستدلال — رميٌ غيرُ مسمّى يعبرُ البوابةَ (‏فاعلٌ يملكُه المُنادي) لا يحملُ سرّاً إلى المُنادي', async () => {
+test('V90-29: مُوائمُ الاستدلال — رميٌ غيرُ مسمّى يعبرُ البوابةَ (‏فاعلٌ يملكُه المُنادي) لا يحملُ سرّاً إلى المُنادي', async () => {
   // ‏`WL-730`: بعدَ ④ صارَ رميُ المصنِّفِ رفضاً مسمّىً (‏`V90-5`)، فمسلكُ المُوائمِ لغيرِ المسمّى يُقاسُ هنا بالمسلكِ الذي
   // ما زالَ خامّاً عندَ حدِّ البوابة: فاعلٌ يملكُه المُنادي يرمي عندَ قراءةِ `id` الثالثة (‏المُوائمُ يقرؤه مرّتين للتحقّق).
   let reads = 0;
@@ -401,7 +401,7 @@ test('V90-27: (‏F-01، ‏F-11) `EgressError.namedText` يَقرأُ وصفَ 
   }
 });
 
-test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراجعةِ `#1`) — مسمّى `EgressError` بسرٍّ في نصِّه أو رمزٍ غيرِ مُدرَج: لا سرَّ في `failureReason`', async () => {
+test('V90-30: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراجعةِ `#1`) — مسمّى `EgressError` بسرٍّ في نصِّه أو رمزٍ غيرِ مُدرَج: لا سرَّ في `failureReason`', async () => {
   /** @type {Array<[() => unknown, string]>} */
   const cases = [
     [
@@ -448,7 +448,7 @@ test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراج
   }
 });
 
-test('V90-27: (‏مراجعةُ `#6` الخامسة) رمزٌ مسمّى بلا بادئةِ `EGRESS_` يُصنَّفُ رفضاً في القناتينِ معاً، ورمزُه لا يُنسَخ', async () => {
+test('V90-31: (‏مراجعةُ `#6` الخامسة) رمزٌ مسمّى بلا بادئةِ `EGRESS_` يُصنَّفُ رفضاً في القناتينِ معاً، ورمزُه لا يُنسَخ', async () => {
   const SHAPED = 'SMTP_PW_0XC0FFEE_WL732';
   const expected = 'EGRESS_REFUSED (EGRESS_UNLISTED_NAMED_CODE): نصُّ الخطأِ محجوبٌ (‏LIVE-90)';
   const make = () => new EgressError(SHAPED, `upstream said password=${SECRET}`);
@@ -1462,4 +1462,38 @@ test('V90-23: B-1/B-2 (‏مراجعةُ `WL-727` على `c8df639d`) — الق�
       `${leak}: لا يبلغُ قيدَ الرفض`,
     );
   }
+});
+
+/**
+ * ‏`I-1` (‏مراجعةُ الدورةِ الثالثة): **لا تكرارَ لمعرّفِ اختبارٍ من نمطِ `V90-N`** في مجموعةِ الاختبارات.
+ * مشغّلُ الطفراتِ يحدِّدُ الاختبارَ بـ`--test-name-pattern`، فمعرّفٌ مكرَّرٌ يجعلُ قتلَ طفرةٍ ينتجُ عن اختبارٍ
+ * آخرَ يحملُ المعرّفَ نفسَه — نتيجةُ قتلٍ مضلِّلة. الحارسُ يقرأُ ملفّاتِ `tests` وحدَها ولا يُنادي شيفرةً.
+ */
+test('V90-ID: لا معرّفَ اختبارٍ مكرَّراً من نمطِ `V90-N` في مجموعة الاختبارات', () => {
+  /** @type {Map<string, string[]>} */
+  const seen = new Map();
+  /** @param {string} dir */
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.isFile() && entry.name.endsWith('.test.mjs')) {
+        const text = fs.readFileSync(full, 'utf8');
+        for (const match of text.matchAll(/test\(\s*['"`](V90-\d+):/gu)) {
+          const id = /** @type {string} */ (match[1]);
+          const list = seen.get(id) ?? [];
+          list.push(path.relative(process.cwd(), full));
+          seen.set(id, list);
+        }
+      }
+    }
+  };
+  walk(path.join(process.cwd(), 'tests'));
+  const duplicates = [...seen.entries()].filter(([, files]) => files.length > 1);
+  assert.deepEqual(
+    duplicates,
+    [],
+    `معرّفاتٌ مكرَّرة: ${duplicates.map(([id, files]) => `${id} في ${files.join(', ')}`).join(' | ')}`,
+  );
+  assert.ok(seen.size > 0, 'لم يُقرأ أيُّ معرّفِ V90 — الحارسُ أعمى');
 });
