@@ -32,14 +32,19 @@ import {
   cgroupDelegated,
   fencingToken,
   loadCapabilityPolicy,
+  runHaltFenced,
 } from '../../src/fence/effects.mjs';
-import { createEgressGate } from '../../src/egress/egress-gate.mjs';
+import { createEgressGate, sealEgressTransport } from '../../src/egress/egress-gate.mjs';
 import { createPolicyDecisionPoint } from '../../src/policy/engine.mjs';
 import { EnforcementPoint } from '../../src/policy/enforcement-point.mjs';
 import { loadPolicyBundle } from '../../src/policy/loader.mjs';
 import { down as migratorDown } from '../../src/persistence/migrator.mjs';
 import { quoteIdent, skipWithoutDatabase } from '../helpers/pg.mjs';
 import { NO_EFFECTS, harness, rejection, rejectsWith } from '../helpers/fence-harness.mjs';
+
+/** يختمُ دالّةً يملكُها الاختبارُ ملفوفةً بالضابط — الختمُ في طبقةِ الخروجِ لا في الضابط (‏`WL-704`). */
+const sealFenced = (/** @type {any} */ fence, /** @type {any} */ impl, label = 'halt-fenced') =>
+  sealEgressTransport((record) => runHaltFenced(fence, impl, record), label);
 
 /** @param {number} pid */
 function alive(pid) {
@@ -126,7 +131,7 @@ test('E6: بلا cgroup مفوَّض يرفضُ CgroupScope الإنشاءَ ص�
 });
 
 /** بوّابةُ الخروجِ الحقيقيّة (`createEgressGate`) بناقلٍ مُسيَّج. */
-function realGate(/** @type {HaltFencedTransport} */ fenced) {
+function realGate(/** @type {Readonly<{ label: string }>} */ sealed) {
   /** @type {Array<{ type: string }>} */
   const events = [];
   const log = { append: (/** @type {string} */ type) => void events.push({ type }) };
@@ -149,7 +154,7 @@ function realGate(/** @type {HaltFencedTransport} */ fenced) {
     classifier: null,
     callsPerWindow: 30,
     maxPayloadBytes: 1024,
-    transport: fenced.transport,
+    transport: sealed,
   });
   return { gate, events };
 }
@@ -178,9 +183,13 @@ test('T-EFF-02: الخروجُ عبرَ EgressGate القائمة — الإيق
   };
   /** @type {string[]} */
   const delivered = [];
-  const fenced = new HaltFencedTransport(guard, async (record) => {
-    const signal = /** @type {AbortSignal} */ (record.signal);
-    if (String(record.payload) === 'slow') {
+  // ‏`LIVE-83` (‏`WL-704`): الضابطُ بلا ناقلٍ داخليّ؛ والمُنادي يختمُ دالّتَه ملفوفةً بـ`runHaltFenced`، والإشارةُ في `envelope.signal`.
+  const fenced = new HaltFencedTransport(guard);
+  const sealed = sealFenced(fenced, async (/** @type {any} */ record) => {
+    const signal = /** @type {AbortSignal} */ (
+      /** @type {{ signal: AbortSignal }} */ (record.envelope).signal
+    );
+    if (String(record['payload']) === 'slow') {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(resolve, 5_000);
         signal.addEventListener('abort', () => {
@@ -189,31 +198,35 @@ test('T-EFF-02: الخروجُ عبرَ EgressGate القائمة — الإيق
         });
       });
     }
-    delivered.push(String(record.payload));
+    delivered.push(String(record['payload']));
     return { status: 202 };
   });
-  const { gate } = realGate(fenced);
+  const { gate } = realGate(sealed);
   await gate.send(request('one'));
   assert.deepEqual(delivered, ['one']);
-  const slow = gate.send(request('slow'));
+  const slow = gate.send(request('slow')).then(
+    () => 'delivered',
+    () => 'aborted',
+  );
   await delay(30);
-  assert.equal(fenced.inflight.size, 1, 'نقلٌ جارٍ');
+  assert.equal(fenced.stats().inflight, 1, 'نقلٌ جارٍ');
   const stopper = buildEffectsStopper({ egress: [fenced] });
   const stopped = await stopper.stop();
   assert.equal(stopped.ok, true, JSON.stringify(stopped));
-  await assert.rejects(slow, 'الجاري أُجهِض');
+  assert.equal(await slow, 'aborted', 'الجاري أُجهِض');
   assert.deepEqual(delivered, ['one'], 'لم يُسلَّم الجاري');
   await assert.rejects(() => gate.send(request('after')), 'الجديدُ مرفوض');
   assert.deepEqual(delivered, ['one']);
   // الحارسُ وحده (بلا close) يمنعُ أيضاً: ناقلٌ ثانٍ لم يُغلَق.
   halted = true;
-  const fenced2 = new HaltFencedTransport(guard, async () => {
+  const fenced2 = new HaltFencedTransport(guard);
+  const sealed2 = sealFenced(fenced2, async () => {
     delivered.push('leak');
     return { status: 202 };
   });
-  await assert.rejects(() => realGate(fenced2).gate.send(request('guarded')));
+  await assert.rejects(() => realGate(sealed2).gate.send(request('guarded')));
   assert.ok(!delivered.includes('leak'));
-  assert.ok(fenced2.refused >= 1);
+  assert.ok(fenced2.stats().refused >= 1);
 });
 
 test('T-EFF-03: المستقبِلُ يرفضُ العهدَ القديمَ والتكرارَ وغيرَ RUNNING (رمزُ السياج)', async () => {

@@ -29,6 +29,7 @@ export const EFFECTS_ERRORS = Object.freeze({
   STALE_EPOCH: 'EFFECTS_STALE_EPOCH',
   NOT_RUNNING: 'EFFECTS_NOT_RUNNING',
   REPLAY: 'EFFECTS_REPLAY',
+  GUARD_INVALID: 'EFFECTS_GUARD_INVALID',
 });
 
 export class EffectsError extends Error {
@@ -39,6 +40,13 @@ export class EffectsError extends Error {
     this.code = code;
   }
 }
+
+// ‏`F-06`: مراجعُ intrinsics تُلتقَطُ وقتَ التحميل، فلا يُغيّرُها كودٌ عدائيٌّ لاحقاً (‏لا `.call` ولا
+// `then` من كائنٍ عائد). تُستعملُ فقط لتعليقِ معالِجِ رفضٍ على وعدٍ عائدٍ من الحارس.
+const promiseThen = Promise.prototype.then;
+const reflectApply = Reflect.apply;
+/** معالِجٌ لا يفعلُ شيئاً: القرارُ رفضٌ مغلقٌ، والوعدُ العائدُ لا يُنتظَر. */
+const swallowVerdict = () => {};
 
 // ── E6: العمليات الابنة ──────────────────────────────────────────────────────
 
@@ -139,66 +147,248 @@ export class CgroupScope {
 }
 
 // ── E9/E10: الخروج الشبكيّ ────────────────────────────────────────────────────
+//
+// `LIVE-83` (‏`WL-704`): الضابطُ كانَ (١) يضعُ إشارةَ الإجهاضِ في `record.signal` وناقلُ `https` يقرأُ
+// `envelope.signal` وحدَه، فلا يُجهَضُ طلبٌ جارٍ ويُعلِنُ `close()` «أُجهِض» كذباً؛ (٢) لا يلفُّ مقبضاً مختوماً
+// (‏`EGRESS-R8`) لأنَّ `inner` يُنادى دالّةً؛ (٣) يكشفُ `inner` و`transport` دالّتَين تنقلانِ بلا بوابة.
+// **العلاج:** لا دالّةَ نقلٍ على الضابطِ أصلاً — حالتُه كلُّها حقولٌ خاصّة. والدخولُ من موضعَين لا ثالثَ لهما:
+//  - خيارُ `fence` في مصنعِ ناقلِ `https`: الناقلُ المختومُ نفسُه يلفُّ دالّتَه بـ`runHaltFenced` **قبلَ** ختمِها،
+//    فلا تخرجُ دالّتُه إلى الضابطِ ولا إلى غيرِه.
+//  - `runHaltFenced(fence, impl, record)` داخلَ دالّةٍ يختمُها **مالكُها** بـ`sealEgressTransport` في طبقةِ الخروج.
+// **والضابطُ لا يختمُ بنفسِه** ولا يستوردُ `egress-gate`: الختمُ لطبقةِ الخروجِ وحدَها (‏`EGRESS-R8`)، واستيرادُه
+// هنا جعلَ `src/egress` مبلوغاً من نصوصِ `scripts/` فكذَّبَ تصنيفَه «غيرَ مركَّب» (‏`LIVE-81`، مقيسٌ بـ`unmounted-libraries`).
+// والإشارةُ تُدمَجُ في `envelope.signal` (‏مع إشارةِ المُنادي إن وُجدت: `AbortSignal.any`، وبديلٌ مقيسٌ لما قبلَ Node 20.3). و`close()` لا يُعلِنُ
+// الإيقافَ قبلَ أن يستقرَّ كلُّ جارٍ، ويُعدُّ «اكتملَ بعدَ الإجهاض» إخفاقاً لا نجاحاً.
 
 /**
- * ناقلٌ مُسيَّجٌ **يُركَّبُ داخلَ** `EgressGate` القائمة (`src/egress/egress-gate.mjs`) بديلاً
- * عن ناقلِها — لا بوّابةَ موازية: التفويضُ والسجلُّ والمعدّلُ تبقى للبوّابة، وهذا يضيفُ
- * شرطَ الإيقاف: يقرأُ الحارسَ قبلَ كلِّ نقل، ويُغلَقُ في الخطوة 11 فيُجهِضُ الجاريَ
- * (عبرَ `signal` يُمرَّرُ إلى الناقلِ الأصليّ) ويرفضُ الجديد.
+ * يدمجُ إشارتَي إجهاض. ‏`AbortSignal.any` أُضيفت في Node ‏20.3.0 والمحرّكُ المعلَنُ `>=20 <21` (‏مراجعةُ `#4`)، فعلى
+ * ما قبلَها يُدمَجُ بمستمعَين يُزالانِ بـ`dispose` عندَ الاستقرار، فلا تتراكمُ المستمعاتُ على إشارةِ مُنادٍ طويلةِ العمر.
+ * والسببُ سببُ الإشارةِ التي أُجهِضَت أوّلاً، كما في `AbortSignal.any`.
+ * @param {AbortSignal} a
+ * @param {AbortSignal} b
+ * @returns {{ signal: AbortSignal, dispose: () => void }}
+ */
+function mergeAbortSignals(a, b) {
+  const any = /** @type {any} */ (globalThis.AbortSignal).any;
+  if (typeof any === 'function') {
+    return { signal: any.call(globalThis.AbortSignal, [a, b]), dispose: () => {} };
+  }
+  const merged = new AbortController();
+  for (const s of [a, b]) {
+    if (s.aborted) {
+      merged.abort(s.reason);
+      return { signal: merged.signal, dispose: () => {} };
+    }
+  }
+  const onA = () => merged.abort(a.reason);
+  const onB = () => merged.abort(b.reason);
+  a.addEventListener('abort', onA, { once: true });
+  b.addEventListener('abort', onB, { once: true });
+  return {
+    signal: merged.signal,
+    dispose: () => {
+      a.removeEventListener('abort', onA);
+      b.removeEventListener('abort', onB);
+    },
+  };
+}
+
+/** @typedef {(record: Record<string, unknown> & { envelope?: Record<string, unknown> }) => Promise<unknown>} FencedTransportFn */
+
+/** @type {(candidate: unknown) => boolean} */
+let isFence;
+/** @type {(fence: HaltFencedTransport, impl: FencedTransportFn, record: Record<string, unknown>) => Promise<unknown>} */
+let runFence;
+
+/**
+ * ضابطُ الإيقافِ للخروجِ الشبكيّ: يقرأُ الحارسَ قبلَ كلِّ نقل، ويُغلَقُ في الخطوة 11 فيُجهِضُ الجاريَ
+ * (‏`envelope.signal`) ويرفضُ الجديد. يُركَّبُ **داخلَ** الناقلِ المختومِ لبوابةِ `EgressGate` القائمة — لا بوّابةَ
+ * موازية، والتفويضُ والسجلُّ والمعدّلُ للبوابة.
  */
 export class HaltFencedTransport {
-  /**
-   * @param {{ assertOperational(): void }} haltGuard
-   * @param {(record: Record<string, unknown> & { signal: AbortSignal }) => Promise<unknown>} inner - الناقلُ الأصليّ
-   */
-  constructor(haltGuard, inner) {
-    this.haltGuard = haltGuard;
-    this.inner = inner;
-    this.open = true;
-    /** @type {Set<AbortController>} */
-    this.inflight = new Set();
-    this.refused = 0;
-    this.aborted = 0;
-    /** الدالّةُ التي تُمرَّرُ إلى `new EgressGate({ transport })`. */
-    this.transport = (/** @type {Record<string, unknown>} */ record) => this.send(record);
+  /** @type {{ assertOperational(): void }} */
+  #guard;
+  #open = true;
+  /** @type {Map<AbortController, Promise<unknown>>} */
+  #inflight = new Map();
+  #refused = 0;
+  #aborted = 0;
+  #lateCompleted = 0;
+
+  /** @param {{ assertOperational(): void }} haltGuard */
+  constructor(haltGuard) {
+    if (typeof haltGuard?.assertOperational !== 'function') {
+      throw new TypeError(
+        'ضابطُ الإيقافِ يحتاجُ حارساً بـassertOperational(): بلا حارسٍ لا شرطَ إيقاف.',
+      );
+    }
+    if (arguments.length > 1) {
+      throw new TypeError(
+        'HaltFencedTransport لا يأخذُ ناقلاً داخليّاً (‏LIVE-83): استعملْ خيارَ `fence` في مصنعِ ناقلِ https أو runHaltFenced داخلَ ناقلٍ مختوم.',
+      );
+    }
+    this.#guard = haltGuard;
+    Object.freeze(this);
   }
 
-  /** @param {Record<string, unknown>} record */
-  async send(record) {
-    if (!this.open) {
-      this.refused++;
-      throw new EffectsError(EFFECTS_ERRORS.EGRESS_CLOSED, 'الناقلُ مغلقٌ بالإيقاف — لا نقل');
-    }
-    try {
-      this.haltGuard.assertOperational();
-    } catch (error) {
-      this.refused++;
-      throw error;
-    }
-    const controller = new AbortController();
-    this.inflight.add(controller);
-    try {
-      return await this.inner({ ...record, signal: controller.signal });
-    } finally {
-      this.inflight.delete(controller);
-    }
-  }
-
-  /** @returns {{ ok: boolean, inflight: number, aborted: number, refused: number }} */
-  close() {
-    this.open = false;
-    for (const controller of this.inflight) {
-      controller.abort(new EffectsError(EFFECTS_ERRORS.EGRESS_CLOSED, 'أُجهِضَ بالإيقاف'));
-      this.aborted++;
-    }
-    this.inflight.clear();
-    return {
-      ok: this.inflight.size === 0,
-      inflight: this.inflight.size,
-      aborted: this.aborted,
-      refused: this.refused,
+  static {
+    isFence = (c) => typeof c === 'object' && c !== null && #guard in c;
+    runFence = async (fence, impl, record) => {
+      if (!fence.#open) {
+        fence.#refused++;
+        throw new EffectsError(EFFECTS_ERRORS.EGRESS_CLOSED, 'الناقلُ مغلقٌ بالإيقاف — لا نقل');
+      }
+      /** @type {unknown} */
+      let verdict;
+      try {
+        verdict = /** @type {unknown} */ (fence.#guard.assertOperational());
+      } catch (error) {
+        fence.#refused++;
+        throw error;
+      }
+      // ‏`F-06`: `assertOperational` عقدُه أن يُعيدَ `undefined` أو يرمي. وأيُّ قيمةٍ
+      // عائدةٍ — ولو وعداً محلولاً — تعني أنّ الحارسَ لم يُقَرِّرْ بعد، فالمضِيُّ
+      // يفتحُ نقلاً بلا قرارِ إيقاف. نرفضُ رفضاً مغلقاً ولا ننتظرُ الوعدَ: الانتظارُ
+      // يُؤجِّلُ النقلَ بلا حدٍّ ويُحوِّلُ الحارسَ إلى طابورٍ لا حاجز.
+      if (verdict !== undefined) {
+        fence.#refused++;
+        // ‏`F-06`: الحارسُ قد يُعيدُ وعداً مرفوضاً — وبلا معالِجٍ يصيرُ رفضاً غيرَ معالَجٍ قد
+        // يُسقِطُ العمليةَ. نُعلِّقُ معالِجاً بـ`Promise.prototype.then` المأخوذِ وقتَ التحميل عبرَ
+        // `Reflect.apply`، لا بـ`then` من الكائنِ العائد؛ وفحصُ العلامةِ نفسُه يرمي `TypeError`
+        // لغيرِ الوعدِ، فلا يُشغَّلُ getter عدائيّ. النتيجةُ تُهمَلُ: الحكمُ رفضٌ مغلق.
+        try {
+          reflectApply(promiseThen, verdict, [swallowVerdict, swallowVerdict]);
+        } catch {
+          // ليس وعداً: لا شيءَ يُعالَج.
+        }
+        throw new EffectsError(
+          EFFECTS_ERRORS.GUARD_INVALID,
+          'حارسُ الإيقافِ أعادَ قيمةً بدلَ `undefined` — لا نقلَ بلا قرارٍ صريح (‏LIVE-83).',
+        );
+      }
+      const controller = new AbortController();
+      const envelope = /** @type {Record<string, unknown> | undefined} */ (record.envelope);
+      const callerSignal = envelope?.signal;
+      const merged =
+        callerSignal instanceof globalThis.AbortSignal
+          ? mergeAbortSignals(callerSignal, controller.signal)
+          : { signal: controller.signal, dispose: () => {} };
+      const signal = merged.signal;
+      // ‏N-2 (‏مراجعةُ `#4`): يُسجَّلُ الجاري **قبلَ** أن يبدأَ `impl`، فإغلاقٌ متزامنٌ من داخلِه (‏معالجُ حدثٍ أو إيقاف)
+      // يراه ويُجهِضُه. وإن أُجهِضَ قبلَ البدءِ فلا يبدأُ النقلُ أصلاً.
+      /** @type {() => void} */
+      let start = () => {};
+      const started = new Promise((resolve) => {
+        start = () => resolve(undefined);
+      });
+      const run = started.then(() => {
+        if (controller.signal.aborted) {
+          throw new EffectsError(
+            EFFECTS_ERRORS.EGRESS_CLOSED,
+            'أُجهِضَ بالإيقافِ قبلَ أن يبدأَ النقل',
+          );
+        }
+        return impl({ ...record, envelope: Object.freeze({ ...envelope, signal }) });
+      });
+      fence.#inflight.set(controller, run);
+      start();
+      try {
+        const result = await run;
+        if (controller.signal.aborted) {
+          // ناقلٌ تجاهلَ الإشارة: الأثرُ ربّما وقع، فلا يُعادُ نجاحاً ويُعدُّ في دليلِ الإيقاف.
+          fence.#lateCompleted++;
+          throw new EffectsError(
+            EFFECTS_ERRORS.EGRESS_CLOSED,
+            'اكتملَ النقلُ بعدَ الإجهاض — ربّما وصلَ، ولا يُعَدُّ نجاحاً',
+          );
+        }
+        return result;
+      } finally {
+        fence.#inflight.delete(controller);
+        merged.dispose();
+      }
     };
   }
+
+  /** @returns {{ open: boolean, inflight: number, aborted: number, refused: number, lateCompleted: number }} */
+  stats() {
+    return {
+      open: this.#open,
+      inflight: this.#inflight.size,
+      aborted: this.#aborted,
+      refused: this.#refused,
+      lateCompleted: this.#lateCompleted,
+    };
+  }
+
+  /**
+   * يغلقُ ويُجهِضُ كلَّ جارٍ ثمّ **ينتظرُ استقرارَه** (‏حتّى `timeoutMs`). `ok` لا يكونُ صادقاً إلا إن لم يبقَ جارٍ
+   * ولم يكتملْ نقلٌ بعدَ إجهاضِه.
+   * @param {{ timeoutMs?: number }} [options]
+   * @returns {Promise<{ ok: boolean, inflight: number, aborted: number, refused: number, lateCompleted: number }>}
+   */
+  async close(options = {}) {
+    this.#open = false;
+    const pending = [...this.#inflight];
+    for (const [controller] of pending) {
+      // ‏N-1 (‏مراجعةُ `#4`): إغلاقٌ مكرَّرٌ لا يُجهِضُ مُجهَضاً ولا يعدُّه مرّتين — `aborted` دليلٌ لا عدّادُ نداءات.
+      if (controller.signal.aborted) continue;
+      controller.abort(new EffectsError(EFFECTS_ERRORS.EGRESS_CLOSED, 'أُجهِضَ بالإيقاف'));
+      this.#aborted++;
+    }
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    let timer;
+    await Promise.race([
+      Promise.allSettled(pending.map(([, run]) => run)),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, options.timeoutMs ?? 5_000);
+      }),
+    ]);
+    clearTimeout(timer);
+    // ‏`finally` في `runFence` يحذفُ بعدَ استقرارِ الوعد؛ دورةٌ صغيرةٌ تسمحُ بها.
+    await new Promise((resolve) => globalThis.setImmediate(resolve));
+    const stats = this.stats();
+    return {
+      ok: stats.inflight === 0 && stats.lateCompleted === 0,
+      inflight: stats.inflight,
+      aborted: stats.aborted,
+      refused: stats.refused,
+      lateCompleted: stats.lateCompleted,
+    };
+  }
+}
+Object.freeze(HaltFencedTransport.prototype);
+Object.freeze(HaltFencedTransport);
+
+/**
+ * هل المُرشَّحُ ضابطٌ صادرٌ عن هذا الصنف؟ (‏علامةُ حقلٍ خاصّ، لا شكل.)
+ * @param {unknown} candidate
+ */
+export function isHaltFencedTransport(candidate) {
+  return isFence(candidate);
+}
+
+/**
+ * يُشغِّلُ دالّةَ نقلٍ عبرَ الضابط. للناقلِ المختومِ يلفُّ به دالّتَه **قبلَ** ختمِها (‏`https-transport.mjs`)؛
+ * الدالّةُ يملكُها المُنادي فلا قدرةَ تُكتسَب، والضابطُ لا يرى الدالّةَ ولا يحفظُها.
+ *
+ * **ليست مسارَ خروجٍ (‏مراجعةُ `#4`):** لا تفتحُ مِقبساً ولا تُصدِرُ مقبضاً مختوماً ولا تمرُّ ببوابة؛ تُنادي `impl`
+ * مرّةً واحدةً بالسجلِّ نفسِه بعدَ أن تقيِّدَه (‏مغلقٌ ⇐ رفض، إيقافٌ ⇐ رفض، وإشارةُ إجهاض). فمَن يملكُ `impl`
+ * يملكُ نداءَها مباشرةً بلا هذه الدالّة، ومن يملكُ `node:https` يملكُ المِقبسَ بلا ضابط. وهذه الوحدةُ لا تستوردُ
+ * وحدةَ شبكةٍ ولا `egress-gate` (‏`L83-11` مقيس). وحصرُ مَن يبني ناقلاً ومَن يُصدِرُ المقبضَ في جذرِ التركيبِ باقي
+ * `EGRESS-R8` و`LIVE-81`، لا هنا.
+ * @param {unknown} fence
+ * @param {FencedTransportFn} impl
+ * @param {Record<string, unknown>} record
+ */
+export function runHaltFenced(fence, impl, record) {
+  if (!isFence(fence)) {
+    return Promise.reject(new TypeError('ليس ضابطَ إيقافٍ صادراً عن HaltFencedTransport.'));
+  }
+  if (typeof impl !== 'function') {
+    return Promise.reject(new TypeError('runHaltFenced يأخذُ دالّةَ نقلٍ يملكُها المُنادي.'));
+  }
+  return runFence(/** @type {HaltFencedTransport} */ (fence), impl, record);
 }
 
 // ── E15/E16: Outbox والطوابير ─────────────────────────────────────────────────
@@ -265,7 +455,8 @@ export class FencingReceiver {
 export function buildEffectsStopper(parts) {
   return {
     async stop() {
-      const egress = (parts.egress ?? []).map((gate) => gate.close());
+      // ‏`LIVE-83`: الإغلاقُ ينتظرُ استقرارَ الجاري، فدليلُ الإيقافِ لا يسبقُ الإجهاض.
+      const egress = await Promise.all((parts.egress ?? []).map((gate) => gate.close()));
       const scopes = [];
       for (const scope of parts.scopes ?? []) scopes.push(await scope.kill());
       const extra = [];

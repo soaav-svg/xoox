@@ -30,7 +30,11 @@ const MUTANTS = [
     file: HTTPS,
     expect: ['R8-1', 'R8-2'],
     edits: [
-      [/return sealEgressTransport\([\s\S]*?'https',\s*\);/u, 'return httpsEgressTransport;'],
+      // `WL-704`: الوسمُ صارَ `'https'` أو `'https+halt-fence'`، فالنمطُ يُطابقُ النداءَ كلَّه.
+      [
+        /return sealEgressTransport\([\s\S]*?'https\+halt-fence',\s*\);/u,
+        'return httpsEgressTransport;',
+      ],
     ],
   },
   {
