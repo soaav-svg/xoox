@@ -88,8 +88,19 @@ const MUTANTS = [
     expect: ['V90-4'],
     edits: [
       [
-        "const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);\n        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;",
+        "const d = getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);\n        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;",
         "const v = /** @type {any} */ (candidate)[key];\n        return typeof v === 'string' ? v : null;",
+      ],
+    ],
+  },
+  {
+    name: 'namedText يَستعيدُ `Reflect.getOwnPropertyDescriptor` وقتَ التشغيلِ بدلَ المربوطِ عندَ التحميل (‏F-11)',
+    file: GATE,
+    expect: ['V90-27'],
+    edits: [
+      [
+        'const d = getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);',
+        'const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);',
       ],
     ],
   },
@@ -528,6 +539,45 @@ const MUTANTS = [
       ],
     ],
   },
+  {
+    name: 'N-A: المُرسِلُ ينسخُ نصَّ المسمّى (‏العيبُ قبلَ `WL-729`، المسبار P-B)',
+    file: DISPATCHER,
+    expect: ['V90-24'],
+    edits: [
+      [
+        'return `CHANNEL_THREW (${code}): نصُّه محجوبٌ (‏LIVE-90)`;',
+        'return `CHANNEL_THREW (${code}): ${named.text}`;',
+      ],
+    ],
+  },
+  {
+    name: 'N-A: المُرسِلُ ينسخُ الرمزَ المسمّى غيرَ المُدرَج',
+    file: DISPATCHER,
+    expect: ['V90-24'],
+    edits: [['const listed = setHas(LISTED_EGRESS_CODES, named.code);', 'const listed = true;']],
+  },
+  {
+    name: 'N-A: المُرسِلُ يقبلُ أيَّ رمزٍ ببادئةِ `EGRESS_` (‏نمطٌ لا قائمة)',
+    file: DISPATCHER,
+    expect: ['V90-24'],
+    edits: [
+      [
+        'const listed = setHas(LISTED_EGRESS_CODES, named.code);',
+        'const listed = /^EGRESS_[A-Z_]+$/u.test(named.code);',
+      ],
+    ],
+  },
+  {
+    name: 'N-B: المُرسِلُ يَقرأُ `call` وقتَ التنفيذِ بدلَ الالتقاطِ عندَ التحميلِ (‏`F-01`)',
+    file: DISPATCHER,
+    expect: ['V90-26'],
+    edits: [
+      [
+        'const listed = setHas(LISTED_EGRESS_CODES, named.code);',
+        'const listed = Set.prototype.has.call(LISTED_EGRESS_CODES, named.code);',
+      ],
+    ],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار: الشفرةُ والإعدادُ والمساندُ، و`node_modules` رابطاً. */
@@ -569,7 +619,7 @@ function runTarget(dir) {
 function runTargetAsync(dir, ids) {
   // ‏تُشغَّلُ الاختباراتُ المتوقَّعُ رسوبُها وحارسٌ واحدٌ لا يُتوقَّعُ رسوبُه (‏ليُثبِتَ أنَّ الرسوبَ مقصودٌ لا خطأُ تحميل)؛
   // والملفُّ كاملاً يُشغَّلُ على الشجرةِ غيرِ المطفَّرةِ في `V90-M0`.
-  const sentinel = Array.from({ length: 23 }, (_, i) => `V90-${i + 1}`).find(
+  const sentinel = Array.from({ length: 24 }, (_, i) => `V90-${i + 1}`).find(
     (id) => !ids.includes(id),
   );
   const pattern = `^(${[...ids, sentinel].join('|')}):`;
