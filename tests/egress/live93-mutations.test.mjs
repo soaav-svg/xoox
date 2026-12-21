@@ -200,7 +200,7 @@ const MUTANTS = [
     expect: ['TG-9'],
     edits: [
       [
-        "for (const part of secret.split(':')) {\n    if (part.length >= MIN_INDEPENDENT_SECRET_PART) forms.add(part);\n  }",
+        "for (const part of secret.split(':')) {\n    if (part === '') continue;\n    if (part.length >= MIN_INDEPENDENT_SECRET_PART) {\n      forms.add(part);\n      forms.add(encodeURIComponent(part));\n      continue;\n    }\n    if (part.length >= CONTEXTUAL_SECRET_PART_LIMIT) continue;\n    for (const colon of COLON_FORMS) {\n      forms.add(`${part}${colon}`);\n      forms.add(`${colon}${part}`);\n    }\n  }",
         'void MIN_INDEPENDENT_SECRET_PART;',
       ],
     ],

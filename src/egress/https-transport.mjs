@@ -123,8 +123,22 @@ const COLON_FORMS = Object.freeze([
   '&COLON;',
 ]);
 
-/** أدنى طولٍ لمكوِّنِ سرٍّ يُحجَبُ **مستقلاً** (‏`F-04`): دونَه يُخشى حجبُ أرقامٍ عامّةٍ في نصِّ خطأ. */
-const MIN_INDEPENDENT_SECRET_PART = 12;
+/**
+ * أدنى طولٍ لمكوِّنِ سرٍّ يُحجَبُ **مستقلاً** (‏`F-04`، مُعدَّلٌ 2026-12-21 لثغرةِ `#9`).
+ *
+ * **أصلُ الحدِّ:** كانَ 12 تقليلَ تنقيحٍ زائدٍ لا قرارَ تصميمٍ موثَّقاً، وقيسَ أنّه يُبقي مكوّناتٍ
+ * سرّيّةً حقيقيّةً قصيرةً (‏`svcuser1` بطولِ 8، `Pa55word_x1` بطولِ 11) ظاهرةً في نصِّ خطأٍ يُعادُ
+ * إلى المُنادي. فخُفِّضَ إلى 4: أيُّ مكوِّنٍ من أربعةِ محارفَ فأكثرَ يُحجَبُ وحدَه في كلِّ موضع.
+ *
+ * **لماذا لا صفر؟** مكوّنٌ بطولِ 1–3 محارفَ يظهرُ في نصٍّ عادِيٍّ بالمصادفةِ (‏`a`، `the`)، وحجبُه
+ * في كلِّ موضعٍ يُفسِدُ المخرجاتِ بلا حمايةٍ حقيقيّة. فالمكوّناتُ 1–3 تُحجَبُ **سياقياً** فقط: مع
+ * فاصلٍ قبله أو بعده (`part:`/`:part` وكلُّ صيغِ الفاصلِ)، وهو الشكلُ الذي يظهرُ به السرُّ في
+ * عنوانٍ أو نصِّ خطأ. **الخطرُ المتبقِّي** (موثَّقٌ لا مخفيّ): صدى مكوّنٍ بطولِ 1–3 **وحدَه** بعدَ
+ * حذفِ الفاصلِ لا يُحجَب؛ ولا يُمكن حجبُه بلا إفسادِ نصٍّ عامّ.
+ */
+const MIN_INDEPENDENT_SECRET_PART = 4;
+/** مكوّنٌ أقصرُ من هذا يُحجَبُ سياقياً مع الفاصلِ فقط (انظر أعلاه). */
+const CONTEXTUAL_SECRET_PART_LIMIT = MIN_INDEPENDENT_SECRET_PART;
 
 /**
  * يحجبُ قيمةَ السرِّ من نصٍّ يُعادُ إلى المُنادي (ردُّ الخادمِ قد يردُّ صدى المسار). يُحجَبُ الشكلُ
@@ -134,7 +148,7 @@ const MIN_INDEPENDENT_SECRET_PART = 12;
  * @param {readonly string[]} secrets
  * @returns {string}
  */
-function redactSecretValues(text, secrets) {
+export function redactSecretValues(text, secrets) {
   let out = text;
   for (const secret of secrets) {
     if (secret === '') continue;
@@ -184,8 +198,19 @@ function secretEncodings(secret) {
   forms.add(jsonEscape(false));
   forms.add(jsonEscape(true));
   // وكلُّ مكوِّنٍ حسّاسٍ مستقلاً: يظهرُ وحدَه إذا حُذِفَ الفاصلُ أو رُمِّزَ بما لا يُطابِق.
+  // القصيرُ (1–3) يُحجَبُ سياقياً مع كلِّ صيغةِ فاصلٍ قبله أو بعده، لا في كلِّ موضع (انظر الحدَّ أعلاه).
   for (const part of secret.split(':')) {
-    if (part.length >= MIN_INDEPENDENT_SECRET_PART) forms.add(part);
+    if (part === '') continue;
+    if (part.length >= MIN_INDEPENDENT_SECRET_PART) {
+      forms.add(part);
+      forms.add(encodeURIComponent(part));
+      continue;
+    }
+    if (part.length >= CONTEXTUAL_SECRET_PART_LIMIT) continue;
+    for (const colon of COLON_FORMS) {
+      forms.add(`${part}${colon}`);
+      forms.add(`${colon}${part}`);
+    }
   }
   forms.delete('');
   return forms;
