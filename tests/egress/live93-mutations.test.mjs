@@ -73,21 +73,24 @@ const MUTANTS = [
     name: 'فحصُ `uri` الخامِّ يُزال فيبقى `..` أو الاستعلامُ حاملاً الرمزَ في المسجَّل',
     file: GATE,
     expect: ['TG-9R'],
-    edits: [['const candidates = [uri, pathname];', 'const candidates = [pathname];']],
+    edits: [
+      [
+        'const candidates = pathname === null ? [uri] : [uri, pathname];',
+        'const candidates = pathname === null ? [] : [pathname];',
+      ],
+    ],
   },
-  {
-    name: 'بديلُ النقطتينِ المرمَّزتينِ `%3a` في الخامِّ يُزال',
-    file: GATE,
-    expect: ['TG-9R'],
-    edits: [['(?::|%3a)', '(?::)']],
-  },
+  // ‏(مُسقَطةٌ عمداً، 2026-12-21، `I-2`/ثغرةُ `#9`): طفرةُ إزالةِ بديلِ `%3a` من `BOT_TOKEN_IN_URI` لم تبقَ
+  // قابلةً للقتل: الفكُّ المتسامحُ يُنتِجُ مرشّحاً يفكُّ `%253A` إلى `%3A` ثمّ إلى `:`، فيُطابِقُ البديلُ
+  // الحرفيُّ `(?::)` وحدَه. أُثبِتَ بالقياس: بإزالةِ البديلِ من المصدرِ يبقى `TG-9R` ناجحاً (1/1)،
+  // فالتغطيةُ الجديدةُ تكشفُ السلوكَ نفسَه. البديلُ باقٍ في الشيفرةِ كمسارٍ سريعٍ للخامِّ لا كحمايةٍ وحيدة.
   {
     name: 'فكُّ ترميزِ المسارِ والمقاطعِ يُزال فلا يُكشَفُ `%3A`',
     file: GATE,
     expect: ['TG-9R'],
     edits: [
       [
-        "addDecoded(uri);\n  addDecoded(pathname);\n  for (const segment of pathname.split('/')) addDecoded(segment);",
+        "addDecoded(uri);\n  if (pathname !== null) {\n    addDecoded(pathname);\n    for (const segment of pathname.split('/')) addDecoded(segment);\n  }",
         'void addDecoded;',
       ],
     ],
@@ -102,7 +105,7 @@ const MUTANTS = [
     name: 'فحصُ العنوانِ غيرِ القابلِ للحلِّ يُمرَّرُ بلا فحصٍ (B2)',
     file: GATE,
     expect: ['TG-9R'],
-    edits: [['return BOT_TOKEN_IN_URI.test(uri);', 'return false;']],
+    edits: [['addDecoded(uri);', 'if (pathname !== null) addDecoded(uri);']],
   },
   {
     name: 'حدُّ الرمزِ يعودُ إلى الشرطةِ وحدَها فتفوتُ الاستعلامات (R5)',
@@ -160,6 +163,34 @@ const MUTANTS = [
       [
         '`الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ ولا تُسجَّل جهةٌ يُكتَب عنوانها في سجل الخروج.`',
         '`الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها ${destination.uri}؛ ولا تُسجَّل جهةٌ يُكتَب عنوانها في سجل الخروج.`',
+      ],
+    ],
+  },
+  {
+    name: 'فكُّ الترميزِ المتسامحِ يُسقِطُ البايتاتَ غيرَ الصالحةِ فيُخفي سرّاً مزدوجَ الترميز (ثغرةُ `#9`)',
+    file: GATE,
+    expect: ['TG-9R'],
+    edits: [["out += Buffer.from(bytes.join(''), 'hex').toString('utf8');", 'return text;']],
+  },
+  {
+    name: '`%` منفردةٌ تُسقِطُ الفكَّ كلَّه فيُخفي السرَّ (ثغرةُ `#9`)',
+    file: GATE,
+    expect: ['TG-9R'],
+    edits: [
+      [
+        "    if (bytes.length === 0) {\n      // `%` منفردةٌ أو `%` قبلَ غيرِ hex: تبقى حرفيّةً فلا تُخفي ما بعدَها.\n      out += '%';\n      index += 1;\n      continue;\n    }",
+        '    if (bytes.length === 0) {\n      return text;\n    }',
+      ],
+    ],
+  },
+  {
+    name: 'عنوانٌ غيرُ صالحٍ يُفحَصُ خامّاً بلا فكِّ ترميزٍ فيُخفي سرّاً مُرمَّزاً (ثغرةُ `#9`)',
+    file: GATE,
+    expect: ['TG-9R'],
+    edits: [
+      [
+        'const candidates = pathname === null ? [uri] : [uri, pathname];',
+        'if (pathname === null) return BOT_TOKEN_IN_URI.test(uri);\n  /** @type {string[]} */\n  const candidates = [uri, pathname];',
       ],
     ],
   },

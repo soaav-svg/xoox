@@ -673,6 +673,22 @@ test('TG-9R (LIVE-93): عنوانُ جهةٍ يحملُ رمزاً حرفيّا�
         '/sendMessage',
         `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}/%ZZ/sendMessage`,
       ),
+      // ‏`I-2` (ثغرةُ `#9`): ترميزٌ معطوبٌ **في المقطعِ نفسِه** الذي يحملُ السرَّ كانَ يُسقِطُ فكَّ
+      // المقطعِ كلِّه (`decodeURIComponent` يرمي)، فيُخفي مرشّحاً مشبوهاً. الفكُّ المتسامحُ يفكُّ
+      // `%253A` خطوةً فيُرى `%3A`، ويُبقي `%ZZ` حرفيّاً فيُرى الرمز.
+      server.uri.replace(
+        '/sendMessage',
+        `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%ZZ/sendMessage`,
+      ),
+      // ‏`%` منفردةٌ ليست ترميزاً صالحاً ولا تُسقِطُ الفحص.
+      server.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%/sendMessage`),
+      // بايتاتٌ لا تُشكِّلُ UTF-8 صالحاً (`%FF`) لا تُخفي ما قبلَها.
+      server.uri.replace(
+        '/sendMessage',
+        `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%FF/sendMessage`,
+      ),
+      // عنوانٌ لا يُحلُّه `URL` وسرُّه مُرمَّزٌ: يُفحَصُ مفكوكاً لا خامّاً وحدَه.
+      `api.telegram.org/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}/sendMessage`,
       // ترميزٌ مزدوجٌ للنقطتينِ لا يراه النمطُ الخامُّ؛ يفكُّه فحصُ المسارِ مرّتَين.
       server.uri.replace(
         '/sendMessage',

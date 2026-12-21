@@ -91,32 +91,81 @@ const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::|%3a)/iu;
  * @param {string} uri
  * @returns {boolean}
  */
-function uriCarriesBotToken(uri) {
+/**
+ * فكُّ ترميزٍ **متسامحٌ** (`I-2` من مراجعة الدورة الثالثة، ثغرة `#9`): يفكُّ كلَّ `%XX` صالحٍ ويُبقي كلَّ
+ * ترميزٍ غيرِ صالحٍ (`%ZZ`، `%` منفردة، `%FF` وحدَها) حرفيّاً كما هو، بدلَ إسقاطِ المقطعِ كلِّه.
+ *
+ * **العيبُ المقيس:** كانَ الفكُّ `decodeURIComponent` على المقطعِ كاملَه، فرميُ `URIError` لأجْلِ `%ZZ`
+ * مجاورٍ يُسقِطُ فحصَ المقطعِ فلا يُرى السرُّ المُرمَّزُ فيه — أي أنّ ترميزاً معطوباً **يُخفي** مرشّحاً
+ * مشبوهاً، وهو عكسُ الفشلِ المُغلَق. والفكُّ هنا لا يرمي أبداً: مقاطعُ `%XX` المتّصلةُ تُفكُّ كوحدةٍ
+ * (لتبقى المحارفُ متعدّدةُ البايتِ صحيحة)، وما يفشلُ فكُّه يُقرَأُ بايتاً بايتاً بترميز UTF-8 متسامحٍ
+ * (محارفُ الاستبدالِ لا تُخفي ما بعدَها). وفشلُ الاستقرارِ بعدَ `MAX_DECODE_ROUNDS` يبقى رفضاً احتياطياً.
+ * @param {string} text
+ * @returns {string}
+ */
+function decodeLeniently(text) {
   /** @type {string} */
-  let pathname;
+  let out = '';
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] !== '%') {
+      out += text[index];
+      index += 1;
+      continue;
+    }
+    /** @type {string[]} */
+    const bytes = [];
+    let cursor = index;
+    while (
+      cursor + 3 <= text.length &&
+      text[cursor] === '%' &&
+      /^[0-9A-Fa-f]{2}$/u.test(text.slice(cursor + 1, cursor + 3))
+    ) {
+      bytes.push(text.slice(cursor + 1, cursor + 3));
+      cursor += 3;
+    }
+    if (bytes.length === 0) {
+      // `%` منفردةٌ أو `%` قبلَ غيرِ hex: تبقى حرفيّةً فلا تُخفي ما بعدَها.
+      out += '%';
+      index += 1;
+      continue;
+    }
+    const escaped = bytes.map((byte) => `%${byte}`).join('');
+    try {
+      out += decodeURIComponent(escaped);
+    } catch {
+      // بايتاتٌ لا تُشكِّلُ UTF-8 صالحاً: تُقرَأُ باستبدالٍ بدلَ إسقاطِ المقطع.
+      out += Buffer.from(bytes.join(''), 'hex').toString('utf8');
+    }
+    index = cursor;
+  }
+  return out;
+}
+
+/**
+ * ‏`LIVE-93`/`WL-734`: هل يحملُ العنوانُ شكلَ رمزِ Bot API (بعدَ فكِّ الترميزِ المتسامح)؟
+ * @param {string} uri
+ * @returns {boolean}
+ */
+function uriCarriesBotToken(uri) {
+  /** @type {string | null} */
+  let pathname = null;
   try {
     pathname = new URL(uri).pathname;
   } catch {
-    // عنوانٌ لا يُحلُّه `URL` (‏مخطَّطٌ ناقصٌ أو فراغٌ) يُسجَّلُ خامّاً أيضاً، فيُفحَصُ الخامُّ وحدَه
-    // بدلَ تمريرِه أعمى (‏حاجبُ المراجعةِ B2).
-    return BOT_TOKEN_IN_URI.test(uri);
+    // عنوانٌ لا يُحلُّه `URL` (مخطَّطٌ ناقصٌ أو فراغٌ) يُفحَصُ خامّاً **مفكوكَ الترميزِ أيضاً**:
+    // الفكُّ أدناه لا يعتمدُ على `URL`، فتمريرُ الخامِّ وحدَه كان يُخفي سرّاً مُرمَّزاً (`%3A`) في
+    // عنوانٍ غيرِ صالح (ثغرةُ `#9`، `I-2`). ولا مسارَ مُطبَّعاً هنا، فالمقطعُ يُؤخَذُ من الخام.
   }
   /** @type {string[]} */
-  const candidates = [uri, pathname];
+  const candidates = pathname === null ? [uri] : [uri, pathname];
   /** ترميزٌ لم يستقرَّ بعدَ `MAX_DECODE_ROUNDS` جولةً: ما يخفيه غيرُ مرئيٍّ، فيُرفَضُ احتياطاً. */
   let unstable = false;
   /** @param {string} text */
   const addDecoded = (text) => {
     let current = text;
     for (let round = 0; round < MAX_DECODE_ROUNDS; round += 1) {
-      /** @type {string} */
-      let decoded;
-      try {
-        decoded = decodeURIComponent(current);
-      } catch {
-        // ترميزٌ غيرُ صالحٍ في هذا المقطعِ لا يُلغي فحصَ الخامِّ وبقيّةِ المقاطع.
-        return;
-      }
+      const decoded = decodeLeniently(current);
       if (decoded === current) return;
       candidates.push(decoded);
       current = decoded;
@@ -124,8 +173,10 @@ function uriCarriesBotToken(uri) {
     unstable = true;
   };
   addDecoded(uri);
-  addDecoded(pathname);
-  for (const segment of pathname.split('/')) addDecoded(segment);
+  if (pathname !== null) {
+    addDecoded(pathname);
+    for (const segment of pathname.split('/')) addDecoded(segment);
+  }
   // ‏`F-04`: ترميزٌ متكرّرٌ (أربعٌ، ستٌّ، تسعُ مرّاتٍ) لا يُخفى بالاقتصارِ على جولتَين، وعدمُ
   // الاستقرارِ بعدَ ثمانٍ يُرفَضُ بدلَ تمريرِ نصٍّ لم يُفحَص.
   if (unstable) return true;
