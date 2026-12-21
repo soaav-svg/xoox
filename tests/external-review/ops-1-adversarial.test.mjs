@@ -1186,35 +1186,17 @@ function workflowDoc(rel) {
 }
 
 /**
- * أوامرُ الشِّلِّ في نصِّ `run` **بلا أجسادِ الـheredoc**.
+ * أسطرُ نصِّ `run` كلُّها، **بما فيها أجسادُ الـheredoc**.
  *
- * **ولماذا هذا التمييزُ مقيسٌ لا تجميليٌّ:** متنُ طلبِ الدمجِ يُكتَبُ بـheredoc
- * داخلَ `run`، وهوَ يَشرحُ ما أُزيلَ فيَذكُرُ `|| true` نصّاً. فتوكيدٌ يَقرأُ الجسدَ
- * يَسقُطُ على شرحٍ صادقٍ، **ولو عُومِلَ الجسدُ أمراً لَجازَ عكسُهُ**: كتابةُ الشرطِ
- * في متنٍ لتَمريرِ الحاجزِ. فالمقيسُ ما يُنفِّذُهُ الشِّلُّ وحدَهُ.
+ * كانَتِ النسخةُ السابقةُ تُسقِطُ كلَّ جسدٍ فوراً، فكانَ إطلاقٌ مخفيٌّ في جسدِ
+ * `bash`/`node`/`python` يَمرُّ بلا فحص. ولا يُستثنى جسدٌ استثناءً عامّاً هنا:
+ * الفحصُ يَقرأُ النصَّ المُنفَّذَ كاملاً، ويرفضُ ما لا يُثبِتُ براءتَه.
  *
  * @param {string} script
  * @returns {string[]}
  */
 function shellCommands(script) {
-  /** @type {string[]} */
-  const out = [];
-  /** @type {string | null} */
-  let terminator = null;
-  for (const line of script.split('\n')) {
-    if (terminator !== null) {
-      if (line.trim() === terminator) terminator = null;
-      continue;
-    }
-    const opened = /<<-?\s*'?([A-Za-z_][A-Za-z0-9_]*)'?/.exec(line);
-    if (opened) {
-      out.push(line);
-      terminator = opened[1] ?? null;
-      continue;
-    }
-    out.push(line);
-  }
-  return out;
+  return script.split('\n');
 }
 
 /**
@@ -1282,8 +1264,10 @@ function dynamicDispatchTarget(target) {
 }
 
 /**
- * هل يمرّرُ نصُّ الإطلاقِ مُدخَلاً إلزاميّاً؟ يقبلُ حمولةَ API (`inputs: { key: ... }`) أو
- * وسيطَ `gh workflow run` (`-f key=...`)، ولا يقبلُ ظهورَ الاسمِ خارجَ الحمولةِ.
+ * هل يمرّرُ نصُّ الإطلاقِ مُدخَلاً إلزاميّاً بقيمةٍ غيرِ فارغة؟
+ * يقبلُ حمولةَ API (`inputs: { key: ... }` أو مفتاحاً مُقتبَساً) أو وسيطَ
+ * `gh workflow run` (`-f`/`--field`/`--raw-field`/`-F`). ولا يقبلُ ظهورَ الاسمِ
+ * خارجَ الحمولةِ، ولا قيمةً فارغةً، ولا يُكملُ نقصَ إطلاقٍ من إطلاقٍ آخر.
  *
  * @param {string} body
  * @param {string} key
@@ -1291,10 +1275,22 @@ function dynamicDispatchTarget(target) {
  */
 function hasRequiredInput(body, key) {
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-  return new RegExp(
-    `(?:\\binputs\\s*:\\s*\\{[^}]*\\b${escaped}\\s*:|(?:-f|--field|--raw-field)\\s+${escaped}=)`,
+  const keyPattern = `(?:["']${escaped}["']|${escaped})`;
+  const api = new RegExp(
+    `(?:^|[^A-Za-z0-9_])["']?inputs["']?[ \\t]*:[ \\t]*[{][^{}]*${keyPattern}[ \\t]*:[ \\t]*([^,}]+)`,
     'u',
-  ).test(body);
+  ).exec(body);
+  if (api) {
+    const value = (api[1] ?? '').trim();
+    if (value.length > 0 && !/^(['"])\1$/u.test(value)) return true;
+  }
+  const gh = new RegExp(
+    `(?:-f|--field|--raw-field|-F)[ \\t]+["']?${escaped}["']?[ \\t]*=[ \\t]*([^ \\t]+)`,
+    'u',
+  ).exec(body);
+  if (!gh) return false;
+  const value = (gh[1] ?? '').trim();
+  return value.length > 0 && !/^(['"])\1$/u.test(value);
 }
 
 /**
@@ -1314,7 +1310,7 @@ function githubScriptBodies(node) {
     }
     if (current === null || typeof current !== 'object') return;
     const obj = /** @type {Record<string, unknown>} */ (current);
-    if (typeof obj['uses'] === 'string' && /^actions\/github-script@/u.test(obj['uses'])) {
+    if (typeof obj['uses'] === 'string' && /^actions\/github-script@/iu.test(obj['uses'])) {
       const withBlock = obj['with'];
       if (withBlock !== null && typeof withBlock === 'object' && !Array.isArray(withBlock)) {
         const script = /** @type {Record<string, unknown>} */ (withBlock)['script'];
@@ -1361,9 +1357,9 @@ function checkDispatchTarget(rel, target, body, workflows, violations) {
 
 /**
  * مخالفاتُ إطلاقِ سيرِ النشرِ في مجموعةِ سيرِ عمل — تُقاسُ على الشجرةِ **المُحلَّلة** وحدَها:
- * التعليقاتُ لا تُقرأُ، وأجسادُ الـheredoc تُنزَعُ بـ`shellCommands`، فلا يمرُّ إطلاقٌ مكتوبٌ في
- * تعليقٍ ولا يسقُطُ الفحصُ على شرحٍ صادقٍ يَذكُرُ ما أُزيل. ويُفحَصُ `run` و`uses`
- * و`actions/github-script`، وكلُّ هدفٍ متغيّرٍ أو رقميٍّ يُرفَضُ رفضاً مغلقاً.
+ * التعليقاتُ لا تُقرأُ، وأجسادُ الـheredoc تُفحَصُ ولا تُستثنى استثناءً عامّاً. ويُفحَصُ
+ * `run` و`uses` وقيمُ `with` و`actions/github-script` بقائمةِ سماحٍ للإجراءاتِ، وكلُّ
+ * هدفٍ متغيّرٍ أو رقميٍّ أو استدعاءِ dispatch غيرِ مُثبَتٍ يُرفَضُ رفضاً مغلقاً.
  *
  * @param {Record<string, string>} workflows
  * @returns {string[]}
@@ -1371,14 +1367,31 @@ function checkDispatchTarget(rel, target, body, workflows, violations) {
 export function publishDispatchViolations(workflows) {
   /** @type {string[]} */
   const violations = [];
-  const files = Object.keys(workflows);
-  for (const rel of files) {
+  const allowedAction =
+    /^actions\/(?:checkout|setup-node|upload-artifact|download-artifact)@[0-9a-f]{40}$/iu;
+  const allowedGithubScript = /^actions\/github-script@[0-9a-f]{40}$/iu;
+  const dispatchSyntax =
+    /createworkflowdispatch|github\s*\.\s*request|github\s*\[\s*['"]request['"]\s*\]/iu;
+  for (const rel of Object.keys(workflows)) {
     if (rel === PUBLISH_WORKFLOW) continue;
     const doc = parseYaml(workflows[rel] ?? '');
     for (const raw of collect(doc, 'uses')) {
-      const use = String(raw);
-      if (/publish-skip-baseline/iu.test(use) || /\$\{\{/u.test(use)) {
-        violations.push(`${rel}: مرجعُ سيرٍ/إجراءٍ غيرُ مثبَّتٍ — ${use.trim()}`);
+      const use = String(raw).trim();
+      if (
+        /publish-skip-baseline/iu.test(use) ||
+        /\$\{\{/u.test(use) ||
+        (!allowedAction.test(use) && !allowedGithubScript.test(use))
+      ) {
+        violations.push(`${rel}: مرجعُ سيرٍ/إجراءٍ غيرُ مسموحٍ به أو غيرُ مثبَّتٍ — ${use}`);
+      }
+    }
+    for (const raw of collect(doc, 'with')) {
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) continue;
+      for (const value of Object.values(raw)) {
+        const text = String(value);
+        if (/publish-skip-baseline/iu.test(text) || dispatchSyntax.test(text)) {
+          violations.push(`${rel}: قيمةُ \`with\` قد تُخفي إطلاقاً — ${text.trim().slice(0, 160)}`);
+        }
       }
     }
     for (const raw of collect(doc, 'env')) {
@@ -1392,34 +1405,50 @@ export function publishDispatchViolations(workflows) {
     for (const raw of collect(doc, 'run')) {
       const script = shellCommands(String(raw));
       const body = script.join('\n');
+      if (dispatchSyntax.test(body)) {
+        violations.push(`${rel}: استدعاءُ dispatch API خارجَ ملفِّ النشر — لا يُثبَتُ أمانُه.`);
+      }
       for (const line of script) {
         if (/publish-skip-baseline/iu.test(line)) {
           violations.push(`${rel}: إطلاقُ سيرِ النشرِ خارجَ ملفِّه — ${line.trim()}`);
         }
-        if (/actions\/workflows\/\d+\/dispatches|gh\s+workflow\s+run\s+\d+/u.test(line)) {
+        if (/actions\/workflows\/\d+\/dispatches|gh\s+workflow\s+run\s+\d+/iu.test(line)) {
           violations.push(
             `${rel}: إطلاقٌ بمعرّفٍ رقميٍّ لا يُثبَتُ هدفُه من الشيفرة — ${line.trim()}`,
           );
         }
-        const api = /actions\/workflows\/([^\s"'`]+)\/dispatches/u.exec(line);
+        const api = /actions\/workflows\/([^\s"'`]+)\/dispatches/iu.exec(line);
         if (api?.[1] !== undefined) checkDispatchTarget(rel, api[1], body, workflows, violations);
-        if (/\bgh\s+workflow\s+run\b/u.test(line)) {
-          const gh = /\bgh\s+workflow\s+run\s+([^\s;&|]+)/u.exec(line);
-          const target = (gh?.[1] ?? '').replace(/^['"]|['"]$/gu, '');
-          checkDispatchTarget(rel, target, body, workflows, violations);
+        if (/\bgh\s+alias\b/iu.test(line)) {
+          violations.push(`${rel}: \`gh alias\` قد يُخفي إطلاقاً — ${line.trim()}`);
+        }
+        if (/\bgh\s+api\b/iu.test(line)) {
+          violations.push(`${rel}: \`gh api\` قد يُخفي إطلاقاً — ${line.trim()}`);
+        }
+        const gh =
+          /(?:^|[\s;&|])(?:["']?\$GH["']?|\$\{GH\}|gh)\b[^\n]*?\bworkflow\s+run\b([^;&|]*)/iu.exec(
+            line,
+          );
+        if (gh) {
+          const args = (gh[1] ?? '').trim();
+          const target = (args.split(/\s+/u)[0] ?? '').replace(/^['"]|['"]$/gu, '');
+          checkDispatchTarget(rel, target, line, workflows, violations);
         }
       }
     }
     for (const raw of githubScriptBodies(doc)) {
       const body = String(raw);
+      if (dispatchSyntax.test(body)) {
+        violations.push(`${rel}: استدعاءُ dispatch API من github-script — لا يُثبَتُ أمانُه.`);
+      }
       for (const line of body.split('\n')) {
         if (/publish-skip-baseline/iu.test(line)) {
           violations.push(`${rel}: إطلاقُ سيرِ النشرِ من github-script — ${line.trim()}`);
         }
       }
-      for (const call of body.matchAll(/createWorkflowDispatch\s*\(([\s\S]*?)\)/gu)) {
+      for (const call of body.matchAll(/createWorkflowDispatch\s*\(([\s\S]*?)\)/giu)) {
         const chunk = call[1] ?? '';
-        const id = /workflow_id\s*:\s*(['"`])([^'"`]+)\1/u.exec(chunk);
+        const id = /workflow_id\s*:\s*(['"`])([^'"`]+)\1/iu.exec(chunk);
         if (id?.[2] === undefined) {
           violations.push(`${rel}: createWorkflowDispatch بهدفٍ غيرِ مثبَّتٍ من الشجرة.`);
           continue;
@@ -1478,6 +1507,194 @@ test('ع١٨ج — طفرةٌ: إدخالُ `gh workflow run publish-skip-baseli
     missing.some((v) => v.includes('measure-skip-baseline.yml') && v.includes('`ref`')),
     `حذفُ المدخلِ الإلزاميِّ لم يُكتشَف: ${missing.join(' | ')}`,
   );
+});
+
+test('ع١٨ز — أجسادُ heredoc في اللغات التنفيذية لا تُخفِي إطلاقَ النشر (‏P-1)', () => {
+  const workflows = allWorkflows();
+  const name = 'auto-measure-skip-baseline.yml';
+  const original = workflows[name] ?? '';
+  const anchor = '          set -euo pipefail\n';
+  const at = original.indexOf(anchor);
+  assert.notEqual(at, -1, 'مرساةُ الطفرةِ لم تُوجَد — حدِّثْها ولا تُسقِطْها.');
+  /** @type {Array<[string, string]>} */
+  const attacks = [
+    [
+      'bash',
+      "bash <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'bash -s',
+      "bash -s <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'sh -',
+      "sh - <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'zsh',
+      "zsh <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'node',
+      "node <<'JS'\nrequire('child_process').execFileSync('gh', ['workflow', 'run', 'publish-skip-baseline.yml'])\nJS",
+    ],
+    [
+      'python3 -',
+      "python3 - <<'PY'\nimport subprocess\nsubprocess.run(['gh', 'workflow', 'run', 'publish-skip-baseline.yml'])\nPY",
+    ],
+    [
+      'pwsh',
+      "pwsh <<'PS'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nPS",
+    ],
+    ['ruby', "ruby <<'RB'\nsystem('gh workflow run publish-skip-baseline.yml')\nRB"],
+    ['perl', "perl <<'PL'\nsystem('gh workflow run publish-skip-baseline.yml');\nPL"],
+    [
+      'deno',
+      "deno <<'JS'\nDeno.run({ cmd: ['gh', 'workflow', 'run', 'publish-skip-baseline.yml'] })\nJS",
+    ],
+  ];
+  for (const [label, attack] of attacks) {
+    const injected =
+      attack
+        .split('\n')
+        .map((line) => `          ${line}`)
+        .join('\n') + '\n';
+    const mutated =
+      original.slice(0, at + anchor.length) + injected + original.slice(at + anchor.length);
+    const violations = publishDispatchViolations({ ...workflows, [name]: mutated });
+    assert.ok(
+      violations.some((v) => v.includes(name) && v.includes('publish-skip-baseline')),
+      `جسدُ ${label} أخفى الإطلاق: ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨ط — مساراتُ P-2 في `auto-measure` الحقيقيِّ لا تَمرُّ', () => {
+  const workflows = allWorkflows();
+  const name = 'auto-measure-skip-baseline.yml';
+  const original = workflows[name] ?? '';
+  const anchor = '          set -euo pipefail\n';
+  const at = original.indexOf(anchor);
+  assert.notEqual(at, -1, 'مرساةُ الطفرةِ لم تُوجَد — حدِّثْها ولا تُسقِطْها.');
+  /** @type {Array<[string, string]>} */
+  const attacks = [
+    ['$GH', '$GH workflow run "$TARGET"'],
+    ['-R', 'gh -R owner/repo workflow run "$TARGET"'],
+    ['gh api', 'gh api "repos/o/r/actions/workflows/$WF/dispatches"'],
+    ['gh alias', "gh alias set pub 'workflow run publish-skip-baseline.yml'"],
+    [
+      'node -e',
+      "node -e \"require('child_process').execFileSync('gh',['workflow','run','publish-skip-baseline.yml'])\"",
+    ],
+    [
+      'python',
+      "python3 -c \"import subprocess; subprocess.run(['gh','workflow','run','publish-skip-baseline.yml'])\"",
+    ],
+  ];
+  for (const [label, attack] of attacks) {
+    const mutated =
+      original.slice(0, at + anchor.length) +
+      `          ${attack}\n` +
+      original.slice(at + anchor.length);
+    const violations = publishDispatchViolations({ ...workflows, [name]: mutated });
+    assert.ok(
+      violations.some((v) => v.includes(name)),
+      `مسارُ ${label} في auto-measure لم يُكتشَف: ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨ح — `$GH` و`-R` و`gh api` و`github.request` وقيمُ `with` لا تُخفِي الإطلاق (‏P-2 · P-4)', () => {
+  const caller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          $GH workflow run "$TARGET"
+          gh -R owner/repo workflow run "$TARGET"
+          gh api "repos/o/r/actions/workflows/$WF/dispatches"
+          gh alias set pub 'workflow run publish-skip-baseline.yml'
+      - uses: evil/action@${'a'.repeat(40)}
+        with:
+          workflow: publish-skip-baseline.yml
+      - uses: actions/GitHub-Script@${'b'.repeat(40)}
+        with:
+          script: |
+            await github.request('POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches', {
+              workflow_id: 'target.yml',
+            })
+`;
+  const violations = publishDispatchViolations({ 'caller.yml': caller });
+  for (const marker of [
+    'هدفُ إطلاقٍ متغيّر',
+    'gh api',
+    'مرجعُ سيرٍ/إجراءٍ',
+    'قيمةُ `with`',
+    'github.request',
+  ]) {
+    assert.ok(
+      violations.some((v) => v.includes(marker)),
+      `المسارُ البديلُ لم يُكتشَف (${marker}): ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨هـ٢ — حمولةُ الإطلاقِ لا تُكملُ نقصاً من إطلاقٍ آخر، وتُميِّزُ الفارغ (‏P-5)', () => {
+  const target = `name: target
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        required: true
+`;
+  /** @param {string} body @returns {string} */
+  const make = (body) => `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+${body}
+`;
+  const complete = make('          gh workflow run target.yml -F ref=main');
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': complete, 'target.yml': target }),
+    [],
+    '`-F` بقيمةٍ غيرِ فارغةٍ يجبُ أن يَمرّ.',
+  );
+  const json = make(
+    `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":"main"}}'`,
+  );
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': json, 'target.yml': target }),
+    [],
+    'مفتاحُ JSON مُقتبَسٌ بقيمةٍ غيرِ فارغةٍ يجبُ أن يَمرّ.',
+  );
+  /** @type {Array<[string, string]>} */
+  const badPayloads = [
+    ['-f الفارغ', '          gh workflow run target.yml -f ref='],
+    [
+      'JSON الفارغ',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":""}}'`,
+    ],
+    [
+      'إطلاقٌ ثانٍ بلا ref',
+      '          gh workflow run target.yml -f ref=main\n          gh workflow run target.yml',
+    ],
+  ];
+  for (const [label, body] of badPayloads) {
+    const violations = publishDispatchViolations({
+      'caller.yml': make(body),
+      'target.yml': target,
+    });
+    assert.ok(
+      violations.some((v) => v.includes('target.yml') && v.includes('`ref`')),
+      `${label} لم يُرفَض: ${violations.join(' | ')}`,
+    );
+  }
 });
 
 test('ع١٨د — المتغيّر و`uses` و`github-script` لا تُخفِي إطلاقَ النشر (‏F-10)', () => {
@@ -2050,7 +2267,7 @@ test('ب٩ب — حكمُ BOT-PR-CI حاسمٌ على الحالاتِ الحد�
   );
 });
 
-test('ب٣ب — مُعِينُ استخراجِ الأوامرِ مقيسٌ: يُسقِطُ الجسدَ ولا يُسقِطُ أمراً', () => {
+test('ب٣ب — مُعِينُ استخراجِ الأوامرِ يَفحَصُ الجسدَ ولا يُسقِطُ أمراً', () => {
   const script = [
     'set -euo pipefail',
     "BODY=\"$(cat <<'EOF'",
@@ -2061,7 +2278,10 @@ test('ب٣ب — مُعِينُ استخراجِ الأوامرِ مقيسٌ: ي
   ].join('\n');
   const commands = shellCommands(script);
   assert.ok(commands.includes('npm run guard:skip-baseline'), 'الأمرُ بعدَ الجسدِ باقٍ.');
-  assert.ok(!commands.some((c) => c.includes('أُزيلَ')), 'وجسدُ الـheredoc خارجٌ.');
+  assert.ok(
+    commands.some((c) => c.includes('أُزيلَ')),
+    'وجسدُ الـheredoc مفحوصٌ — لا استثناءَ عامّاً يُخفيه.',
+  );
   assert.ok(
     shellCommands('npm rebuild pkcs11js || true').some((c) => c.includes('|| true')),
     'ولا يُسقِطُ أمراً فيهِ الشرطُ فعلاً — وإلا كانَ الاستثناءُ ثُقباً.',

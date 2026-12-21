@@ -576,8 +576,10 @@ export function publishIsolationViolations(text) {
     v.push('A-4: لا مُدخلَ تأكيدٍ إلزاميّاً في workflow_dispatch.');
   }
   const job = doc?.jobs?.publish;
-  if (typeof job?.if !== 'string' || job.if.trim() !== "github.event_name == 'workflow_dispatch'") {
-    v.push('A-4: وظيفةُ النشرِ ليستْ محصورةً بالإطلاقِ اليدويِّ.');
+  const humanOnly =
+    "github.event_name == 'workflow_dispatch' && github.event.sender.type == 'User'";
+  if (typeof job?.if !== 'string' || job.if.trim() !== humanOnly) {
+    v.push('A-4: وظيفةُ النشرِ ليستْ محصورةً بالإطلاقِ اليدويِّ وحسابٍ بشريٍّ.');
   }
   if (!text.includes('PUBLISH_CONFIRM_REQUIRED')) {
     v.push('A-4: لا حرسَ تأكيدٍ بشريٍّ في خطواتِ النشر.');
@@ -615,6 +617,12 @@ test('H-11: النشرُ معزولٌ عن التشغيلِ التلقائيِّ
     'if false; then',
   );
   assert.ok(publishIsolationViolations(noGate).length > 0, 'حذفُ حرسِ التأكيدِ لم يُكتشَف');
+  // وطفرةُ حذفِ شرطِ الحسابِ البشريِّ تُكتشَف — لا يبقى الإطلاقُ اليدويُّ وحده كافياً.
+  const noHuman = mutate(workflow(PUBLISH), " && github.event.sender.type == 'User'", '');
+  assert.ok(
+    publishIsolationViolations(noHuman).some((x) => x.includes('حسابٍ بشريٍّ')),
+    'حذفُ حاجزِ الحسابِ الآليِّ لم يُكتشَف',
+  );
 });
 
 test('H-9: المُحكِّمُ يقبلُ الإقرارَ البشريَّ وحدَه بشروطِه، والانتظارُ يتخطّى action_required', async () => {

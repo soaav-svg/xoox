@@ -74,7 +74,9 @@ concurrency:
 jobs:
   publish:
     name: تحقُّقٌ ونشرٌ (كودُ main وحدَهُ)
-    if: github.event_name == 'workflow_dispatch'
+    # حاجزٌ بنيويٌّ: الإطلاقُ اليدويُّ لا يكفي وحدَه — حسابٌ آليٌّ لا يُشغِّلُ النشر.
+    # لا قائمةَ سماحٍ لأسماءِ حساباتٍ هنا؛ القرارُ المحجوزُ للمالكِ لم يُتَّخَذْ.
+    if: github.event_name == 'workflow_dispatch' && github.event.sender.type == 'User'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: publish-skip-baseline
