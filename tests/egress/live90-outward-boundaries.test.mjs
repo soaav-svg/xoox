@@ -165,6 +165,39 @@ test('V90-5: مُوائمُ الاستدلال — رميٌ خامٌّ من دا
   });
   const execute = httpsExecutor(adapterOptions(egress.binding));
   await assert.rejects(execute(CALL), (/** @type {any} */ error) => {
+    // ‏`WL-730` (‏④): رميُ المصنِّفِ صارَ رفضاً مسمّىً من البوابة (‏`EGRESS_CLASSIFIER_FAILED`) فيصلُ المُوائمَ رفضاً
+    // برمزِه لا فشلَ نقلٍ غيرَ مسمّى — والسرُّ غائبٌ في الحالين.
+    assert.equal(error.code, ADAPTER_ERRORS.EGRESS_REFUSED);
+    assert.match(error.message, /EGRESS_CLASSIFIER_FAILED/u);
+    assert.ok(
+      !`${error.message}${flat(error.detail ?? {})}${String(error.stack)}`.includes(SECRET),
+      error.message,
+    );
+    return true;
+  });
+  assert.equal(egress.transported.length, 0, 'لا نقل');
+});
+
+test('V90-25: مُوائمُ الاستدلال — رميٌ غيرُ مسمّى يعبرُ البوابةَ (‏فاعلٌ يملكُه المُنادي) لا يحملُ سرّاً إلى المُنادي', async () => {
+  // ‏`WL-730`: بعدَ ④ صارَ رميُ المصنِّفِ رفضاً مسمّىً (‏`V90-5`)، فمسلكُ المُوائمِ لغيرِ المسمّى يُقاسُ هنا بالمسلكِ الذي
+  // ما زالَ خامّاً عندَ حدِّ البوابة: فاعلٌ يملكُه المُنادي يرمي عندَ قراءةِ `id` الثالثة (‏المُوائمُ يقرؤه مرّتين للتحقّق).
+  let reads = 0;
+  const base = minister();
+  const actor = {
+    ...base,
+    get id() {
+      reads += 1;
+      if (reads > 2) throw RAW();
+      return base.id;
+    },
+  };
+  const egress = egressBindingFor({
+    caFile: TRUSTED.caFile,
+    uri: 'https://127.0.0.1:8443/v1/infer',
+    actor: /** @type {any} */ (actor),
+  });
+  const execute = httpsExecutor(adapterOptions(egress.binding));
+  await assert.rejects(execute(CALL), (/** @type {any} */ error) => {
     assert.equal(error.code, ADAPTER_ERRORS.TRANSPORT_FAILED);
     assert.ok(
       !`${error.message}${flat(error.detail ?? {})}${String(error.stack)}`.includes(SECRET),

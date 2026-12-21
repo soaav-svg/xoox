@@ -131,7 +131,12 @@ test('EGRESS-R5: فشلُ النقلِ بعدَ بدئِه ⇒ `egress.refused` 
 
 test('EGRESS-R9: السجلُّ يرمي عندَ قيدِ المحاولة ⇒ لا يُنادى الناقلُ ولا يخرجُ بايت', async () => {
   const { gate, log, calls } = setup({ failOn: 'egress.attempted' });
-  await assert.rejects(gate.send(request()), /السجلُّ معطَّلٌ عندَ egress.attempted/);
+  // ‏`LIVE-90` ④ (‏`WL-730`): كانَ يُثبِّتُ مرورَ نصِّ خطأِ السجلِّ خامّاً؛ صارَ رفضاً مسمّىً بنصٍّ ثابت.
+  await assert.rejects(gate.send(request()), (/** @type {any} */ error) => {
+    assert.equal(error.code, EGRESS_ERRORS.ATTEMPT_LOG_FAILED);
+    assert.ok(!String(error.message).includes('السجلُّ معطَّلٌ'), error.message);
+    return true;
+  });
   assert.equal(calls.count, 0, 'لا نقلَ بلا قيدٍ يسبقُه');
   assert.deepEqual(egressTypes(log.events), []);
 });
@@ -243,7 +248,12 @@ test('EGRESS-R9 (M1): سجلٌّ غيرُ متزامن ⇒ النقلُ يبدأ
 
 test('EGRESS-R9 (M1): وعدُ قيدِ المحاولةِ مرفوض ⇒ لا يُنادى الناقلُ', async () => {
   const { gate, timeline, events, calls } = asyncSetup({ rejectAttempt: true });
-  await assert.rejects(gate.send(request()), /تعذّرَ ختمُ قيدِ المحاولة/);
+  // ‏`LIVE-90` ④ (‏`WL-730`): كانَ يُثبِّتُ مرورَ نصِّ خطأِ السجلِّ خامّاً؛ صارَ رفضاً مسمّىً بنصٍّ ثابت.
+  await assert.rejects(gate.send(request()), (/** @type {any} */ error) => {
+    assert.equal(error.code, EGRESS_ERRORS.ATTEMPT_LOG_FAILED);
+    assert.ok(!String(error.message).includes('تعذّرَ ختمُ قيدِ المحاولة'), error.message);
+    return true;
+  });
   assert.equal(calls.count, 0, 'لا نقلَ بلا قيدٍ دائمٍ يسبقُه');
   assert.equal(timeline.includes('transport'), false);
   assert.deepEqual(egressTypes(events), []);
@@ -361,7 +371,12 @@ test('EGRESS-R9 (B1): فشلُ ختمِ قيدِ المحاولة ⇒ لا نق�
   const timeline = [];
   const calls = { count: 0 };
   const gate = gateOn(fakeSealedLog(timeline, { failAttempt: true }), timeline, calls);
-  await assert.rejects(gate.send(request()), /فشلَ ختمُ قيدِ المحاولة/);
+  // ‏`LIVE-90` ④ (‏`WL-730`): كانَ يُثبِّتُ مرورَ نصِّ خطأِ السجلِّ خامّاً؛ صارَ رفضاً مسمّىً بنصٍّ ثابت.
+  await assert.rejects(gate.send(request()), (/** @type {any} */ error) => {
+    assert.equal(error.code, EGRESS_ERRORS.ATTEMPT_LOG_FAILED);
+    assert.ok(!String(error.message).includes('فشلَ ختمُ قيدِ المحاولة'), error.message);
+    return true;
+  });
   assert.equal(calls.count, 0);
   assert.deepEqual(timeline, ['seal-fail:egress.attempted']);
 });

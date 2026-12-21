@@ -394,7 +394,16 @@ test('R5R9-5 ختمُ قيدِ المحاولةِ يسقطُ وحدَه (‏بع
   const chain = realChain({ uri: server.uri, file });
   try {
     chain.sealerState.failAttempted = true;
-    await assert.rejects(send(chain.gate), /TEST_ONLY_SEALER_FAILED_AT_ATTEMPT/);
+    // ‏`LIVE-90` ④ (‏`WL-730`): الرفضُ مسمّىً بنصٍّ ثابت — كانَ هذا السطرُ يُثبِّتُ مرورَ نصِّ الخطأِ الخامّ.
+    await assert.rejects(send(chain.gate), (/** @type {any} */ error) => {
+      assert.equal(error.code, EGRESS_ERRORS.ATTEMPT_LOG_FAILED);
+      assert.ok(
+        !String(error.message).includes('TEST_ONLY_SEALER_FAILED_AT_ATTEMPT'),
+        error.message,
+      );
+      assert.equal(error.detail?.refusalRecorded, false);
+      return true;
+    });
     assert.equal(server.received.length, 0, 'خرجَ الجسمُ وقيدُ محاولتِه لم يُختَم');
     const disk = onDisk(file);
     assert.ok(
@@ -446,8 +455,15 @@ test('R5R9-6 P16 حرفاً — سجلٌّ متزامنٌ غيرُ مختومٍ 
     transport: createHttpsEgressTransport({ timeoutMs: 2000 }),
   });
   try {
-    // ‏حدٌّ معلَن: المُنادي يتلقّى خطأَ السجلِّ لا نجاحَ النقل — والسجلُّ لا يكذبُ لأنّ المحاولةَ قائمة.
-    await assert.rejects(send(/** @type {any} */ (gate)), /TEST_LOG_DOWN_AT_SENT/);
+    // ‏حدٌّ معلَن: المُنادي يتلقّى خطأً لا نجاحَ النقل — والسجلُّ لا يكذبُ لأنّ المحاولةَ قائمة. ‏`WL-730` (‏`LIVE-90` ④):
+    // الخطأُ مسمّىً `EGRESS_OUTCOME_LOG_FAILED` بـ`afterAttempt` ومعرِّفِ المحاولة، لا نصُّ السجلِّ الخامّ.
+    await assert.rejects(send(/** @type {any} */ (gate)), (/** @type {any} */ error) => {
+      assert.equal(error.code, EGRESS_ERRORS.OUTCOME_LOG_FAILED);
+      assert.equal(error.detail?.afterAttempt, true);
+      assert.match(String(error.detail?.attemptId), /^[0-9a-f-]{36}$/u);
+      assert.ok(!String(error.message).includes('TEST_LOG_DOWN_AT_SENT'), error.message);
+      return true;
+    });
     assert.equal(server.received.length, 1);
     assert.deepEqual(egressTypes(server.received[0]?.diskAtReceipt ?? []), ['egress.attempted']);
     assert.deepEqual(egressTypes(onDisk(file)), ['egress.attempted']);

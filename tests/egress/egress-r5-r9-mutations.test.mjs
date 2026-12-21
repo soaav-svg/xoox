@@ -18,7 +18,7 @@ const TARGET = path.join('tests', 'egress', 'egress-r5-r9-closure.test.mjs');
 const GATE = path.join('src', 'egress', 'egress-gate.mjs');
 
 const ATTEMPT_CALL =
-  /await this\.#attemptLog\.append\('egress\.attempted', actorId, \{([\s\S]*?)\n {4}\}\);/u;
+  /await this\.#attemptLog\.append\('egress\.attempted', actorId, \{([\s\S]*?)\n {6}\}\);/u;
 const SENT_ALL = ['R5R9-1', 'R5R9-2 P7', 'R5R9-2 P15', 'R5R9-2 P17'];
 
 /**
@@ -37,7 +37,8 @@ const MUTANTS = [
     edits: [
       [
         ATTEMPT_CALL,
-        "const lateAttempt = () => this.#attemptLog.append('egress.attempted', actorId, {$1\n    });",
+        // ‏`WL-730`: القيدُ داخلَ حراسةِ `try`، فالدالّةُ المؤجَّلةُ `var` (‏نطاقُ الدالّة) لتبلغَها الخاتمتان.
+        "var lateAttempt = () => this.#attemptLog.append('egress.attempted', actorId, {$1\n      });",
       ],
       [
         // `WL-699` (‏`#707`): الرفضُ يسبقُه حسابُ النصِّ المسمّى، فالمرساةُ سطرُه الأخيرُ قبلَ `#refuse`.
@@ -45,8 +46,9 @@ const MUTANTS = [
         '      const namedText = named ? safe.text : null;\n      await lateAttempt();\n      const refusal = await this.#refuse(',
       ],
       [
-        "    this.#log.append('egress.sent', actorId, {",
-        "    await lateAttempt();\n    this.#log.append('egress.sent', actorId, {",
+        // مراجعةُ `#2` الخامسة: قيدُ الخاتمةِ يُنتظَرُ الآن، فالمرساةُ سطرُه المنتظَر.
+        "      await this.#log.append('egress.sent', actorId, {",
+        "      await lateAttempt();\n      await this.#log.append('egress.sent', actorId, {",
       ],
     ],
   },
@@ -71,7 +73,7 @@ const MUTANTS = [
     edits: [
       [
         ATTEMPT_CALL,
-        "await Promise.resolve()\n      .then(() => this.#attemptLog.append('egress.attempted', actorId, {$1\n      }))\n      .catch(() => undefined);",
+        "await Promise.resolve()\n        .then(() => this.#attemptLog.append('egress.attempted', actorId, {$1\n        }))\n        .catch(() => undefined);",
       ],
     ],
   },
@@ -85,8 +87,8 @@ const MUTANTS = [
     expect: ['R5R9-1'],
     edits: [
       [
-        "this.#log.append('egress.sent', actorId, {\n      attemptId,",
-        "this.#log.append('egress.sent', actorId, {\n      attemptId: randomUUID(),",
+        "this.#log.append('egress.sent', actorId, {\n        attemptId,",
+        "this.#log.append('egress.sent', actorId, {\n        attemptId: randomUUID(),",
       ],
     ],
   },
@@ -110,14 +112,11 @@ const MUTANTS = [
     // ‏N-4: والحدُّ المعلَنُ لـP16 — خطأُ السجلِّ عندَ الخاتمةِ يبلغُ المُنادي ولا يُبتلَعُ فيُعلَنَ نجاحٌ بلا خاتمة.
     name: 'خطأُ السجلِّ عندَ `egress.sent` يُبتلَعُ فيُعلَنُ نجاحٌ بلا خاتمة (‏P16)',
     expect: ['R5R9-6'],
+    // ‏`WL-730`: الخاتمةُ محروسةٌ فالابتلاعُ يُعادُ بقلبِ علامتِها — فشلُ القيدِ يُحسَبُ نجاحاً فلا يُرفَعُ خطأ.
     edits: [
       [
-        "    this.#log.append('egress.sent', actorId, {",
-        "    try { this.#log.append('egress.sent', actorId, {",
-      ],
-      [
-        '      attemptsInWindow: attempts,\n    });\n    return {',
-        '      attemptsInWindow: attempts,\n    }); } catch { /* مبتلَع */ }\n    return {',
+        '      outcomeLogFailed = true;\n    }\n    if (outcomeLogFailed) {',
+        '      outcomeLogFailed = false;\n    }\n    if (outcomeLogFailed) {',
       ],
     ],
   },
