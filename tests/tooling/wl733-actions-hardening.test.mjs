@@ -89,11 +89,30 @@ export function staticViolations(name, text) {
     if (!/@[0-9a-f]{40}$/.test(ref) || !/#\s*v\d/.test(rest)) v.push(`H-1 ${name}: ${ref}`);
   }
   const wf = YAML.parse(text);
+  const tokenKeys = new Set(['GH_TOKEN', 'GITHUB_TOKEN']);
+  const envKeys = (/** @type {unknown} */ env) =>
+    env !== null && typeof env === 'object' && !Array.isArray(env)
+      ? Object.keys(/** @type {Record<string, unknown>} */ (env))
+      : [];
+  const workflowEnv = envKeys(wf.env);
   for (const [jobId, job] of Object.entries(wf.jobs ?? {})) {
     const perms = job.permissions ?? wf.permissions;
     if (!grantsWrite(perms)) continue;
+    const jobEnv = envKeys(job.env);
     for (const [i, step] of (job.steps ?? []).entries()) {
-      if (grantsActionsWrite(perms) && /^actions\/checkout@/u.test(String(step.uses ?? ''))) {
+      // في auto-measure لا يَصِلُ رمزٌ إلى خطوةٍ غيرِ الخطوتينِ اللتينِ
+      // تَقرآنِ واجهةَ GitHub وتُطلِقانِ القياسَ. ويُحسَبُ الوراثةُ من
+      // مستوى سيرِ العملِ والوظيفةِ والخطوةِ، فلا يُخفي رمزٌ موروثٌ في
+      // خطوةِ الانزياحِ أو سكربتٍ محلّيٍّ.
+      if (name === 'auto-measure-skip-baseline.yml') {
+        const stepEnv = envKeys(step.env);
+        const receivesToken = [...workflowEnv, ...jobEnv, ...stepEnv].some((key) =>
+          tokenKeys.has(key),
+        );
+        const allowedTokenStep = i === 3 || i === 5;
+        if (receivesToken && !allowedTokenStep) v.push(`H-13 ${name}/${jobId}#${i}`);
+      }
+      if (grantsActionsWrite(perms) && /^actions\/checkout@/iu.test(String(step.uses ?? ''))) {
         const withBlock = step.with;
         const persisted =
           withBlock !== null && typeof withBlock === 'object'
@@ -766,6 +785,60 @@ test('H-7: الطفراتُ تُكتشَف', () => {
   ];
   const survivors = mutants.filter(([, killed]) => !killed()).map(([n]) => n);
   assert.deepEqual(survivors, []);
+});
+
+test('H-12: checkout في وظيفةٍ حساسةٍ لا يَفلتُ بتغييرِ حالةِ الاسمِ ولا بحذفِ persist-credentials', () => {
+  const auto = workflow('auto-measure-skip-baseline.yml');
+  assert.deepEqual(
+    staticViolations('auto-measure-skip-baseline.yml', auto).filter((x) => x.startsWith('H-12 ')),
+    [],
+    'الشجرةُ الحاليةُ لا تُخالفُ H-12.',
+  );
+  const withoutPersist = mutate(auto, '          persist-credentials: false\n', '');
+  assert.ok(
+    staticViolations('auto-measure-skip-baseline.yml', withoutPersist).some((x) =>
+      x.startsWith('H-12 '),
+    ),
+    'حذفُ persist-credentials من checkout يجب أن يُرفَض.',
+  );
+  const caseChanged = mutate(withoutPersist, 'actions/checkout@', 'Actions/Checkout@');
+  assert.ok(
+    staticViolations('auto-measure-skip-baseline.yml', caseChanged).some((x) =>
+      x.startsWith('H-12 '),
+    ),
+    'تغييرُ حالةِ اسمِ checkout مع حذف persist يجب أن يُرفَض.',
+  );
+  const extraCheckout = mutate(
+    auto,
+    '      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0\n',
+    '      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0\n        with:\n          ref: main\n      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0\n',
+  );
+  assert.ok(
+    staticViolations('auto-measure-skip-baseline.yml', extraCheckout).some((x) =>
+      x.startsWith('H-12 '),
+    ),
+    'checkout إضافيٌّ بلا persist-credentials لا يَستُرُه checkout آخرُ آمن.',
+  );
+});
+
+test('H-13: رمزُ auto-measure لا يَصِلُ إلى خطوةِ الانزياحِ', () => {
+  const auto = workflow('auto-measure-skip-baseline.yml');
+  assert.deepEqual(
+    staticViolations('auto-measure-skip-baseline.yml', auto).filter((x) => x.startsWith('H-13 ')),
+    [],
+    'نطاقُ الرمزِ الحاليُّ محصورٌ في الخطوتينِ المسموحِ بهما.',
+  );
+  const withDriftToken = mutate(
+    auto,
+    '      - name: فحصُ انزياحِ النطاقِ\n        id: drift\n        env:\n          HEAD_SHA:',
+    '      - name: فحصُ انزياحِ النطاقِ\n        id: drift\n        env:\n          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n          HEAD_SHA:',
+  );
+  assert.ok(
+    staticViolations('auto-measure-skip-baseline.yml', withDriftToken).some((x) =>
+      x.includes('H-13 auto-measure-skip-baseline.yml/check-and-dispatch#4'),
+    ),
+    'TOK_a: إضافةُ GH_TOKEN إلى خطوةِ drift يجب أن تُرفَض.',
+  );
 });
 
 const VERIFIER = path.join(ROOT, 'scripts', 'verify-bot-pr-ci.mjs');

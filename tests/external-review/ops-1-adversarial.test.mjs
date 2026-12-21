@@ -1224,6 +1224,104 @@ function logicalShellLines(script) {
 }
 
 /**
+ * يُقسِّمُ السطرَ المنطقيَّ إلى أوامرَ تنفيذيّةٍ مستقلّةٍ، لا إلى نصِّ الخطوةِ كاملاً.
+ * الفصلُ يَقعُ على `;` و`&&` و`||` و`|` خارجَ الاقتباسِ وحدَهُ، ويُزالُ التعليقُ
+ * غيرُ المُقتبَسِ قبلَ التحليلِ. فلا تَستعيرُ حمولةُ أمرٍ ناقصٍ مُدخَلاً من أمرٍ آخرَ
+ * في السطرِ نفسِهِ.
+ *
+ * @param {string} script
+ * @returns {string[]}
+ */
+function shellCommandSegments(script) {
+  /** @type {string[]} */
+  const out = [];
+  for (const logical of logicalShellLines(script)) {
+    let current = '';
+    /** @type {string | null} */
+    let quote = null;
+    let escaped = false;
+    const flush = () => {
+      const trimmed = current.trim();
+      if (trimmed.length > 0) out.push(trimmed);
+      current = '';
+    };
+    for (let i = 0; i < logical.length; i += 1) {
+      const ch = logical[i] ?? '';
+      if (escaped) {
+        current += ch;
+        escaped = false;
+        continue;
+      }
+      if (quote !== null) {
+        current += ch;
+        if (quote === '"' && ch === '\\' && i + 1 < logical.length) {
+          current += logical[i + 1] ?? '';
+          i += 1;
+        } else if (ch === quote) {
+          quote = null;
+        }
+        continue;
+      }
+      if (ch === '\\') {
+        current += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === "'" || ch === '"') {
+        quote = ch;
+        current += ch;
+        continue;
+      }
+      if (ch === '#') {
+        const previous = i === 0 ? '' : (logical[i - 1] ?? '');
+        if (i === 0 || /[\s;|&()]/u.test(previous)) break;
+        current += ch;
+        continue;
+      }
+      if (ch === ';' || ch === '|' || ch === '&') {
+        if ((ch === '|' || ch === '&') && logical[i + 1] === ch) i += 1;
+        flush();
+        continue;
+      }
+      current += ch;
+    }
+    flush();
+  }
+  return out;
+}
+
+/**
+ * يُعيدُ إسناداً بسيطاً (`NAME=value`) إن كانَ الأمرُ إسناداً وحدَهُ.
+ * @param {string} command
+ * @returns {{ name: string, value: string } | null}
+ */
+function shellAssignment(command) {
+  const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$/su.exec(command);
+  if (!match) return null;
+  return { name: match[1] ?? '', value: match[2] ?? '' };
+}
+
+/**
+ * يُضيفُ إلى جسمِ الأمرِ قيمَ الإسناداتِ التي يَستعملُها هوَ فقط. فلا تُغذّي
+ * حمولةُ `echo` أمرَ `curl` آخرَ، ولا تُستكمَلُ حمولةٌ ناقصةٌ من سطرٍ جارٍ.
+ *
+ * @param {string} command
+ * @param {Map<string, string>} assignments
+ * @returns {string}
+ */
+function commandWithOwnAssignments(command, assignments) {
+  let body = command;
+  for (const match of command.matchAll(
+    /\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))/gu,
+  )) {
+    const name = match[1] ?? match[2] ?? '';
+    const value = assignments.get(name);
+    if (value !== undefined) body += `\n${value}`;
+  }
+  return body;
+}
+
+/**
  * كلُّ قيمةٍ لمفتاحٍ بعينِهِ في الشجرةِ المُحلَّلةِ، على أيِّ عمقٍ.
  *
  * @param {unknown} node
@@ -1309,6 +1407,51 @@ function hasRequiredInput(body, key) {
     const quoted = /^(['"])([\s\S]*)\1$/u.exec(value);
     return (quoted?.[2] ?? value).trim().length > 0;
   };
+  // الحمولةُ قد تَكونُ JSON مُتداخلاً؛ لا نُفسِّرُ الأقواسَ بتعبيرٍ نمطيٍّ يفترضُ
+  // افتراضِ عدمِ تداخلٍ. نَستخرجُ كلَّ جسمٍ متوازنٍ ونُحلِّلُه، فإن صَلَحَ JSON
+  // قُرِئَ `inputs` منه مباشرةً. وتبقى المُقارنةُ النصّيةُ احتياطاً لحمولةٍ
+  // مصدرُها إسنادٌ ديناميكيٌّ لا يُثبتُ محتواهُ كاملاً.
+  /** @type {unknown[]} */
+  const jsonObjects = [];
+  for (let start = 0; start < body.length; start += 1) {
+    if (body[start] !== '{') continue;
+    let depth = 0;
+    /** @type {string | null} */
+    let quote = null;
+    let escaped = false;
+    for (let end = start; end < body.length; end += 1) {
+      const ch = body[end] ?? '';
+      if (quote !== null) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"') {
+        quote = ch;
+        continue;
+      }
+      if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth !== 0) continue;
+        try {
+          jsonObjects.push(JSON.parse(body.slice(start, end + 1)));
+        } catch {
+          // ليسَ JSON صالحاً؛ قد يَكونُ جزءاً من صدفةٍ أو نصٍّ آخر.
+        }
+        break;
+      }
+    }
+  }
+  for (const candidate of jsonObjects) {
+    if (candidate === null || typeof candidate !== 'object' || Array.isArray(candidate)) continue;
+    const inputs = /** @type {Record<string, unknown>} */ (candidate)['inputs'];
+    if (inputs === null || typeof inputs !== 'object' || Array.isArray(inputs)) continue;
+    if (!Object.prototype.hasOwnProperty.call(inputs, key)) continue;
+    const raw = /** @type {Record<string, unknown>} */ (inputs)[key];
+    if (hasValue(typeof raw === 'string' ? raw : JSON.stringify(raw))) return true;
+  }
   const escaped = key.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
   const keyPattern = `(?:["']${escaped}["']|${escaped})`;
   const api = new RegExp(
@@ -1439,33 +1582,41 @@ export function publishDispatchViolations(workflows) {
       if (dispatchSyntax.test(body)) {
         violations.push(`${rel}: استدعاءُ dispatch API خارجَ ملفِّ النشر — لا يُثبَتُ أمانُه.`);
       }
-      for (const line of script) {
-        if (/publish-skip-baseline/iu.test(line)) {
-          violations.push(`${rel}: إطلاقُ سيرِ النشرِ خارجَ ملفِّه — ${line.trim()}`);
+      const segments = shellCommandSegments(body);
+      /** @type {Map<string, string>} */
+      const assignments = new Map();
+      for (const segment of segments) {
+        const command = segment.trim();
+        if (command.length === 0) continue;
+        // الإسنادُ يُؤثِّرُ في الأوامرِ التي تَليهِ وحدَها؛ فلا يَستعيرُ أمرٌ
+        // حمولةً من إسنادٍ لم يَنفُذْ بعدُ في ترتيبِ الصدفةِ.
+        const assignment = shellAssignment(command);
+        if (assignment !== null) assignments.set(assignment.name, assignment.value);
+        const commandBody = commandWithOwnAssignments(command, assignments);
+        if (/publish-skip-baseline/iu.test(command)) {
+          violations.push(`${rel}: إطلاقُ سيرِ النشرِ خارجَ ملفِّه — ${command}`);
         }
-        if (/actions\/workflows\/\d+\/dispatches|gh\s+workflow\s+run\s+\d+/iu.test(line)) {
-          violations.push(
-            `${rel}: إطلاقٌ بمعرّفٍ رقميٍّ لا يُثبَتُ هدفُه من الشيفرة — ${line.trim()}`,
-          );
+        if (/actions\/workflows\/\d+\/dispatches|gh\s+workflow\s+run\s+\d+/iu.test(command)) {
+          violations.push(`${rel}: إطلاقٌ بمعرّفٍ رقميٍّ لا يُثبَتُ هدفُه من الشيفرة — ${command}`);
         }
-      }
-      for (const line of logicalShellLines(body)) {
-        const api = /actions\/workflows\/([^\s"'`]+)\/dispatches/iu.exec(line);
-        if (api?.[1] !== undefined) checkDispatchTarget(rel, api[1], line, workflows, violations);
-        if (/\bgh\s+alias\b/iu.test(line)) {
-          violations.push(`${rel}: \`gh alias\` قد يُخفي إطلاقاً — ${line.trim()}`);
+        const api = /actions\/workflows\/([^\s"'`]+)\/dispatches/iu.exec(command);
+        if (api?.[1] !== undefined) {
+          checkDispatchTarget(rel, api[1], commandBody, workflows, violations);
         }
-        if (/\bgh\s+api\b/iu.test(line)) {
-          violations.push(`${rel}: \`gh api\` قد يُخفي إطلاقاً — ${line.trim()}`);
+        if (/\bgh\s+alias\b/iu.test(command)) {
+          violations.push(`${rel}: \`gh alias\` قد يُخفي إطلاقاً — ${command}`);
+        }
+        if (/\bgh\s+api\b/iu.test(command)) {
+          violations.push(`${rel}: \`gh api\` قد يُخفي إطلاقاً — ${command}`);
         }
         const gh =
           /(?:^|[\s;&|])(?:["']?\$GH["']?|\$\{GH\}|gh)\b[^\n]*?\bworkflow\s+run\b([^;&|]*)/iu.exec(
-            line,
+            command,
           );
         if (gh) {
           const args = (gh[1] ?? '').trim();
           const target = (args.split(/\s+/u)[0] ?? '').replace(/^['"]|['"]$/gu, '');
-          checkDispatchTarget(rel, target, line, workflows, violations);
+          checkDispatchTarget(rel, target, commandBody, workflows, violations);
         }
       }
     }
@@ -1748,6 +1899,77 @@ ${body}
       `${label} لم يُرفَض: ${violations.join(' | ')}`,
     );
   }
+});
+
+test('ع١٨هـ٣ — الأوامرُ تُحلَّلُ منفصلةً، والإسنادُ لا يَستعيرُ حمولةً من أمرٍ آخر (R-2)', () => {
+  const target = `name: target
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        required: true
+`;
+  /** @param {string} body @returns {string} */
+  const make = (body) => `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+${body}
+`;
+  const curl =
+    'curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches"';
+  const echo = `echo '{"inputs":{"ref":"main"}}'`;
+  /** @type {Array<[string, string]>} */
+  const rejected = [
+    ['B01 echo قبل curl ناقص في السطر نفسه', `          ${echo}; ${curl}`],
+    ['B02 curl ناقص ثم echo عبر &&', `          ${curl} && ${echo}`],
+    [
+      'B03 gh مكتمل ثم gh ناقص عبر ;',
+      '          gh workflow run target.yml -f ref=main; gh workflow run target.yml',
+    ],
+    ['B04 المدخل في تعليق لا يُحتسب', `          ${curl} # ${echo}`],
+    [
+      'B05 curl مكتمل لا يغطّي آخر ناقصاً',
+      `          ${curl} -d '{"inputs":{"ref":"main"}}'\n          ${curl}`,
+    ],
+    ['B06 المدخل بعد pipe لا يغطّي curl السابق', `          ${curl} | ${echo}`],
+    ['B07 المدخل في تعليق استمرارٍ لا يُحتسب', `          ${curl} \\\n          # ${echo}`],
+    [
+      'B09 إسنادٌ لاحقٌ لا يغطّي أمراً سابقاً',
+      `          ${curl}\n          PAYLOAD='{"inputs":{"ref":"main"}}'`,
+    ],
+  ];
+  for (const [label, body] of rejected) {
+    const violations = publishDispatchViolations({
+      'caller.yml': make(body),
+      'target.yml': target,
+    });
+    assert.ok(
+      violations.some((v) => v.includes('target.yml') && v.includes('`ref`')),
+      `${label} لم يُرفَض: ${violations.join(' | ')}`,
+    );
+  }
+
+  // C23: الإسنادُ في سطرٍ منفصلٍ ثم استعمالُهُ في curl — يُقرأُ من الإسنادِ لا من سطرِ الأمر.
+  const viaAssignment = make(
+    `          PAYLOAD='{"inputs":{"ref":"main"}}'\n          ${curl} -d "$PAYLOAD"`,
+  );
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': viaAssignment, 'target.yml': target }),
+    [],
+    'C23: حمولةُ إسنادٍ في سطرٍ منفصلٍ يجبُ أن تُقرأَ وتَمرّ.',
+  );
+
+  // B08: JSON متداخلٌ قبل المفتاح لا يُسقِطُ التحليلَ إلى regex يفترضُ عدمَ التداخل.
+  const nested = make(`          ${curl} -d '{"inputs":{"meta":{"nested":true},"ref":"main"}}'`);
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': nested, 'target.yml': target }),
+    [],
+    'B08: JSON متداخلٌ صالحٌ يجبُ أن يَمرّ.',
+  );
 });
 
 test('ع١٨د — المتغيّر و`uses` و`github-script` لا تُخفِي إطلاقَ النشر (‏F-10)', () => {
