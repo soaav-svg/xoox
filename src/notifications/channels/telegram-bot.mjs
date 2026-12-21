@@ -15,7 +15,12 @@
 
 import { createNotificationResult } from '../dispatcher.mjs';
 import { EgressError } from '../../egress/egress-gate.mjs';
-import { formatTransportAttempt, transportAttemptOf } from '../../egress/attempt-facts.mjs';
+import {
+  NAMED_TEXT_WITHHELD,
+  formatTransportAttempt,
+  listedEgressCode,
+  transportAttemptOf,
+} from '../../egress/attempt-facts.mjs';
 
 /**
  * صيغةُ معرِّفِ محادثةِ Telegram — مطابقةٌ لـ`TELEGRAM_CHAT_RE` في `src/owner-identity/owner-identity.mjs`
@@ -261,7 +266,8 @@ function telegramFailureReason(error) {
   // ط-٢ (‏`WL-715`): حقائقُ المحاولةِ من `src/egress/attempt-facts.mjs` المشترَكِ مع البريدِ والاستدلال.
   const attempt = transportAttemptOf(error);
   if (attempt !== null) {
-    return `EGRESS_TRANSPORT_FAILED ${formatTransportAttempt(attempt)}: ${named.text}`;
+    return `EGRESS_TRANSPORT_FAILED ${formatTransportAttempt(attempt)}: ${NAMED_TEXT_WITHHELD}`;
   }
-  return `EGRESS_REFUSED (${named.code}): ${named.text}`;
+  // `WL-732` (‏بقيّةُ `LIVE-90` ③): الرمزُ من القائمةِ المغلقةِ والنصُّ محجوب — كانا يُنسَخانِ حرفاً.
+  return `EGRESS_REFUSED (${listedEgressCode(named.code)}): ${NAMED_TEXT_WITHHELD}`;
 }

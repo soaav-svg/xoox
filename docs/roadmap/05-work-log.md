@@ -1,3 +1,24 @@
+### [2026-12-19] — WL-732 — **`LIVE-90` ③ (‏بقيّةُ مراجعةِ `#1` الحاجبةِ A): قناتا البريدِ وTelegram لا تنسخانِ نصَّ `EgressError` المسمّى ولا رمزَه غيرَ المُدرَج — `V90-26` وستُّ طفرات**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-19، استئنافُ التطويرِ على `soaav-svg/xoox`). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
+- **المسار والخطوة:** الفرعُ `wl-732-live90-channel-named-text` مكدَّسٌ على `wl-730-live90-egressgate-internal-throws` (‏`02779c09`). ثلاثةُ ملفّاتِ شيفرة (‏`src/egress/attempt-facts.mjs`، `src/notifications/channels/email.mjs`، `src/notifications/channels/telegram-bot.mjs`)، لا ملفَّ محميّ، ولا مساسَ بـ`src/policy/enforcement-point.mjs` ولا `src/api/gateway.mjs`. Actions معطَّلةٌ في `xoox` فلا CI على هذا الفرع.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج، ينتظرُ CI ومراجعةً مستقلّةً وموافقةَ المالك.
+- **ما تمَّ فعلاً:**
+  1. **العيب (‏مراجعةُ `#1`، الملاحظةُ الحاجبةُ A):** `email.mjs` يقبلُ أيَّ رمزٍ يبدأُ بـ`EGRESS_` وينسخُ `named.text`، و`telegram-bot.mjs` (‏`telegramFailureReason`) ينسخُ `named.code` و`named.text` حرفاً؛ ومُنشئُ `EgressError` مُصدَّرٌ فالاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ نصِّه، فيبلغُ سرٌّ في نصِّه أو رمزِه `failureReason` الذي ينسخُه `#recordOutcome` في المُرسِل.
+  2. **الإصلاح:** `listedEgressCode` في `attempt-facts.mjs` (‏قائمةُ `EGRESS_ERRORS` المغلقة، وإلّا `EGRESS_UNLISTED_NAMED_CODE`) و`NAMED_TEXT_WITHHELD` نصّاً ثابتاً؛ والقناتانِ تستعملانِهما في الرفضِ وفشلِ النقل — المبدأُ نفسُه في `channelThrowReason` (‏`WL-729`). ووسمُ المحاولةِ (‏`afterAttempt`، `attemptId`) باقٍ.
+  3. **الاختبار:** `V90-26` في `tests/egress/live90-outward-boundaries.test.mjs` (‏نصٌّ بسرّ، ورمزٌ بسرّ، و`EGRESS_SECRET_CANARY`، وفشلُ نقلٍ بسرٍّ في نصِّه، في القناتَين) يرسبُ قبلَ الإصلاحِ وينجحُ بعدَه؛ وستُّ طفراتٍ جديدةٌ في `tests/egress/live90-mutations.test.mjs` يُسقِطُها `V90-26`، والحارسُ يختارُ من `V90-1..26`. `tests/egress/*` و`tests/notifications/*` ‏322 اختباراً بلا رسوب.
+  4. **تأكيداتٌ قُلِبَت (‏كانت تُثبِّتُ النصَّ المنسوخ):** `V90-3` صارَ «الرمزُ المُدرَجُ يبقى والنصُّ محجوب»؛ و`TG-10` في `tests/notifications/live81-telegram-composition.test.mjs` بالنصِّ المحجوب؛ وطفرةُ `TG-4` في `tests/notifications/live81-telegram-composition-mutations.test.mjs` وطفرةُ `V90-2` حُدِّثَتا إلى الشيفرةِ الجديدةِ (‏لم تُسقَطا).
+  5. **إصلاحُ المراجعةِ الخامسة (‏2026-12-20، مراجعةٌ ثانيةٌ من عائلةِ Claude نفسِها — ليست مستقلّة):**
+     - **تصنيفُ البريد:** `isRefusal` كانَ `code.startsWith('EGRESS_') && …`، فمسمّىً برمزٍ بلا البادئةِ يُقرأُ «فشلَ نقل» في البريدِ و«رفضاً» في Telegram للخطأِ نفسِه. الآن «كلُّ مسمّىً ليس بعدَ المحاولة» كـTelegram (‏`V90-27`).
+     - **`listedEgressCode`** يفحصُ بـ`Set.prototype.has` و`Reflect.apply` مأسورَين ونصٍّ أوّليّ (‏`V90-28`).
+     - **`attemptId`** (‏الحاجبة): أُصلِحَ في `#2` (‏`WL-730` البند 9، `isAttemptIdShape`) ودخلَ هنا بالدمج؛ وتجهيزُ `V90-26` صارَ UUID.
+     - قبلَ الإصلاحِ (‏الشجرةُ بعدَ دمجِ `#2` المصحَّح): ‏26/28 في `live90-outward-boundaries` (‏`V90-27`/`V90-28` راسبان)، وبعدَه 28/28. وثلاثُ طفراتٍ جديدة، وحُدِّثَت مرساةُ طفرةِ «القائمةُ تُستبدَلُ بنمط».
+     - **مرساةُ طفرةٍ في `#2`:** طفرةُ «البريدُ يُصنِّفُ «بعدَ المحاولة» برمزِ فشلِ النقلِ وحدَه» في `tests/egress/wl730-mutations.test.mjs` حُدِّثَت مرساتُها إلى السطرِ الجديد (‏`named !== null && …`) ولم تُحذَف؛ وتبقى تُسقِطُ `W730-11`.
+- **حدٌّ مُعلَن:** **تصحيحٌ مؤرَّخٌ (‏2026-12-20):** `attemptId` لم يعد يُقرأُ بلا تحقّق — بشكلِ UUID وحدَه (‏البند 5)؛ وقناةٌ خارجيّةٌ تُعيدُ `failureReason` بنصِّها غيرُ مغطّاة؛ وN-C وN-D والقناةُ الخفيّةُ ≈206 بتّاتٍ باقية.
+- **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`). `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `src/egress/attempt-facts.mjs`، `src/notifications/channels/email.mjs`، `src/notifications/channels/telegram-bot.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/wl730-mutations.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/notifications/live81-telegram-composition-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md` (‏فجوةُ `WL-731` المؤقّتةُ مُعلَنة: مُدخلتُه على فرعِ `#3` غيرِ المدموج).
+
 ### [2026-12-19] — WL-730 — **`LIVE-90` ④: رميٌ خامٌّ من داخلِ `EgressGate` (‏المصنِّف، `authorize`، سجلُّ المحاولات، قيدُ الخاتمةِ والرفض، الحاجب) لا يخرجُ خامّاً — `W730-1`..`W730-10` وثماني طفرات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-19، استئنافُ التطويرِ على `soaav-svg/xoox`). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**

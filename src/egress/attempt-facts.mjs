@@ -52,6 +52,31 @@ export function isAttemptIdShape(value) {
 }
 
 /**
+ * رموزُ البوابةِ المُدرَجةُ (‏`WL-732`، بقيّةُ `LIVE-90` ③ بعدَ مراجعةِ `#1`): الاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ رمزِه —
+ * مُنشئُ `EgressError` مُصدَّر. فالرمزُ يُنسَخُ إن كانَ من `EGRESS_ERRORS` وإلّا `EGRESS_UNLISTED_NAMED_CODE`.
+ * @type {ReadonlySet<string>}
+ */
+const LISTED_EGRESS_CODES = Object.freeze(new Set(Object.values(EGRESS_ERRORS)));
+
+/** الرمزُ البديلُ لرمزٍ مسمّى غيرِ مُدرَج. */
+export const UNLISTED_NAMED_CODE = 'EGRESS_UNLISTED_NAMED_CODE';
+
+/** نصُّ الخطأِ المسمّى لا يُنسَخُ إلى نتيجةِ قناة (‏`WL-732`): ثابتٌ بدلَه. */
+export const NAMED_TEXT_WITHHELD = 'نصُّ الخطأِ محجوبٌ (‏LIVE-90)';
+
+/**
+ * رمزٌ مسمّى آمنُ النسخ: من القائمةِ المغلقةِ حرفاً، وما سواه `EGRESS_UNLISTED_NAMED_CODE`.
+ * @param {string} code
+ * @returns {string}
+ */
+export function listedEgressCode(code) {
+  // مراجعةُ `#6` الخامسة: `has` و`Reflect.apply` مأسوران — ترقيعُ `Set.prototype.has` لا يجعلُ رمزاً حرّاً «مُدرَجاً».
+  return typeof code === 'string' && apply(setHas, LISTED_EGRESS_CODES, [code]) === true
+    ? code
+    : UNLISTED_NAMED_CODE;
+}
+
+/**
  * حقائقُ المحاولةِ لخطأٍ مسمّى برمزٍ من `AFTER_ATTEMPT_CODES`، و`null` لما سواه (‏رفضٌ قبلَ النقل، أو خطأٌ غيرُ مسمّى).
  * @param {unknown} error
  * @returns {TransportAttempt | null}
