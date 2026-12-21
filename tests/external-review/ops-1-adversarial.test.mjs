@@ -1549,6 +1549,90 @@ jobs:
   );
 });
 
+test('ع١٨و — الأهدافُ الرقميةُ والفارغةُ و`env` و`github-script` المباشرُ لا تَمرُّ (‏F-10)', () => {
+  const envCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      TARGET: publish-skip-baseline.yml
+    steps:
+      - run: echo no-dispatch
+`;
+  const envViolations = publishDispatchViolations({ 'caller.yml': envCaller });
+  assert.ok(
+    envViolations.some((v) => v.includes('اسمُ سيرِ النشرِ في متغيّرِ بيئةٍ')),
+    `مرجعُ env لم يُكتشَف: ${envViolations.join(' | ')}`,
+  );
+
+  const numericCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run 12345
+`;
+  const numericViolations = publishDispatchViolations({ 'caller.yml': numericCaller });
+  assert.ok(
+    numericViolations.some((v) => v.includes('معرّفٍ رقميٍّ')),
+    `الهدفُ الرقميُّ لم يُرفَض: ${numericViolations.join(' | ')}`,
+  );
+
+  const emptyCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run ""
+`;
+  const emptyViolations = publishDispatchViolations({ 'caller.yml': emptyCaller });
+  assert.ok(
+    emptyViolations.some((v) => v.includes('(فارغ)')),
+    `الهدفُ الفارغُ لم يُرفَض: ${emptyViolations.join(' | ')}`,
+  );
+
+  const apiCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/publish-skip-baseline.yml/dispatches"
+`;
+  const apiViolations = publishDispatchViolations({ 'caller.yml': apiCaller });
+  assert.ok(
+    apiViolations.some((v) => v.includes('إطلاقُ سيرِ النشرِ خارجَ ملفِّه')),
+    `إطلاقُ API المباشرُ لم يُكتشَف: ${apiViolations.join(' | ')}`,
+  );
+
+  const scriptCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'publish-skip-baseline.yml',
+              ref: 'main',
+              inputs: {},
+            })
+`;
+  const scriptViolations = publishDispatchViolations({ 'caller.yml': scriptCaller });
+  assert.ok(
+    scriptViolations.some((v) => v.includes('github-script')),
+    `هدفُ github-script المباشرُ لم يُكتشَف: ${scriptViolations.join(' | ')}`,
+  );
+});
+
 test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في أيِّ موضعٍ مُنفَّذٍ', () => {
   const text = workflow('measure-skip-baseline.yml');
   const doc = workflowDoc('measure-skip-baseline.yml');
