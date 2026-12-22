@@ -63,46 +63,80 @@ export const EGRESS_ERRORS = Object.freeze({
 });
 
 const MAX_DECODE_ROUNDS = 8;
-const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::|%3a)/iu;
+const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::)/iu;
+
+/**
+ * فكُّ ترميزٍ متسامحٍ: يفكُّ كلَّ `%XX` صالحٍ ويُبقي غيرَ الصالحِ حرفيّاً، بدلَ إسقاطِ المقطعِ
+ * كلِّه عند `URIError`. البايتاتُ غيرُ الصالحةِ تُقرأُ بترميزِ UTF-8 متسامحٍ، وفشلُ الاستقرارِ
+ * بعد `MAX_DECODE_ROUNDS` يبقى رفضاً احتياطياً.
+ * @param {string} text
+ * @returns {string}
+ */
+function decodeLeniently(text) {
+  /** @type {string} */
+  let out = '';
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] !== '%') {
+      out += text[index];
+      index += 1;
+      continue;
+    }
+    /** @type {string[]} */
+    const bytes = [];
+    let cursor = index;
+    while (
+      cursor + 3 <= text.length &&
+      text[cursor] === '%' &&
+      /^[0-9A-Fa-f]{2}$/u.test(text.slice(cursor + 1, cursor + 3))
+    ) {
+      bytes.push(text.slice(cursor + 1, cursor + 3));
+      cursor += 3;
+    }
+    if (bytes.length === 0) {
+      // `%` منفردةٌ أو قبلَ غيرِ hex: تبقى حرفيّةً فلا تُخفي ما بعدَها.
+      out += '%';
+      index += 1;
+      continue;
+    }
+    const escaped = bytes.map((byte) => `%${byte}`).join('');
+    try {
+      out += decodeURIComponent(escaped);
+    } catch {
+      // بايتاتٌ لا تُشكِّلُ UTF-8 صالحاً: تُقرَأُ باستبدالٍ بدلَ إسقاطِ المقطع.
+      out += Buffer.from(bytes.join(''), 'hex').toString('utf8');
+    }
+    index = cursor;
+  }
+  return out;
+}
 
 /**
  * ‏`LIVE-93`/`WL-734`: عنوانُ جهةٍ يحملُ شكلَ رمزِ Bot API (`/bot<أرقام>:<بقيّة>`) يُرفَضُ
  * **قبلَ أيِّ قيدِ خروجٍ**، لأنّ البوابةَ تكتبُ `uri` حرفيّاً في `egress.attempted`/`egress.sent`.
- * ولأنّ المسجَّلَ هو `uri` كلُّه لا `pathname` المُطبَّعَ وحدَه، يُفحَصُ الخامُّ كلُّه أيضاً:
- * عنوانٌ مثل `/bot<أرقام>:<سرّ>/../sendMessage` يُطبَّعُ مسارُه إلى `/sendMessage`، و`\` قد
- * تفصلُ مساراً يفهمُه `URL`، والاستعلامُ والجزءُ والمستخدمُ تُسجَّلُ كما هي. ويُفحَصُ معَ ذلك
- * `pathname` مفكوكَ الترميزِ مرّتَينِ وكلُّ مقطعٍ من مقاطعِه (لئلّا يُخفي `%3A` أو `%ZZ` مجاورٌ
- * الرمزَ)، وبلا حساسيةٍ لحالةِ `bot`. مضايقةُ مضيفٍ اسمُه `bot<أرقام>` مع منفذٍ مرفوضةٌ أيضاً:
- * الرفضُ الاحتياطيُّ المقصودُ أهونُ من تسجيلِ سرٍّ.
+ * يُفحَصُ الخامُّ و`pathname` ومقاطعُه بعد فكِّ الترميزِ المتسامح، فلا يُخفي `%3A` أو ترميزٌ
+ * معطوبٌ (`%ZZ` أو `%` منفردة أو `%FF`) مرشّحاً مشبوهاً. العنوانُ غيرُ القابلِ للحلّ يُفحَصُ
+ * مفكوكاً أيضاً، لا خامّاً وحدَه. وفشلُ الاستقرارِ بعد `MAX_DECODE_ROUNDS` يُرفَضُ احتياطاً.
  * @param {string} uri
  * @returns {boolean}
  */
 function uriCarriesBotToken(uri) {
-  /** @type {string} */
-  let pathname;
+  /** @type {string | null} */
+  let pathname = null;
   try {
     pathname = new URL(uri).pathname;
   } catch {
-    // عنوانٌ لا يُحلُّه `URL` (‏مخطَّطٌ ناقصٌ أو فراغٌ) يُسجَّلُ خامّاً أيضاً، فيُفحَصُ الخامُّ وحدَه
-    // بدلَ تمريرِه أعمى (‏حاجبُ المراجعةِ B2).
-    return BOT_TOKEN_IN_URI.test(uri);
+    // عنوانٌ لا يُحلُّه `URL` (مخطَّطٌ ناقصٌ أو فراغٌ) يُفحَصُ الخامُّ مفكوكَ الترميزِ أيضاً.
   }
   /** @type {string[]} */
-  const candidates = [uri, pathname];
+  const candidates = pathname === null ? [uri] : [uri, pathname];
   /** ترميزٌ لم يستقرَّ بعدَ `MAX_DECODE_ROUNDS` جولةً: ما يخفيه غيرُ مرئيٍّ، فيُرفَضُ احتياطاً. */
   let unstable = false;
   /** @param {string} text */
   const addDecoded = (text) => {
     let current = text;
     for (let round = 0; round < MAX_DECODE_ROUNDS; round += 1) {
-      /** @type {string} */
-      let decoded;
-      try {
-        decoded = decodeURIComponent(current);
-      } catch {
-        // ترميزٌ غيرُ صالحٍ في هذا المقطعِ لا يُلغي فحصَ الخامِّ وبقيّةِ المقاطع.
-        return;
-      }
+      const decoded = decodeLeniently(current);
       if (decoded === current) return;
       candidates.push(decoded);
       current = decoded;
@@ -110,10 +144,10 @@ function uriCarriesBotToken(uri) {
     unstable = true;
   };
   addDecoded(uri);
-  addDecoded(pathname);
-  for (const segment of pathname.split('/')) addDecoded(segment);
-  // ‏`F-04`: ترميزٌ متكرّرٌ (أربعٌ، ستٌّ، تسعُ مرّاتٍ) لا يُخفى بالاقتصارِ على جولتَين، وعدمُ
-  // الاستقرارِ بعدَ ثمانٍ يُرفَضُ بدلَ تمريرِ نصٍّ لم يُفحَص.
+  if (pathname !== null) {
+    addDecoded(pathname);
+    for (const segment of pathname.split('/')) addDecoded(segment);
+  }
   if (unstable) return true;
   return candidates.some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
 }
