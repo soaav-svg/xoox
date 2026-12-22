@@ -14,14 +14,23 @@
  * **بالاسمِ نفسِه** في اللقطتَين يُعَدُّ باقياً (‏فشلٌ مغلق، لا تمريرٌ صامت)؛ وأسماءُ `runc` عشوائيّة.
  *
  * الاستعمال: `node scripts/ci-tmp-inventory.mjs --before /tmp/.xuux-tmp-before.txt [--dir /tmp] [--settle-ms 3000]`
- * رمزُ الخروج: 0 لا باقٍ · 1 باقٍ · 2 استعمالٌ خاطئ · 3 جردُ ما قبلَ الاختباراتِ غائبٌ (‏`WL-743`).
+ * رمزُ الخروج: 0 لا باقٍ · 1 باقٍ · 2 استعمالٌ خاطئ · 3 جردُ ما قبلَ الاختباراتِ غائبٌ (‏`WL-743`) ·
+ * 4 مسارٌ موجودٌ لا يصلحُ مرجعاً أو مجلّداً للقياس (‏`WL-743`، مراجعةُ #15).
  *
  * **`WL-743` — غيابُ الجردِ رمزٌ مسمّى لا أثرُ مكدّس:** خطوةُ CI التي تستدعي المقياسَ تعملُ بـ`if: always()`،
  * فإذا سقطَ حاجزٌ قبلَ خطوةِ الجردِ (‏مثالُه المقيس: التشغيلة `50655886048`، `guard:project-state`) لم يُكتَبِ
  * الجردُ، فكان المقياسُ يرمي `ENOENT` بأثرٍ مكدّسٍ يُقرأُ عطباً ثانياً غامضاً. الآن يخرجُ بـ3 وبرمزِ
  * `CI_TMP_INVENTORY_NO_BASELINE` — **سقوطٌ لا نجاح**: لا يُقاسُ شيءٌ بلا مرجع، ولا يُعَدُّ الغيابُ «لا باقٍ».
+ *
+ * **`WL-743` (‏مراجعةُ #15، الملاحظة 1) — عقدُ المدخلاتِ مغلقٌ ومسمّى في كلِّ حالة، بلا أثرٍ مكدّس:**
+ * - المرجعُ غائب ⇒ 3 و`CI_TMP_INVENTORY_NO_BASELINE`.
+ * - المرجعُ موجودٌ وليسَ ملفّاً عاديّاً (‏مجلّد، جهاز، أنبوب…) ⇒ 4 و`CI_TMP_INVENTORY_BASELINE_NOT_FILE`.
+ * - المرجعُ ملفٌّ لا يُقرأ (‏صلاحيات، EIO…) ⇒ 4 و`CI_TMP_INVENTORY_BASELINE_UNREADABLE`.
+ * - مجلّدُ القياسِ غائبٌ أو ليسَ مجلّداً أو لا يُقرأ ⇒ 4 و`CI_TMP_INVENTORY_DIR_INVALID`.
+ * - المرجعُ ملفٌّ صالحٌ ⇒ القياسُ (‏0 أو 1). والمرجعُ الفارغُ يُقاسُ فيسقطُ بما في المجلّد (‏TI-7).
+ * لا حالةَ منها تُعَدُّ نجاحاً، ولا يُؤخَذُ لقطةٌ قبلَ أن يصحَّ المرجعُ والمجلّد.
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const SELF_PREFIX = '.xuux-tmp-';
@@ -93,6 +102,44 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       `::error::CI_TMP_INVENTORY_NO_BASELINE: جردُ ما قبلَ الاختباراتِ غائبٌ (${args.beforeFile}) — خطوةُ الجردِ لم تعمل (‏غالباً لسقوطِ خطوةٍ قبلَها)، فلا مقايسةَ بلا مرجع. هذا سقوطٌ لا نجاح.`,
     );
     process.exit(3);
+  }
+  const beforeFile = /** @type {string} */ (args.beforeFile);
+  /** @param {string} code @param {string} detail @returns {never} */
+  const invalid = (code, detail) => {
+    console.error(`::error::${code}: ${detail} — لا مقايسةَ بمدخلٍ لا يصلح. هذا سقوطٌ لا نجاح.`);
+    process.exit(4);
+  };
+  /** @param {unknown} error */
+  const reasonOf = (error) => String(/** @type {any} */ (error)?.code ?? 'UNKNOWN');
+  let baselineStat;
+  try {
+    baselineStat = statSync(beforeFile);
+  } catch (error) {
+    invalid(
+      'CI_TMP_INVENTORY_BASELINE_UNREADABLE',
+      `تعذّرَ فحصُ المرجعِ (${beforeFile}، ${reasonOf(error)})`,
+    );
+  }
+  if (!baselineStat.isFile()) {
+    invalid('CI_TMP_INVENTORY_BASELINE_NOT_FILE', `المرجعُ ليسَ ملفّاً عاديّاً (${beforeFile})`);
+  }
+  try {
+    readFileSync(beforeFile, 'utf8');
+  } catch (error) {
+    invalid(
+      'CI_TMP_INVENTORY_BASELINE_UNREADABLE',
+      `المرجعُ لا يُقرأ (${beforeFile}، ${reasonOf(error)})`,
+    );
+  }
+  try {
+    if (!statSync(args.dir).isDirectory())
+      throw Object.assign(new Error('not dir'), { code: 'ENOTDIR' });
+    readdirSync(args.dir);
+  } catch (error) {
+    invalid(
+      'CI_TMP_INVENTORY_DIR_INVALID',
+      `مجلّدُ القياسِ لا يصلح (${args.dir}، ${reasonOf(error)})`,
+    );
   }
   const left = await measure(/** @type {any} */ (args));
   console.log(

@@ -131,6 +131,37 @@ test('TI-7: جردُ ما قبلَ فارغٌ (‏`ls` سقطَ والأنبوب
   assert.match(r.out, /pre-existing/u, 'كلُّ ما في المجلّدِ يُعَدُّ جديداً حين يفرغُ المرجع');
 });
 
+test('TI-9: المرجعُ مجلّدٌ ⇒ 4 و`CI_TMP_INVENTORY_BASELINE_NOT_FILE`، لا EISDIR مكدّسٌ ولا لقطة (‏مراجعةُ #15)', async () => {
+  const { dir, before } = rig();
+  fs.rmSync(before);
+  fs.mkdirSync(before);
+  const r = await runMeasure({ dir, before, settleMs: 50 });
+  assert.equal(r.status, 4, r.out);
+  assert.match(r.out, /CI_TMP_INVENTORY_BASELINE_NOT_FILE/u);
+  assert.doesNotMatch(r.out, /EISDIR|at measure \(|at readFileSync/u, 'لا أثرَ مكدّساً');
+  assert.doesNotMatch(r.out, /TMPINV:first-snapshot/u, 'لا لقطةَ تُؤخَذُ بلا مرجعٍ صالح');
+});
+
+test('TI-10: مجلّدُ القياسِ غائبٌ أو ملفّ ⇒ 4 و`CI_TMP_INVENTORY_DIR_INVALID`، لا ENOENT/ENOTDIR مكدّس (‏مراجعةُ #15)', async () => {
+  for (const shape of ['absent', 'file']) {
+    const { dir, before } = rig();
+    fs.rmSync(dir, { recursive: true, force: true });
+    if (shape === 'file') fs.writeFileSync(dir, '');
+    const r = await runMeasure({ dir, before, settleMs: 50 });
+    assert.equal(r.status, 4, `${shape}\n${r.out}`);
+    assert.match(r.out, /CI_TMP_INVENTORY_DIR_INVALID/u, shape);
+    assert.doesNotMatch(r.out, /at measure \(|at readdirSync/u, `${shape}: لا أثرَ مكدّساً`);
+    assert.doesNotMatch(r.out, /TMPINV:first-snapshot/u, shape);
+  }
+});
+
+test('TI-11: المرجعُ ملفٌّ صالحٌ ⇒ يُقاسُ (‏0)، فالفحوصُ الجديدةُ لا ترفضُ المسارَ السليم', async () => {
+  const { dir, before } = rig();
+  const r = await runMeasure({ dir, before, settleMs: 50 });
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /TMPINV:first-snapshot/u);
+});
+
 test('TI-8: ترتيبُ خطواتِ CI — الجردُ قبلَ الاختباراتِ بلا شرطٍ، والمقايسةُ بعدَها، ولا continue-on-error (‏WL-743)', () => {
   const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
   /** @param {string} name */
@@ -197,6 +228,24 @@ const MUTANTS = [
         '  const left = await measure(',
         "  if (readFileSync(/** @type {string} */ (args.beforeFile), 'utf8').trim() === '') process.exit(0);\n  const left = await measure(",
       ],
+    ],
+  },
+  {
+    name: 'المرجعُ المجلّدُ يُعَدُّ صالحاً — عودةُ EISDIR المكدّس (‏مراجعةُ #15)',
+    expect: ['TI-9'],
+    edits: [['  if (!baselineStat.isFile()) {', '  if (false) {']],
+  },
+  {
+    name: 'رمزُ خروجِ المدخلِ غيرِ الصالحِ يصيرُ نجاحاً (‏مراجعةُ #15)',
+    expect: ['TI-9', 'TI-10'],
+    edits: [['    process.exit(4);\n', '    process.exit(0);\n']],
+  },
+  {
+    name: 'حذفُ فحصِ مجلّدِ القياس (‏مراجعةُ #15)',
+    expect: ['TI-10'],
+    edits: [
+      ['    if (!statSync(args.dir).isDirectory())\n', '    if (false)\n'],
+      ['    readdirSync(args.dir);\n  } catch (error) {', '  } catch (error) {'],
     ],
   },
   {
