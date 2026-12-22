@@ -89,7 +89,8 @@ const MUTANTS = [
     expect: ['TG-9R'],
     edits: [
       [
-        "addDecoded(uri);\n  if (pathname !== null) {\n    addDecoded(pathname);\n    for (const segment of pathname.split('/')) addDecoded(segment);\n  }",
+        // ‏R-1 أضافَ فحصَ العنوانِ بلا جدولةٍ بينَ الفكَّين، فالطفرةُ تُزيلُ المنطقةَ كلَّها كما كانت تفعل.
+        /addDecoded\(uri\);[\s\S]*?for \(const segment of pathname\.split\('\/'\)\) addDecoded\(segment\);\n {2}\}/u,
         'void addDecoded;',
       ],
     ],
@@ -201,6 +202,26 @@ const MUTANTS = [
       [
         "for (const part of secret.split(':')) {\n    if (part.length >= MIN_INDEPENDENT_SECRET_PART) forms.add(part);\n  }",
         'void MIN_INDEPENDENT_SECRET_PART;',
+      ],
+    ],
+  },
+  // مراجعةُ `f627ddbd`: طفرةُ المراجعِ الناجيةُ في فرعِ `Buffer` — دفعةُ بايتاتٍ لا يفكُّها `decodeURIComponent`
+  // تُترَكُ مُرمَّزةً بدلَ قراءتِها؛ كانت تنجو لأنّ كلَّ حالةٍ سابقةٍ تضعُ `%3A` في دفعةٍ صالحةٍ وحدَها.
+  {
+    name: 'دفعةُ بايتاتٍ غيرُ صالحةٍ تُترَكُ مُرمَّزةً فيُخفي `%FF` الملاصقُ النقطتَين (‏فرعُ `Buffer`)',
+    file: GATE,
+    expect: ['TG-9R-33', 'TG-9R-34'],
+    edits: [["out += Buffer.from(bytes.join(''), 'hex').toString('utf8');", 'out += escaped;']],
+  },
+  // مراجعةُ `f627ddbd` (R-1): حذفُ الجدولةِ وفواصلِ الأسطرِ من العنوانِ غيرِ القابلِ للحلِّ يُزال.
+  {
+    name: 'جدولةٌ أو فاصلُ سطرٍ داخلَ الرمزِ تُخفيه في العنوانِ غيرِ القابلِ للحلّ (‏R-1)',
+    file: GATE,
+    expect: ['TG-9R-35', 'TG-9R-36', 'TG-9R-37'],
+    edits: [
+      [
+        "const withoutTabsOrNewlines = uri.replace(ASCII_TAB_OR_NEWLINE, '');",
+        'const withoutTabsOrNewlines = uri;',
       ],
     ],
   },

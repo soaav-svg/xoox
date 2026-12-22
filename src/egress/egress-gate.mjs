@@ -63,6 +63,8 @@ export const EGRESS_ERRORS = Object.freeze({
 });
 
 const MAX_DECODE_ROUNDS = 8;
+/** ما يحذفُه محلِّلُ `URL` (‏WHATWG) من أيِّ موضعٍ قبلَ التحليل: الجدولةُ و`LF` و`CR`. */
+const ASCII_TAB_OR_NEWLINE = /[\t\n\r]/gu;
 const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::)/iu;
 
 /**
@@ -144,6 +146,13 @@ function uriCarriesBotToken(uri) {
     unstable = true;
   };
   addDecoded(uri);
+  // ‏R-1 (مراجعةُ `f627ddbd`): `URL` يحذفُ الجدولةَ وفواصلَ الأسطرِ قبلَ التحليل، فالمحلولُ يراها متّصلةً
+  // في `pathname`؛ والعنوانُ غيرُ القابلِ للحلِّ يُسجَّلُ خامّاً بها، فيُفحَصُ بعدَ حذفِها كما يفعلُ `URL`.
+  const withoutTabsOrNewlines = uri.replace(ASCII_TAB_OR_NEWLINE, '');
+  if (withoutTabsOrNewlines !== uri) {
+    candidates.push(withoutTabsOrNewlines);
+    addDecoded(withoutTabsOrNewlines);
+  }
   if (pathname !== null) {
     addDecoded(pathname);
     for (const segment of pathname.split('/')) addDecoded(segment);

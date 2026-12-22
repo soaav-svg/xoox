@@ -646,80 +646,207 @@ function encodeTimes(value, rounds) {
   return out;
 }
 
-test('TG-9R (LIVE-93): عنوانُ جهةٍ يحملُ رمزاً حرفيّاً يُرفَضُ برمزٍ مسمّى قبلَ أيِّ قيدٍ أو سلك', async () => {
-  const server = await botApiDouble('ok');
-  try {
-    const literals = [
-      // عنوانٌ لا يُحلُّه `URL` (‏مخطَّطٌ ناقصٌ أو فراغٌ) يُفحَصُ خامّاً أيضاً (B2).
-      `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
-      `https//api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
-      ` api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
-      `https://api.telegram.org /bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
-      // الشكلُ المباشر.
-      server.uriWithToken(TEST_ONLY_BOT_TOKEN),
-      // حالةُ `bot` لا تُخفي المسارَ.
-      server.uri.replace('/sendMessage', `/BoT${TEST_ONLY_BOT_TOKEN}/sendMessage`),
-      // `%3A` هو النقطتانِ نفسُهما وظيفيّاً.
-      server.uri.replace(
-        '/sendMessage',
-        `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}/sendMessage`,
-      ),
-      // المسارُ المُطبَّعُ يُخفي `..`، لكنّ `uri` المسجَّلَ يبقى حاملاً الرمز (‏حاجبُ مراجعةِ التنفيذ B1).
-      server.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/../sendMessage`),
-      server.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/%2e%2e/sendMessage`),
-      server.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/.%2e/sendMessage`),
-      // مقطعٌ مجاورٌ بترميزٍ غيرِ صالحٍ لا يُسقِطُ فحصَ المقاطعِ الأخرى.
-      server.uri.replace(
+/**
+ * ‏`TG-9R` (‏`LIVE-93`، مراجعةُ `f627ddbd`): كلُّ شكلٍ اختبارٌ مسمّىً مستقلّ (‏`TG-9R-NN`)، فيُعرَفُ من
+ * اسمِ الراسبِ أيُّ شكلٍ مرَّ، وتستهدفُ الطفرةُ شكلاً بعينِه. ومُشغِّلُ الطفراتِ يطابقُ `TG-9R\b`،
+ * فالبادئةُ وحدَها تعني «أيَّ حالةٍ من `TG-9R`».
+ * @type {Array<[string, string, (server: { uri: string, uriWithToken: (token: string) => string }) => string]>}
+ */
+const TG9R_CASES = [
+  // عنوانٌ لا يُحلُّه `URL` (‏مخطَّطٌ ناقصٌ أو فراغٌ) يُفحَصُ خامّاً أيضاً (B2).
+  ['01', 'عنوانٌ بلا مخطَّط', () => `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`],
+  [
+    '02',
+    'مخطَّطٌ بلا نقطتَين',
+    () => `https//api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
+  ],
+  ['03', 'فراغٌ في أوّلِه', () => ` api.telegram.org/bot${TEST_ONLY_BOT_TOKEN}/sendMessage`],
+  [
+    '04',
+    'فراغٌ قبلَ المسار',
+    () => `https://api.telegram.org /bot${TEST_ONLY_BOT_TOKEN}/sendMessage`,
+  ],
+  // الشكلُ المباشر.
+  ['05', 'الشكلُ المباشر', (s) => s.uriWithToken(TEST_ONLY_BOT_TOKEN)],
+  // حالةُ `bot` لا تُخفي المسارَ.
+  [
+    '06',
+    '`BoT` بحالةٍ مختلطة',
+    (s) => s.uri.replace('/sendMessage', `/BoT${TEST_ONLY_BOT_TOKEN}/sendMessage`),
+  ],
+  // `%3A` هو النقطتانِ نفسُهما وظيفيّاً.
+  [
+    '07',
+    '`%3A` بدلَ النقطتَين',
+    (s) =>
+      s.uri.replace('/sendMessage', `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}/sendMessage`),
+  ],
+  // المسارُ المُطبَّعُ يُخفي `..`، لكنّ `uri` المسجَّلَ يبقى حاملاً الرمز (‏حاجبُ مراجعةِ التنفيذ B1).
+  [
+    '08',
+    '`..` بعدَ الرمز',
+    (s) => s.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/../sendMessage`),
+  ],
+  [
+    '09',
+    '`%2e%2e` بعدَ الرمز',
+    (s) => s.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/%2e%2e/sendMessage`),
+  ],
+  [
+    '10',
+    '`.%2e` بعدَ الرمز',
+    (s) => s.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN}/.%2e/sendMessage`),
+  ],
+  // مقطعٌ مجاورٌ بترميزٍ غيرِ صالحٍ لا يُسقِطُ فحصَ المقاطعِ الأخرى.
+  [
+    '11',
+    'مقطعٌ مجاورٌ `%ZZ`',
+    (s) =>
+      s.uri.replace(
         '/sendMessage',
         `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}/%ZZ/sendMessage`,
       ),
-      // ترميزٌ مزدوجٌ للنقطتينِ لا يراه النمطُ الخامُّ؛ يفكُّه فحصُ المسارِ مرّتَين.
-      server.uri.replace(
+  ],
+  // ترميزٌ مزدوجٌ للنقطتينِ لا يراه النمطُ الخامُّ؛ يفكُّه فحصُ المسارِ مرّتَين.
+  [
+    '12',
+    'ترميزٌ مزدوج',
+    (s) =>
+      s.uri.replace(
         '/sendMessage',
         `/bot${encodeURIComponent(encodeURIComponent(TEST_ONLY_BOT_TOKEN))}/sendMessage`,
       ),
-      // ‏`F-04`: ترميزٌ متكرّرٌ أربعاً وستّاً — جولتانِ لا تكفيانِ، والفكُّ إلى نقطةٍ ثابتةٍ يكفي.
-      ...[4, 6].map((rounds) =>
-        server.uri.replace(
-          '/sendMessage',
-          `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, rounds)}/sendMessage`,
-        ),
-      ),
-      // ‏`F-04`: تسعُ مرّاتٍ تتجاوزُ حدَّ الثمانِ جولاتٍ، فيُرفَضُ احتياطاً (فشلٌ مُغلَق) بدلَ تمريرٍ أعمى.
-      server.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 9)}/sendMessage`),
-      // حدُّ الرمزِ ليس شرطةً فقط: استعلامٌ أو جزءٌ أو معاملُ مسارٍ أو مستخدمٌ أو `%2F` (R5).
-      server.uri + `?token=bot${TEST_ONLY_BOT_TOKEN}&y=1`,
-      server.uri + `#bot${TEST_ONLY_BOT_TOKEN}`,
-      server.uri.replace('/sendMessage', `/sendMessage;bot${TEST_ONLY_BOT_TOKEN}`),
-      server.uri.replace('https://', `https://user:bot${TEST_ONLY_BOT_TOKEN}@`),
-      server.uri.replace('/sendMessage', `/x=bot${TEST_ONLY_BOT_TOKEN}`),
-      server.uri + `?x=%2Fbot${TEST_ONLY_BOT_TOKEN}`,
-      // فاصلٌ مُرمَّزٌ قبل الرمزِ يفكُّه فحصُ `uri` كاملاً (R6).
-      server.uri + `?x%3Dbot${TEST_ONLY_BOT_TOKEN}`,
-      server.uri + `?a=%2Ebot${TEST_ONLY_BOT_TOKEN}`,
-      // الشرطةُ الخلفيّةُ تفصلُ مساراً عند `URL`، والاستعلامُ والجزءُ والمستخدمُ تُسجَّلُ كما هي (R1/R3).
-      server.uri.replace('/sendMessage', `\\bot${TEST_ONLY_BOT_TOKEN}\\..\\sendMessage`),
-      server.uri + `?x=/bot${TEST_ONLY_BOT_TOKEN}`,
-      server.uri + `#/bot${TEST_ONLY_BOT_TOKEN}`,
-      server.uri.replace('https://', `https://bot${TEST_ONLY_BOT_TOKEN}@`),
-      // `%3A` في مقطعٍ يحملُ ترميزاً غيرَ صالحٍ لا يُسقِطُ فحصَ الخامِّ (R2).
-      server.uri.replace(
+  ],
+  // ‏`F-04`: ترميزٌ متكرّرٌ أربعاً وستّاً — جولتانِ لا تكفيانِ، والفكُّ إلى نقطةٍ ثابتةٍ يكفي.
+  [
+    '13',
+    'ترميزٌ أربعَ مرّات',
+    (s) => s.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 4)}/sendMessage`),
+  ],
+  [
+    '14',
+    'ترميزٌ ستَّ مرّات',
+    (s) => s.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 6)}/sendMessage`),
+  ],
+  // ‏`F-04`: تسعُ مرّاتٍ تتجاوزُ حدَّ الثمانِ جولاتٍ، فيُرفَضُ احتياطاً (فشلٌ مُغلَق) بدلَ تمريرٍ أعمى.
+  [
+    '15',
+    'ترميزٌ تسعَ مرّات (‏فشلٌ مُغلَق)',
+    (s) => s.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 9)}/sendMessage`),
+  ],
+  // حدُّ الرمزِ ليس شرطةً فقط: استعلامٌ أو جزءٌ أو معاملُ مسارٍ أو مستخدمٌ أو `%2F` (R5).
+  ['16', 'في الاستعلام', (s) => s.uri + `?token=bot${TEST_ONLY_BOT_TOKEN}&y=1`],
+  ['17', 'في الجزء', (s) => s.uri + `#bot${TEST_ONLY_BOT_TOKEN}`],
+  [
+    '18',
+    'معاملُ مسار',
+    (s) => s.uri.replace('/sendMessage', `/sendMessage;bot${TEST_ONLY_BOT_TOKEN}`),
+  ],
+  [
+    '19',
+    'كلمةُ مرورِ المستخدم',
+    (s) => s.uri.replace('https://', `https://user:bot${TEST_ONLY_BOT_TOKEN}@`),
+  ],
+  [
+    '20',
+    'بعدَ `=` في المسار',
+    (s) => s.uri.replace('/sendMessage', `/x=bot${TEST_ONLY_BOT_TOKEN}`),
+  ],
+  ['21', 'بعدَ `%2F` في الاستعلام', (s) => s.uri + `?x=%2Fbot${TEST_ONLY_BOT_TOKEN}`],
+  // فاصلٌ مُرمَّزٌ قبل الرمزِ يفكُّه فحصُ `uri` كاملاً (R6).
+  ['22', 'بعدَ `%3D`', (s) => s.uri + `?x%3Dbot${TEST_ONLY_BOT_TOKEN}`],
+  ['23', 'بعدَ `%2E`', (s) => s.uri + `?a=%2Ebot${TEST_ONLY_BOT_TOKEN}`],
+  // الشرطةُ الخلفيّةُ تفصلُ مساراً عند `URL`، والاستعلامُ والجزءُ والمستخدمُ تُسجَّلُ كما هي (R1/R3).
+  [
+    '24',
+    'شرطةٌ خلفيّة',
+    (s) => s.uri.replace('/sendMessage', `\\bot${TEST_ONLY_BOT_TOKEN}\\..\\sendMessage`),
+  ],
+  ['25', '`/bot` في الاستعلام', (s) => s.uri + `?x=/bot${TEST_ONLY_BOT_TOKEN}`],
+  ['26', '`/bot` في الجزء', (s) => s.uri + `#/bot${TEST_ONLY_BOT_TOKEN}`],
+  ['27', 'اسمُ المستخدم', (s) => s.uri.replace('https://', `https://bot${TEST_ONLY_BOT_TOKEN}@`)],
+  // `%3A` في مقطعٍ يحملُ ترميزاً غيرَ صالحٍ لا يُسقِطُ فحصَ الخامِّ (R2).
+  [
+    '28',
+    '`%3A` ثمّ `%ZZ` في المقطع',
+    (s) =>
+      s.uri.replace(
         '/sendMessage',
         `/bot${encodeURIComponent(TEST_ONLY_BOT_TOKEN)}%ZZ/sendMessage`,
       ),
-      // ‏`F-001` (مراجعةُ 2026-12-22): ترميزٌ معطوبٌ في المقطعِ نفسه يجب ألّا يُسقِطَ الفحص.
-      server.uri.replace(
+  ],
+  // ‏`F-001` (مراجعةُ 2026-12-22): ترميزٌ معطوبٌ في المقطعِ نفسه يجب ألّا يُسقِطَ الفحص.
+  [
+    '29',
+    'مزدوجٌ ثمّ `%ZZ`',
+    (s) =>
+      s.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%ZZ/sendMessage`),
+  ],
+  [
+    '30',
+    'مزدوجٌ ثمّ `%` منفردة',
+    (s) => s.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%/sendMessage`),
+  ],
+  [
+    '31',
+    'مزدوجٌ ثمّ `%FF`',
+    (s) =>
+      s.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%FF/sendMessage`),
+  ],
+  [
+    '32',
+    'مزدوجٌ بلا مخطَّط',
+    () => `api.telegram.org/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}/sendMessage`,
+  ],
+  // مراجعةُ `f627ddbd` (طفرةُ فرعِ `Buffer` الناجية): `%3A` **ملاصقٌ** لـ`%FF` فيقعانِ في دفعةِ بايتاتٍ واحدة
+  // لا يفكُّها `decodeURIComponent`؛ فإن لم يُقرَأْ البايتُ الصالحُ منها بقيَت النقطتانِ مُرمَّزتَين.
+  [
+    '33',
+    '`%3A` ملاصقٌ لـ`%FF` (‏فرعُ `Buffer`)',
+    (s) =>
+      s.uri.replace(
         '/sendMessage',
-        `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%ZZ/sendMessage`,
+        `/${TEST_ONLY_BOT_TOKEN.replace(/^(\d+):/u, 'bot$1%3A%FF')}/sendMessage`,
       ),
-      server.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%/sendMessage`),
-      server.uri.replace(
+  ],
+  [
+    '34',
+    '`%3A` ملاصقٌ لـ`%FF` بلا مخطَّط',
+    () => `api.telegram.org/${TEST_ONLY_BOT_TOKEN.replace(/^(\d+):/u, 'bot$1%3A%FF')}/sendMessage`,
+  ],
+  // مراجعةُ `f627ddbd` (R-1): `URL` يحذفُ الجدولةَ وفواصلَ الأسطرِ قبلَ التحليل، فالمحلولُ يرى الرمزَ متّصلاً؛
+  // أمّا العنوانُ غيرُ القابلِ للحلِّ فيُسجَّلُ خامّاً والرمزُ فيه مقطوعٌ بها — فيُفحَصُ بعدَ حذفِها أيضاً.
+  [
+    '35',
+    'جدولةٌ داخلَ الرمزِ بلا مخطَّط (‏R-1)',
+    () => `api.telegram.org/${TEST_ONLY_BOT_TOKEN.replace(/^(\d{3})/u, 'bot$1\t')}/sendMessage`,
+  ],
+  [
+    '36',
+    'سطرٌ جديدٌ قبلَ النقطتَين بلا مخطَّط (‏R-1)',
+    () => `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN.replace(/:/u, '\n:')}/sendMessage`,
+  ],
+  [
+    '37',
+    'إرجاعُ عربةٍ قبلَ النقطتَين بلا مخطَّط (‏R-1)',
+    () => `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN.replace(/:/u, '\r:')}/sendMessage`,
+  ],
+  [
+    '38',
+    'جدولةٌ داخلَ الرمزِ في عنوانٍ محلول (‏R-1)',
+    (s) =>
+      s.uri.replace(
         '/sendMessage',
-        `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%FF/sendMessage`,
+        `/${TEST_ONLY_BOT_TOKEN.replace(/^(\d{3})/u, 'bot$1\t')}/sendMessage`,
       ),
-      `api.telegram.org/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}/sendMessage`,
-    ];
-    for (const uri of literals) {
+  ],
+];
+
+for (const [id, label, build] of TG9R_CASES) {
+  test(`TG-9R-${id} (LIVE-93): ${label} — يُرفَضُ برمزٍ مسمّى قبلَ أيِّ قيدٍ أو سلك`, async () => {
+    const server = await botApiDouble('ok');
+    try {
+      const uri = build(server);
       assert.throws(
         () => compose(uri),
         (error) => {
@@ -733,12 +860,12 @@ test('TG-9R (LIVE-93): عنوانُ جهةٍ يحملُ رمزاً حرفيّا�
           return true;
         },
       );
+      assert.equal(server.received.length, 0, 'الرفضُ لم يمنعِ السلك');
+    } finally {
+      await server.close();
     }
-    assert.equal(server.received.length, 0, 'الرفضُ لم يمنعِ السلك');
-  } finally {
-    await server.close();
-  }
-});
+  });
+}
 
 test('TG-9M (LIVE-93): علامةُ سرٍّ خارجَ المسارِ تُرفَضُ ولا تُحَلُّ — ولا بايتَ يخرج', async () => {
   const server = await botApiDouble('ok');
