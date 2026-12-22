@@ -59,6 +59,11 @@ export const EGRESS_ERRORS = Object.freeze({
   CLASSIFICATION_SEALED: 'EGRESS_CLASSIFICATION_SEALED',
   REQUEST_INVALID: 'EGRESS_REQUEST_INVALID',
   TRANSPORT_ALREADY_BOUND: 'EGRESS_TRANSPORT_ALREADY_BOUND',
+  // ‏`LIVE-90` ④ (‏`WL-730`): رميٌ من داخلِ البوابةِ نفسِها يُسمّى برمزٍ ثابتٍ ونصٍّ ثابت، ولا يخرجُ خامّاً.
+  CLASSIFIER_FAILED: 'EGRESS_CLASSIFIER_FAILED',
+  AUTHORIZATION_FAILED: 'EGRESS_AUTHORIZATION_FAILED',
+  ATTEMPT_LOG_FAILED: 'EGRESS_ATTEMPT_LOG_FAILED',
+  OUTCOME_LOG_FAILED: 'EGRESS_OUTCOME_LOG_FAILED',
 });
 
 /**
@@ -246,6 +251,69 @@ export function transportFailureDiagnostic(error) {
     messageHmac = '';
   }
   return { errorClass, errorCode, messageHmac };
+}
+
+/**
+ * مراجعةُ `#2` الثالثة (‏`LIVE-90`): رموزُ رفضِ `EnforcementPoint.authorize` — **قائمةٌ صريحةٌ مغلقة** منقولةٌ من
+ * `src/policy/enforcement-point.mjs` و`src/policy/engine.mjs`. فحصُ الشكلِ وحدَه كانَ يقبلُ نصّاً بشكلِ رمزٍ يحملُ
+ * سرّاً (‏`TOKEN_ABC123…`)؛ والقائمةُ لا تقبلُ إلّا رمزاً معروفاً، وما سواه `DECISION_CODE_UNLISTED`. ورمزٌ جديدٌ في
+ * نقطةِ التفويضِ يظهرُ هنا محجوباً حتّى يُضافَ صراحةً (‏إغلاقٌ عندَ الشكّ، والاختبارُ W730-16 يقارنُ القائمتين).
+ *
+ * مراجعةُ `#2` الرابعة: المجموعةُ **داخليّةٌ غيرُ مصدَّرة**. `Object.freeze(new Set(…))` لا يمنعُ `add`، فمجموعةٌ
+ * مصدَّرةٌ كانت تُوسَّعُ من أيِّ وحدةٍ تستوردُها. والمصدَّرُ نسخةٌ مصفوفةٌ مجمَّدةٌ للقراءةِ وحدَها، والفحصُ بـ`has`
+ * مأسورٍ عندَ التحميل، فلا يُغيِّرُه تعديلُ `Set.prototype.has` بعدَه (‏`W730-19`).
+ */
+const DECISION_CODES = new Set(
+  /** @type {readonly string[]} */ ([
+    'STATE_HALTED',
+    'IDENTITY_GATE_REQUIRED',
+    'IDENTITY_UNVERIFIED',
+    'ACTOR_QUARANTINED',
+    'LEGISLATION_CONFLICT_UNRESOLVED',
+    'SOVEREIGN_COMMAND_VERIFIER_REQUIRED',
+    'SOVEREIGN_COMMAND_UNVERIFIED',
+    'SOVEREIGN_COMMAND_DIGEST_MALFORMED',
+    'SOVEREIGN_COMMAND_REQUIRED',
+    'SOVEREIGN_COMMAND_VERIFICATION_REQUIRED',
+    'POLICY_UNKNOWN_ACTION',
+    'POLICY_UNKNOWN_ROLE',
+    'POLICY_DENY',
+    'POLICY_NO_MATCH',
+    'QUOTA_EXCEEDED',
+    'QUOTA_MEASURE_UNDECLARED',
+    'QUOTA_AMOUNT_UNMEASURED',
+  ]),
+);
+/** `Set.prototype.has` و`Reflect.apply` مأسوران عندَ التحميل (‏مراجعةُ `#2` الخامسة: ترقيعُ `Reflect.apply` لاحقاً لا يُغيِّرُ الفحص). */
+const setHas = Set.prototype.has;
+const apply = Reflect.apply;
+/** نسخةٌ للقراءة: مصفوفةٌ مجمَّدةٌ لا تُغيِّرُ المجموعةَ الداخليّة. */
+export const KNOWN_DECISION_CODES = Object.freeze([...DECISION_CODES]);
+
+/**
+ * هل الرمزُ من القائمةِ المغلقة؟ نصٌّ أوّليٌّ فقط، ولا مُحصِّلَ يُنادى.
+ * @param {unknown} code
+ * @returns {code is string}
+ */
+export function isKnownDecisionCode(code) {
+  return typeof code === 'string' && apply(setHas, DECISION_CODES, [code]) === true;
+}
+/** رمزُ القرارِ حينَ لا يكونُ من القائمةِ المغلقة. */
+export const DECISION_CODE_UNLISTED = 'DECISION_CODE_UNLISTED';
+/**
+ * نصُّ السببِ الثابتُ في رسالةِ الرفضِ وقيدِه. سببُ نقطةِ التفويضِ نصٌّ حرٌّ (‏`QUOTA_EXCEEDED` يُضمِّنُه نصَّ خطأِ
+ * مخزنِ الحصّة) فلا يُنسَخُ هنا بأيِّ شكلٍ ولا بعدَ تنقية؛ ويبقى في قيدِ `policy.decision` الذي تكتبُه نقطةُ التفويضِ
+ * نفسُها (‏خارجَ هذه البوابة).
+ */
+export const DECISION_REASON_WITHHELD = 'سببُ نقطةِ التفويضِ محجوبٌ عن نصِّ الرفض (‏LIVE-90)';
+
+/**
+ * رمزُ قرارٍ آمنٌ للنصّ: `typeof` لا يُنادي فخّاً، والفحصُ على نصٍّ أوّليٍّ لا يُنادي `toString`.
+ * @param {unknown} code
+ * @returns {string}
+ */
+function decisionCodeText(code) {
+  return isKnownDecisionCode(code) ? code : DECISION_CODE_UNLISTED;
 }
 
 export class EgressError extends Error {
@@ -705,20 +773,35 @@ export class EgressGate {
    * @returns {Promise<EgressError>}
    */
   async #refuse(code, message, facts, ledgerOnly = {}) {
-    this.#log.append('egress.refused', facts.actorId, {
-      code,
-      reason: message,
-      ...facts,
-      ...ledgerOnly,
-    });
-    if (this.#quarantine !== null) {
-      await reportAwaitingSeal(this.#quarantine, {
-        kind: 'egress-refused',
-        subject: facts.actorId,
-        detail: { code, destination: facts.destination, bytes: facts.bytes },
+    // ‏`LIVE-90` ④ (‏`WL-730`): سجلٌّ أو حاجبٌ يرمي عندَ قيدِ الرفضِ لا يُبدِّلُ الرفضَ المسمّى برميٍ خامّ. يبقى الرمزُ
+    // والنصُّ كما هما، ويُعلَنُ للمُنادي أنّ القيدَ لم يُكتَب (‏`refusalRecorded: false`) أو أنّ الإبلاغَ لم يُختَم
+    // (‏`quarantineReported: false`) — على نمطِ `refusalRecorded` في بوابةِ الاستدلال (‏`WL-724`). لا نصَّ خامّاً.
+    /** @type {Record<string, unknown>} */
+    const outcome = { ...facts };
+    // مراجعةُ `#2` الخامسة: القيدُ **يُنتظَر** كقيدِ المحاولة — سجلٌّ يُعيدُ وعداً مرفوضاً يُقرأُ فشلاً
+    // (‏`refusalRecorded: false`) ولا يبقى رفضاً غيرَ معالَجٍ بنصِّه الخامّ.
+    try {
+      await this.#log.append('egress.refused', facts.actorId, {
+        code,
+        reason: message,
+        ...facts,
+        ...ledgerOnly,
       });
+    } catch {
+      outcome.refusalRecorded = false;
     }
-    return new EgressError(code, message, facts);
+    if (this.#quarantine !== null) {
+      try {
+        await reportAwaitingSeal(this.#quarantine, {
+          kind: 'egress-refused',
+          subject: facts.actorId,
+          detail: { code, destination: facts.destination, bytes: facts.bytes },
+        });
+      } catch {
+        outcome.quarantineReported = false;
+      }
+    }
+    return new EgressError(code, message, outcome);
   }
 
   /**
@@ -744,7 +827,30 @@ export class EgressGate {
     /** @type {string} */
     let baseline = UNCONFIRMED_FLOOR;
     if (this.#classifier !== null) {
-      const recorded = await this.#classifier.classificationOf(resourceId);
+      // ‏`LIVE-90` ④ (‏`WL-730`): رميُ المصنِّفِ (‏قاعدةٌ قد تحملُ رسالتُها كلمةَ مرور) لا يخرجُ خامّاً؛ رفضٌ مسمّى بنصٍّ
+      // ثابت، وتشخيصٌ آمنٌ للسجلِّ وحدَه. وقراءةُ الرتبةِ داخلَ الحراسةِ: قيمةٌ مسجَّلةٌ غريبةٌ ترمي عندَ قراءتِها مثلُه.
+      /** @type {unknown} */
+      let recorded;
+      /** @type {number} */
+      let recordedRank = -1;
+      /** @type {unknown} */
+      let classifierError = null;
+      let classifierThrew = false;
+      try {
+        recorded = await this.#classifier.classificationOf(resourceId);
+        if (typeof recorded === 'string') recordedRank = this.#lattice.rank(recorded);
+      } catch (error) {
+        classifierThrew = true;
+        classifierError = error;
+      }
+      if (classifierThrew) {
+        throw await this.#refuse(
+          EGRESS_ERRORS.CLASSIFIER_FAILED,
+          `تعذّرت قراءةُ التصنيفِ المسجَّلِ للمورد «${resourceId}»: خطأُ مصنِّفٍ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)؛ لا يُخرَجُ ما لا يُعرَفُ تصنيفُه.`,
+          facts,
+          { diagnostic: transportFailureDiagnostic(classifierError) },
+        );
+      }
       if (recorded === null || recorded === undefined) {
         throw await this.#refuse(
           EGRESS_ERRORS.CLASSIFICATION_UNRECORDED,
@@ -752,10 +858,13 @@ export class EgressGate {
           facts,
         );
       }
-      if (this.#lattice.rank(recorded) < 0) {
+      if (recordedRank < 0) {
+        // ‏`WL-730`: القيمةُ المسجَّلةُ تُنسَخُ نصّاً إن كانت نصّاً وحدَه؛ غيرُ النصِّ لا يُحوَّلُ (‏`String()` ينادي
+        // `toString` ذاتيّاً قد يرمي أو يحملُ سرّاً).
+        const shown = typeof recorded === 'string' ? recorded : `(‏${typeof recorded})`;
         throw await this.#refuse(
           EGRESS_ERRORS.CLASSIFICATION_UNKNOWN,
-          `التصنيف المسجَّل «${String(recorded)}» للمورد «${resourceId}» غير معروف في سلّم التصنيف.`,
+          `التصنيف المسجَّل «${shown}» للمورد «${resourceId}» غير معروف في سلّم التصنيف.`,
           facts,
         );
       }
@@ -833,9 +942,48 @@ export class EgressGate {
     // قاسته البوابةُ من الحمولةِ نفسِها، فيُخصمُ من `egress-bytes` بالبايتِ كما
     // أُعلنَ الحدُّ. وإبقاؤه في السياقِ للسياساتِ لا يجعلُه مصدرَ الخصمِ: سياقٌ
     // يملكُه المُنادي لا يُخصمُ منه.
-    const { decision, token } = await this.#enforcementPoint.authorize(policyRequest, {
-      measured: { bytes },
-    });
+    // ‏`LIVE-90` ④ (‏`WL-730`): رميُ `authorize` (‏مراقبٌ أو سجلٌّ أو مخزنُ حصّةٍ داخلَها) لا يخرجُ خامّاً، وقرارٌ
+    // لا يُقرأُ شكلُه مثلُه. تُقرأُ حقولُ القرارِ **مرّةً واحدة** داخلَ الحراسة، والإذنُ `allowed === true` وحدَه.
+    /** @type {{ allowed: boolean, code: string | null, reason: string | null, policyId: string | null }} */
+    let decision;
+    /** @type {string | null | undefined} */
+    let token;
+    /** @type {unknown} */
+    let authorizeError = null;
+    let authorizeThrew = false;
+    try {
+      const authorized = await this.#enforcementPoint.authorize(policyRequest, {
+        measured: { bytes },
+      });
+      const raw = authorized.decision;
+      token = authorized.token;
+      // مراجعةُ `#2` (‏حاجبةٌ، ثمّ الثالثة): الرمزُ يُحوَّلُ **هنا داخلَ الحراسة**، فكائنٌ بـ`toString`/`Symbol.toPrimitive`
+      // عدائيٍّ لا يُنادى أصلاً. الرمزُ من قائمةٍ مغلقةٍ وإلّا `DECISION_CODE_UNLISTED`؛ والسببُ **لا يُقرأُ** أصلاً (‏نصٌّ ثابت).
+      // و`policyId` نصٌّ أوّليٌّ أو `null` (‏حدٌّ معلَن: لا يُطابَقُ بسياساتِ الحزمة).
+      // مراجعةُ `#2` الخامسة (‏حاجبة): كلُّ حقلٍ يُقرأُ **مرّةً واحدةً** في متغيّرٍ محلّي؛ فمُحصِّلٌ يُعيدُ نصّاً للفحصِ
+      // ثمّ كائناً للنسخِ لا يُدخِلُ الكائنَ السجلَّ ولا قيمةَ الإرجاع.
+      const allowed = raw.allowed;
+      const code = raw.code;
+      const policyId = raw.policyId;
+      decision = {
+        allowed: allowed === true,
+        code: decisionCodeText(code),
+        reason: DECISION_REASON_WITHHELD,
+        policyId: typeof policyId === 'string' ? policyId : null,
+      };
+    } catch (error) {
+      authorizeThrew = true;
+      authorizeError = error;
+      decision = { allowed: false, code: null, reason: null, policyId: null };
+    }
+    if (authorizeThrew) {
+      throw await this.#refuse(
+        EGRESS_ERRORS.AUTHORIZATION_FAILED,
+        'تعذّرَ التفويض: خطأٌ غيرُ مسمّى من نقطةِ التفويض (‏نصُّه محجوبٌ، LIVE-90)؛ لا خروجَ بلا قرار.',
+        facts,
+        { diagnostic: transportFailureDiagnostic(authorizeError) },
+      );
+    }
     if (!decision.allowed) {
       throw await this.#refuse(
         EGRESS_ERRORS.NOT_AUTHORIZED,
@@ -877,15 +1025,30 @@ export class EgressGate {
     // M1/B1 (‏مراجعة WL-691): يُنتظَرُ القيد. يحمي السجلَّ الذي يرمي متزامناً، والذي يُرجِعُ وعداً لا يُحسَمُ إلا
     // بعدَ الدوام (‏`appendSealed` المختوم)؛ ووعدٌ مرفوضٌ يوقفُ النقل. ومصرِفُ الختمِ المؤجَّلُ مرفوضٌ عندَ البناء.
     const attemptId = randomUUID();
-    await this.#attemptLog.append('egress.attempted', actorId, {
-      attemptId,
-      destination: destination.id,
-      uri: destination.uri,
-      purpose: destination.purpose,
-      bytes,
-      classification,
-      policyId: decision.policyId,
-    });
+    // ‏`LIVE-90` ④ (‏`WL-730`): فشلُ قيدِ المحاولةِ (‏رميٌ متزامنٌ أو وعدٌ مرفوض) يوقفُ النقلَ كما كان، ويُرفَعُ مسمّىً
+    // بنصٍّ ثابتٍ لا خامّاً. ولا يُكتَبُ له `egress.refused`: السجلُّ الذي فشلَ للتوِّ هو موضعُه، فالإعلانُ في الخطأِ
+    // نفسِه (‏`refusalRecorded: false`)، ولا بايتَ خرج (‏لا `afterAttempt`).
+    let attemptLogFailed = false;
+    try {
+      await this.#attemptLog.append('egress.attempted', actorId, {
+        attemptId,
+        destination: destination.id,
+        uri: destination.uri,
+        purpose: destination.purpose,
+        bytes,
+        classification,
+        policyId: decision.policyId,
+      });
+    } catch {
+      attemptLogFailed = true;
+    }
+    if (attemptLogFailed) {
+      throw new EgressError(
+        EGRESS_ERRORS.ATTEMPT_LOG_FAILED,
+        `تعذّرَ قيدُ المحاولةِ إلى ${destination.id} قبلَ النقل (‏نصُّ الخطأِ محجوبٌ، LIVE-90)؛ لم يُنادَ الناقلُ ولم يخرجْ بايت.`,
+        { ...facts, attemptId, refusalRecorded: false },
+      );
+    }
 
     let result;
     try {
@@ -920,16 +1083,31 @@ export class EgressGate {
       throw refusal;
     }
 
-    this.#log.append('egress.sent', actorId, {
-      attemptId,
-      destination: destination.id,
-      uri: destination.uri,
-      purpose: destination.purpose,
-      bytes,
-      classification,
-      policyId: decision.policyId,
-      attemptsInWindow: attempts,
-    });
+    // ‏`LIVE-90` ④ (‏`WL-730`): النقلُ تمَّ، وفشلُ قيدِ خاتمتِه لا يُرفَعُ خامّاً كأنّ شيئاً لم يخرج: خطأٌ مسمّى بـ
+    // `afterAttempt: true` ومعرِّفِ المحاولة (‏ربّما وصل — وهو وصلَ في الحقيقة)، وقيدُ `egress.attempted` قائمٌ قبلَه.
+    let outcomeLogFailed = false;
+    // مراجعةُ `#2` الخامسة: قيدُ الخاتمةِ **يُنتظَر** — وعدٌ مرفوضٌ يُرفَعُ `EGRESS_OUTCOME_LOG_FAILED` لا نجاحاً بلا قيد.
+    try {
+      await this.#log.append('egress.sent', actorId, {
+        attemptId,
+        destination: destination.id,
+        uri: destination.uri,
+        purpose: destination.purpose,
+        bytes,
+        classification,
+        policyId: decision.policyId,
+        attemptsInWindow: attempts,
+      });
+    } catch {
+      outcomeLogFailed = true;
+    }
+    if (outcomeLogFailed) {
+      throw new EgressError(
+        EGRESS_ERRORS.OUTCOME_LOG_FAILED,
+        `خرجَ النقلُ إلى ${destination.id} وتعذّرَ قيدُ خاتمتِه (‏نصُّ الخطأِ محجوبٌ، LIVE-90)؛ قيدُ المحاولةِ ${attemptId} قائم.`,
+        { ...facts, attemptId, afterAttempt: true, refusalRecorded: false },
+      );
+    }
     return { bytes, destination: destination.id, policyId: decision.policyId, result };
   }
 }

@@ -18,6 +18,8 @@ import { EmailChannel } from '../../src/notifications/channels/email.mjs';
 import { memoryLog } from '../helpers/inference-gate.mjs';
 
 const DESTINATION = 'federation:audit-mirror';
+// معرِّفُ محاولةٍ بشكلِ `randomUUID()` الذي تولِّدُه البوابة (‏مراجعةُ `#6`: ما سواه لا يُنسخ).
+const ATTEMPT_UUID = '7b1e9c3d-2a4f-4e6b-8c0d-1f3a5b7c9e2d';
 
 /** @param {() => Promise<unknown>} transport */
 function gateWith(transport) {
@@ -127,9 +129,9 @@ test('AF-3: حقائقُ المحاولةِ تُقرأُ أوصافاً ذاتي
   for (const afterAttempt of ['true', 1, {}]) {
     const e = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'انقطع', {
       afterAttempt,
-      attemptId: 'att-1',
+      attemptId: ATTEMPT_UUID,
     });
-    assert.deepEqual(transportAttemptOf(e), { afterAttempt: false, attemptId: 'att-1' });
+    assert.deepEqual(transportAttemptOf(e), { afterAttempt: false, attemptId: ATTEMPT_UUID });
   }
   for (const attemptId of ['', 42, null]) {
     const e = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'انقطع', {
