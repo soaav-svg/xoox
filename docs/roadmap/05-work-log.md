@@ -12,7 +12,7 @@
 - **الأثر على المسارات الأخرى:** `#12` (‏`WL-739`) مكدَّسٌ على هذا الفرعِ فيحتاجُ مزامنةً بكوميتِ دمجٍ بعدَ دفعِه.
 - **الديون:** `LIVE-93` يبقى مفتوحاً. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `tests/notifications/live81-telegram-composition.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `tests/notifications/live81-telegram-composition.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
 
 ### [2026-12-22] — WL-738 — **`LIVE-93` (‏مراجعةُ `#9` على `f627ddbd`): `TG-9R` اختباراتٌ مسمّاةٌ مستقلّة (‏`TG-9R-01`..`TG-9R-38`)، وحالةُ `%3A` الملاصقِ لـ`%FF` تقتلُ طفرةَ `Buffer` الناجية، وR-1: جدولةٌ أو فاصلُ سطرٍ داخلَ الرمزِ في عنوانٍ غيرِ قابلٍ للحلِّ يُرفَض؛ وتصحيحُ أعدادِ `WL-734` وادّعاءِ المراجعة**
 
