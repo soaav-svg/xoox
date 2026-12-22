@@ -713,7 +713,10 @@ test('TG-9R (LIVE-93): عنوانُ جهةٍ يحملُ رمزاً حرفيّا�
         `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%ZZ/sendMessage`,
       ),
       server.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%/sendMessage`),
-      server.uri.replace('/sendMessage', `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%FF/sendMessage`),
+      server.uri.replace(
+        '/sendMessage',
+        `/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}%FF/sendMessage`,
+      ),
       `api.telegram.org/bot${encodeTimes(TEST_ONLY_BOT_TOKEN, 2)}/sendMessage`,
     ];
     for (const uri of literals) {
