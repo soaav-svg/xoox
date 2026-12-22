@@ -14,9 +14,14 @@
  * **بالاسمِ نفسِه** في اللقطتَين يُعَدُّ باقياً (‏فشلٌ مغلق، لا تمريرٌ صامت)؛ وأسماءُ `runc` عشوائيّة.
  *
  * الاستعمال: `node scripts/ci-tmp-inventory.mjs --before /tmp/.xuux-tmp-before.txt [--dir /tmp] [--settle-ms 3000]`
- * رمزُ الخروج: 0 لا باقٍ · 1 باقٍ · 2 استعمالٌ خاطئ.
+ * رمزُ الخروج: 0 لا باقٍ · 1 باقٍ · 2 استعمالٌ خاطئ · 3 جردُ ما قبلَ الاختباراتِ غائبٌ (‏`WL-743`).
+ *
+ * **`WL-743` — غيابُ الجردِ رمزٌ مسمّى لا أثرُ مكدّس:** خطوةُ CI التي تستدعي المقياسَ تعملُ بـ`if: always()`،
+ * فإذا سقطَ حاجزٌ قبلَ خطوةِ الجردِ (‏مثالُه المقيس: التشغيلة `50655886048`، `guard:project-state`) لم يُكتَبِ
+ * الجردُ، فكان المقياسُ يرمي `ENOENT` بأثرٍ مكدّسٍ يُقرأُ عطباً ثانياً غامضاً. الآن يخرجُ بـ3 وبرمزِ
+ * `CI_TMP_INVENTORY_NO_BASELINE` — **سقوطٌ لا نجاح**: لا يُقاسُ شيءٌ بلا مرجع، ولا يُعَدُّ الغيابُ «لا باقٍ».
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const SELF_PREFIX = '.xuux-tmp-';
@@ -82,6 +87,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       'الاستعمال: ci-tmp-inventory.mjs --before <ملف> [--dir <مجلّد>] [--settle-ms <ms>]',
     );
     process.exit(2);
+  }
+  if (!existsSync(/** @type {string} */ (args.beforeFile))) {
+    console.error(
+      `::error::CI_TMP_INVENTORY_NO_BASELINE: جردُ ما قبلَ الاختباراتِ غائبٌ (${args.beforeFile}) — خطوةُ الجردِ لم تعمل (‏غالباً لسقوطِ خطوةٍ قبلَها)، فلا مقايسةَ بلا مرجع. هذا سقوطٌ لا نجاح.`,
+    );
+    process.exit(3);
   }
   const left = await measure(/** @type {any} */ (args));
   console.log(

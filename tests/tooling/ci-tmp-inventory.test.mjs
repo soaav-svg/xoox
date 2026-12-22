@@ -113,6 +113,16 @@ test('TI-5: خطوةُ CI تستدعي المقياسَ بلقطتَين ولا 
   assert.doesNotMatch(step, /runc|grep -v/u, 'لا استثناءَ باسمٍ في الخطوة');
 });
 
+test('TI-6: جردُ ما قبلَ غائبٌ ⇒ 3 ورمزٌ مسمّى، لا أثرٌ مكدّسٌ ولا نجاحٌ (‏WL-743)', async () => {
+  const { dir, before } = rig();
+  fs.rmSync(before);
+  const r = await runMeasure({ dir, before, settleMs: 50 });
+  assert.equal(r.status, 3, r.out);
+  assert.match(r.out, /CI_TMP_INVENTORY_NO_BASELINE/u);
+  assert.doesNotMatch(r.out, /ENOENT|at measure \(/u, 'لا أثرَ مكدّساً');
+  assert.doesNotMatch(r.out, /TMPINV:first-snapshot/u, 'لا لقطةَ تُؤخَذُ بلا مرجع');
+});
+
 // ‏— الطفرات: كلٌّ منها تُعيدُ عيباً بعينِه في نسخةٍ من المقياس، ويجبُ أن يرسبَ عليها اختبارُها المسمّى وينجحَ غيرُه.
 /** @type {Array<{ name: string, expect: string[], edits: Array<[string | RegExp, string]> }>} */
 const MUTANTS = [
@@ -140,6 +150,16 @@ const MUTANTS = [
     name: 'الباقي لا يُسقِطُ الخطوة',
     expect: ['TI-2'],
     edits: [['    process.exit(1);\n', '    process.exit(0);\n']],
+  },
+  {
+    name: 'غيابُ الجردِ يُعَدُّ نجاحاً (‏WL-743)',
+    expect: ['TI-6'],
+    edits: [['    process.exit(3);\n', '    process.exit(0);\n']],
+  },
+  {
+    name: 'حذفُ فحصِ الجردِ — عودةُ ENOENT المكدّس (‏WL-743)',
+    expect: ['TI-6'],
+    edits: [['  if (!existsSync(', '  if (false && !existsSync(']],
   },
 ];
 
