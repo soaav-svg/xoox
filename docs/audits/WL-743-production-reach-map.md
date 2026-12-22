@@ -63,3 +63,13 @@ node scripts/measure-runtime-reach.mjs --classified config/unmounted-libraries.y
 - القياسُ ساكنٌ على رسمِ الاستيراد (‏ما تقرؤه الأداة)، لا تتبّعٌ لتنفيذٍ فعليّ.
 - على `main@e6aac23a` وحدَه؛ الطلباتُ المفتوحةُ لا تُغيِّرُ هذه الأعدادَ إلّا إن مسَّت نقاطَ الدخول (‏لا يمسُّها أيٌّ منها).
 - لا مراجعةَ مستقلّةً لهذا القياسِ بعد.
+
+## الوحداتُ الثلاثُ غيرُ المبلوغةِ من نصٍّ واحد (‏إغلاقُ استيرادٍ من كلِّ `scripts/*.mjs`)
+
+| المجال | الوحدة | ما يبلغُها | التصنيف |
+| --- | --- | --- | --- |
+| `environment` | `src/environment/spawn-surface.mjs` | `scripts/guard-environment.mjs` وحدَه | حارسٌ فقط (‏guard-only) |
+| `readiness` | `src/readiness/index.mjs` | `tests/tooling/guard-readiness.test.mjs` وحدَه | ملفُّ إعادةِ تصدير (‏export-barrel) |
+| `royal-decision` | `src/royal-decision/index.mjs` | لا نصَّ ولا اختبارَ يستوردُه بمسارِه | ملفُّ إعادةِ تصدير (‏export-barrel) |
+
+فلا منطقَ غيرَ مبلوغٍ في المجالاتِ الثلاثة؛ والمعيارُ الحاليُّ يَعُدُّ ملفّاتِ التجميعِ وحداتٍ. الطريقةُ تقريبيّةٌ (‏تعبيرٌ نمطيٌّ للاستيراداتِ النسبيّة) وليست الأداةَ المعتمدة.
