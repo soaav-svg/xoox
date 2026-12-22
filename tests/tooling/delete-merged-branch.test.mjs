@@ -355,7 +355,13 @@ globalThis.fetch = async (url, init = {}) => {
   if (p === '/pulls/7/merge') return j(fx.mergeStatus ?? 204, {});
   if (p.startsWith('/git/ref/heads/')) return deleted ? j(404, {}) : j(200, { object: { sha: fx.sha } });
   if (p.startsWith('/branches/')) return j(200, { protected: false });
-  if (p === '/pulls' && u.searchParams.has('head')) return j(200, []);
+  if (p === '/pulls' && u.searchParams.has('head')) {
+    const hp = u.searchParams.get('page') ?? '1';
+    if (fx.headPageStatus && fx.headPageStatus[hp]) return j(fx.headPageStatus[hp], {});
+    const hall = fx.headPrs ?? [];
+    const hper = Number(u.searchParams.get('per_page') ?? '30');
+    return j(200, hall.slice((Number(hp) - 1) * hper, Number(hp) * hper));
+  }
   if (p === '/pulls' && u.searchParams.has('base')) {
     if (fx.baseStatus) return j(fx.baseStatus, {});
     if (fx.baseBody !== undefined) return j(200, fx.baseBody);
@@ -482,6 +488,32 @@ test('DMB-16 — العميل: صفحاتٌ لا تنتهي ⇒ السقفُ (�
   const pages = r.log.filter((l) => l.includes('base=') && l.startsWith('GET ')).length;
   assert.equal(pages, 50, `عددُ الصفحاتِ المطلوبةِ في القراءةِ الأولى ${pages}`);
   assert.match(r.out, /50/u);
+});
+
+test('DMB-17 — العميل: طلبٌ مفتوحٌ آخرُ بالرأسِ نفسِه في الصفحةِ الثانيةِ يمنعُ الحذف (‏كلُّ صفحاتِ head تُقرأ)', () => {
+  // الصفحةُ الأولى مئةُ نسخةٍ من الطلبِ المدموجِ نفسِه (‏مستثنى)، والثانيةُ فيها طلبٌ آخر.
+  const prs = Array.from({ length: 100 }, () => ({ number: 7, state: 'open' }));
+  prs.push({ number: 42, state: 'open' });
+  const r = runClient({ headPrs: prs });
+  assert.ok(!didDelete(r.log), r.log.join('\n'));
+  assert.ok(
+    r.log.some((l) => l.includes('head=') && l.includes('page=2')),
+    r.log.join('\n'),
+  );
+});
+
+test('DMB-18 — العميل: سقوطُ الصفحةِ الثانيةِ من head بعدَ ممتلئةٍ ⇒ لا DELETE وخروجٌ 1 بـFACTS-UNAVAILABLE', () => {
+  const prs = Array.from({ length: 100 }, () => ({ number: 7, state: 'open' }));
+  const r = runClient({ headPrs: prs, headPageStatus: { 2: 502 } });
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!didDelete(r.log), r.log.join('\n'));
+  assert.match(r.out, /FACTS-UNAVAILABLE/u);
+});
+
+test('DMB-19 — سببُ الحذفِ يحملُ الـSHA الكاملَ لرأسِ الفرعِ فيُستردُّ منه من سجلِّ السير', () => {
+  const d = decideBranchDeletion({ ...base });
+  assert.equal(d.action, 'delete');
+  assert.ok(d.reason.includes(base.prHeadSha), d.reason);
 });
 
 test('DMB-14 — العميل: فشلُ الواجهةِ أو ردٌّ ناقص ⇒ لا DELETE، وخروجٌ 1 (‏سيرٌ أحمر)', () => {

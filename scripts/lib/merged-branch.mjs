@@ -56,8 +56,11 @@ export function decideBranchDeletion(f) {
       reason: `MOVED: رأسُ \`${f.headRef}\` (${f.currentRefSha.slice(0, 12)}) ليس رأسَ الطلبِ المدموجِ (${f.prHeadSha.slice(0, 12)}) — فيه عملٌ لم يُدمَج.`,
     };
   }
-  // ‏`WL-740`: فرعٌ هو **أساسُ** طلبٍ مفتوحٍ (‏طلبٌ مكدَّسٌ عليه) لا يُحذَف — حذفُه يُغلِقُ الطلبَ التابعَ
-  // في GitHub. وعددٌ لا يُقرأُ عدداً صحيحاً غيرَ سالبٍ ليس «صفراً»: يُبقى الفرعُ (‏إبقاءٌ محافظ).
+  // ‏`WL-740`: فرعٌ هو **أساسُ** طلبٍ مفتوحٍ (‏طلبٌ مكدَّسٌ عليه) لا يُحذَف. ‏(‏تصحيحُ ‏`WL-740` بعدَ مراجعةِ #13:)
+  // وثائقُ GitHub: حذفُ فرعِ **رأسٍ بعدَ دمجِ طلبِه** يُعيدُ توجيهَ التابعِ إلى أساسِ المدموج (‏retarget، منذ
+  // 2020-05-19)، وحذفُ فرعٍ مرتبطٍ بطلبٍ مفتوحٍ خارجَ ذلك المسارِ يُغلِقُه. في الحالتينِ يتغيّرُ نطاقُ التابعِ بلا
+  // مراجعة (‏إعادةُ التوجيهِ تُبدِّلُ فرقَه وتُسقِطُ موافقتَه)، فالإبقاءُ صحيحٌ أيّاً كانَ السلوك. ولا نعتمدُ أنّ واجهةَ
+  // REST ‏(‏`DELETE /git/refs`) تُطابقُ الواجهةَ الرسوميّةَ: لم يُقَس ذلك هنا. وعددٌ لا يُقرأُ عدداً صحيحاً غيرَ سالبٍ ليس «صفراً»: يُبقى الفرعُ (‏إبقاءٌ محافظ).
   if (!Number.isInteger(f.openPrsOnBase) || f.openPrsOnBase < 0) {
     return {
       action: 'keep',
@@ -67,7 +70,7 @@ export function decideBranchDeletion(f) {
   if (f.openPrsOnBase > 0) {
     return {
       action: 'keep',
-      reason: `BASE-OF-OPEN-PR: ${f.openPrsOnBase} طلبٌ مفتوحٌ أساسُه \`${f.headRef}\` — حذفُه يُغلِقُ التابعَ.`,
+      reason: `BASE-OF-OPEN-PR: ${f.openPrsOnBase} طلبٌ مفتوحٌ أساسُه \`${f.headRef}\` — حذفُه يُغيِّرُ أساسَ التابعِ بلا مراجعة (‏يُعيدُ GitHub توجيهَه، أو يُغلِقُه خارجَ مسارِ الدمج).`,
     };
   }
   if (!Number.isInteger(f.otherOpenPrs) || f.otherOpenPrs < 0) {
@@ -84,7 +87,7 @@ export function decideBranchDeletion(f) {
   }
   return {
     action: 'delete',
-    reason: `MERGED: \`${f.headRef}\` مدموجٌ ورأسُه رأسُ الطلبِ — يُحذَف.`,
+    reason: `MERGED: \`${f.headRef}\` مدموجٌ ورأسُه رأسُ الطلبِ (${f.prHeadSha}) — يُحذَف؛ الاستردادُ بهذا الـSHA.`,
   };
 }
 

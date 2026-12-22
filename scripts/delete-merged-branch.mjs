@@ -77,11 +77,19 @@ const result = await cleanupMergedBranch(
     },
     async countOpenPrsWithHead(ref, except) {
       const owner = repo.split('/')[0];
-      const res = await call(`${api}/pulls?state=open&head=${owner}:${encodeURIComponent(ref)}`);
-      if (!res.ok) throw new Error(`GET pulls: HTTP ${res.status}`);
-      const list = /** @type {any} */ (await res.json());
-      if (!Array.isArray(list)) throw new Error('GET pulls?head: ردٌّ ليس قائمة');
-      return list.filter((/** @type {any} */ p) => p.number !== except).length;
+      // ‏`WL-740` (‏مراجعةُ #13، الملاحظة 2): كلُّ الصفحاتِ كما في الأساس — صفحةٌ لا تُقرأُ أو ليست قائمةً ⇒ رمي.
+      let count = 0;
+      for (let page = 1; page <= 50; page += 1) {
+        const res = await call(
+          `${api}/pulls?state=open&head=${owner}:${encodeURIComponent(ref)}&per_page=100&page=${page}`,
+        );
+        if (!res.ok) throw new Error(`GET pulls?head: HTTP ${res.status}`);
+        const list = /** @type {any} */ (await res.json());
+        if (!Array.isArray(list)) throw new Error('GET pulls?head: ردٌّ ليس قائمة');
+        count += list.filter((/** @type {any} */ p) => p.number !== except).length;
+        if (list.length < 100) return count;
+      }
+      throw new Error('GET pulls?head: أكثرُ من 50 صفحة — بياناتٌ غيرُ مكتملة');
     },
     async countOpenPrsWithBase(ref) {
       // ‏`WL-740`: كلُّ صفحاتِ الطلباتِ المفتوحةِ على الفرعِ أساساً؛ صفحةٌ لا تُقرأُ أو ليست قائمةً ⇒ رميٌ (‏لا حذف).
