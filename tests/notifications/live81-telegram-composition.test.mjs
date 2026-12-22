@@ -840,6 +840,25 @@ const TG9R_CASES = [
         `/${TEST_ONLY_BOT_TOKEN.replace(/^(\d{3})/u, 'bot$1\t')}/sendMessage`,
       ),
   ],
+  // ‏`WL-741`: الحروفُ الصغيرةُ في ترميزِ النقطتَين (‏`%3a`) و(‏`%253a`) حالتانِ مستقلّتان — `encodeURIComponent`
+  // يُخرِجُ الكبيرةَ وحدَها فلم تكن الصغيرةُ مُختبَرةً في المسارِ (‏بل في الصدى `echo-path-lower` وحدَه).
+  [
+    '39',
+    '`%3a` بحروفٍ صغيرة',
+    (s) =>
+      s.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '%3a')}/sendMessage`),
+  ],
+  [
+    '40',
+    '`%253a` مزدوجٌ بحروفٍ صغيرة',
+    (s) =>
+      s.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '%253a')}/sendMessage`),
+  ],
+  [
+    '41',
+    '`%3a` صغيرةٌ بلا مخطَّط',
+    () => `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN.replace(':', '%3a')}/sendMessage`,
+  ],
 ];
 
 for (const [id, label, build] of TG9R_CASES) {
