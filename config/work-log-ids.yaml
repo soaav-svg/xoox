@@ -23,10 +23,6 @@ allowed_gaps:
     reason: >-
       محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-735-transport-problem-code-allowlist (طلبُ الدمجِ #10 في soaav-svg/xoox) غيرِ المدموجِ في main ولا في فرعِ حلِّ
       التعارضِ wl-742-egress-gate-resolution؛ ومُدخلةُ WL-742 كُتِبَت قبلَ دمجِه (سابقةُ WL-529). يُحذَفُ هذا الاستثناءُ عندَ دمجِه.
-  - id: WL-739
-    reason: >-
-      محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-739-f04-secret-part-floor (طلبُ الدمجِ #12 في soaav-svg/xoox) غيرِ المدموجِ في main ولا في فرعِ حلِّ
-      التعارضِ wl-742-egress-gate-resolution؛ ومُدخلةُ WL-742 كُتِبَت قبلَ دمجِه (سابقةُ WL-529). يُحذَفُ هذا الاستثناءُ عندَ دمجِه.
   - id: WL-740
     reason: >-
       محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-740-delete-branch-dependents (طلبُ الدمجِ #13 في soaav-svg/xoox) غيرِ المدموجِ في main ولا في فرعِ حلِّ

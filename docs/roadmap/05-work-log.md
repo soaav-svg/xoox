@@ -15,6 +15,25 @@
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
 
+### [2026-12-22] — WL-739 — **`F-04` (‏`LIVE-93`، مراجعةُ `#9` على `f627ddbd`): حدُّ المكوِّنِ المستقلِّ في حجبِ صدى الخادمِ ينزلُ من 12 إلى 4 محارف — `svcuser1` و`Pa55word_x1` لا يظهرانِ في الصدى؛ مسارٌ مستقلٌّ مكدَّسٌ على `#9`**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-22، §4: «مسارُ إصلاحٍ مستقلّ… لا تنقلْ `c9c7efb5` كما هو»). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
+- **المسار والخطوة:** الفرعُ `wl-739-f04-secret-part-floor` من رأسِ `#9` ‏`2a5eb64e` (‏`WL-738`) — لا من `main`، لأنّ `redactSecretValues` و`MIN_INDEPENDENT_SECRET_PART` لا وجودَ لهما في `main`. طلبُه إلى فرعِ `#9` لا إلى `main`. لا ملفَّ محميّ. **لم يُنقَلْ شيءٌ من `c9c7efb5`** (‏فرعُ التكاملِ غيرُ المراجَع): الاختباراتُ والطفراتُ والحدُّ مكتوبةٌ هنا، والحدُّ 4 مأخوذٌ من `redactHeaderValues` في الملفِّ نفسِه.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج، ينتظرُ CI على `pull_request` ومراجعةً مستقلّةً وقرارَ المالك. `F-04` **غيرُ مُغلَق**.
+- **ما تمَّ فعلاً:**
+  1. **العيب:** `secretEncodings` يحجبُ كلَّ مكوِّنٍ من السرِّ (‏مفصولاً بـ`:`) مستقلاً إن بلغَ `MIN_INDEPENDENT_SECRET_PART = 12`؛ فمكوِّنٌ من 4 إلى 11 محرفاً يعودُ في صدى الخادمِ وحدَه (‏بلا فاصلٍ أو بفاصلٍ لا يطابقُ السرَّ كاملاً) فيبلغُ `failureReason` والقيدَ والملفّ.
+  2. **الاختباراتُ قبلَ الإصلاح (‏في `tests/notifications/live81-telegram-composition.test.mjs`):** وضعُ صدىً جديدٌ `echo-path-head` (‏ما قبلَ `:` وحدَه). `TG-9F-1` بثلاثةِ أوضاعٍ لسرِّ `svcuser1:Pa55word_x1`: `echo-path-tail` **راسب** (‏`Pa55word_x1` ظهر)، و`echo-path-head` **راسب** (‏`svcuser1` ظهر)، و`echo-path-html-hex` ناجح (‏الشكلُ الكاملُ محجوبٌ سلفاً). `TG-9F-2` (‏الحدّ) **راسب**: مكوِّنٌ من أربعةِ محارفَ (‏`wq7z`) ظهر. `TG-9F-3` (‏لا حجبَ غيرَ مقصود) ناجح.
+  3. **الإصلاح (`src/egress/https-transport.mjs`):** `MIN_INDEPENDENT_SECRET_PART = 4`.
+  4. **لا إضعافَ ولا حجبَ غيرَ مقصود:** الحدُّ ينزلُ فقط (‏أشكالٌ محجوبةٌ أكثر لا أقلّ)؛ والشكلُ الكاملُ وكلُّ صيغِ فاصلِه كما هي. `TG-9F-3` يُثبِتُ أنّ نصَّ الخادمِ العامَّ حولَ المكوِّنِ المحجوبِ (‏«no endpoint» و`/sendMessage`) يبقى. و`TG-9F-2` يُثبِتُ الحدَّ المعلَن: مكوِّنٌ من ثلاثةِ محارفَ (‏`wq7`) **لا يُحجَبُ وحدَه** — حدٌّ لا ضمان — والمكوِّنُ الطويلُ معه محجوب.
+  5. **طفرتان (‏`tests/egress/live93-mutations.test.mjs`):** الحدُّ يعودُ إلى 12 ⇒ يرسبُ `TG-9F-1` و`TG-9F-2`؛ والحدُّ ينزلُ إلى 1 ⇒ يرسبُ `TG-9F-2` (‏فالحدُّ مقيسٌ من الجهتَين).
+- **الـcommit:** على الفرع `wl-739-f04-secret-part-floor`.
+- **الدليل:** (١) **قبل** (‏`MIN_INDEPENDENT_SECRET_PART = 12`): `node --test --test-name-pattern='^TG-9F' tests/notifications/live81-telegram-composition.test.mjs` ⇒ 3 راسبة (‏`TG-9F-1` tail وhead، و`TG-9F-2`) و2 ناجحان. (٢) **بعد:** الملفُّ كلُّه ⇒ 57/57، صفرُ تخطٍّ؛ و`tests/egress/live93-mutations.test.mjs` ⇒ 25/25 (‏`L93-M0` + 24 طفرة).
+- **ما لم يتم ولماذا:** مكوِّنٌ دونَ أربعةِ محارفَ لا يُحجَبُ مستقلاً (‏معلَنٌ ومقيسٌ في `TG-9F-2`)؛ رفعُه إلى ضمانٍ يحتاجُ قراراً بشأنِ حجبِ النصِّ العامِّ القصير. وصدىً بترميزٍ آخرَ (‏base64 مثلاً) خارجَ النطاقِ كما أعلنَ `WL-734`.
+- **الأثر على المسارات الأخرى:** يُدمَجُ في فرعِ `#9` بعدَ مراجعتِه، لا في `main` مباشرةً.
+- **الديون:** `LIVE-93` يبقى مفتوحاً، و`F-04` غيرُ مُغلَق. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `src/egress/https-transport.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
+
 ### [2026-12-22] — WL-738 — **`LIVE-93` (‏مراجعةُ `#9` على `f627ddbd`): `TG-9R` اختباراتٌ مسمّاةٌ مستقلّة (‏`TG-9R-01`..`TG-9R-38`)، وحالةُ `%3A` الملاصقِ لـ`%FF` تقتلُ طفرةَ `Buffer` الناجية، وR-1: جدولةٌ أو فاصلُ سطرٍ داخلَ الرمزِ في عنوانٍ غيرِ قابلٍ للحلِّ يُرفَض؛ وتصحيحُ أعدادِ `WL-734` وادّعاءِ المراجعة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-22). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
