@@ -46,9 +46,10 @@ export function collectV90Ids(sources) {
     for (const m of text.matchAll(ID_AT_TITLE)) {
       const line = text.slice(0, m.index).split('\n').length;
       const at = `${file}:${line}`;
-      const list = seen.get(m[2]);
+      const id = String(m[2]);
+      const list = seen.get(id);
       if (list) list.push(at);
-      else seen.set(m[2], [at]);
+      else seen.set(id, [at]);
     }
   }
   return seen;
