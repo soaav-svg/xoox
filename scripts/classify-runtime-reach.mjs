@@ -43,7 +43,12 @@ const PRECEDENCE = [
   'dev-tool',
 ];
 
-export const MODULE_CLASSES = Object.freeze([...PRECEDENCE, 'guard-only', 'export-barrel', 'unmounted']);
+export const MODULE_CLASSES = Object.freeze([
+  ...PRECEDENCE,
+  'guard-only',
+  'export-barrel',
+  'unmounted',
+]);
 
 const IMPORT_RE =
   /(?:import|export)\s(?!type\s)[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)|^\s*import\s*['"]([^'"]+)['"]/gmu;
@@ -112,7 +117,10 @@ function classOfScript(name, doc) {
   if (typeof explicit === 'string') return explicit;
   for (const p of doc.patterns ?? []) {
     if (typeof p?.glob !== 'string' || typeof p.class !== 'string') continue;
-    const re = new RegExp(`^${p.glob.replace(/[.+^${}()|[\]\\]/gu, '\\$&').replace(/\*/gu, '.*')}$`, 'u');
+    const re = new RegExp(
+      `^${p.glob.replace(/[.+^${}()|[\]\\]/gu, '\\$&').replace(/\*/gu, '.*')}$`,
+      'u',
+    );
     if (re.test(name)) return p.class;
   }
   return null;
@@ -132,11 +140,17 @@ export function classify(root) {
   const declared = new Map();
   for (const edge of Array.isArray(doc.edges) ? doc.edges : []) {
     const { from, to, evidence, kind } = edge ?? {};
-    if (typeof from !== 'string' || typeof to !== 'string' || typeof evidence !== 'string' || evidence === '') {
+    if (
+      typeof from !== 'string' ||
+      typeof to !== 'string' ||
+      typeof evidence !== 'string' ||
+      evidence === ''
+    ) {
       errors.push(`حافّةٌ ناقصة: ${JSON.stringify(edge)}`);
       continue;
     }
-    if (kind !== 'spawn' && kind !== 'registry-import') errors.push(`حافّةٌ بنوعٍ مجهول: ${from} → ${to}`);
+    if (kind !== 'spawn' && kind !== 'registry-import')
+      errors.push(`حافّةٌ بنوعٍ مجهول: ${from} → ${to}`);
     if (!fs.existsSync(abs(from)) || !fs.existsSync(abs(to))) {
       errors.push(`حافّةٌ إلى ملفٍّ غائب: ${from} → ${to}`);
       continue;
@@ -201,19 +215,23 @@ export function classify(root) {
     }
   }
   for (const [rel, cls] of Object.entries(entries)) {
-    if (cls === 'spawned' && !reachedBy.has(abs(rel))) errors.push(`spawned بلا حافّةٍ تبلغه: ${rel}`);
+    if (cls === 'spawned' && !reachedBy.has(abs(rel)))
+      errors.push(`spawned بلا حافّةٍ تبلغه: ${rel}`);
   }
 
   /** @type {Record<string, { class: string, reachedBy: string[] }>} */
   const modules = {};
   /** @type {string[]} */
   const unresolvedDynamic = [];
-  for (const rel of /** @type {string[]} */ (fs.readdirSync(abs('src'), { recursive: true })).sort()) {
+  for (const rel of /** @type {string[]} */ (
+    fs.readdirSync(abs('src'), { recursive: true })
+  ).sort()) {
     if (!/\.(mjs|mts)$/u.test(rel) || rel.endsWith('.d.mts')) continue;
     const full = abs(path.join('src', rel));
     if (rel.endsWith('.mjs') && fs.existsSync(full.replace(/\.mjs$/u, '.mts'))) continue;
     const text = fs.readFileSync(full, 'utf8');
-    if (DYNAMIC_VAR_RE.test(stripComments(text)) && !declared.has(full)) unresolvedDynamic.push(relOf(full));
+    if (DYNAMIC_VAR_RE.test(stripComments(text)) && !declared.has(full))
+      unresolvedDynamic.push(relOf(full));
     DYNAMIC_VAR_RE.lastIndex = 0;
     const by = [...(reachedBy.get(full) ?? [])].filter((c) => c !== 'spawned');
     let cls = PRECEDENCE.find((c) => by.includes(c));
@@ -242,7 +260,9 @@ export function classify(root) {
   return { entries, modules, domains, unresolvedDynamic, errors };
 }
 
-const isMain = process.argv[1] !== undefined && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
+const isMain =
+  process.argv[1] !== undefined &&
+  path.resolve(process.argv[1]) === new URL(import.meta.url).pathname;
 if (isMain) {
   const argv = process.argv.slice(2);
   let root = process.cwd();
@@ -257,7 +277,11 @@ if (isMain) {
   }
   const result = classify(root);
   const out = argv.includes('--domains')
-    ? { domains: result.domains, unresolvedDynamic: result.unresolvedDynamic, errors: result.errors }
+    ? {
+        domains: result.domains,
+        unresolvedDynamic: result.unresolvedDynamic,
+        errors: result.errors,
+      }
     : result;
   console.log(JSON.stringify(out, null, 2));
   if (result.errors.length > 0) {

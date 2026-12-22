@@ -57,7 +57,13 @@ test('CR-1: الوحدةُ تُحكَمُ بصنفِ مدخلِها؛ وبلوغ
       'src/b/y.mjs': 'export const y = 1;\n',
       'src/c/z.mjs': 'export const z = 1;\n',
     },
-    { scripts: { 'prod.mjs': 'production-runtime', 'op.mjs': 'operator-tool', 'drill.mjs': 'drill-exercise' } },
+    {
+      scripts: {
+        'prod.mjs': 'production-runtime',
+        'op.mjs': 'operator-tool',
+        'drill.mjs': 'drill-exercise',
+      },
+    },
   );
   const { status, out } = run(root);
   assert.equal(status, 0);
@@ -101,7 +107,12 @@ test('CR-3: حافّةٌ معلنةٌ بدليلٍ قائمٍ تُبلِغ؛ و�
   const config = {
     scripts: { 'prod.mjs': 'production-runtime', 'child.mjs': 'spawned' },
     edges: [
-      { from: 'src/a/runner.mjs', to: 'scripts/child.mjs', kind: 'spawn', evidence: "'../../scripts/child.mjs'" },
+      {
+        from: 'src/a/runner.mjs',
+        to: 'scripts/child.mjs',
+        kind: 'spawn',
+        evidence: "'../../scripts/child.mjs'",
+      },
     ],
   };
   const ok = run(tree(files, config));
@@ -116,16 +127,24 @@ test('CR-3: حافّةٌ معلنةٌ بدليلٍ قائمٍ تُبلِغ؛ و�
 });
 
 test('CR-4: نصٌّ بلا صنف، أو صنفٌ مجهول، أو صنفٌ لنصٍّ غائب ⇒ خروجٌ بـ1', () => {
-  const files = { 'scripts/a.mjs': '', 'scripts/b.mjs': '', 'src/x/y.mjs': 'export const y = 1;\n' };
+  const files = {
+    'scripts/a.mjs': '',
+    'scripts/b.mjs': '',
+    'src/x/y.mjs': 'export const y = 1;\n',
+  };
   const missing = run(tree(files, { scripts: { 'a.mjs': 'operator-tool' } }));
   assert.equal(missing.status, 1);
   assert.match(missing.stderr, /نصٌّ بلا صنف: scripts\/b\.mjs/u);
 
-  const unknown = run(tree(files, { scripts: { 'a.mjs': 'operator-tool', 'b.mjs': 'production' } }));
+  const unknown = run(
+    tree(files, { scripts: { 'a.mjs': 'operator-tool', 'b.mjs': 'production' } }),
+  );
   assert.equal(unknown.status, 1);
   assert.match(unknown.stderr, /صنفٌ مجهول «production»/u);
 
-  const ghost = run(tree(files, { scripts: { 'a.mjs': 'operator-tool', 'b.mjs': 'ci-tool', 'c.mjs': 'ci-tool' } }));
+  const ghost = run(
+    tree(files, { scripts: { 'a.mjs': 'operator-tool', 'b.mjs': 'ci-tool', 'c.mjs': 'ci-tool' } }),
+  );
   assert.equal(ghost.status, 1);
   assert.match(ghost.stderr, /صنفٌ لنصٍّ غائب: scripts\/c\.mjs/u);
 });
@@ -165,7 +184,8 @@ test('CR-6: `import(متغيّر)` غيرُ المعلن يُبلَّغ، وال
 });
 
 test('CR-7: حذفُ التعليقاتِ لا يقطعُ نصّاً فيه `//` ولا استيراداً بعده', () => {
-  const text = "const u = 'https://example.invalid/x'; import('./b.mjs');\n/* import('./c.mjs') */\n";
+  const text =
+    "const u = 'https://example.invalid/x'; import('./b.mjs');\n/* import('./c.mjs') */\n";
   const out = stripComments(text);
   assert.match(out, /https:\/\/example\.invalid\/x/u);
   assert.match(out, /import\('\.\/b\.mjs'\)/u);
