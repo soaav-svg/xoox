@@ -13,7 +13,7 @@
 - **الأثر على المسارات الأخرى:** `#6` صارَ فوقَ `#2` فوقَ `#1`؛ والدمجُ في `main` بالترتيبِ نفسِه وبقرارِ المالكِ لكلِّ طلب.
 - **الديون:** `LIVE-90` يبقى مفتوحاً. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
 
 ### [2026-12-22] — WL-736 — **`LIVE-90` (‏تكاملُ `#1`→`#2`): تحديثُ أساسِ `#2` إلى رأسِ `#1` ‏`e3f3851d` بكوميتِ دمج، وإزالةُ تكرارِ المعرِّفِ `V90-25` الذي أحدثَه الدمج (‏`V90-25`→`V90-29` في `#2`)، وحارسُ تفرُّدِ `V90-N` — بلا تغييرِ شيفرةِ إنتاج**
 
