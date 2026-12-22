@@ -359,6 +359,9 @@ globalThis.fetch = async (url, init = {}) => {
   if (p === '/pulls' && u.searchParams.has('base')) {
     if (fx.baseStatus) return j(fx.baseStatus, {});
     if (fx.baseBody !== undefined) return j(200, fx.baseBody);
+    const pg = u.searchParams.get('page') ?? '1';
+    if (fx.basePageStatus && fx.basePageStatus[pg]) return j(fx.basePageStatus[pg], {});
+    if (fx.endlessBase) return j(200, Array.from({ length: 100 }, (_, i) => ({ number: 1000 + i, state: 'open' })));
     const state = u.searchParams.get('state');
     const all = (fx.basePrs ?? []).filter((x) => state === 'all' || x.state === state);
     const page = Number(u.searchParams.get('page') ?? '1');
@@ -457,6 +460,28 @@ test('DMB-13 — العميل: كلُّ الصفحاتِ تُقرأ — التا
     r.log.join('\n'),
   );
   assert.match(r.out, /BASE-OF-OPEN-PR: 101/u);
+});
+
+test('DMB-15 — العميل: صفحةٌ أولى ممتلئةٌ (‏100) ثمّ الثانيةُ تسقطُ ⇒ لا DELETE وخروجٌ 1، لا عدٌّ جزئيٌّ يُقرأُ مكتملاً', () => {
+  // صفحةٌ أولى ممتلئةٌ بمفتوحةٍ تمنعُ الحذفَ وحدَها؛ والقياسُ أنّ سقوطَ الثانيةِ لا يُبتلَعُ فيُقرأُ العدُّ مكتملاً.
+  const prs = Array.from({ length: 100 }, (_, i) => ({ number: 100 + i, state: 'open' }));
+  const r = runClient({ basePrs: prs, basePageStatus: { 2: 502 } });
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!didDelete(r.log), r.log.join('\n'));
+  assert.ok(
+    r.log.some((l) => l.includes('page=2')),
+    r.log.join('\n'),
+  );
+  assert.match(r.out, /FACTS-UNAVAILABLE/u);
+});
+
+test('DMB-16 — العميل: صفحاتٌ لا تنتهي ⇒ السقفُ (‏50) يرمي، لا DELETE وخروجٌ 1، لا حلقةٌ بلا حدّ', () => {
+  const r = runClient({ endlessBase: true });
+  assert.equal(r.status, 1, r.out);
+  assert.ok(!didDelete(r.log), 'لا حذف');
+  const pages = r.log.filter((l) => l.includes('base=') && l.startsWith('GET ')).length;
+  assert.equal(pages, 50, `عددُ الصفحاتِ المطلوبةِ في القراءةِ الأولى ${pages}`);
+  assert.match(r.out, /50/u);
 });
 
 test('DMB-14 — العميل: فشلُ الواجهةِ أو ردٌّ ناقص ⇒ لا DELETE، وخروجٌ 1 (‏سيرٌ أحمر)', () => {
