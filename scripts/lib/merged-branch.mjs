@@ -19,6 +19,7 @@
  *   currentRefSha: string | null,
  *   isProtected: boolean,
  *   otherOpenPrs: number,
+ *   openPrsOnBase: number,
  * }} BranchFacts
  * @typedef {{ action: 'delete' | 'keep' | 'already-gone', reason: string }} BranchDecision
  */
@@ -26,7 +27,7 @@
 /**
  * القرارُ: يُحذَفُ الفرعُ إن — وفقط إن — دُمِجَ طلبُه، ومن المستودعِ نفسِه، وليس الافتراضيَّ
  * ولا `main` ولا محميّاً، ورأسُه الآنَ هو رأسُ الطلبِ عندَ الدمجِ (‏لا عملَ بعدَه)، ولا طلبَ
- * مفتوحاً آخرَ يستعملُه.
+ * مفتوحاً آخرَ يستعملُه رأساً، ولا طلبَ مفتوحاً يستعملُه **أساساً** (‏`WL-740`).
  *
  * @param {BranchFacts} f
  * @returns {BranchDecision}
@@ -55,6 +56,26 @@ export function decideBranchDeletion(f) {
       reason: `MOVED: رأسُ \`${f.headRef}\` (${f.currentRefSha.slice(0, 12)}) ليس رأسَ الطلبِ المدموجِ (${f.prHeadSha.slice(0, 12)}) — فيه عملٌ لم يُدمَج.`,
     };
   }
+  // ‏`WL-740`: فرعٌ هو **أساسُ** طلبٍ مفتوحٍ (‏طلبٌ مكدَّسٌ عليه) لا يُحذَف — حذفُه يُغلِقُ الطلبَ التابعَ
+  // في GitHub. وعددٌ لا يُقرأُ عدداً صحيحاً غيرَ سالبٍ ليس «صفراً»: يُبقى الفرعُ (‏إبقاءٌ محافظ).
+  if (!Number.isInteger(f.openPrsOnBase) || f.openPrsOnBase < 0) {
+    return {
+      action: 'keep',
+      reason: `UNKNOWN-DEPENDENTS: عددُ الطلباتِ المفتوحةِ على \`${f.headRef}\` أساساً غيرُ مُثبَت (${String(f.openPrsOnBase)}) — لا حذفَ بلا إثباتِ غيابِ التابعين.`,
+    };
+  }
+  if (f.openPrsOnBase > 0) {
+    return {
+      action: 'keep',
+      reason: `BASE-OF-OPEN-PR: ${f.openPrsOnBase} طلبٌ مفتوحٌ أساسُه \`${f.headRef}\` — حذفُه يُغلِقُ التابعَ.`,
+    };
+  }
+  if (!Number.isInteger(f.otherOpenPrs) || f.otherOpenPrs < 0) {
+    return {
+      action: 'keep',
+      reason: `UNKNOWN-DEPENDENTS: عددُ الطلباتِ المفتوحةِ برأسِ \`${f.headRef}\` غيرُ مُثبَت (${String(f.otherOpenPrs)}).`,
+    };
+  }
   if (f.otherOpenPrs > 0) {
     return {
       action: 'keep',
@@ -73,6 +94,7 @@ export function decideBranchDeletion(f) {
  *   getRefSha: (ref: string) => Promise<string | null>,
  *   isProtected: (ref: string) => Promise<boolean>,
  *   countOpenPrsWithHead: (ref: string, exceptPr: number) => Promise<number>,
+ *   countOpenPrsWithBase: (ref: string) => Promise<number>,
  *   deleteRef: (ref: string) => Promise<void>,
  * }} BranchApi
  */
@@ -85,23 +107,68 @@ export function decideBranchDeletion(f) {
  * @returns {Promise<{ ok: boolean, decision: BranchDecision, verified: string }>}
  */
 export async function cleanupMergedBranch(event, api) {
-  // الدمجُ يُقرأُ من الواجهةِ لا من حمولةِ الحدثِ وحدَها.
-  const merged = await api.isMerged(event.pr);
-  const currentRefSha = await api.getRefSha(event.headRef);
-  const facts = {
-    merged,
-    sameRepo: event.sameRepo,
-    headRef: event.headRef,
-    prHeadSha: event.prHeadSha,
-    defaultBranch: event.defaultBranch,
-    currentRefSha,
-    isProtected: currentRefSha === null ? false : await api.isProtected(event.headRef),
-    otherOpenPrs:
-      currentRefSha === null ? 0 : await api.countOpenPrsWithHead(event.headRef, event.pr),
+  /** @returns {Promise<BranchFacts>} */
+  const gather = async () => {
+    // الدمجُ يُقرأُ من الواجهةِ لا من حمولةِ الحدثِ وحدَها.
+    const merged = await api.isMerged(event.pr);
+    const currentRefSha = await api.getRefSha(event.headRef);
+    const present = currentRefSha !== null;
+    return {
+      merged,
+      sameRepo: event.sameRepo,
+      headRef: event.headRef,
+      prHeadSha: event.prHeadSha,
+      defaultBranch: event.defaultBranch,
+      currentRefSha,
+      isProtected: present ? await api.isProtected(event.headRef) : false,
+      otherOpenPrs: present ? await api.countOpenPrsWithHead(event.headRef, event.pr) : 0,
+      openPrsOnBase: present ? await api.countOpenPrsWithBase(event.headRef) : 0,
+    };
   };
+  // ‏`WL-740`: فشلُ أيِّ قراءةٍ (‏شبكةٌ، صلاحيةٌ، بياناتٌ ناقصة) ⇒ لا حذفَ، وفشلٌ مُعلَنٌ أحمرُ لا «إبقاءٌ» صامت.
+  /** @type {BranchFacts} */
+  let facts;
+  try {
+    facts = await gather();
+  } catch (error) {
+    return {
+      ok: false,
+      decision: {
+        action: 'keep',
+        reason: `FACTS-UNAVAILABLE: ${error instanceof Error ? error.message : String(error)} — لا حذفَ بلا إثبات.`,
+      },
+      verified: 'kept',
+    };
+  }
   const decision = decideBranchDeletion(facts);
-  if (decision.action === 'keep') return { ok: true, decision, verified: 'kept' };
+  if (decision.action === 'keep')
+    return { ok: !decision.reason.startsWith('UNKNOWN'), decision, verified: 'kept' };
   if (decision.action === 'already-gone') return { ok: true, decision, verified: 'absent' };
+  // ‏`WL-740` — السباقُ بينَ الفحصِ والحذف: تُعادُ قراءةُ الحقائقِ كلِّها قبيلَ الحذفِ مباشرةً، فإن تغيّرَ
+  // القرارُ (‏طلبٌ جديدٌ على الفرعِ أساساً أو رأساً، أو تقدَّمَ رأسُه، أو حُمِيَ) يُبقى. وGitHub لا يعرضُ حذفاً
+  // مشروطاً بحالِ الطلبات، فنافذةٌ ضيّقةٌ بينَ هذه القراءةِ والحذفِ تبقى — معلَنةٌ لا مُدّعى إغلاقُها.
+  /** @type {BranchFacts} */
+  let recheck;
+  try {
+    recheck = await gather();
+  } catch (error) {
+    return {
+      ok: false,
+      decision: {
+        action: 'keep',
+        reason: `FACTS-UNAVAILABLE: إعادةُ القراءةِ قبلَ الحذفِ فشلت — ${error instanceof Error ? error.message : String(error)}`,
+      },
+      verified: 'kept',
+    };
+  }
+  const second = decideBranchDeletion(recheck);
+  if (second.action !== 'delete') {
+    return {
+      ok: second.action !== 'keep' || !second.reason.startsWith('UNKNOWN'),
+      decision: { action: second.action, reason: `RECHECK: ${second.reason}` },
+      verified: second.action === 'already-gone' ? 'absent' : 'kept',
+    };
+  }
   try {
     await api.deleteRef(event.headRef);
   } catch (error) {

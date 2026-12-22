@@ -55,7 +55,10 @@ const result = await cleanupMergedBranch(
   {
     async isMerged(n) {
       const res = await call(`${api}/pulls/${n}/merge`);
-      return res.status === 204;
+      // ‏`WL-740`: 204 مدموج، 404 غيرُ مدموج؛ وغيرُهما (‏403، 5xx…) ليس «غيرَ مدموجٍ» بل حقيقةٌ لم تُقرَأ.
+      if (res.status === 204) return true;
+      if (res.status === 404) return false;
+      throw new Error(`GET merge ${n}: HTTP ${res.status}`);
     },
     async getRefSha(ref) {
       const res = await call(`${api}/git/ref/heads/${enc(ref)}`);
@@ -76,8 +79,24 @@ const result = await cleanupMergedBranch(
       const owner = repo.split('/')[0];
       const res = await call(`${api}/pulls?state=open&head=${owner}:${encodeURIComponent(ref)}`);
       if (!res.ok) throw new Error(`GET pulls: HTTP ${res.status}`);
-      const list = /** @type {any[]} */ (await res.json());
-      return list.filter((p) => p.number !== except).length;
+      const list = /** @type {any} */ (await res.json());
+      if (!Array.isArray(list)) throw new Error('GET pulls?head: ردٌّ ليس قائمة');
+      return list.filter((/** @type {any} */ p) => p.number !== except).length;
+    },
+    async countOpenPrsWithBase(ref) {
+      // ‏`WL-740`: كلُّ صفحاتِ الطلباتِ المفتوحةِ على الفرعِ أساساً؛ صفحةٌ لا تُقرأُ أو ليست قائمةً ⇒ رميٌ (‏لا حذف).
+      let count = 0;
+      for (let page = 1; page <= 50; page += 1) {
+        const res = await call(
+          `${api}/pulls?state=open&base=${encodeURIComponent(ref)}&per_page=100&page=${page}`,
+        );
+        if (!res.ok) throw new Error(`GET pulls?base: HTTP ${res.status}`);
+        const list = /** @type {any} */ (await res.json());
+        if (!Array.isArray(list)) throw new Error('GET pulls?base: ردٌّ ليس قائمة');
+        count += list.length;
+        if (list.length < 100) return count;
+      }
+      throw new Error('GET pulls?base: أكثرُ من 50 صفحة — بياناتٌ غيرُ مكتملة');
     },
     async deleteRef(ref) {
       const res = await call(`${api}/git/refs/heads/${enc(ref)}`, { method: 'DELETE' });
