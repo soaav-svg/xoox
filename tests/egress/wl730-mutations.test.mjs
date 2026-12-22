@@ -103,8 +103,8 @@ const MUTANTS = [
     file: 'src/notifications/channels/email.mjs',
     edits: [
       [
-        "code.startsWith('EGRESS_') && transportAttemptOf(error) === null",
-        "code.startsWith('EGRESS_') && code !== 'EGRESS_TRANSPORT_FAILED'",
+        'named !== null && transportAttemptOf(error) === null',
+        "named !== null && named.code !== 'EGRESS_TRANSPORT_FAILED'",
       ],
     ],
   },

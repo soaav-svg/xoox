@@ -527,15 +527,14 @@ test('TG-10: سببُ فشلِ النقلِ يُقرأُ أوصافاً ذاتي
   );
 
   // الوكيلُ بلا فخِّ `getOwnPropertyDescriptor` يُمرِّرُ وصفَ البياناتِ من هدفِه، فيُقرأُ — والمقيسُ أنّ فخَّ `get` لا يُنادى.
-  const PLAIN =
-    'EGRESS_TRANSPORT_FAILED (afterAttempt=false): EGRESS_TRANSPORT_FAILED: انقطعَ الردّ';
+  const PLAIN = 'EGRESS_TRANSPORT_FAILED (afterAttempt=false): نصُّ الخطأِ محجوبٌ (‏LIVE-90)';
   for (const [label, error, expected] of /** @type {Array<[string, unknown, string]>} */ ([
     ['مُحصِّلُ detail', accessorDetail, PLAIN],
     ['مُحصِّلا الحقلَين', accessorFields, PLAIN],
     [
       'فخُّ وكيل',
       proxied,
-      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=5d2c6f1a-8b3e-4c7d-9a1f-2e4b6c8d0a13؛ ربّما وصلت الرسالة): EGRESS_TRANSPORT_FAILED: انقطعَ الردّ',
+      'EGRESS_TRANSPORT_FAILED (afterAttempt=true, attemptId=5d2c6f1a-8b3e-4c7d-9a1f-2e4b6c8d0a13؛ ربّما وصلت الرسالة): نصُّ الخطأِ محجوبٌ (‏LIVE-90)',
     ],
     ['صنفٌ فرعيّ', subclassed, PLAIN],
   ])) {

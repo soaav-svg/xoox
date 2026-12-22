@@ -27,6 +27,88 @@ const DISPATCHER = path.join('src', 'notifications', 'dispatcher.mjs');
  * @type {Mutant[]}
  */
 const MUTANTS = [
+  // ‏`WL-732` (‏بقيّةُ ③ بعدَ مراجعةِ `#1` الحاجبةِ A): القناتانِ لا تنسخانِ نصَّ المسمّى ولا رمزَه غيرَ المُدرَج.
+  {
+    name: 'البريدُ يصنِّفُ الرفضَ ببادئةِ `EGRESS_` (‏الشكلُ قبلَ المراجعةِ الخامسة)',
+    file: EMAIL,
+    expect: ['V90-31'],
+    edits: [
+      [
+        'const isRefusal = named !== null && transportAttemptOf(error) === null;',
+        "const isRefusal = code.startsWith('EGRESS_') && transportAttemptOf(error) === null;",
+      ],
+    ],
+  },
+  {
+    name: 'فحصُ القائمةِ المُدرَجةِ بـ`.has` غيرِ مأسور',
+    file: path.join('src', 'egress', 'attempt-facts.mjs'),
+    expect: ['V90-28'],
+    edits: [
+      ['apply(setHas, LISTED_EGRESS_CODES, [code]) === true', 'LISTED_EGRESS_CODES.has(code)'],
+    ],
+  },
+  {
+    name: 'فحصُ القائمةِ المُدرَجةِ بـ`Reflect.apply` غيرِ مأسور',
+    file: path.join('src', 'egress', 'attempt-facts.mjs'),
+    expect: ['V90-28'],
+    edits: [
+      [
+        'apply(setHas, LISTED_EGRESS_CODES, [code]) === true',
+        'Reflect.apply(setHas, LISTED_EGRESS_CODES, [code]) === true',
+      ],
+    ],
+  },
+  {
+    name: 'Telegram ينسخُ نصَّ رفضِ المسمّى (‏الشكلُ قبلَ `WL-732`)',
+    file: TELEGRAM,
+    expect: ['V90-30'],
+    edits: [
+      [
+        'return `EGRESS_REFUSED (${listedEgressCode(named.code)}): ${NAMED_TEXT_WITHHELD}`;',
+        'return `EGRESS_REFUSED (${listedEgressCode(named.code)}): ${named.text}`;',
+      ],
+    ],
+  },
+  {
+    name: 'Telegram ينسخُ رمزَ المسمّى غيرَ المُدرَج',
+    file: TELEGRAM,
+    expect: ['V90-30'],
+    edits: [['EGRESS_REFUSED (${listedEgressCode(named.code)})', 'EGRESS_REFUSED (${named.code})']],
+  },
+  {
+    name: 'Telegram ينسخُ نصَّ فشلِ النقلِ المسمّى',
+    file: TELEGRAM,
+    expect: ['V90-30'],
+    edits: [
+      [
+        '${formatTransportAttempt(attempt)}: ${NAMED_TEXT_WITHHELD}`',
+        '${formatTransportAttempt(attempt)}: ${named.text}`',
+      ],
+    ],
+  },
+  {
+    name: 'البريدُ ينسخُ نصَّ المسمّى (‏الشكلُ قبلَ `WL-732`)',
+    file: EMAIL,
+    expect: ['V90-30'],
+    edits: [[': NAMED_TEXT_WITHHELD}`', ': named.text}`']],
+  },
+  {
+    name: 'البريدُ ينسخُ رمزَ المسمّى غيرَ المُدرَج',
+    file: EMAIL,
+    expect: ['V90-30'],
+    edits: [['` (${listedEgressCode(code)})`', '` (${code})`']],
+  },
+  {
+    name: 'القائمةُ المغلقةُ تُستبدَلُ بنمطِ `EGRESS_`',
+    file: path.join('src', 'egress', 'attempt-facts.mjs'),
+    expect: ['V90-30'],
+    edits: [
+      [
+        "typeof code === 'string' && apply(setHas, LISTED_EGRESS_CODES, [code]) === true",
+        "code.startsWith('EGRESS_')",
+      ],
+    ],
+  },
   {
     name: 'المُرسِلُ ينسخُ نصَّ رميِ القناةِ الخامَّ (‏العيبُ قبلَ الإصلاح، `LIVE-90` ③)',
     file: DISPATCHER,
@@ -66,7 +148,7 @@ const MUTANTS = [
     expect: ['V90-2'],
     edits: [
       [
-        "${named?.text ?? 'خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)'}",
+        "${named === null ? 'خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)' : NAMED_TEXT_WITHHELD}",
         '${error instanceof Error ? error.message : String(error)}',
       ],
     ],
@@ -620,7 +702,7 @@ function runTarget(dir) {
 function runTargetAsync(dir, ids) {
   // ‏تُشغَّلُ الاختباراتُ المتوقَّعُ رسوبُها وحارسٌ واحدٌ لا يُتوقَّعُ رسوبُه (‏ليُثبِتَ أنَّ الرسوبَ مقصودٌ لا خطأُ تحميل)؛
   // والملفُّ كاملاً يُشغَّلُ على الشجرةِ غيرِ المطفَّرةِ في `V90-M0`.
-  const sentinel = Array.from({ length: 25 }, (_, i) => `V90-${i + 1}`).find(
+  const sentinel = Array.from({ length: 26 }, (_, i) => `V90-${i + 1}`).find(
     (id) => !ids.includes(id),
   );
   const pattern = `^(${[...ids, sentinel].join('|')}):`;
