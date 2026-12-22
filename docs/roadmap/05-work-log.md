@@ -15,7 +15,7 @@
 - **الأثر على المسارات الأخرى:** يُدمَجُ في فرعِ `#9` بعدَ مراجعتِه، لا في `main` مباشرةً.
 - **الديون:** `LIVE-93` يبقى مفتوحاً، و`F-04` غيرُ مُغلَق. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `src/egress/https-transport.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `src/egress/https-transport.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
 
 ### [2026-12-22] — WL-738 — **`LIVE-93` (‏مراجعةُ `#9` على `f627ddbd`): `TG-9R` اختباراتٌ مسمّاةٌ مستقلّة (‏`TG-9R-01`..`TG-9R-38`)، وحالةُ `%3A` الملاصقِ لـ`%FF` تقتلُ طفرةَ `Buffer` الناجية، وR-1: جدولةٌ أو فاصلُ سطرٍ داخلَ الرمزِ في عنوانٍ غيرِ قابلٍ للحلِّ يُرفَض؛ وتصحيحُ أعدادِ `WL-734` وادّعاءِ المراجعة**
 
@@ -34,7 +34,7 @@
 - **الأثر على المسارات الأخرى:** كلُّ تكاملٍ لـ`#9` مع `#2`/`#6` يحملُ الآنَ تعديلاً إضافيّاً في `uriCarriesBotToken` (‏المرشّحُ بلا جدولة).
 - **الديون:** `LIVE-93` يبقى مفتوحاً. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
 
 ### [2026-12-20] — WL-734 — **`LIVE-93`: رمزُ بوتِ Telegram لا يدخلُ `uri` المسجَّل — علامةُ سرٍّ يحلُّها الناقلُ المختومُ في المسارِ، ورفضٌ مسمّى لمسارِ `/bot<أرقام>:` في العنوانِ الخامِّ والمُطبَّعِ، وحجبُ صدى الردِّ؛ 17 طفرةً تسقط**
 
