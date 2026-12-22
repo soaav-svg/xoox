@@ -31,7 +31,7 @@
 - **الأثر على المسارات الأخرى:** `#6` يُدمَجُ فيه هذا الرأس، ويُعيدُ ترقيمَ `V90-26`/`V90-27`/`V90-28` فوقَ `V90-29`. والحارسُ الجديدُ يُسقِطُ أيَّ تكرارٍ مستقبليٍّ عندَ تكاملِ `#4`/`#9`/`#10`.
 - **الديون:** `LIVE-90` يبقى مفتوحاً. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `tests/egress/v90-id-uniqueness.test.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `tests/egress/v90-id-uniqueness.test.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/HANDOFF.md`
 
 ### [2026-12-19] — WL-732 — **`LIVE-90` ③ (‏بقيّةُ مراجعةِ `#1` الحاجبةِ A): قناتا البريدِ وTelegram لا تنسخانِ نصَّ `EgressError` المسمّى ولا رمزَه غيرَ المُدرَج — `V90-26` وستُّ طفرات**
 
