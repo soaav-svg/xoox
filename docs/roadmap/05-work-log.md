@@ -1,3 +1,20 @@
+### [2026-12-22] — WL-742 — **فرعُ حلِّ التعارضِ بينَ سلسلةِ `#1`→`#2`→`#6` و`#9`/`#12` (‏`LIVE-90`×`LIVE-93`): الرموزُ من الطرفَين في `egress-gate.mjs`، وتعارضٌ دلاليٌّ في قناةِ Telegram حُلَّ بنقلِ التوكيدِ لا بإسقاطِه — فرعُ أدلّةٍ لا يُدمَج**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-22 11:44 +03، «حل التعارض الحقيقي في `src/egress/egress-gate.mjs`… بكوميتات دمج فقط»). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
+- **المسار والخطوة:** فرعُ `wl-742-egress-gate-resolution` من رأسِ `#6` ‏`21ebc4e7`، ثمّ دمجُ `#9` ‏`619f60a0`، ثمّ دمجُ `#12` ‏`54900adf` — كوميتا دمجٍ، بلا rebase ولا squash. **ليس حزمةَ دمجٍ إلى `main`** (‏لا `integration/phase1`)؛ ترتيبُ الدمجِ قرارُ المالك (‏ق-2). لا ملفَّ محميّ.
+- **الحالةُ بعدَ العمل:** 🟨 حلٌّ مختبَرٌ محلّيّاً، غيرُ مدموج، ينتظرُ CI على `pull_request` ومراجعةً مستقلّة.
+- **ما تمَّ فعلاً:**
+  1. **التعارضُ النصّيّ (`src/egress/egress-gate.mjs`):** `EGRESS_ERRORS` — رموزُ `WL-730` الأربعةُ (‏`CLASSIFIER_FAILED`، `AUTHORIZATION_FAILED`، `ATTEMPT_LOG_FAILED`، `OUTCOME_LOG_FAILED`) و`DESTINATION_SECRET_IN_URI` من `WL-734` معاً. فحصُ `uriCarriesBotToken` عندَ البناءِ والإرسالِ خارجَ أغلفةِ `WL-730`، فلا يُعادُ تسميتُه.
+  2. **التعارضُ الدلاليّ (‏لا يظهرُ نصّاً):** بعدَ `WL-732` تكتبُ قناةُ Telegram لفشلِ النقلِ `EGRESS_TRANSPORT_FAILED (afterAttempt…)` ونصّاً محجوباً، فلا يبلغُ رمزُ الناقلِ `failureReason`. فرسبَ `TG-9M` و`TG-9P` و`TG-9U` (‏3 من 251 في `tests/egress` و`tests/notifications`). **السببُ مقيس:** الرمزُ `EGRESS_HTTPS_SECRET_MISPLACED` قائمٌ في سببِ `egress.refused` المختوم. **الحلُّ:** `assertTransportCodeRecorded` في `tests/notifications/live81-telegram-composition.test.mjs` يطلبُ الرمزَ نفسَه في القيد، ويُضيفُ أنّه **لا** يبلغُ نتيجةَ القناة، وأنّ الوسمَ `EGRESS_TRANSPORT_FAILED (afterAttempt=true`. التوكيدُ منقولٌ لا مُسقَط؛ **وهذا تغييرٌ في عقدِ اختبارٍ يحتاجُ مراجعةً مستقلّةً صريحة.** البديلُ (‏إدراجُ رموزِ `EGRESS_HTTPS_*` في نتيجةِ القناة) يوسِّعُ عقدَ `WL-732` فلم يُختَر.
+  3. **السجلّات:** المُدخلاتُ من الأطرافِ مرتّبةً بالتاريخ، والفجواتُ `WL-731`/`733`/`735`/`740` وحدَها، و`HANDOFF` والسجلُّ الموحَّدُ مُعادا التوليدِ من مصادرِهما. لا `--ours`/`--theirs`.
+- **الـcommit:** على الفرع `wl-742-egress-gate-resolution`.
+- **الدليل:** `tests/egress` و`tests/notifications` بلا الطفرات: 251 (‏246 ناجحاً، 3 راسبةً، 2 متخطّاةً) قبلَ نقلِ التوكيد؛ و`live81-telegram-composition` ‏55/55 بعدَه. ملفّاتُ الطفراتِ التسعةُ في المجالَين (‏ومنها `live90-mutations` و`live93-mutations` و`wl730-mutations`) ‏182/182 على الدمجِ الأوّل.
+- **ما لم يتم ولماذا:** لا دمجَ ولا ادّعاءَ جاهزيّة. `#4` و`#3` و`#8` و`#13` لم تدخلْ هذا الفرع.
+- **الأثر على المسارات الأخرى:** إن دُمِجَت السلسلةُ قبلَ `#9` احتاجَ `#9` الحلَّ نفسَه (‏ومنه نقلُ التوكيد).
+- **الديون:** `LIVE-90` و`LIVE-93` مفتوحان. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `config/work-log-ids.yaml`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/ROOT_OF_TRUST.md`
+
 ### [2026-12-22] — WL-741 — **`LIVE-93` (‏مراجعةُ `#9`، التكليفُ المستمرّ §7.2): ترميزُ النقطتَين بحروفٍ صغيرةٍ في المسار (‏`%3a`، `%253a`، وبلا مخطَّط) حالاتٌ مسمّاةٌ مستقلّة `TG-9R-39`..`TG-9R-41` — أدلّةٌ لا إصلاح**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-22 11:44 +03، المرحلة 2: «%3A/%3a/%253A… أعد بناء اختبارات مستقلة لكل حالة»). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
