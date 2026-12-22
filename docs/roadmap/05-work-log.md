@@ -6,13 +6,14 @@
 - **ما تمَّ فعلاً:**
   1. **الفجوة:** `TG-9R-07` و`TG-9R-12` يبنيانِ الترميزَ بـ`encodeURIComponent` الذي يُخرِجُ `%3A` الكبيرةَ وحدَها؛ فالحروفُ الصغيرةُ في **المسار** لم تكن حالةً مسمّاة (‏غُطِّيَت في الصدى وحدَه بـ`echo-path-lower`).
   2. **الإضافة (`tests/notifications/live81-telegram-composition.test.mjs`):** `TG-9R-39` ‏`%3a` في عنوانٍ محلول، و`TG-9R-40` ‏`%253a`، و`TG-9R-41` ‏`%3a` بلا مخطَّط. الثلاثةُ تمرُّ على الشيفرةِ كما هي (‏الفحصُ يطابقُ بلا حساسيّةٍ لحالةِ الحروف) — فلا عيبَ ولا إصلاح، والأثرُ أدلّةٌ مسمّاة.
+  3. **مهلةُ ملفِّ الطفرات (‏CI ‏[51023775746](https://github.com/soaav-svg/xoox/actions/runs/51023775746) راسبٌ):** `tests/egress/live93-mutations.test.mjs` بلغَ حدَّ `--test-timeout=120000` للملفّ (‏120076ms). المقيس: 79 ثانيةً في CI على `7644f6c5` (‏[50992146433](https://github.com/soaav-svg/xoox/actions/runs/50992146433))، ومحلّيّاً 100 ثانيةٍ على `7644f6c5` و104 على `722ecff8` — فالحالاتُ الثلاثُ ليست السببَ الرئيس، والملفُّ على الحافّة. **الإصلاح:** الطفراتُ تجري متوازيةً (‏`describe` بـ`concurrency` = نوى المُشغِّل بحدٍّ 4، و`spawn` غيرُ متزامن) على سابقةِ `live90-mutations`. **الملفُّ الهدفُ يُشغَّلُ كاملاً لكلِّ طفرةٍ كما كان، ولا توكيدَ ولا طفرةَ تتغيّر، ولا تُرفَعُ المهلة** (‏المهلةُ في `package.json` قرارُ مالك). محلّيّاً: 70 ثانيةً، 23/23.
 - **الـcommit:** على الفرع `wl-734-live93-secret-path`.
 - **الدليل:** `node --test --test-name-pattern='TG-9R-(39|40|41)' tests/notifications/live81-telegram-composition.test.mjs` ⇒ 3/3.
 - **ما لم يتم ولماذا:** لا طفرةَ مخصَّصةٌ لهذه الثلاثة — طفراتُ `TG-9R` القائمةُ تستهدفُ الفحصَ نفسَه. والصدى بترميزٍ آخرَ (‏base64) خارجَ النطاقِ كما أعلنَ `WL-734`.
 - **الأثر على المسارات الأخرى:** `#12` (‏`WL-739`) مكدَّسٌ على هذا الفرعِ فيحتاجُ مزامنةً بكوميتِ دمجٍ بعدَ دفعِه.
 - **الديون:** `LIVE-93` يبقى مفتوحاً. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `tests/notifications/live81-telegram-composition.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+- **الملفات المتأثرة:** `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
 
 ### [2026-12-22] — WL-739 — **`F-04` (‏`LIVE-93`، مراجعةُ `#9` على `f627ddbd`): حدُّ المكوِّنِ المستقلِّ في حجبِ صدى الخادمِ ينزلُ من 12 إلى 4 محارف — `svcuser1` و`Pa55word_x1` لا يظهرانِ في الصدى؛ مسارٌ مستقلٌّ مكدَّسٌ على `#9`**
 
@@ -31,7 +32,7 @@
 - **الأثر على المسارات الأخرى:** يُدمَجُ في فرعِ `#9` بعدَ مراجعتِه، لا في `main` مباشرةً.
 - **الديون:** `LIVE-93` يبقى مفتوحاً، و`F-04` غيرُ مُغلَق. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `src/egress/https-transport.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `src/egress/https-transport.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
 
 ### [2026-12-22] — WL-738 — **`LIVE-93` (‏مراجعةُ `#9` على `f627ddbd`): `TG-9R` اختباراتٌ مسمّاةٌ مستقلّة (‏`TG-9R-01`..`TG-9R-38`)، وحالةُ `%3A` الملاصقِ لـ`%FF` تقتلُ طفرةَ `Buffer` الناجية، وR-1: جدولةٌ أو فاصلُ سطرٍ داخلَ الرمزِ في عنوانٍ غيرِ قابلٍ للحلِّ يُرفَض؛ وتصحيحُ أعدادِ `WL-734` وادّعاءِ المراجعة**
 

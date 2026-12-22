@@ -6,9 +6,9 @@
  * حساسيةِ حالة)، رفضُ العلامةِ خارجَ المسارِ، شرطُ مزوِّدِ السرِّ وصحّةِ قيمتِه، حجبُ القيمةِ من نصِّ ردِّ
  * الخادمِ (‏خاماً ومرمَّزاً)، ومقارنةُ `expectedUri` على المسجَّلِ قبلَ الاستبدالِ (‏فلا أوراكلَ تأكيد).
  */
-import test from 'node:test';
+import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -263,45 +263,80 @@ function runTarget(dir) {
   return { status: r.status, out: `${r.stdout}\n${r.stderr}` };
 }
 
+/**
+ * ‏`WL-741`: كـ`runTarget` لكن غيرُ متزامن، لتجري الطفراتُ متوازيةً — كلٌّ في نسختِه — فلا يتجاوزُ الملفُّ حدَّ
+ * `--test-timeout=120000` على مُشغِّلِ CI (‏التشغيلةُ 51023775746: 120 ثانيةً ورسوبٌ بالمهلة، وكانت 79 ثانيةً في
+ * 50992146433؛ ومحلّيّاً 100–104 ثانية). سابقةُ `live90-mutations`. **الملفُّ الهدفُ يُشغَّلُ كاملاً لكلِّ طفرةٍ كما
+ * كان** (‏لا تصفيةَ بنمطِ الاسم)، ولا تغييرَ في التوكيدات.
+ * @param {string} dir
+ * @returns {Promise<{ status: number | null, out: string }>}
+ */
+function runTargetAsync(dir) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, ['--test', '--test-reporter=tap', TARGET], {
+      cwd: dir,
+      env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+    });
+    /** @type {Buffer[]} */
+    const out = [];
+    /** @type {Buffer[]} */
+    const err = [];
+    child.stdout.on('data', (c) => out.push(c));
+    child.stderr.on('data', (c) => err.push(c));
+    child.on('error', reject);
+    child.on('close', (status) =>
+      resolve({
+        status,
+        out: `${Buffer.concat(out).toString('utf8')}\n${Buffer.concat(err).toString('utf8')}`,
+      }),
+    );
+  });
+}
+
+/** التوازي: نوى المُشغِّل، بحدٍّ أعلى 4 (‏كـ`live90-mutations`). */
+const PARALLEL = Math.max(1, Math.min(4, os.availableParallelism()));
+
 test('L93-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const dir = copyTree();
   const r = runTarget(dir);
   assert.equal(r.status, 0, r.out.slice(-2000));
 });
 
-for (const mutant of MUTANTS) {
-  test(`L93-M: ${mutant.name} ⇒ يرسبُ اختبارُ الضمانِ المسمّى`, () => {
-    const dir = copyTree();
-    const file = path.join(dir, mutant.file);
-    if (mutant.create !== undefined) {
-      fs.writeFileSync(file, mutant.create);
-    } else {
-      let text = fs.readFileSync(file, 'utf8');
-      for (const [from, to] of mutant.edits ?? []) {
-        const after = text.replace(from, to);
-        assert.notEqual(after, text, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
-        text = after;
+describe('L93-M: الطفرات', { concurrency: PARALLEL }, () => {
+  for (const mutant of MUTANTS) {
+    test(`L93-M: ${mutant.name} ⇒ يرسبُ اختبارُ الضمانِ المسمّى`, async () => {
+      const dir = copyTree();
+      const file = path.join(dir, mutant.file);
+      if (mutant.create !== undefined) {
+        fs.writeFileSync(file, mutant.create);
+      } else {
+        let text = fs.readFileSync(file, 'utf8');
+        for (const [from, to] of mutant.edits ?? []) {
+          const after = text.replace(from, to);
+          assert.notEqual(after, text, `الطفرةُ لم تنطبق — حدِّثْها ولا تُسقِطْها: ${mutant.name}`);
+          text = after;
+        }
+        fs.writeFileSync(file, text);
       }
-      fs.writeFileSync(file, text);
-    }
-    const r = runTarget(dir);
-    assert.notEqual(
-      r.status,
-      0,
-      `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`,
-    );
-    // والرسوبُ مقصودٌ لا عَرَضيّ: اختبارٌ غيرُ متوقَّعٍ ينجحُ على الطفرة، فلا يكونُ سببُ الرسوبِ خطأَ تحميلٍ يُسقِطُ كلَّ شيء.
-    const passed = [...r.out.matchAll(/^ok \d+ - (TG-9[RUEMP]?)\b/gmu)].map((m) => m[1]);
-    assert.ok(
-      passed.some((id) => !mutant.expect.includes(/** @type {string} */ (id))),
-      `الطفرةُ أسقطَت الاختباراتِ كلَّها (‏خطأُ تحميلٍ لا رسوبٌ مقصود): ${mutant.name}\n${r.out.slice(-1500)}`,
-    );
-    for (const id of mutant.expect) {
-      assert.match(
-        r.out,
-        new RegExp(`^not ok \\d+ - ${id}\\b`, 'mu'),
-        `${id} لم يرسب على: ${mutant.name}`,
+      const r = await runTargetAsync(dir);
+      assert.notEqual(
+        r.status,
+        0,
+        `نجحَ الاختبارُ على الطفرة: ${mutant.name}\n${r.out.slice(-1500)}`,
       );
-    }
-  });
-}
+      // والرسوبُ مقصودٌ لا عَرَضيّ: اختبارٌ غيرُ متوقَّعٍ ينجحُ على الطفرة، فلا يكونُ سببُ الرسوبِ خطأَ تحميلٍ يُسقِطُ كلَّ شيء.
+      const passed = [...r.out.matchAll(/^ok \d+ - (TG-9[RUEMP]?)\b/gmu)].map((m) => m[1]);
+      assert.ok(
+        passed.some((id) => !mutant.expect.includes(/** @type {string} */ (id))),
+        `الطفرةُ أسقطَت الاختباراتِ كلَّها (‏خطأُ تحميلٍ لا رسوبٌ مقصود): ${mutant.name}\n${r.out.slice(-1500)}`,
+      );
+      for (const id of mutant.expect) {
+        assert.match(
+          r.out,
+          new RegExp(`^not ok \\d+ - ${id}\\b`, 'mu'),
+          `${id} لم يرسب على: ${mutant.name}`,
+        );
+      }
+    });
+  }
+});
