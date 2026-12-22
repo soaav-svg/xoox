@@ -987,6 +987,24 @@ function assertTransportCodeRecorded(result, events, code, label = '') {
     !reason.includes(code),
     `${label}: رمزُ الناقلِ الداخليُّ بلغَ نتيجةَ القناة (‏LIVE-90 ③)`,
   );
+  // ‏`WL-742` (‏سؤالُ المالكِ على `#14`): «لا يبلغُ القناةَ» يُقاسُ على **النتيجةِ كلِّها** (‏`providerResult` وما سواه)
+  // وعلى **كلِّ قيدٍ غيرِ قيودِ الخروج** (‏`notification.*` وما يُنسَخُ منها)، لا على `failureReason` وحدَه.
+  assert.ok(
+    !JSON.stringify(result).includes(code),
+    `${label}: رمزُ الناقلِ بلغَ نتيجةَ القناةِ خارجَ failureReason`,
+  );
+  assert.ok(
+    events.some((e) => String(e.type).startsWith('notification.')),
+    `${label}: لا قيدَ إشعارٍ يُفحَص — الفحصُ أدناه فارغ`,
+  );
+  const leaked = events.filter(
+    (e) => !String(e.type).startsWith('egress.') && JSON.stringify(e).includes(code),
+  );
+  assert.deepEqual(
+    leaked.map((e) => e.type),
+    [],
+    `${label}: رمزُ الناقلِ في قيدٍ غيرِ قيودِ الخروج`,
+  );
   const refused = events.find((e) => e.type === 'egress.refused');
   assert.equal(refused?.data.code, 'EGRESS_TRANSPORT_FAILED', `${label}: رمزُ الرفضِ في القيد`);
   assert.match(
