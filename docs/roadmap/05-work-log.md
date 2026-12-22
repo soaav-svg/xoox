@@ -15,7 +15,7 @@
 - **الأثر على المسارات الأخرى:** كلُّ تكاملٍ لـ`#9` مع `#2`/`#6` يحملُ الآنَ تعديلاً إضافيّاً في `uriCarriesBotToken` (‏المرشّحُ بلا جدولة).
 - **الديون:** `LIVE-93` يبقى مفتوحاً. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/live93-mutations.test.mjs`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/HANDOFF.md`
 
 ### [2026-12-20] — WL-734 — **`LIVE-93`: رمزُ بوتِ Telegram لا يدخلُ `uri` المسجَّل — علامةُ سرٍّ يحلُّها الناقلُ المختومُ في المسارِ، ورفضٌ مسمّى لمسارِ `/bot<أرقام>:` في العنوانِ الخامِّ والمُطبَّعِ، وحجبُ صدى الردِّ؛ 17 طفرةً تسقط**
 
