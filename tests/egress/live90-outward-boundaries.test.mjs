@@ -179,7 +179,7 @@ test('V90-5: مُوائمُ الاستدلال — رميٌ خامٌّ من دا
   assert.equal(egress.transported.length, 0, 'لا نقل');
 });
 
-test('V90-25: مُوائمُ الاستدلال — رميٌ غيرُ مسمّى يعبرُ البوابةَ (‏فاعلٌ يملكُه المُنادي) لا يحملُ سرّاً إلى المُنادي', async () => {
+test('V90-29: مُوائمُ الاستدلال — رميٌ غيرُ مسمّى يعبرُ البوابةَ (‏فاعلٌ يملكُه المُنادي) لا يحملُ سرّاً إلى المُنادي', async () => {
   // ‏`WL-730`: بعدَ ④ صارَ رميُ المصنِّفِ رفضاً مسمّىً (‏`V90-5`)، فمسلكُ المُوائمِ لغيرِ المسمّى يُقاسُ هنا بالمسلكِ الذي
   // ما زالَ خامّاً عندَ حدِّ البوابة: فاعلٌ يملكُه المُنادي يرمي عندَ قراءةِ `id` الثالثة (‏المُوائمُ يقرؤه مرّتين للتحقّق).
   let reads = 0;
@@ -306,7 +306,102 @@ test('V90-24: المُرسِل (‏`WL-729`، N-A) — مسمّى `EgressError` 
   }
 });
 
-test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراجعةِ `#1`) — مسمّى `EgressError` بسرٍّ في نصِّه أو رمزٍ غيرِ مُدرَج: لا سرَّ في `failureReason`', async () => {
+test('V90-25: المُرسِل (‏`WL-729`) — قناةٌ تُبدِّلُ `Set.prototype.has` لا تُمرِّرُ رمزاً غيرَ مُدرَج', async () => {
+  // العيبُ قبلَ الإصلاح: `LISTED_EGRESS_CODES.has(...)` يَقرأُ `has` من النموذجِ وقتَ التنفيذ،
+  // وكودُ القناةِ يُنفَّذُ قبلَ الفحصِ — فسطرٌ واحدٌ في القناةِ يَجعلُ كلَّ رمزٍ «مُدرَجاً».
+  // الالتقاطُ عندَ تحميلِ الوحدةِ يُفشِلُ هذا المسار: الرمزُ يَبقى غيرَ مُدرَجٍ والنصُّ محجوب.
+  const original = Set.prototype.has;
+  try {
+    // مقصودٌ: الاختبارُ يُحاكي قناةً خبيثةً تُبدِّلُ النموذجَ، ولا سبيلَ لقياسِ ذلكَ بلا تبديلِه.
+    // eslint-disable-next-line no-extend-native -- تُستعادُ في finally
+    Set.prototype.has = () => true;
+    const { dispatcher } = throwingChannelDispatcher(
+      () => new EgressError('EGRESS_SECRET_CANARY', 'نصٌّ عاديّ'),
+    );
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(
+      result.failureReason,
+      'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+    );
+  } finally {
+    // eslint-disable-next-line no-extend-native, require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Set.prototype.has = original;
+  }
+});
+
+test('V90-26: المُرسِل (‏`F-01`) — تسميمُ `Function.prototype.call` و`apply` و`bind` و`Reflect` و`Set` بعدَ التحميلِ لا يُخرِجُ سرّاً ولا رمزاً غيرَ مُدرَج', async () => {
+  // العيبُ قبلَ الإصلاح: `SET_HAS.call(...)` يَقرأُ `Function.prototype.call` وقتَ الاستدعاء،
+  // فقناةٌ تكتبُ `Function.prototype.call = () => true` تُبطِلُ فحصَ القائمةِ المغلقةِ
+  // وتُخرِجُ رمزاً بنته هي — ورمزٌ فيه كناري يَبلُغُ `failureReason` والقيدَ المختوم.
+  const proto = Function.prototype;
+  const saved = {
+    call: proto.call,
+    apply: proto.apply,
+    bind: proto.bind,
+    has: Set.prototype.has,
+    gopd: Reflect.getOwnPropertyDescriptor,
+  };
+  try {
+    /** @type {any} */ (proto).call = () => true;
+    /** @type {any} */ (proto).apply = () => true;
+    /** @type {any} */ (proto).bind = () => () => true;
+    // مقصودٌ: نحاكي قناةً خبيثةً تُبدِّلُ النموذجَ بعدَ التحميلِ؛ ولا سبيلَ لقياسِ ذلكَ بلا تبديلِه.
+    // eslint-disable-next-line no-extend-native -- تُستعادُ في finally
+    /** @type {any} */ (Set.prototype).has = () => true;
+    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = (
+      /** @type {unknown} */ _target,
+      /** @type {unknown} */ key,
+    ) => ({
+      value: key === 'code' ? 'EGRESS_CLOSED' : `نصٌّ مزوَّر ${SECRET}`,
+      configurable: true,
+      enumerable: true,
+      writable: true,
+    });
+    const { dispatcher, audit } = throwingChannelDispatcher(
+      () => new EgressError(`EGRESS_SECRET_CANARY_${SECRET}`, 'نصٌّ عاديّ'),
+    );
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(result.state, 'failed');
+    assert.equal(
+      result.failureReason,
+      'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+    );
+    assert.ok(!flat(result).includes(SECRET), flat(result));
+    assert.ok(!flat(audit.entries).includes(SECRET), flat(audit.entries));
+  } finally {
+    proto.call = saved.call;
+    proto.apply = saved.apply;
+    proto.bind = saved.bind;
+    // eslint-disable-next-line no-extend-native, require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Set.prototype.has = saved.has;
+    // eslint-disable-next-line require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Reflect.getOwnPropertyDescriptor = saved.gopd;
+  }
+});
+
+test('V90-27: (‏F-01، ‏F-11) `EgressError.namedText` يَقرأُ وصفَ الخاصّيّةِ بـintrinsic مربوطٍ عندَ التحميل، لا بـ`Reflect.getOwnPropertyDescriptor` وقتَ التشغيل', () => {
+  // لو عادَ `namedText` إلى `Reflect.getOwnPropertyDescriptor` وقتَ الاستدعاء، فقناةٌ تُبدِّلُ
+  // `Reflect` بعدَ التحميلِ تُزوِّدُه بوصفٍ مزوَّرٍ فيه السرُّ — فيُنسَخُ السرُّ إلى نصِّ الخطأِ المسمّى.
+  const saved = Reflect.getOwnPropertyDescriptor;
+  try {
+    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = (
+      /** @type {unknown} */ _target,
+      /** @type {unknown} */ key,
+    ) => ({
+      value: key === 'code' ? 'EGRESS_CLOSED' : `نصٌّ مزوَّر ${SECRET}`,
+      configurable: true,
+      enumerable: true,
+      writable: true,
+    });
+    const named = EgressError.namedText(new EgressError('EGRESS_CLOSED', 'نصٌّ عاديّ'));
+    assert.deepEqual(named, { code: 'EGRESS_CLOSED', text: 'نصٌّ عاديّ' });
+    assert.ok(!JSON.stringify(named).includes(SECRET));
+  } finally {
+    Reflect.getOwnPropertyDescriptor = saved;
+  }
+});
+
+test('V90-30: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراجعةِ `#1`) — مسمّى `EgressError` بسرٍّ في نصِّه أو رمزٍ غيرِ مُدرَج: لا سرَّ في `failureReason`', async () => {
   /** @type {Array<[() => unknown, string]>} */
   const cases = [
     [
@@ -353,7 +448,7 @@ test('V90-26: القناتان (‏`WL-732`، بقيّةُ ③ بعدَ مراج
   }
 });
 
-test('V90-27: (‏مراجعةُ `#6` الخامسة) رمزٌ مسمّى بلا بادئةِ `EGRESS_` يُصنَّفُ رفضاً في القناتينِ معاً، ورمزُه لا يُنسَخ', async () => {
+test('V90-31: (‏مراجعةُ `#6` الخامسة) رمزٌ مسمّى بلا بادئةِ `EGRESS_` يُصنَّفُ رفضاً في القناتينِ معاً، ورمزُه لا يُنسَخ', async () => {
   const SHAPED = 'SMTP_PW_0XC0FFEE_WL732';
   const expected = 'EGRESS_REFUSED (EGRESS_UNLISTED_NAMED_CODE): نصُّ الخطأِ محجوبٌ (‏LIVE-90)';
   const make = () => new EgressError(SHAPED, `upstream said password=${SECRET}`);

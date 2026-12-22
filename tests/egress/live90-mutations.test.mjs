@@ -31,7 +31,7 @@ const MUTANTS = [
   {
     name: 'البريدُ يصنِّفُ الرفضَ ببادئةِ `EGRESS_` (‏الشكلُ قبلَ المراجعةِ الخامسة)',
     file: EMAIL,
-    expect: ['V90-27'],
+    expect: ['V90-31'],
     edits: [
       [
         'const isRefusal = named !== null && transportAttemptOf(error) === null;',
@@ -61,7 +61,7 @@ const MUTANTS = [
   {
     name: 'Telegram ينسخُ نصَّ رفضِ المسمّى (‏الشكلُ قبلَ `WL-732`)',
     file: TELEGRAM,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [
       [
         'return `EGRESS_REFUSED (${listedEgressCode(named.code)}): ${NAMED_TEXT_WITHHELD}`;',
@@ -72,13 +72,13 @@ const MUTANTS = [
   {
     name: 'Telegram ينسخُ رمزَ المسمّى غيرَ المُدرَج',
     file: TELEGRAM,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [['EGRESS_REFUSED (${listedEgressCode(named.code)})', 'EGRESS_REFUSED (${named.code})']],
   },
   {
     name: 'Telegram ينسخُ نصَّ فشلِ النقلِ المسمّى',
     file: TELEGRAM,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [
       [
         '${formatTransportAttempt(attempt)}: ${NAMED_TEXT_WITHHELD}`',
@@ -89,19 +89,19 @@ const MUTANTS = [
   {
     name: 'البريدُ ينسخُ نصَّ المسمّى (‏الشكلُ قبلَ `WL-732`)',
     file: EMAIL,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [[': NAMED_TEXT_WITHHELD}`', ': named.text}`']],
   },
   {
     name: 'البريدُ ينسخُ رمزَ المسمّى غيرَ المُدرَج',
     file: EMAIL,
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [['` (${listedEgressCode(code)})`', '` (${code})`']],
   },
   {
     name: 'القائمةُ المغلقةُ تُستبدَلُ بنمطِ `EGRESS_`',
     file: path.join('src', 'egress', 'attempt-facts.mjs'),
-    expect: ['V90-26'],
+    expect: ['V90-30'],
     edits: [
       [
         "typeof code === 'string' && apply(setHas, LISTED_EGRESS_CODES, [code]) === true",
@@ -156,8 +156,8 @@ const MUTANTS = [
   {
     name: 'المُوائمُ ينسخُ نصَّ الرميِ الخامِّ محجوباً منه المفتاحُ وحدَه (‏العيبُ قبلَ الإصلاح)',
     file: ADAPTER,
-    // ‏`WL-730`: رميُ المصنِّفِ صارَ مسمّىً عندَ البوابة، فمسلكُ غيرِ المسمّى يُقاسُ بـ`V90-25`.
-    expect: ['V90-25'],
+    // ‏`WL-730`: رميُ المصنِّفِ صارَ مسمّىً عندَ البوابة، فمسلكُ غيرِ المسمّى يُقاسُ بـ`V90-29` (‏كانَ `V90-25` قبلَ `WL-736`).
+    expect: ['V90-29'],
     edits: [
       [
         "'نداءُ المزوّدِ فشلَ في النقلِ: خطأٌ غيرُ مسمّى من بوابةِ الخروج (‏نصُّه محجوبٌ، LIVE-90)',",
@@ -171,8 +171,19 @@ const MUTANTS = [
     expect: ['V90-4'],
     edits: [
       [
-        "const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);\n        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;",
+        "const d = getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);\n        return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;",
         "const v = /** @type {any} */ (candidate)[key];\n        return typeof v === 'string' ? v : null;",
+      ],
+    ],
+  },
+  {
+    name: 'namedText يَستعيدُ `Reflect.getOwnPropertyDescriptor` وقتَ التشغيلِ بدلَ المربوطِ عندَ التحميل (‏F-11)',
+    file: GATE,
+    expect: ['V90-27'],
+    edits: [
+      [
+        'const d = getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);',
+        'const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);',
       ],
     ],
   },
@@ -626,12 +637,7 @@ const MUTANTS = [
     name: 'N-A: المُرسِلُ ينسخُ الرمزَ المسمّى غيرَ المُدرَج',
     file: DISPATCHER,
     expect: ['V90-24'],
-    edits: [
-      [
-        "LISTED_EGRESS_CODES.has(named.code) ? named.code : 'CHANNEL_UNLISTED_NAMED_CODE'",
-        'named.code',
-      ],
-    ],
+    edits: [['const listed = setHas(LISTED_EGRESS_CODES, named.code);', 'const listed = true;']],
   },
   {
     name: 'N-A: المُرسِلُ يقبلُ أيَّ رمزٍ ببادئةِ `EGRESS_` (‏نمطٌ لا قائمة)',
@@ -639,8 +645,19 @@ const MUTANTS = [
     expect: ['V90-24'],
     edits: [
       [
-        'LISTED_EGRESS_CODES.has(named.code) ? named.code',
-        '/^EGRESS_[A-Z_]+$/u.test(named.code) ? named.code',
+        'const listed = setHas(LISTED_EGRESS_CODES, named.code);',
+        'const listed = /^EGRESS_[A-Z_]+$/u.test(named.code);',
+      ],
+    ],
+  },
+  {
+    name: 'N-B: المُرسِلُ يَقرأُ `call` وقتَ التنفيذِ بدلَ الالتقاطِ عندَ التحميلِ (‏`F-01`)',
+    file: DISPATCHER,
+    expect: ['V90-26'],
+    edits: [
+      [
+        'const listed = setHas(LISTED_EGRESS_CODES, named.code);',
+        'const listed = Set.prototype.has.call(LISTED_EGRESS_CODES, named.code);',
       ],
     ],
   },
