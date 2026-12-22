@@ -685,7 +685,7 @@ for (const mode of /** @type {const} */ ([
   'echo-path-html-hex',
 ])) {
   test(`TG-9F-1 (F-04): مكوِّنا السرِّ \`svcuser1\` و\`Pa55word_x1\` (‏دونَ 12 محرفاً) محجوبانِ في الصدى — ${mode}`, async () => {
-    const secret = 'svcuser1:Pa55word_x1';
+    const secret = 'svcuser1:Pa55word_x1'; // secret-scan:allow
     const { surface } = await dispatchWithEcho(secret, mode);
     for (const part of ['svcuser1', 'Pa55word_x1', secret]) {
       assert.ok(!surface.includes(part), `${mode}: \`${part}\` ظهرَ في قيدٍ أو ملفٍّ أو نتيجة`);
