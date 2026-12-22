@@ -20,6 +20,18 @@ import process from 'node:process';
 
 import YAML from 'yaml';
 
+/**
+ * ‏`WL-744` (‏مراجعةُ #16): المستوياتُ الأربعةُ للدليل. هذه الأداةُ تملأُ الأوّلَ وحدَه؛ والثلاثةُ الباقيةُ **ثابتةٌ**
+ * «غيرُ مقيس» هنا عمداً، فلا يُستنتَجُ من «مبلوغٍ من مدخلِ الإنتاج» أنّه مركَّبٌ أو يعملُ أو يعملُ في الإنتاج
+ * (‏`scripts/production-entry.mjs` يرفضُ الإقلاعَ مغلقاً، و`RISK-0054 = NO-GO`).
+ */
+export const LEVELS = Object.freeze({
+  structuralReach: 'measured-static-import-graph',
+  mounted: 'not-measured',
+  executionProven: 'not-measured',
+  productionProven: 'not-proven',
+});
+
 export const ENTRY_CLASSES = Object.freeze([
   'production-runtime',
   'operator-tool',
@@ -43,6 +55,9 @@ const PRECEDENCE = [
   'dev-tool',
 ];
 
+/** ترتيبُ اختيارِ `topClass` للمجال: أسبقيّةُ المداخلِ ثمّ الحاجزُ وحدَه. */
+const DOMAIN_ORDER = [...PRECEDENCE, 'guard-only'];
+
 export const MODULE_CLASSES = Object.freeze([
   ...PRECEDENCE,
   'guard-only',
@@ -50,7 +65,7 @@ export const MODULE_CLASSES = Object.freeze([
   'unmounted',
 ]);
 
-const IMPORT_RE =
+export const IMPORT_RE =
   /(?:import|export)\s(?!type\s)[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)|^\s*import\s*['"]([^'"]+)['"]/gmu;
 // `import type …`/`export type … from` يُمحى في الترجمة، فليس بلوغاً (‏`import { type X, y }` يبقى بلوغاً).
 const DYNAMIC_VAR_RE = /\bimport\(\s*(?!['"`])[^)]/gu;
@@ -81,7 +96,7 @@ export function stripComments(text) {
  * @param {string} spec
  * @returns {string | null}
  */
-function resolveSpec(from, spec) {
+export function resolveSpec(from, spec) {
   if (!spec.startsWith('.')) return null;
   let target = path.resolve(path.dirname(from), spec);
   const mts = target.replace(/\.mjs$/u, '.mts');
@@ -206,12 +221,17 @@ export function classify(root) {
   for (const name of Object.keys(doc.scripts ?? {})) {
     if (!scriptNames.includes(name)) errors.push(`صنفٌ لنصٍّ غائب: scripts/${name}`);
   }
+  /** @type {Map<string, Set<string>>} ملف ⇒ النصوصُ التي تبلغُه (‏للربطِ في `link-modules.mjs`) */
+  const reachedFrom = new Map();
   for (const [rel, cls] of Object.entries(entries)) {
     if (cls === 'spawned') continue; // صنفُه صنفُ مُطلِقِه عبرَ الحوافّ
     for (const file of closure(abs(rel))) {
       const set = reachedBy.get(file) ?? new Set();
       set.add(cls);
       reachedBy.set(file, set);
+      const from = reachedFrom.get(file) ?? new Set();
+      from.add(rel);
+      reachedFrom.set(file, from);
     }
   }
   for (const [rel, cls] of Object.entries(entries)) {
@@ -219,7 +239,7 @@ export function classify(root) {
       errors.push(`spawned بلا حافّةٍ تبلغه: ${rel}`);
   }
 
-  /** @type {Record<string, { class: string, reachedBy: string[] }>} */
+  /** @type {Record<string, { class: string, reachedBy: string[], entryScripts: string[] }>} */
   const modules = {};
   /** @type {string[]} */
   const unresolvedDynamic = [];
@@ -240,24 +260,56 @@ export function classify(root) {
       else if (isExportBarrel(text)) cls = 'export-barrel';
       else cls = 'unmounted';
     }
-    modules[relOf(full)] = { class: cls, reachedBy: by.sort() };
+    modules[relOf(full)] = {
+      class: cls,
+      reachedBy: by.sort(),
+      entryScripts: [...(reachedFrom.get(full) ?? [])].sort(),
+    };
   }
 
-  /** @type {Record<string, { total: number, counts: Record<string, number>, class: string }>} */
+  // ‏`WL-744` (‏مراجعةُ #16، الملاحظتان 1 و2): **مستوياتُ الدليلِ الأربعةُ منفصلةٌ، وصنفُ المجالِ لا يتضخّم.**
+  // كانَ صنفُ المجالِ أعلى صنفٍ لأيِّ وحدةٍ فيه، فيظهرُ `constitution` (‏1 من 3) «production-runtime». الآن:
+  // `topClass` أعلى صنفٍ بلغَه شيءٌ في المجال؛ و`class` هو `topClass` **إن بلغَ كلَّ وحداتِه غيرِ البراميل**،
+  // وإلّا `partial-<topClass>`؛ و`coverage` العددُ والكسر. و`levels` يُعلِنُ أنّ هذه الأداةَ تقيسُ **البلوغَ البنيويَّ
+  // وحدَه**: التركيبُ الفعليّ والتشغيلُ المثبتُ والإنتاجُ المثبتُ غيرُ مقيسةٍ هنا، فلا يُقرأُ أيٌّ منها من الناتج.
+  /** @typedef {{ total: number, counts: Record<string, number>, topClass: string | null, class: string, partial: boolean, coverage: { modules: number, of: number, fraction: number }, levels: typeof LEVELS }} DomainVerdict */
+  /** @type {Record<string, DomainVerdict>} */
   const domains = {};
   for (const [rel, info] of Object.entries(modules)) {
     const top = rel.split('/')[1] ?? rel;
-    const d = (domains[top] ??= { total: 0, counts: {}, class: 'unmounted' });
+    const d = (domains[top] ??= /** @type {DomainVerdict} */ ({
+      total: 0,
+      counts: {},
+      topClass: null,
+      class: 'unmounted',
+      partial: false,
+      coverage: { modules: 0, of: 0, fraction: 0 },
+      levels: LEVELS,
+    }));
     d.total += 1;
     d.counts[info.class] = (d.counts[info.class] ?? 0) + 1;
   }
   for (const d of Object.values(domains)) {
-    // مجالٌ فيه برميلٌ ووحداتٌ غيرُ مبلوغة ⇒ `unmounted`؛ فالبرميلُ لا يُركِّبُ ما يُعيدُ تصديره.
-    // `export-barrel` لمجالٍ وحداتُه كلُّها براميل.
-    const reached = [...PRECEDENCE, 'guard-only'].find((c) => (d.counts[c] ?? 0) > 0);
-    d.class = reached ?? ((d.counts.unmounted ?? 0) > 0 ? 'unmounted' : 'export-barrel');
+    // البرميلُ لا يُركِّبُ ما يُعيدُ تصديرَه، فلا يُعَدُّ في المقام؛ ومجالٌ كلُّه براميلُ ⇒ `export-barrel`.
+    const of = d.total - (d.counts['export-barrel'] ?? 0);
+    const top = DOMAIN_ORDER.find((c) => (d.counts[c] ?? 0) > 0) ?? null;
+    const hit = top === null ? 0 : (d.counts[top] ?? 0);
+    d.topClass = top;
+    d.coverage = {
+      modules: hit,
+      of,
+      fraction: of === 0 ? 0 : Math.round((hit / of) * 1000) / 1000,
+    };
+    if (of === 0) d.class = 'export-barrel';
+    else if (top === null) d.class = 'unmounted';
+    else if (hit === of) d.class = top;
+    else d.class = `partial-${top}`;
+    d.partial = of > 0 && top !== null && hit < of;
   }
-  return { entries, modules, domains, unresolvedDynamic, errors };
+  const declaredEdges = [...declared.entries()].flatMap(([from, tos]) =>
+    tos.map((to) => ({ from: relOf(from), to: relOf(to) })),
+  );
+  return { entries, modules, domains, declaredEdges, unresolvedDynamic, errors };
 }
 
 const isMain =

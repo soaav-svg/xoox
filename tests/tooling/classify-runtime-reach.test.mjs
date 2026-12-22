@@ -208,3 +208,116 @@ test('CR-8: الشجرةُ الحقيقيّة — كلُّ نصٍّ مصنَّف
   // مدخلُ الإنتاجِ الوحيدُ المكتوبُ في سجلِّ المُعالِجاتِ يُبلِغُ مُعالِجاتِ اختبارٍ وحدَها — حقيقةٌ تُوثَّق لا تُصلَح هنا.
   assert.equal(r.modules['src/execution/handlers/test-success.mjs']?.class, 'production-runtime');
 });
+
+test('CR-9: استيرادُ `./x.mjs` يُحَلُّ إلى `x.mts` إن وُجدَ المصدرُ وحدَه (‏مراجعةُ #16، الطفرةُ الناجيةُ الأولى)', () => {
+  const root = tree(
+    {
+      'scripts/prod.mjs': "import '../src/a/m.mjs';\n",
+      'src/a/m.mts': "import { u } from './u.mjs';\nexport const m = u;\n",
+      'src/a/u.mts': 'export const u = 1;\n',
+    },
+    { scripts: { 'prod.mjs': 'production-runtime' } },
+  );
+  const { status, out } = run(root);
+  assert.equal(status, 0);
+  assert.equal(out.modules['src/a/m.mts']?.class, 'production-runtime');
+  assert.equal(out.modules['src/a/u.mts']?.class, 'production-runtime', 'الإغلاقُ يمرُّ عبرَ .mts');
+});
+
+test('CR-10: صنفُ المجالِ لا يتضخّم — كاملٌ أو `partial-*` مع العددِ والكسر (‏مراجعةُ #16، الطفرةُ الناجيةُ الثانية)', () => {
+  const root = tree(
+    {
+      'scripts/prod.mjs': "import '../src/full/a.mjs';\nimport '../src/half/a.mjs';\n",
+      'scripts/op.mjs': "import '../src/half/b.mjs';\nimport '../src/ops/a.mjs';\n",
+      'src/full/a.mjs': "import './b.mjs';\nexport const a = 1;\n",
+      'src/full/b.mjs': 'export const b = 1;\n',
+      'src/full/index.mjs': "export * from './a.mjs';\n",
+      'src/half/a.mjs': 'export const a = 1;\n',
+      'src/half/b.mjs': 'export const b = 1;\n',
+      'src/half/c.mjs': 'export const c = 1;\n',
+      'src/ops/a.mjs': 'export const a = 1;\n',
+      'src/none/a.mjs': 'export const a = 1;\n',
+      'src/bar/index.mjs': "export * from './x.mjs';\n",
+    },
+    { scripts: { 'prod.mjs': 'production-runtime', 'op.mjs': 'operator-tool' } },
+  );
+  const { status, out } = run(root);
+  assert.equal(status, 0);
+  const d = out.domains;
+  // كاملٌ: البرميلُ خارجَ المقام.
+  assert.equal(d.full.class, 'production-runtime');
+  assert.equal(d.full.partial, false);
+  assert.deepEqual(d.full.coverage, { modules: 2, of: 2, fraction: 1 });
+  // جزئيٌّ: وحدةٌ إنتاجٌ وأخرى مشغِّلٌ وثالثةٌ لا شيء ⇒ ليس production-runtime.
+  assert.equal(d.half.topClass, 'production-runtime');
+  assert.equal(d.half.class, 'partial-production-runtime');
+  assert.equal(d.half.partial, true);
+  assert.deepEqual(d.half.coverage, { modules: 1, of: 3, fraction: 0.333 });
+  assert.equal(d.half.counts['operator-tool'], 1);
+  assert.equal(d.half.counts.unmounted, 1);
+  // الأدنى لا يعلو: مجالٌ كلُّه مشغِّلٌ يبقى مشغِّلاً، ومجالٌ بلا بلوغٍ غيرُ مركَّب، وبراميلُ وحدَها برميل.
+  assert.equal(d.ops.class, 'operator-tool');
+  assert.equal(d.none.class, 'unmounted');
+  assert.equal(d.none.topClass, null);
+  assert.equal(d.bar.class, 'export-barrel');
+});
+
+test('CR-11: مستوياتُ الدليلِ الأربعةُ معلنةٌ في كلِّ مجال، والأداةُ لا تدّعي تركيباً ولا تشغيلاً ولا إنتاجاً', () => {
+  const r = classify(ROOT);
+  for (const [name, d] of Object.entries(r.domains)) {
+    assert.deepEqual(
+      d.levels,
+      {
+        structuralReach: 'measured-static-import-graph',
+        mounted: 'not-measured',
+        executionProven: 'not-measured',
+        productionProven: 'not-proven',
+      },
+      name,
+    );
+    if (d.class === 'production-runtime') assert.equal(d.coverage.modules, d.coverage.of, name);
+  }
+  // شاهدانِ من الشجرةِ الحقيقيّةِ ذكرتْهما المراجعة: لا يُقرآنِ «production-runtime» بوحدةٍ واحدة.
+  assert.equal(r.domains.constitution?.class, 'partial-production-runtime');
+  assert.equal(r.domains.persistence?.class, 'partial-production-runtime');
+});
+
+test('CR-12: الاختلافُ مع الأداةِ القديمةِ (‏معيارُ LIVE-81) محصورٌ في المعلَنِ بسببِه — لا تناقضَ جديدٌ صامت', () => {
+  // ‏`measure-runtime-reach.mjs` (‏WL-666) لا يجرّدُ التعليقاتِ ولا يقرأُ الحوافَّ المعلنة. فالفروقُ المعلنةُ:
+  //  - `registry` ‏−1: `src/registry/loader.mjs` في `@typedef` من JSDoc وحدَه (‏generate-registries.mjs) — ق-10.
+  //  - `policy` ‏−1: `src/policy/model.mts` في JSDoc وحدَه — ق-10.
+  //  - `execution` ‏+4: حوافُّ `config/runtime-entry-classes.yaml` (‏العاملُ ⇒ `isolated-task-runner`، و`limits`،
+  //    والمعالجات) التي لا يراها الاستيرادُ الساكن.
+  // أيُّ فرقٍ آخرَ يُسقِطُ هذا الاختبار: يُفحَصُ ويُعلَنُ بسببِه هنا، أو يُصلَحُ مصدرُه. ولا تُعدَّلُ الأداةُ القديمةُ هنا.
+  const KNOWN = { registry: -1, policy: -1, execution: 4 };
+  const entries = [
+    ...fs
+      .readdirSync(path.join(ROOT, 'scripts'))
+      .filter((f) => f.endsWith('.mjs') && !f.startsWith('guard-'))
+      .map((f) => path.join('scripts', f)),
+    'clients/state-reader/read-state.mjs',
+  ];
+  const r0 = spawnSync(process.execPath, ['scripts/measure-runtime-reach.mjs', ...entries], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  });
+  assert.equal(r0.status, 0, r0.stderr);
+  /** @type {Record<string, { reached: number }>} */
+  const old = JSON.parse(r0.stdout);
+  const r = classify(ROOT);
+  /** @type {Record<string, number>} */
+  const now = {};
+  for (const [rel, m] of Object.entries(r.modules)) {
+    const top = rel.split('/')[1] ?? rel;
+    now[top] = (now[top] ?? 0) + (m.reachedBy.some((c) => c !== 'guard') ? 1 : 0);
+  }
+  /** @type {Record<string, number>} */
+  const diff = {};
+  for (const [top, o] of Object.entries(old)) {
+    const delta = (now[top] ?? 0) - o.reached;
+    if (delta !== 0) diff[top] = delta;
+  }
+  assert.deepEqual(diff, KNOWN);
+  assert.equal(r.modules['src/registry/loader.mjs']?.class, 'unmounted');
+  assert.equal(r.modules['src/policy/model.mts']?.class, 'unmounted');
+});

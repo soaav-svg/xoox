@@ -87,6 +87,7 @@ scripts:
   ci-tmp-inventory.mjs: ci-tool
   delete-merged-branch.mjs: ci-tool
   fetch-reviewed-commits.mjs: ci-tool
+  link-modules.mjs: ci-tool
   measure-runtime-reach.mjs: ci-tool
   measure-skip-baseline.mjs: ci-tool
   verify-bot-pr-ci.mjs: ci-tool
