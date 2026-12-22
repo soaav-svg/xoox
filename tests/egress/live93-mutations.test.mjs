@@ -225,6 +225,20 @@ const MUTANTS = [
       ],
     ],
   },
+  // ‏`F-04` (‏مراجعةُ `f627ddbd`): الحدُّ يعودُ إلى 12 فيُفلِتُ `svcuser1` و`Pa55word_x1` ومكوِّنُ الأربعةِ محارف.
+  {
+    name: 'حدُّ المكوِّنِ المستقلِّ يعودُ إلى 12 محرفاً (‏F-04)',
+    file: HTTPS,
+    expect: ['TG-9F-1', 'TG-9F-2'],
+    edits: [['const MIN_INDEPENDENT_SECRET_PART = 4;', 'const MIN_INDEPENDENT_SECRET_PART = 12;']],
+  },
+  // ‏`F-04`، لا حجبَ غيرَ مقصود: حدٌّ أدنى من 4 يحجبُ مكوِّنَ الثلاثةِ محارف فيُسقِطُ الحدَّ المعلَن.
+  {
+    name: 'حدُّ المكوِّنِ المستقلِّ ينزلُ إلى 1 فيُحجَبُ كلُّ مكوِّنٍ قصير (‏F-04)',
+    file: HTTPS,
+    expect: ['TG-9F-2'],
+    edits: [['const MIN_INDEPENDENT_SECRET_PART = 4;', 'const MIN_INDEPENDENT_SECRET_PART = 1;']],
+  },
 ];
 
 /** نسخةٌ من الشجرةِ تكفي لتشغيلِ الاختبار: الشفرةُ والإعدادُ والمساندُ، و`node_modules` رابطاً. */
