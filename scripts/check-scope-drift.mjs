@@ -111,7 +111,22 @@ export const CI_JOB_NAMES = Object.freeze({
   suite: 'فحص الجودة — الحزمة والحواجز',
   requiredGate: 'فحص الجودة الكامل',
   verdictStep: 'حكم البوابة — كل وظيفة مطلوبة ناجحة وإلا سقوط (WL-685)',
+  shardMerge: 'تجميع أجزاء الاختبارات — كل ملف مرة واحدة (WL-745)',
+  suiteShards: Object.freeze([
+    'فحص الجودة — الحزمة والحواجز — الجزء 2 من 3 (WL-745)',
+    'فحص الجودة — الحزمة والحواجز — الجزء 3 من 3 (WL-745)',
+  ]),
 });
+
+/**
+ * ‏`WL-745`: الحزمةُ ثلاثُ وظائفَ متوازيةٍ بأسماءٍ مكتوبة (‏لا مصفوفة): الجزءُ 1 باسمِ `CI_JOB_NAMES.suite` كما كان،
+ * والجزءان 2 و3 بأسماءِ `CI_JOB_NAMES.suiteShards`. واسمٌ يُشبهُها ولا يطابقُها حرفاً أجنبيّ.
+ * @param {string} name
+ * @returns {boolean}
+ */
+export function isSuiteJobName(name) {
+  return name === CI_JOB_NAMES.suite || CI_JOB_NAMES.suiteShards.includes(name);
+}
 
 /**
  * يَحكُمُ على تشغيلةِ CI المُحرِّكةِ: هل يُحتمَلُ أن يَكونَ سقوطُها ذاتيّاً مرجعيّاً؟
@@ -146,7 +161,10 @@ export function classifyTriggerJobs(jobsPayload) {
     const name = typeof job.name === 'string' ? job.name : '';
     if (job.conclusion === 'success' || job.conclusion === 'skipped') continue;
     if (name.startsWith('تقرير البوابتين')) continue;
-    if (name !== CI_JOB_NAMES.suite && name !== CI_JOB_NAMES.requiredGate) {
+    // ‏`WL-745`: وظيفةُ التجميعِ تبعٌ كـ`gate-report`: تسقطُ إن سقطَ جزءٌ (‏`fail` غيرُ صفر)، وسقوطُها وحدَها
+    // (‏أجزاءٌ ناجحةٌ وملفٌّ مفقود) لا خطوةَ ذاتيّةً فيه ⇒ `SCOPE_DRIFT_NO_SELF_FAILURE`، لا أهليّة.
+    if (name === CI_JOB_NAMES.shardMerge) continue;
+    if (!isSuiteJobName(name) && name !== CI_JOB_NAMES.requiredGate) {
       foreign.push(`وظيفةٌ: ${name} (${String(job.conclusion)})`);
       continue;
     }

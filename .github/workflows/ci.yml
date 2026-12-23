@@ -41,6 +41,17 @@ jobs:
   # WL-685: هذه الوظيفةُ هي الحزمةُ والحواجزُ كما كانت، **سوى** خطوةِ محاكي TPM التي صارت وظيفةً
   # متوازيةً (‏`tpm-sim`). واسمُها لم يَعُدْ اسمَ الفحصِ المطلوب: «فحص الجودة الكامل» صارَ اسمَ وظيفةِ
   # الحكمِ `quality-gate` التي تحتاجُ هذه و`tpm-sim` وتسقطُ إن لم تنجحا كلتاهما — فلا يَخرجُ شيءٌ من البوابة.
+  #
+  # WL-745 (‏تفويضُ المالكِ المحدود: ثلاثُ وظائفَ متوازيةٍ ووظيفةُ تجميع، بلا حذفِ اختبارٍ ولا رفعِ حدِّ الستّين):
+  # الحزمةُ ثلاثُ وظائفَ متوازية: `validate` (‏الجزءُ 1، اسمُها كما كان) و`validate-2` و`validate-3`. **خطواتُها وخدماتُها
+  # وبيئتُها واحدةٌ حرفيّاً** بمراسي YAML (‏`&suite-services` و`&suite-env` و`&suite-steps`؛ GitHub يدعمُ المراسيَ والأسماءَ
+  # المستعارةَ منذُ 2025-09-18، لا مفاتيحَ الدمج `<<`) — فبيئةُ الاختبارِ تبقى ما كانت في كلِّ جزء (‏SoftHSM وuserns وعميلُ
+  # PostgreSQL 18 والهجرات)، ولا خطوةَ تُتخطّى بشرطٍ في جزءٍ دونَ آخر؛ والحواجزُ تتكرّرُ ثلاثاً قصداً (‏~3 د لكلّ جزء).
+  # والفرقُ الوحيدُ `XUUX_TEST_SHARD` في خطوةِ «الاختبارات» من `github.job`: `test:suite` يُمرِّرُ قائمتَه المرتّبةَ على
+  # `scripts/ci-test-shard.mjs` فيجري ثلثُها (‏الملفُّ ذو الترتيبِ i للجزءِ i mod 3 + 1). وبلا المتغيّرِ تجري القائمةُ كلُّها
+  # (‏`npm test` محلّيّاً وفي كلِّ مسارٍ آخرَ بلا تغيير). و`tests-merge` تتحقّقُ أنّ كلَّ ملفٍّ جرى مرّةً واحدةً بالضبط.
+  # **لا مصفوفة** (‏`strategy`): GitHub يُلحِقُ قيمتَها باسمِ الفحص، و`ci-needs-verdict.test.mjs` يمنعُها؛ فالأسماءُ الثلاثةُ
+  # ثابتةٌ مكتوبة. والسقفُ 60 لكلٍّ منها كما كان.
   validate:
     name: فحص الجودة — الحزمة والحواجز
     runs-on: ubuntu-latest
@@ -57,7 +68,7 @@ jobs:
     # وأبطأُ نجاحٍ 43.6 د. مهلةُ ملفِّ الاختبارِ (‏120 ث) لم تُمَسّ.
     timeout-minutes: 60
 
-    services:
+    services: &suite-services
       postgres:
         image: postgres:18.6-alpine
         env:
@@ -87,11 +98,11 @@ jobs:
           --health-timeout 5s
           --health-retries 20
 
-    env:
+    env: &suite-env
       DATABASE_URL: postgresql://state:state@127.0.0.1:5432/state
       XUUX_LEGACY_PG_URL: postgresql://state:state@127.0.0.1:5415/postgres
 
-    steps:
+    steps: &suite-steps
       - name: جلب المستودع
         uses: actions/checkout@v4
         with:
@@ -386,6 +397,11 @@ jobs:
         # WL-666: PyNaCl مثبَّتةٌ أعلاه، فغيابُ مرجعِ libsodium في `ed25519.test.mjs` فشلٌ لا تخطٍّ.
         env:
           XUUX_ED_SODIUM: required
+          # WL-745: الجزءُ من ثلاثة، وأثرُ قائمتِه لـ`tests-merge`.
+          XUUX_TEST_SHARD: ${{ github.job == 'validate-3' && '3/3' || github.job == 'validate-2' && '2/3' || '1/3' }}
+          XUUX_TEST_SHARD_MANIFEST: ${{ runner.temp }}/ci-tests-files.txt
+          # مراجعةُ #17: ما **جرى** فعلاً (‏`data.file` من أحداثِ `node --test`) لا ما أُسنِد.
+          XUUX_TEST_RAN_MANIFEST: ${{ runner.temp }}/ci-tests-ran.txt
         run: npm test | tee "$RUNNER_TEMP/ci-tests.tap"
       # يُقايَسُ الجردُ بعدَ الاختباراتِ بما قبلَها. **يَسقُطُ** إن بقيَ جديدٌ:
       # الجذورُ صارَت مُدبَّرةَ المحوِ في كلِّ موضعِ إنشاءٍ (`43` موضعاً في `29`
@@ -454,10 +470,13 @@ jobs:
         if: always() && steps.tests.outcome != 'skipped'
         uses: actions/upload-artifact@v4
         with:
-          name: ci-tests-tap
+          # WL-745: اسمٌ لكلِّ جزء (‏`upload-artifact@v4` يرفضُ الاسمَ المكرَّر)، ومعه قائمةُ ملفّاتِه.
+          name: ci-tests-tap-${{ github.job }}
           path: |
             ${{ runner.temp }}/ci-tests.tap
             ${{ runner.temp }}/ci-tests-summary.txt
+            ${{ runner.temp }}/ci-tests-files.txt
+            ${{ runner.temp }}/ci-tests-ran.txt
           retention-days: 14
           if-no-files-found: error
 
@@ -619,6 +638,23 @@ jobs:
       - name: حاجز عدّادات الوثائق (WL-196) — لا رقم يُكتَب يدوّاً ينحرف عن مصدره
         run: npm run guard:doc-counts
 
+  # WL-745: الجزءان 2 و3 — الخدماتُ والبيئةُ والخطواتُ **هي نفسُها** (‏أسماءٌ مستعارة)، والاسمُ والسقفُ مكتوبان.
+  validate-2:
+    name: فحص الجودة — الحزمة والحواجز — الجزء 2 من 3 (WL-745)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services: *suite-services
+    env: *suite-env
+    steps: *suite-steps
+
+  validate-3:
+    name: فحص الجودة — الحزمة والحواجز — الجزء 3 من 3 (WL-745)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services: *suite-services
+    env: *suite-env
+    steps: *suite-steps
+
   # WL-685 (‏قرارُ المالكِ م10 = أ في `WL-681`، الخيارُ أ من `docs/decisions/WL-679-ci-job-duration-margin.md`):
   # خطوةُ محاكي TPM نُقِلَت من `validate` إلى هذه الوظيفةِ لتجريَ **متوازيةً** معها، فتخرجَ 4.5–6.1 د من أطولِ
   # وظيفةٍ تحتَ سقفِ 60 د. **السكربتُ نفسُه بلا تعديلٍ** (‏محميٌّ ببصمتِه في `tests/sim/tpm-ceremony-guard.test.mjs`)،
@@ -735,10 +771,31 @@ jobs:
   # `failure` و`cancelled` (‏ومنه بلوغُ السقف) و`skipped` وغيابُ النتيجةِ كلُّها سقوط. وقائمةُ `EXPECTED_JOBS`
   # تُطابَقُ بـ`needs` في التشغيلِ، ويقيسُ `tests/tooling/ci-needs-verdict.test.mjs` أنّ `needs` = كلُّ وظيفةٍ سواها
   # وسوى `gate-report`. استنساخٌ متناثرٌ لملفِّ الحكمِ وحدَه: لا تبعياتٍ ولا شبكة، وNode المثبَّتُ على العدّاءِ يكفيه.
+  # WL-745: وظيفةُ التجميعِ للأجزاءِ الثلاثة. نتائجُها تُحكَمُ في `quality-gate`، وهذه تقيسُ ما لا تقيسُه النتيجة: كلُّ ملفٍّ من `test:suite` جرى في جزءٍ واحدٍ بالضبط، ولكلِّ جزءٍ TAP بملخّصٍ ختاميٍّ
+  # و`fail`/`cancelled` صفر. وجزءٌ أُلغيَ أو تُخطّيَ أو لم يرفعْ أثرَه ⇒ أثرٌ غائبٌ ⇒ سقوطٌ مسمّى. `if: always()` كي لا تُتخطّى.
+  tests-merge:
+    name: تجميع أجزاء الاختبارات — كل ملف مرة واحدة (WL-745)
+    runs-on: ubuntu-latest
+    needs: [validate, validate-2, validate-3]
+    if: always()
+    timeout-minutes: 5
+    steps:
+      - name: جلب المستودع
+        uses: actions/checkout@v4
+
+      - name: تنزيل آثار الأجزاء
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ci-tests-tap-*
+          path: ${{ runner.temp }}/shards
+
+      - name: حكم التجميع — ثلاثة أجزاء، كل ملف مرة واحدة، لا سقوط ولا إلغاء
+        run: node scripts/ci-test-shard.mjs verify --of 3 --dir "$RUNNER_TEMP/shards"
+
   quality-gate:
     name: فحص الجودة الكامل
     runs-on: ubuntu-latest
-    needs: [validate, tpm-sim]
+    needs: [validate, validate-2, validate-3, tpm-sim, tests-merge]
     if: always()
     timeout-minutes: 10
     steps:
@@ -751,7 +808,7 @@ jobs:
       - name: حكم البوابة — كل وظيفة مطلوبة ناجحة وإلا سقوط (WL-685)
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
-          EXPECTED_JOBS: validate tpm-sim
+          EXPECTED_JOBS: validate validate-2 validate-3 tpm-sim tests-merge
         run: node scripts/ci-needs-verdict.mjs
 
   gate-report:
