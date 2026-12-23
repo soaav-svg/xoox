@@ -30,6 +30,7 @@ import {
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SCRIPT = path.join(repoRoot, 'scripts', 'ci-test-shard.mjs');
+const RAN_REPORTER = path.join(repoRoot, 'scripts', 'ci-test-ran-reporter.mjs');
 const ci = parse(readFileSync(path.join(repoRoot, '.github', 'workflows', 'ci.yml'), 'utf8'));
 const SHARD_JOBS = ['validate', 'validate-2', 'validate-3'];
 
@@ -83,18 +84,45 @@ test('CTS-4: المُرشِّحُ عمليّةً: الجزءُ يُكتَبُ ف
 
 test('CTS-5: حكمُ التجميعِ يسقطُ على كلِّ نقصٍ مسمّى', () => {
   const good = [
-    { label: 's1', files: ['tests/a.test.mjs', 'tests/d.test.mjs'], tap: okTap },
-    { label: 's2', files: ['tests/b.test.mjs'], tap: okTap },
-    { label: 's3', files: ['tests/c.test.mjs'], tap: okTap },
+    {
+      label: 's1',
+      files: ['tests/a.test.mjs', 'tests/d.test.mjs'],
+      ran: ['tests/a.test.mjs', 'tests/d.test.mjs'],
+      tap: okTap,
+    },
+    { label: 's2', files: ['tests/b.test.mjs'], ran: ['tests/b.test.mjs'], tap: okTap },
+    { label: 's3', files: ['tests/c.test.mjs'], ran: ['tests/c.test.mjs'], tap: okTap },
   ];
   assert.equal(judgeShards(FILES, good, 3).ok, true);
   const [g0, g1, g2] = /** @type {[any, any, any]} */ (good);
   /** @type {Array<[string, any[]]>} */
   const bad = [
     ['جزءٌ غائب', good.slice(0, 2)],
-    ['ملفٌّ في جزأين', [g0, { ...g1, files: ['tests/b.test.mjs', 'tests/a.test.mjs'] }, g2]],
-    ['ملفٌّ لم يجرِ', [g0, { ...g1, files: [] }, g2]],
-    ['ملفٌّ غريب', [g0, g1, { ...g2, files: ['tests/c.test.mjs', 'tests/z.test.mjs'] }]],
+    [
+      'ملفٌّ في جزأين',
+      [
+        g0,
+        {
+          ...g1,
+          files: ['tests/b.test.mjs', 'tests/a.test.mjs'],
+          ran: ['tests/b.test.mjs', 'tests/a.test.mjs'],
+        },
+        g2,
+      ],
+    ],
+    ['ملفٌّ لم يُسنَد', [g0, { ...g1, files: [], ran: [] }, g2]],
+    [
+      'ملفٌّ غريب',
+      [
+        g0,
+        g1,
+        {
+          ...g2,
+          files: ['tests/c.test.mjs', 'tests/z.test.mjs'],
+          ran: ['tests/c.test.mjs', 'tests/z.test.mjs'],
+        },
+      ],
+    ],
     ['TAP غائب', [g0, g1, { ...g2, tap: null }]],
     ['TAP بلا ملخّص', [g0, g1, { ...g2, tap: 'ok 1 - x\n' }]],
     ['fail', [g0, g1, { ...g2, tap: okTap.replace('# fail 0', '# fail 1') }]],
@@ -116,6 +144,7 @@ test('CTS-6: `verify` عمليّةً على آثارٍ مُصطنَعة: كام�
       const d = path.join(dir, `ci-tests-tap-v${k}`);
       mkdirSync(d);
       writeFileSync(path.join(d, 'ci-tests-files.txt'), selectShard(full, k, 3).join('\n') + '\n');
+      writeFileSync(path.join(d, 'ci-tests-ran.txt'), selectShard(full, k, 3).join('\n') + '\n');
       writeFileSync(path.join(d, 'ci-tests.tap'), okTap);
     }
     const run = (/** @type {string[]} */ args) =>
@@ -157,6 +186,7 @@ test('CTS-7: ثلاثُ وظائفَ بخطواتٍ وخدماتٍ وبيئةٍ 
     "${{ github.job == 'validate-3' && '3/3' || github.job == 'validate-2' && '2/3' || '1/3' }}",
   );
   assert.equal(tests.env.XUUX_TEST_SHARD_MANIFEST, '${{ runner.temp }}/ci-tests-files.txt');
+  assert.equal(tests.env.XUUX_TEST_RAN_MANIFEST, '${{ runner.temp }}/ci-tests-ran.txt');
   // لا خطوةَ في الحزمةِ تُتخطّى بحسبِ الجزء: لا ذكرَ لـ`github.job` في أيِّ `if`.
   for (const s of first.steps)
     assert.ok(!String(s.if ?? '').includes('github.job'), String(s.name));
@@ -270,6 +300,91 @@ test('CTS-10: المرورُ الكاملُ لا يكتبُ الأثر، وال�
       'الملفُّ الحارسُ لا قائمةٌ',
     );
     assert.equal(readFileSync(manifest, 'utf8'), 'tests/b.test.mjs\n', 'الأثرُ الأوّلُ باقٍ');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('CTS-11: «جرى مرّةً» يُقاسُ بما جرى لا بما أُسنِد (‏مراجعةُ #17 على e1fb4ade)', () => {
+  const g = [
+    {
+      label: 's1',
+      files: ['tests/a.test.mjs', 'tests/d.test.mjs'],
+      ran: ['tests/a.test.mjs', 'tests/d.test.mjs'],
+      tap: okTap,
+    },
+    { label: 's2', files: ['tests/b.test.mjs'], ran: ['tests/b.test.mjs'], tap: okTap },
+    { label: 's3', files: ['tests/c.test.mjs'], ran: ['tests/c.test.mjs'], tap: okTap },
+  ];
+  assert.equal(judgeShards(FILES, g, 3).ok, true);
+  const [g0, g1, g2] = /** @type {[any, any, any]} */ (g);
+  /** @type {Array<[string, any[], RegExp]>} */
+  const bad = [
+    ['لا قائمةَ لما جرى', [g0, { ...g1, ran: null }, g2], /CI_TEST_RAN_MISSING/],
+    [
+      'أُسنِدَ ولم يجرِ',
+      [{ ...g0, ran: ['tests/a.test.mjs'] }, g1, g2],
+      /أُسنِدَ ولم يجرِ: tests\/d\.test\.mjs/,
+    ],
+    [
+      'جرى ولم يُسنَد',
+      [g0, g1, { ...g2, ran: ['tests/c.test.mjs', 'tests/a.test.mjs'] }],
+      /جرى ولم يُسنَد: tests\/a\.test\.mjs/,
+    ],
+    ['قائمةٌ فارغة', [g0, g1, { ...g2, ran: [] }], /CI_TEST_RAN_MISMATCH/],
+  ];
+  for (const [label, shards, re] of bad) {
+    const v = judgeShards(FILES, /** @type {any} */ (shards), 3);
+    assert.equal(v.ok, false, label);
+    assert.equal(v.code, 'CI_TEST_SHARDS_INCOMPLETE', label);
+    assert.match(v.lines.join('\n'), re, label);
+  }
+});
+
+test('CTS-12: المُبلِّغُ عمليّةً: يسجّلُ الملفَّ الفارغَ والمتخطّى والمنهار، ولا يكتبُ بلا متغيّر، ولا فوقَ أثرٍ موجود', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'xuux-cts12-'));
+  try {
+    writeFileSync(path.join(dir, 'a.test.mjs'), '\n');
+    writeFileSync(
+      path.join(dir, 'b.test.mjs'),
+      "import t from 'node:test';\nt.skip('x', () => {});\n",
+    );
+    writeFileSync(path.join(dir, 'c.test.mjs'), "throw new Error('boom');\n");
+    writeFileSync(path.join(dir, 'd.test.mjs'), "import t from 'node:test';\nt('ok', () => {});\n");
+    const out = path.join(dir, 'ran.txt');
+    // `NODE_TEST_CONTEXT` الموروثُ يجعلُ `node --test` المتداخلَ عمليّةً فرعيّةً تُرسلُ أحداثَها للأب بلا مُبلِّغاتِها.
+    const { NODE_TEST_CONTEXT: _ctx, ...childEnv } = process.env;
+    const run = (/** @type {string} */ ran) =>
+      spawnSync(
+        process.execPath,
+        [
+          '--test',
+          '--test-reporter=tap',
+          '--test-reporter-destination=stdout',
+          `--test-reporter=${RAN_REPORTER}`,
+          '--test-reporter-destination=stdout',
+          'a.test.mjs',
+          'b.test.mjs',
+          'c.test.mjs',
+          'd.test.mjs',
+        ],
+        { cwd: dir, encoding: 'utf8', env: { ...childEnv, XUUX_TEST_RAN_MANIFEST: ran } },
+      );
+    const first = run(out);
+    assert.equal(first.status, 1, 'c ينهارُ فيسقطُ التشغيل');
+    assert.equal(readFileSync(out, 'utf8'), 'a.test.mjs\nb.test.mjs\nc.test.mjs\nd.test.mjs\n');
+    assert.match(first.stdout, /^TAP version 13$/m, 'TAP باقٍ على stdout');
+    const again = run(out);
+    assert.notEqual(again.status, 0);
+    assert.match(again.stderr, /CI_TEST_RAN_MANIFEST_EXISTS/);
+    assert.equal(
+      readFileSync(out, 'utf8'),
+      'a.test.mjs\nb.test.mjs\nc.test.mjs\nd.test.mjs\n',
+      'الأثرُ الأوّلُ باقٍ',
+    );
+    rmSync(out);
+    run('');
+    assert.equal(existsSync(out), false, 'بلا متغيّرٍ لا أثر');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

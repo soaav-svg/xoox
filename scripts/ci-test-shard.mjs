@@ -31,6 +31,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 export const SHARD_INVALID_SENTINEL = 'tests/__XUUX_TEST_SHARD_INVALID__.test.mjs';
 export const MANIFEST_NAME = 'ci-tests-files.txt';
 export const TAP_NAME = 'ci-tests.tap';
+/** ما **جرى** فعلاً (‏`scripts/ci-test-ran-reporter.mjs`) — مراجعةُ #17: الإسنادُ وحدَه لا يُثبتُ التشغيل. */
+export const RAN_NAME = 'ci-tests-ran.txt';
 const MAX_SHARDS = 16;
 
 /**
@@ -156,7 +158,7 @@ function findNamed(dir, name) {
 /**
  * الحكمُ الخالصُ على الأجزاء.
  * @param {readonly string[]} full
- * @param {ReadonlyArray<{ label: string, files: readonly string[], tap: string | null }>} shards
+ * @param {ReadonlyArray<{ label: string, files: readonly string[], ran: readonly string[] | null, tap: string | null }>} shards
  * @param {number} n
  * @returns {{ ok: boolean, code: string, lines: string[] }}
  */
@@ -184,6 +186,28 @@ export function judgeShards(full, shards, n) {
         out.push(`✗ ${f}: في ${prev} و${s.label}`);
       } else seen.set(f, s.label);
     }
+    // مراجعةُ #17: «جرى مرّةً» = في قائمةِ ما جرى، لا في قائمةِ الإسنادِ وحدَها.
+    if (s.ran === null) {
+      ok = false;
+      out.push(`✗ ${s.label}: CI_TEST_RAN_MISSING — لا قائمةَ لما جرى`);
+    } else {
+      const ranSet = new Set(s.ran);
+      const assigned = new Set(s.files);
+      const notRan = s.files.filter((f) => !ranSet.has(f));
+      const unassigned = s.ran.filter((f) => !assigned.has(f));
+      if (notRan.length > 0) {
+        ok = false;
+        out.push(
+          `✗ ${s.label}: CI_TEST_RAN_MISMATCH — ${notRan.length} أُسنِدَ ولم يجرِ: ${notRan.slice(0, 10).join('، ')}`,
+        );
+      }
+      if (unassigned.length > 0) {
+        ok = false;
+        out.push(
+          `✗ ${s.label}: CI_TEST_RAN_MISMATCH — ${unassigned.length} جرى ولم يُسنَد: ${unassigned.slice(0, 10).join('، ')}`,
+        );
+      }
+    }
     if (s.tap === null) {
       ok = false;
       out.push(`✗ ${s.label}: لا TAP`);
@@ -201,7 +225,7 @@ export function judgeShards(full, shards, n) {
     for (const key of Object.keys(sum))
       sum[/** @type {keyof typeof sum} */ (key)] += t.totals[key] ?? 0;
     out.push(
-      `${s.label}: ملفّات ${s.files.length} · ملخّصات ${t.blocks} · tests ${t.totals.tests} pass ${t.totals.pass} fail ${t.totals.fail} cancelled ${t.totals.cancelled} skipped ${t.totals.skipped} todo ${t.totals.todo}`,
+      `${s.label}: ملفّات ${s.files.length} · جرى ${s.ran === null ? '—' : s.ran.length} · ملخّصات ${t.blocks} · tests ${t.totals.tests} pass ${t.totals.pass} fail ${t.totals.fail} cancelled ${t.totals.cancelled} skipped ${t.totals.skipped} todo ${t.totals.todo}`,
     );
   }
   const missing = full.filter((f) => !seen.has(f));
@@ -210,7 +234,7 @@ export function judgeShards(full, shards, n) {
     out.push(`✗ ${missing.length} ملفّاً لم يجرِ في أيِّ جزء: ${missing.slice(0, 10).join('، ')}`);
   }
   out.push(
-    `المجموع: ملفّات ${seen.size}/${full.length} · tests ${sum.tests} pass ${sum.pass} fail ${sum.fail} cancelled ${sum.cancelled} skipped ${sum.skipped} todo ${sum.todo} (‏backup-restore يجري في كلِّ جزءٍ فيُعَدُّ ${n} مرّات)`,
+    `المجموع: ملفّات ${seen.size}/${full.length} (‏أُسنِدَت وجرَت) · tests ${sum.tests} pass ${sum.pass} fail ${sum.fail} cancelled ${sum.cancelled} skipped ${sum.skipped} todo ${sum.todo} (‏backup-restore يجري في كلِّ جزءٍ فيُعَدُّ ${n} مرّات)`,
   );
   return { ok, code: ok ? 'CI_TEST_SHARDS_COMPLETE' : 'CI_TEST_SHARDS_INCOMPLETE', lines: out };
 }
@@ -234,9 +258,11 @@ export function verifyMain(argv, root) {
   const manifests = findNamed(dir, MANIFEST_NAME);
   const shards = manifests.map((m) => {
     const tapPath = path.join(path.dirname(m), TAP_NAME);
+    const ranPath = path.join(path.dirname(m), RAN_NAME);
     return {
       label: path.relative(dir, path.dirname(m)) || '.',
       files: lines(readFileSync(m, 'utf8')),
+      ran: existsSync(ranPath) ? lines(readFileSync(ranPath, 'utf8')) : null,
       tap: existsSync(tapPath) ? readFileSync(tapPath, 'utf8') : null,
     };
   });

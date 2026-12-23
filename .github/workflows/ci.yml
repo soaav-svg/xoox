@@ -400,6 +400,8 @@ jobs:
           # WL-745: الجزءُ من ثلاثة، وأثرُ قائمتِه لـ`tests-merge`.
           XUUX_TEST_SHARD: ${{ github.job == 'validate-3' && '3/3' || github.job == 'validate-2' && '2/3' || '1/3' }}
           XUUX_TEST_SHARD_MANIFEST: ${{ runner.temp }}/ci-tests-files.txt
+          # مراجعةُ #17: ما **جرى** فعلاً (‏`data.file` من أحداثِ `node --test`) لا ما أُسنِد.
+          XUUX_TEST_RAN_MANIFEST: ${{ runner.temp }}/ci-tests-ran.txt
         run: npm test | tee "$RUNNER_TEMP/ci-tests.tap"
       # يُقايَسُ الجردُ بعدَ الاختباراتِ بما قبلَها. **يَسقُطُ** إن بقيَ جديدٌ:
       # الجذورُ صارَت مُدبَّرةَ المحوِ في كلِّ موضعِ إنشاءٍ (`43` موضعاً في `29`
@@ -474,6 +476,7 @@ jobs:
             ${{ runner.temp }}/ci-tests.tap
             ${{ runner.temp }}/ci-tests-summary.txt
             ${{ runner.temp }}/ci-tests-files.txt
+            ${{ runner.temp }}/ci-tests-ran.txt
           retention-days: 14
           if-no-files-found: error
 
