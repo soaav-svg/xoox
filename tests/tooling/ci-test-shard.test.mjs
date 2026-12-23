@@ -351,6 +351,13 @@ test('CTS-12: المُبلِّغُ عمليّةً: يسجّلُ الملفَّ �
     );
     writeFileSync(path.join(dir, 'c.test.mjs'), "throw new Error('boom');\n");
     writeFileSync(path.join(dir, 'd.test.mjs'), "import t from 'node:test';\nt('ok', () => {});\n");
+    // ‏تشغيلة CI ‏51239661544: اختبارٌ يُعرِّفُه مساعدٌ يُنسَبُ إلى ملفِّ الدخولِ لا إلى المساعد.
+    mkdirSync(path.join(dir, 'h'));
+    writeFileSync(
+      path.join(dir, 'h', 'suite.mjs'),
+      "import t from 'node:test';\nexport const def = () => t('from-helper', () => {});\n",
+    );
+    writeFileSync(path.join(dir, 'e.test.mjs'), "import { def } from './h/suite.mjs';\ndef();\n");
     const out = path.join(dir, 'ran.txt');
     // `NODE_TEST_CONTEXT` الموروثُ يجعلُ `node --test` المتداخلَ عمليّةً فرعيّةً تُرسلُ أحداثَها للأب بلا مُبلِّغاتِها.
     const { NODE_TEST_CONTEXT: _ctx, ...childEnv } = process.env;
@@ -367,19 +374,23 @@ test('CTS-12: المُبلِّغُ عمليّةً: يسجّلُ الملفَّ �
           'b.test.mjs',
           'c.test.mjs',
           'd.test.mjs',
+          'e.test.mjs',
         ],
         { cwd: dir, encoding: 'utf8', env: { ...childEnv, XUUX_TEST_RAN_MANIFEST: ran } },
       );
     const first = run(out);
     assert.equal(first.status, 1, 'c ينهارُ فيسقطُ التشغيل');
-    assert.equal(readFileSync(out, 'utf8'), 'a.test.mjs\nb.test.mjs\nc.test.mjs\nd.test.mjs\n');
+    assert.equal(
+      readFileSync(out, 'utf8'),
+      'a.test.mjs\nb.test.mjs\nc.test.mjs\nd.test.mjs\ne.test.mjs\n',
+    );
     assert.match(first.stdout, /^TAP version 13$/m, 'TAP باقٍ على stdout');
     const again = run(out);
     assert.notEqual(again.status, 0);
     assert.match(again.stderr, /CI_TEST_RAN_MANIFEST_EXISTS/);
     assert.equal(
       readFileSync(out, 'utf8'),
-      'a.test.mjs\nb.test.mjs\nc.test.mjs\nd.test.mjs\n',
+      'a.test.mjs\nb.test.mjs\nc.test.mjs\nd.test.mjs\ne.test.mjs\n',
       'الأثرُ الأوّلُ باقٍ',
     );
     rmSync(out);
