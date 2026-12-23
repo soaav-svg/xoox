@@ -12,7 +12,8 @@
  *   **بلا `XUUX_TEST_SHARD` (‏أو فارغاً) يمرُّ كلُّ شيءٍ كما هو** — فـ`npm test` محلّيّاً وفي كلِّ مسارٍ آخرَ بلا تغيير.
  *   وقيمةٌ فاسدةٌ ⇒ `CI_TEST_SHARD_INVALID` على stderr، ويُكتَبُ مسارٌ غيرُ موجودٍ بدلَ القائمة، فيسقطُ `node --test`
  *   بملفٍّ مفقود؛ لا قائمةَ فارغةً (‏`node --test` بلا ملفّاتٍ يكتشفُ الشجرةَ كلَّها بمهلةٍ غيرِ مهلتِها).
- *   ومع `XUUX_TEST_SHARD_MANIFEST` تُكتَبُ القائمةُ المختارةُ في ذلك الملفِّ أيضاً (‏أثرٌ للتحقّق).
+ *   ومع `XUUX_TEST_SHARD_MANIFEST` تُكتَبُ القائمةُ المختارةُ في ذلك الملفِّ أيضاً (‏أثرٌ للتحقّق) — للجزءِ
+ *   وحدَه لا للمرورِ الكامل، وإنشاءً حصريّاً: أثرٌ موجودٌ ⇒ `CI_TEST_SHARD_MANIFEST_EXISTS` والملفُّ الحارس.
  * - **`verify --of n --dir D`**: لوظيفةِ التجميع. يُعيدُ توليدَ القائمةِ الكاملةِ من أمرِ `find` في `test:suite` نفسِه،
  *   ويقرأُ `D/**\/ci-tests-files.txt` و`ci-tests.tap` لكلِّ جزء، ويسقطُ إن: غابَ جزء، أو تكرّرَ ملفٌّ في جزأين،
  *   أو غابَ ملفٌّ عن كلِّ الأجزاء، أو ظهرَ ملفٌّ ليس في القائمة، أو غابَ ملخّصُ TAP، أو كانَ `fail` أو `cancelled` غيرَ صفر.
@@ -82,9 +83,22 @@ export function filter(input, env) {
       code: 2,
     };
   }
-  const chosen = 'all' in shard ? files : selectShard(files, shard.k, shard.n);
+  if ('all' in shard) return { out: files.map((f) => `${f}\n`).join(''), err: '', code: 0 };
+  const chosen = selectShard(files, shard.k, shard.n);
   if (env.XUUX_TEST_SHARD_MANIFEST) {
-    writeFileSync(env.XUUX_TEST_SHARD_MANIFEST, chosen.map((f) => `${f}\n`).join(''));
+    // WL-745 (‏تشغيلةُ CI ‏51217051434): المرورُ الكاملُ لا يكتبُ الأثرَ أبداً، والأثرُ يُنشأُ حصريّاً (‏`wx`) —
+    // فاختبارٌ داخلَ الجزءِ يستدعي المُرشِّحَ ببيئتِه الموروثةِ لا يستطيعُ أن يكتبَ فوقَ قائمةِ الجزء.
+    try {
+      writeFileSync(env.XUUX_TEST_SHARD_MANIFEST, chosen.map((f) => `${f}\n`).join(''), {
+        flag: 'wx',
+      });
+    } catch (e) {
+      return {
+        out: `${SHARD_INVALID_SENTINEL}\n`,
+        err: `CI_TEST_SHARD_MANIFEST_EXISTS: ${String(/** @type {any} */ (e)?.code ?? e)}\n`,
+        code: 2,
+      };
+    }
   }
   return { out: chosen.map((f) => `${f}\n`).join(''), err: '', code: 0 };
 }

@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -245,4 +245,32 @@ test('CTS-9: مُصنِّفُ الانجرافِ يعرفُ الأسماءَ ح�
   });
   assert.equal(lookalike.eligible, false);
   assert.match(lookalike.reason, /SCOPE_DRIFT_FOREIGN_TRIGGER/);
+});
+
+test('CTS-10: المرورُ الكاملُ لا يكتبُ الأثر، والأثرُ لا يُكتَبُ فوقَه (‏تشغيلة CI ‏51217051434)', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'xuux-cts10-'));
+  try {
+    const manifest = path.join(dir, 'm.txt');
+    const input = `${FILES.join('\n')}\n`;
+    // ما حدثَ في CI: اختبارٌ داخلَ الجزءِ 2 استدعى المُرشِّحَ بلا جزءٍ والأثرُ موروثٌ فكتبَ القائمةَ كلَّها.
+    assert.equal(
+      filter(input, { XUUX_TEST_SHARD: '', XUUX_TEST_SHARD_MANIFEST: manifest }).code,
+      0,
+    );
+    assert.equal(existsSync(manifest), false, 'المرورُ الكاملُ لا يكتبُ أثرَ جزء');
+    const first = filter(input, { XUUX_TEST_SHARD: '2/3', XUUX_TEST_SHARD_MANIFEST: manifest });
+    assert.equal(first.code, 0);
+    assert.equal(readFileSync(manifest, 'utf8'), 'tests/b.test.mjs\n');
+    const again = filter(input, { XUUX_TEST_SHARD: '1/3', XUUX_TEST_SHARD_MANIFEST: manifest });
+    assert.equal(again.code, 2);
+    assert.match(again.err, /CI_TEST_SHARD_MANIFEST_EXISTS/);
+    assert.equal(
+      again.out,
+      'tests/__XUUX_TEST_SHARD_INVALID__.test.mjs\n',
+      'الملفُّ الحارسُ لا قائمةٌ',
+    );
+    assert.equal(readFileSync(manifest, 'utf8'), 'tests/b.test.mjs\n', 'الأثرُ الأوّلُ باقٍ');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

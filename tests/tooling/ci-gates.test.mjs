@@ -431,7 +431,7 @@ test('WL-601 — مهلةُ 240 ث محصورةٌ في backup-restore وحدَه
   const listed = execFileSync('sh', ['-c', command], {
     cwd: repoRoot,
     encoding: 'utf8',
-    env: { ...process.env, XUUX_TEST_SHARD: '' },
+    env: { ...process.env, XUUX_TEST_SHARD: '', XUUX_TEST_SHARD_MANIFEST: '' },
   })
     .split('\n')
     .filter(Boolean);
@@ -576,7 +576,7 @@ test('WL-672 — الاستثناءُ لا يعودُ إلى النموّ: ال�
   const listed = execFileSync('sh', ['-c', command], {
     cwd: repoRoot,
     encoding: 'utf8',
-    env: { ...process.env, XUUX_TEST_SHARD: '' },
+    env: { ...process.env, XUUX_TEST_SHARD: '', XUUX_TEST_SHARD_MANIFEST: '' },
   })
     .split('\n')
     .filter(Boolean);
