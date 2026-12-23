@@ -113,6 +113,80 @@ test('TI-5: خطوةُ CI تستدعي المقياسَ بلقطتَين ولا 
   assert.doesNotMatch(step, /runc|grep -v/u, 'لا استثناءَ باسمٍ في الخطوة');
 });
 
+test('TI-6: جردُ ما قبلَ غائبٌ ⇒ 3 ورمزٌ مسمّى، لا أثرٌ مكدّسٌ ولا نجاحٌ (‏WL-743)', async () => {
+  const { dir, before } = rig();
+  fs.rmSync(before);
+  const r = await runMeasure({ dir, before, settleMs: 50 });
+  assert.equal(r.status, 3, r.out);
+  assert.match(r.out, /CI_TMP_INVENTORY_NO_BASELINE/u);
+  assert.doesNotMatch(r.out, /ENOENT|at measure \(/u, 'لا أثرَ مكدّساً');
+  assert.doesNotMatch(r.out, /TMPINV:first-snapshot/u, 'لا لقطةَ تُؤخَذُ بلا مرجع');
+});
+
+test('TI-7: جردُ ما قبلَ فارغٌ (‏`ls` سقطَ والأنبوبُ بلا pipefail) ⇒ يسقطُ مغلقاً لا نجاحَ (‏WL-743)', async () => {
+  const { dir, before } = rig();
+  fs.writeFileSync(before, '');
+  const r = await runMeasure({ dir, before, settleMs: 50 });
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /pre-existing/u, 'كلُّ ما في المجلّدِ يُعَدُّ جديداً حين يفرغُ المرجع');
+});
+
+test('TI-9: المرجعُ مجلّدٌ ⇒ 4 و`CI_TMP_INVENTORY_BASELINE_NOT_FILE`، لا EISDIR مكدّسٌ ولا لقطة (‏مراجعةُ #15)', async () => {
+  const { dir, before } = rig();
+  fs.rmSync(before);
+  fs.mkdirSync(before);
+  const r = await runMeasure({ dir, before, settleMs: 50 });
+  assert.equal(r.status, 4, r.out);
+  assert.match(r.out, /CI_TMP_INVENTORY_BASELINE_NOT_FILE/u);
+  assert.doesNotMatch(r.out, /EISDIR|at measure \(|at readFileSync/u, 'لا أثرَ مكدّساً');
+  assert.doesNotMatch(r.out, /TMPINV:first-snapshot/u, 'لا لقطةَ تُؤخَذُ بلا مرجعٍ صالح');
+});
+
+test('TI-10: مجلّدُ القياسِ غائبٌ أو ملفّ ⇒ 4 و`CI_TMP_INVENTORY_DIR_INVALID`، لا ENOENT/ENOTDIR مكدّس (‏مراجعةُ #15)', async () => {
+  for (const shape of ['absent', 'file']) {
+    const { dir, before } = rig();
+    fs.rmSync(dir, { recursive: true, force: true });
+    if (shape === 'file') fs.writeFileSync(dir, '');
+    const r = await runMeasure({ dir, before, settleMs: 50 });
+    assert.equal(r.status, 4, `${shape}\n${r.out}`);
+    assert.match(r.out, /CI_TMP_INVENTORY_DIR_INVALID/u, shape);
+    assert.doesNotMatch(r.out, /at measure \(|at readdirSync/u, `${shape}: لا أثرَ مكدّساً`);
+    assert.doesNotMatch(r.out, /TMPINV:first-snapshot/u, shape);
+  }
+});
+
+test('TI-11: المرجعُ ملفٌّ صالحٌ ⇒ يُقاسُ (‏0)، فالفحوصُ الجديدةُ لا ترفضُ المسارَ السليم', async () => {
+  const { dir, before } = rig();
+  const r = await runMeasure({ dir, before, settleMs: 50 });
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /TMPINV:first-snapshot/u);
+});
+
+test('TI-8: ترتيبُ خطواتِ CI — الجردُ قبلَ الاختباراتِ بلا شرطٍ، والمقايسةُ بعدَها، ولا continue-on-error (‏WL-743)', () => {
+  const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+  /** @param {string} name */
+  const stepOf = (name) => {
+    const start = wf.indexOf(`- name: ${name}`);
+    assert.ok(start > 0, `الخطوةُ باقية: ${name}`);
+    return { start, text: wf.slice(start, wf.indexOf('\n      - name:', start + 10)) };
+  };
+  const inv = stepOf('جرد /tmp قبل الاختبارات');
+  const tests = stepOf('الاختبارات\n');
+  const after = stepOf('مقايسة /tmp بعد الاختبارات');
+  assert.ok(
+    inv.start < tests.start && tests.start < after.start,
+    'الجردُ ثمّ الاختباراتُ ثمّ المقايسة',
+  );
+  assert.doesNotMatch(inv.text, /^\s+if:/mu, 'الجردُ لا يُشرَطُ فيُتخطّى');
+  assert.match(
+    inv.text,
+    /> \/tmp\/\.xuux-tmp-before\.txt/u,
+    'الجردُ يكتبُ الملفَّ الذي تقرؤه المقايسة',
+  );
+  for (const s of [inv, after])
+    assert.doesNotMatch(s.text, /continue-on-error/u, 'لا تجاوزَ للسقوط');
+});
+
 // ‏— الطفرات: كلٌّ منها تُعيدُ عيباً بعينِه في نسخةٍ من المقياس، ويجبُ أن يرسبَ عليها اختبارُها المسمّى وينجحَ غيرُه.
 /** @type {Array<{ name: string, expect: string[], edits: Array<[string | RegExp, string]> }>} */
 const MUTANTS = [
@@ -140,6 +214,44 @@ const MUTANTS = [
     name: 'الباقي لا يُسقِطُ الخطوة',
     expect: ['TI-2'],
     edits: [['    process.exit(1);\n', '    process.exit(0);\n']],
+  },
+  {
+    name: 'غيابُ الجردِ يُعَدُّ نجاحاً (‏WL-743)',
+    expect: ['TI-6'],
+    edits: [['    process.exit(3);\n', '    process.exit(0);\n']],
+  },
+  {
+    name: 'مرجعٌ فارغٌ يُعَدُّ نجاحاً (‏WL-743)',
+    expect: ['TI-7'],
+    edits: [
+      [
+        '  const left = await measure(',
+        "  if (readFileSync(/** @type {string} */ (args.beforeFile), 'utf8').trim() === '') process.exit(0);\n  const left = await measure(",
+      ],
+    ],
+  },
+  {
+    name: 'المرجعُ المجلّدُ يُعَدُّ صالحاً — عودةُ EISDIR المكدّس (‏مراجعةُ #15)',
+    expect: ['TI-9'],
+    edits: [['  if (!baselineStat.isFile()) {', '  if (false) {']],
+  },
+  {
+    name: 'رمزُ خروجِ المدخلِ غيرِ الصالحِ يصيرُ نجاحاً (‏مراجعةُ #15)',
+    expect: ['TI-9', 'TI-10'],
+    edits: [['    process.exit(4);\n', '    process.exit(0);\n']],
+  },
+  {
+    name: 'حذفُ فحصِ مجلّدِ القياس (‏مراجعةُ #15)',
+    expect: ['TI-10'],
+    edits: [
+      ['    if (!statSync(args.dir).isDirectory())\n', '    if (false)\n'],
+      ['    readdirSync(args.dir);\n  } catch (error) {', '  } catch (error) {'],
+    ],
+  },
+  {
+    name: 'حذفُ فحصِ الجردِ — عودةُ ENOENT المكدّس (‏WL-743)',
+    expect: ['TI-6'],
+    edits: [['  if (!existsSync(', '  if (false && !existsSync(']],
   },
 ];
 
