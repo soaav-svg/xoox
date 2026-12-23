@@ -262,7 +262,8 @@ export function linkModules(root) {
   }
   /** @type {Record<string, number>} */
   const categories = Object.fromEntries(CATEGORIES.map((c) => [c, 0]));
-  for (const m of Object.values(modules)) categories[m.category] += 1;
+  for (const m of Object.values(modules))
+    categories[m.category] = (categories[m.category] ?? 0) + 1;
   return { modules, categories, errors: r.errors };
 }
 

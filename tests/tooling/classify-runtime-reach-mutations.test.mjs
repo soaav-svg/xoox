@@ -144,7 +144,7 @@ function runCopy(mutate) {
   );
   const out = `${r.stdout}${r.stderr}`;
   /** @param {RegExp} re */
-  const ids = (re) => [...out.matchAll(re)].map((m) => m[1]).sort();
+  const ids = (re) => [...out.matchAll(re)].map((m) => m[1] ?? '').sort();
   fs.rmSync(dir, { recursive: true, force: true });
   return {
     failed: ids(/^not ok \d+ - (CR-\d+):/gmu),

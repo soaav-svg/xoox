@@ -110,7 +110,10 @@ test('LM-3: شجرةٌ مصنوعة — التكاملُ يشترطُ مدخلا
   assert.deepEqual(y.tests.direct, ['tests/b/y.test.mjs']);
   assert.equal(y.category, 'unreachable-unclassified');
   assert.deepEqual(y.debts, [{ id: 'D-2', open: false }]);
-  assert.ok(!y.gaps.some((g) => g.includes('D-2')), 'الدَّينُ المغلقُ ليس فجوة');
+  assert.ok(
+    !y.gaps.some((/** @type {string} */ g) => g.includes('D-2')),
+    'الدَّينُ المغلقُ ليس فجوة',
+  );
   for (const rel of ['src/a/index.mjs', 'src/b/index.mjs'])
     assert.deepEqual(out.modules[rel].debts, [], rel);
 });
