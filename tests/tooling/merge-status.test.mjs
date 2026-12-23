@@ -388,3 +388,71 @@ test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدمو
     assert.match(matrix[0] ?? '', new RegExp(` \\| ${cls} \\|$`, 'u'), `${id} صنفُه ${cls}`);
   }
 });
+
+test('MS-7: `WL-747` — `repo` المثبَّتُ بعدَ النقلِ إلى soaav-svg/xoox: مالكُه في العنوان، وغيرُ المثبَّتِ يُرفَض، والصفُّ القديمُ بلا `repo` يبقى ovvvog', () => {
+  const ancestors = new Map([
+    [SHA_A, 'Merge pull request #950 from ovvvog/wl-900-x'],
+    [SHA_B, 'Merge pull request #13 from soaav-svg/wl-901-y'],
+    ['c'.repeat(40), 'Merge pull request #950 from soaav-svg/wl-900-x'],
+  ]);
+  const run = (/** @type {unknown[]} */ merges) =>
+    projectState.verifyMergeStatus({
+      raw: { version: 1, merges },
+      workLogIds: new Set(['WL-900', 'WL-901']),
+      ancestors,
+      exists: () => true,
+      workLogAt: () => LOG,
+      commitDay: () => '2026-01-03',
+      debtRegister: '',
+    });
+  const code = (/** @type {unknown[]} */ merges) => run(merges).violations.map((v) => v.code);
+  const legacy = {
+    wl: 'WL-900',
+    pr: 950,
+    branch: 'wl-900-x',
+    merge_commit: SHA_A,
+    merged_at: '2026-01-03',
+  };
+  const moved = {
+    wl: 'WL-901',
+    pr: 13,
+    branch: 'wl-901-y',
+    merge_commit: SHA_B,
+    merged_at: '2026-01-03',
+    repo: 'soaav-svg/xoox',
+  };
+  const ok = run([legacy, moved]);
+  assert.deepEqual(ok.violations, []);
+  assert.deepEqual(
+    ok.merges.map((m) => m.repo),
+    [undefined, 'soaav-svg/xoox'],
+  );
+  assert.equal(projectState.MERGE_REPOS.size, 1, 'قائمةٌ مغلقةٌ بمستودعٍ واحد');
+  // ‏بلا `repo` المالكُ ovvvog — فعنوانُ soaav-svg لا يُقبَلُ لصفٍّ قديمِ الشكل (‏لا توسيعَ صامت).
+  const { repo: _r, ...movedNoRepo } = moved;
+  assert.deepEqual(code([movedNoRepo]), ['PS14/MERGE-SUBJECT']);
+  // ‏و`repo` المثبَّتُ لا يُمرِّرُ عنوانَ ovvvog.
+  assert.deepEqual(code([{ ...legacy, repo: 'soaav-svg/xoox' }]), ['PS14/MERGE-SUBJECT']);
+  for (const repo of ['ovvvog/xuux', 'soaav-svg/xuux', 'evil/xoox', 'soaav-svg/xoox ', '']) {
+    assert.deepEqual(code([{ ...moved, repo }]), ['PS14/MERGE-REPO'], repo);
+  }
+  assert.deepEqual(code([{ ...moved, repo: 7 }]), ['PS14/MERGE-STATUS-MALFORMED']);
+  // ‏الرقمُ نفسُه في مستودعَين ليس تكراراً؛ والمكرَّرُ في المستودعِ نفسِه تكرار.
+  assert.deepEqual(code([moved, moved]), ['PS14/MERGE-DUPLICATE']);
+  const twin = { ...legacy, merge_commit: 'c'.repeat(40), repo: 'soaav-svg/xoox' };
+  assert.deepEqual(code([legacy, twin]), [], '`#950` في مستودعَين طلبانِ مختلفان');
+  // ‏الملخّصُ يُسمّي المستودعَ للصفِّ المنقولِ فلا يلتبسُ `#13` بطلبٍ قديم.
+  const handoff = projectState.renderHandoff({
+    manifest,
+    workLog: LOG,
+    status: '',
+    debtRegister: '',
+    externalReview: null,
+    version: null,
+    mergeStatus: ok.merges,
+  });
+  const row = (/** @type {string} */ wl) =>
+    handoff.split('\n').find((l) => l.startsWith(`| \`${wl}\``)) ?? '';
+  assert.match(row('WL-901'), /مدموجٌ: `soaav-svg\/xoox#13` · `bbbbbbbb`/u, row('WL-901'));
+  assert.match(row('WL-900'), /مدموجٌ: `#950` · `aaaaaaaa`/u, row('WL-900'));
+});
