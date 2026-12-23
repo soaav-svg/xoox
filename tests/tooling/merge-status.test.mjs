@@ -337,9 +337,9 @@ test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدمو
   const read = (/** @type {string} */ f) => readFileSync(path.join(REPO, f), 'utf8');
   const declared = parse(read('config/merge-status.yaml'));
   const byWl = new Map(
-    /** @type {Array<{wl: string, pr: number, merge_commit: string}>} */ (declared.merges).map(
-      (m) => [m.wl, m],
-    ),
+    /** @type {Array<{wl: string, pr: number, merge_commit: string, repo?: string}>} */ (
+      declared.merges
+    ).map((m) => [m.wl, m]),
   );
   assert.equal(byWl.get('WL-691')?.pr, 700);
   assert.equal(byWl.get('WL-692')?.pr, 701);
@@ -356,7 +356,8 @@ test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدمو
     const row = m?.input ?? '';
     assert.match(
       row,
-      new RegExp(`مدموجٌ: \`#${byWl.get(wl)?.pr}\``, 'u'),
+      // ‏`WL-747`: صفٌّ في المستودعِ المنقولِ يُسمّي مستودعَه (‏`soaav-svg/xoox#13`).
+      new RegExp(`مدموجٌ: \`${byWl.get(wl)?.repo ?? ''}#${byWl.get(wl)?.pr}\``, 'u'),
       `${wl}: ${row.slice(0, 80)}`,
     );
   }
