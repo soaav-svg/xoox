@@ -1,3 +1,16 @@
+### [2026-12-23] — WL-746 — **تشخيصُ سقوطِ `halt-switch` المتقطّع (‏`HALT_NODE_PROOF_INVALID`): نافذةُ «العهدُ محجوزٌ والتوجيهُ لم يُنشَر» — إصلاحُ مساعدِ الاختبارِ وحدَه، وإعادةُ إنتاجٍ حتميّة، وملاحظةٌ في الشيفرةِ الدستوريّةِ للمالك**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوب. **نجاحُ CI ليس دليلَ إغلاق.**
+- **المسار والخطوة:** الفرعُ `wl-746-halt-worker-ack-race` من `main` ‏`e6aac23a`. لا ملفَّ في `src/`، ولا ملفَّ محميّ، ولا اختبارَ حُذِفَ أو أُضعِف.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج، ينتظرُ CI على الرأسِ ومراجعةً مستقلّة.
+- **ما تمَّ فعلاً:**
+  1. **السبب:** عقدةُ `tests/helpers/halt-worker.mjs` قد تقرأُ قراءةً مغلقةً بينَ حجزِ العهدِ ونشرِ التوجيه (‏`directive: null`)، فتوقّعُ إقرارَها فوقَ تجزئةٍ فارغة. ثم يرفضُه `confirmHalt` بـ`HALT_NODE_PROOF_INVALID` بعدَ النشر. يُعيدُه حتميّاً `tests/root-of-trust/halt-worker-ack-race.test.mjs`.
+  2. **الإصلاح:** `tests/helpers/halt-ack-target.mjs` يمنعُ الإقرارَ إلّا بتوجيهٍ منشورٍ بلا مشكلة. لم يُبتلَع `HALT_NODE_PROOF_INVALID`.
+  3. **ملاحظةٌ للمالك (‏لم يُنفَّذ شيء):** `confirmHalt` يقبلُ في النافذةِ إقراراً فوقَ تجزئةٍ فارغة، ويبقى محسوباً بعدَ النشر، لأنّ `confirmations` تتحقّقُ من التجزئةِ المخزَّنةِ في الإقرارِ لا من تجزئةِ التوجيهِ الجاري. الخياراتُ (‏أ..د) في `docs/audits/WL-746-halt-ack-window.md` §4.
+- **الديون:** لم يُفتَح دَينٌ ولم يُغلَق، فالملاحظةُ معروضةٌ على المالك. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `tests/helpers/halt-ack-target.mjs`، `tests/helpers/halt-worker.mjs`، `tests/root-of-trust/halt-worker-ack-race.test.mjs`، `docs/audits/WL-746-halt-ack-window.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار).
+
 ### [2026-12-18] — WL-728 — **تصحيحُ حالةِ الدمج: `#736` (‏`WL-724`..`WL-727`) مدموجٌ بكوميتِ الدمج `be216480` وفقَ `WL-711` — سجلّاتٌ وحدَها، بلا تغييرِ شيفرة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-17). **نجاحُ CI ليس دليلَ إغلاق.**
