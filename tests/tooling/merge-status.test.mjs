@@ -376,10 +376,10 @@ test('MS-5: على المستودع: `#700` و`#701` مُعلَنانِ مدمو
       `${id}: ${closed ? 'مُغلَقٌ في WL-706' : 'يبقى مفتوحاً'}`,
     );
   }
-  // ‏`LIVE-84` انتقلَ إلى `B` في `WL-699` ثمّ أُغلِقَ في `WL-706` بمعيارِه فخرجَ من §8؛ و`LIVE-83` باقٍ `A`.
+  // ‏`LIVE-84` انتقلَ إلى `B` في `WL-699` ثمّ أُغلِقَ في `WL-706` بمعيارِه فخرجَ من §8؛ و`LIVE-83` انتقلَ إلى `B` في `WL-704` (‏الإصلاحُ في طلبٍ مفتوح).
   assert.equal(one('LIVE-84').length, 1, 'LIVE-84 مقيَّدٌ مرّةً واحدة');
   assert.equal(one('LIVE-84')[0]?.closed, true, 'LIVE-84 مُغلَقٌ في WL-706');
-  for (const [id, cls] of /** @type {const} */ ([['LIVE-83', 'A']])) {
+  for (const [id, cls] of /** @type {const} */ ([['LIVE-83', 'B']])) {
     assert.equal(one(id).length, 1, `${id} مقيَّدٌ مرّةً واحدة`);
     const matrix = read(manifest.debtRegister)
       .split('\n')
