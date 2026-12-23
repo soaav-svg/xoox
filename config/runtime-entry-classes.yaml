@@ -1,0 +1,132 @@
+# تصنيفُ نقاطِ الدخولِ لقياسِ البلوغِ المصنَّف — `WL-744` (‏المرحلةُ الرابعةُ من تكليفِ المالك، 2026-12-22).
+#
+# **ما هذا الملفُّ:** لكلِّ نصٍّ في `scripts/*.mjs` (‏المستوى الأعلى) صنفٌ واحدٌ مكتوب، ويقرؤه
+# `scripts/classify-runtime-reach.mjs` ليحكمَ على كلِّ وحدةٍ في `src/` **بأيِّ صنفٍ من المداخلِ تُبلَغ**،
+# لا بمجرّدِ أنّها تُبلَغ. فوحدةٌ لا يبلغُها إلا أداةُ مشغِّلٍ أو تمرينٌ أو مولِّدٌ **ليست** مسارَ إنتاج.
+#
+# **ما ليس هو:** ليس تركيباً ولا إغلاقَ دينٍ ولا تغييراً لـ`config/unmounted-libraries.yaml` (‏معيارُ `LIVE-81`
+# كما هو). ونصٌّ جديدٌ بلا صنفٍ هنا ⇒ الأداةُ تخرجُ بـ1 (‏لا صنفَ يُخمَّن).
+#
+# **الأصناف:**
+#   production-runtime   مدخلٌ يُشغَّلُ في الإنتاجِ نفسِه (‏الإقلاعُ، العامل، الحاصد).
+#   operator-tool        أداةٌ يُشغِّلُها المشغِّلُ يدويّاً أو بجدولة (‏نسخ، استعادة، نشر، توقيع، HSM…).
+#   drill-exercise       تمرينٌ أو مختبرٌ أو محاكاة.
+#   generator            مولِّدُ ملفّاتٍ أو سجلّاتٍ أو تقارير.
+#   bootstrap-validation تهيئةٌ أو تحقّقٌ بيئيٌّ أو تحقّقٌ من مخطّطٍ أو بذرة.
+#   ci-tool              أداةُ CI أو قياسٍ أو فحصٍ أمنيٍّ للمستودع.
+#   dev-tool             أداةُ تطويرٍ محلّيٍّ لا تُركَّبُ في الإنتاج.
+#   spawned              نصٌّ لا يُشغَّلُ وحدَه بل يُطلِقُه مدخلٌ آخرُ عمليّةً ابنة (‏صنفُه صنفُ مُطلِقِه عبرَ `edges`).
+#   guard                حاجزٌ (‏`guard-*.mjs`).
+
+patterns:
+  - glob: guard-*.mjs
+    class: guard
+
+scripts:
+  production-entry.mjs: production-runtime
+  worker.mjs: production-runtime
+  fence-sovereign-reaper.mjs: production-runtime
+
+  task-runner.mjs: spawned
+  isolated-task-runner.mjs: spawned
+
+  anchor-log.mjs: operator-tool
+  backup.mjs: operator-tool
+  restore.mjs: operator-tool
+  deploy.mjs: operator-tool
+  halt-switch.mjs: operator-tool
+  migrate.mjs: operator-tool
+  retention.mjs: operator-tool
+  rollback-model.mjs: operator-tool
+  rotate-king-key.mjs: operator-tool
+  royal-command.mjs: operator-tool
+  scheduler.mjs: operator-tool
+  time-attest.mjs: operator-tool
+  pkcs11-backend-probe.mjs: operator-tool
+  pkcs11-backup-token.mjs: operator-tool
+  pkcs11-eddsa-sign-probe.mjs: operator-tool
+  pkcs11-existing-eddsa-sign-test.mjs: operator-tool
+  pkcs11-f05-verify.mjs: operator-tool
+  pkcs11-keygen.mjs: operator-tool
+  pkcs11-oids.mjs: operator-tool
+  pkcs11-restore-token.mjs: operator-tool
+
+  chaos-drill.mjs: drill-exercise
+  emergency-drill.mjs: drill-exercise
+  incident-drill.mjs: drill-exercise
+  recovery-drill.mjs: drill-exercise
+  region-drill.mjs: drill-exercise
+  fence-lab.mjs: drill-exercise
+  fence-lab-writer.mjs: drill-exercise
+  stress.mjs: drill-exercise
+  policy-simulate.mjs: drill-exercise
+
+  gen-unified-register.mjs: generator
+  generate-registries.mjs: generator
+  generate-sbom.mjs: generator
+  render-constitution-docs.mjs: generator
+  build-seed.mjs: generator
+  readiness-report.mjs: generator
+  royal-decision-packet.mjs: generator
+  progress-facts.mjs: generator
+  inventory.mjs: generator
+  sync-plan-commits.mjs: generator
+  api-contract.mjs: generator
+
+  bootstrap.mjs: bootstrap-validation
+  verify-environment.mjs: bootstrap-validation
+  validate-seed.mjs: bootstrap-validation
+  verify-migrations.mjs: bootstrap-validation
+  verify-data-preservation.mjs: bootstrap-validation
+  check-scope-drift.mjs: bootstrap-validation
+  install-hooks.mjs: bootstrap-validation
+
+  audit-check.mjs: ci-tool
+  classify-runtime-reach.mjs: ci-tool
+  ci-needs-verdict.mjs: ci-tool
+  ci-tmp-inventory.mjs: ci-tool
+  delete-merged-branch.mjs: ci-tool
+  fetch-reviewed-commits.mjs: ci-tool
+  link-modules.mjs: ci-tool
+  measure-runtime-reach.mjs: ci-tool
+  measure-skip-baseline.mjs: ci-tool
+  verify-bot-pr-ci.mjs: ci-tool
+  verify-skip-baseline-artifact.mjs: ci-tool
+  scan-private-keys.mjs: ci-tool
+  scan-secrets.mjs: ci-tool
+
+  dev-pop-proxy.mjs: dev-tool
+  dev-royal-signer.mjs: dev-tool
+  serve-state.mjs: dev-tool
+
+# حوافُّ لا يراها الاستيرادُ الساكن: عمليّةٌ ابنةٌ بمسار، أو استيرادٌ ديناميكيٌّ بمتغيّرٍ من سجلٍّ مكتوب.
+# لكلِّ حافّةٍ دليلٌ نصّيٌّ (‏`evidence`) **يجبُ أن يوجدَ حرفاً** في `from`؛ وإن زالَ خرجت الأداةُ بـ1 (‏حافّةٌ قديمةٌ تكذب).
+edges:
+  - from: src/execution/worker.mjs
+    to: scripts/isolated-task-runner.mjs
+    kind: spawn
+    evidence: "'../../scripts/isolated-task-runner.mjs'"
+  - from: src/execution/limits.mjs
+    to: scripts/task-runner.mjs
+    kind: spawn
+    evidence: "path.resolve(HERE, '../../scripts/task-runner.mjs')"
+  - from: src/execution/handlers.mjs
+    to: src/execution/handlers/test-success.mjs
+    kind: registry-import
+    evidence: "path.join(HERE, 'handlers/test-success.mjs')"
+  - from: src/execution/handlers.mjs
+    to: src/execution/handlers/test-failure.mjs
+    kind: registry-import
+    evidence: "path.join(HERE, 'handlers/test-failure.mjs')"
+  - from: src/execution/handlers.mjs
+    to: src/execution/handlers/test-hang.mjs
+    kind: registry-import
+    evidence: "path.join(HERE, 'handlers/test-hang.mjs')"
+  - from: src/execution/handlers.mjs
+    to: src/execution/handlers/test-memory-hog.mjs
+    kind: registry-import
+    evidence: "path.join(HERE, 'handlers/test-memory-hog.mjs')"
+  - from: src/fence/db-fence.mjs
+    to: scripts/fence-sovereign-reaper.mjs
+    kind: spawn
+    evidence: "'/opt/xuux/scripts/fence-sovereign-reaper.mjs'"
