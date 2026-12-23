@@ -20,7 +20,7 @@ function importsTarget(source, fromFile) {
   const code = stripComments(source);
   const re = /(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s*)['"]([^'"]+)['"]/gmu;
   for (const m of code.matchAll(re)) {
-    const spec = m[1];
+    const spec = m[1] ?? '';
     if (!spec.startsWith('.')) continue;
     const resolved = path.relative(ROOT, path.resolve(path.dirname(fromFile), spec));
     if (resolved === TARGET) return true;
