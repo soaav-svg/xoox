@@ -112,7 +112,9 @@ test('LIVE-17 — أعدادُ الاختباراتِ أثرٌ مرفوعٌ لا
   assert.ok(upload, 'الأثرُ يُرفَعُ.');
   assert.ok(steps.indexOf(upload) > steps.indexOf(summary));
   assert.match(String(upload.if), /always\(\)/);
-  assert.equal(upload.with.name, 'ci-tests-tap');
+  // WL-745: اسمٌ لكلِّ جزءٍ من الأجزاءِ الثلاثة (‏`upload-artifact@v4` يرفضُ المكرَّر)، ومعه قائمةُ ملفّاتِه لـ`tests-merge`.
+  assert.equal(upload.with.name, 'ci-tests-tap-${{ github.job }}');
+  assert.match(String(upload.with.path), /ci-tests-files\.txt/);
   assert.equal(upload.with['if-no-files-found'], 'error', 'غيابُ الملفِّ يُسقِطُ لا يُسكِتُ.');
   assert.match(String(upload.with.path), /ci-tests\.tap/);
   assert.match(String(upload.with.path), /ci-tests-summary\.txt/);
@@ -425,7 +427,12 @@ test('WL-601 — مهلةُ 240 ث محصورةٌ في backup-restore وحدَه
   assert.ok(discovered.includes(BACKUP_RESTORE_FILE));
   const command = /\$\((find tests .*)\)$/.exec(suite)?.[1];
   assert.ok(command, 'قائمةُ بقيّةِ الحزمةِ تُولَّدُ بـ`find`');
-  const listed = execFileSync('sh', ['-c', command], { cwd: repoRoot, encoding: 'utf8' })
+  // WL-745: القائمةُ الكاملةُ بلا جزء — داخلَ جزءٍ من CI يكونُ `XUUX_TEST_SHARD` مضبوطاً في بيئةِ هذا الاختبار.
+  const listed = execFileSync('sh', ['-c', command], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    env: { ...process.env, XUUX_TEST_SHARD: '' },
+  })
     .split('\n')
     .filter(Boolean);
   const expected = discovered.filter((f) => f !== BACKUP_RESTORE_FILE).sort();
@@ -565,7 +572,12 @@ test('WL-672 — الاستثناءُ لا يعودُ إلى النموّ: ال�
   const suite = String(scripts['test:suite']);
   const command = /\$\((find tests .*)\)$/.exec(suite)?.[1];
   assert.ok(command);
-  const listed = execFileSync('sh', ['-c', command], { cwd: repoRoot, encoding: 'utf8' })
+  // WL-745: القائمةُ الكاملةُ بلا جزء — داخلَ جزءٍ من CI يكونُ `XUUX_TEST_SHARD` مضبوطاً في بيئةِ هذا الاختبار.
+  const listed = execFileSync('sh', ['-c', command], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    env: { ...process.env, XUUX_TEST_SHARD: '' },
+  })
     .split('\n')
     .filter(Boolean);
   for (const file of BACKUP_RESTORE_FAMILY.slice(1)) {
