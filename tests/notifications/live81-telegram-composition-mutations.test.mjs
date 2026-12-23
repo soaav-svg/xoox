@@ -137,7 +137,12 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('TG-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 10$/mu, r.out.slice(-800));
+  // ‏`WL-734`: صارَ عددُ اختباراتِ `live81-telegram-composition.test.mjs` ‏15 بعدَ `TG-9R/M/P/U/E`،
+  // فالحارسُ يتحقّقُ من أنّ النسخةَ شغّلت اختباراتٍ ونجحت كلُّها — لا من عددٍ مجمَّدٍ يكسِرُ كلَّ إضافة.
+  assert.match(r.out, /^# pass [1-9]\d*$/mu, r.out.slice(-800));
+  assert.doesNotMatch(r.out, /^# fail [1-9]/mu, r.out.slice(-800));
+  // ‏`TG-5` وحدَه لا تشيرُ إليه طفرة، فحضورُه بالاسمِ يمنعُ أن ينقصَ الأساسُ صامتاً بدلَ أن يحمرّ.
+  assert.match(r.out, /^ok \d+ - TG-5\b/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

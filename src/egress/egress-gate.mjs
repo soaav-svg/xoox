@@ -64,7 +64,107 @@ export const EGRESS_ERRORS = Object.freeze({
   AUTHORIZATION_FAILED: 'EGRESS_AUTHORIZATION_FAILED',
   ATTEMPT_LOG_FAILED: 'EGRESS_ATTEMPT_LOG_FAILED',
   OUTCOME_LOG_FAILED: 'EGRESS_OUTCOME_LOG_FAILED',
+  DESTINATION_SECRET_IN_URI: 'EGRESS_DESTINATION_SECRET_IN_URI',
 });
+
+const MAX_DECODE_ROUNDS = 8;
+/** ما يحذفُه محلِّلُ `URL` (‏WHATWG) من أيِّ موضعٍ قبلَ التحليل: الجدولةُ و`LF` و`CR`. */
+const ASCII_TAB_OR_NEWLINE = /[\t\n\r]/gu;
+const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::)/iu;
+
+/**
+ * فكُّ ترميزٍ متسامحٍ: يفكُّ كلَّ `%XX` صالحٍ ويُبقي غيرَ الصالحِ حرفيّاً، بدلَ إسقاطِ المقطعِ
+ * كلِّه عند `URIError`. البايتاتُ غيرُ الصالحةِ تُقرأُ بترميزِ UTF-8 متسامحٍ، وفشلُ الاستقرارِ
+ * بعد `MAX_DECODE_ROUNDS` يبقى رفضاً احتياطياً.
+ * @param {string} text
+ * @returns {string}
+ */
+function decodeLeniently(text) {
+  /** @type {string} */
+  let out = '';
+  let index = 0;
+  while (index < text.length) {
+    if (text[index] !== '%') {
+      out += text[index];
+      index += 1;
+      continue;
+    }
+    /** @type {string[]} */
+    const bytes = [];
+    let cursor = index;
+    while (
+      cursor + 3 <= text.length &&
+      text[cursor] === '%' &&
+      /^[0-9A-Fa-f]{2}$/u.test(text.slice(cursor + 1, cursor + 3))
+    ) {
+      bytes.push(text.slice(cursor + 1, cursor + 3));
+      cursor += 3;
+    }
+    if (bytes.length === 0) {
+      // `%` منفردةٌ أو قبلَ غيرِ hex: تبقى حرفيّةً فلا تُخفي ما بعدَها.
+      out += '%';
+      index += 1;
+      continue;
+    }
+    const escaped = bytes.map((byte) => `%${byte}`).join('');
+    try {
+      out += decodeURIComponent(escaped);
+    } catch {
+      // بايتاتٌ لا تُشكِّلُ UTF-8 صالحاً: تُقرَأُ باستبدالٍ بدلَ إسقاطِ المقطع.
+      out += Buffer.from(bytes.join(''), 'hex').toString('utf8');
+    }
+    index = cursor;
+  }
+  return out;
+}
+
+/**
+ * ‏`LIVE-93`/`WL-734`: عنوانُ جهةٍ يحملُ شكلَ رمزِ Bot API (`/bot<أرقام>:<بقيّة>`) يُرفَضُ
+ * **قبلَ أيِّ قيدِ خروجٍ**، لأنّ البوابةَ تكتبُ `uri` حرفيّاً في `egress.attempted`/`egress.sent`.
+ * يُفحَصُ الخامُّ و`pathname` ومقاطعُه بعد فكِّ الترميزِ المتسامح، فلا يُخفي `%3A` أو ترميزٌ
+ * معطوبٌ (`%ZZ` أو `%` منفردة أو `%FF`) مرشّحاً مشبوهاً. العنوانُ غيرُ القابلِ للحلّ يُفحَصُ
+ * مفكوكاً أيضاً، لا خامّاً وحدَه. وفشلُ الاستقرارِ بعد `MAX_DECODE_ROUNDS` يُرفَضُ احتياطاً.
+ * @param {string} uri
+ * @returns {boolean}
+ */
+function uriCarriesBotToken(uri) {
+  /** @type {string | null} */
+  let pathname = null;
+  try {
+    pathname = new URL(uri).pathname;
+  } catch {
+    // عنوانٌ لا يُحلُّه `URL` (مخطَّطٌ ناقصٌ أو فراغٌ) يُفحَصُ الخامُّ مفكوكَ الترميزِ أيضاً.
+  }
+  /** @type {string[]} */
+  const candidates = pathname === null ? [uri] : [uri, pathname];
+  /** ترميزٌ لم يستقرَّ بعدَ `MAX_DECODE_ROUNDS` جولةً: ما يخفيه غيرُ مرئيٍّ، فيُرفَضُ احتياطاً. */
+  let unstable = false;
+  /** @param {string} text */
+  const addDecoded = (text) => {
+    let current = text;
+    for (let round = 0; round < MAX_DECODE_ROUNDS; round += 1) {
+      const decoded = decodeLeniently(current);
+      if (decoded === current) return;
+      candidates.push(decoded);
+      current = decoded;
+    }
+    unstable = true;
+  };
+  addDecoded(uri);
+  // ‏R-1 (مراجعةُ `f627ddbd`): `URL` يحذفُ الجدولةَ وفواصلَ الأسطرِ قبلَ التحليل، فالمحلولُ يراها متّصلةً
+  // في `pathname`؛ والعنوانُ غيرُ القابلِ للحلِّ يُسجَّلُ خامّاً بها، فيُفحَصُ بعدَ حذفِها كما يفعلُ `URL`.
+  const withoutTabsOrNewlines = uri.replace(ASCII_TAB_OR_NEWLINE, '');
+  if (withoutTabsOrNewlines !== uri) {
+    candidates.push(withoutTabsOrNewlines);
+    addDecoded(withoutTabsOrNewlines);
+  }
+  if (pathname !== null) {
+    addDecoded(pathname);
+    for (const segment of pathname.split('/')) addDecoded(segment);
+  }
+  if (unstable) return true;
+  return candidates.some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
+}
 
 /**
  * مصدرُ التصنيفِ المسجَّلِ للمورد (‏`R5-B-05`). يُعيدُ التصنيفَ كما سُجِّلَ أو `null`
@@ -684,6 +784,15 @@ export class EgressGate {
     this.#maxPayloadBytes = maxPayloadBytes;
     this.#now = now ?? (() => new Date());
     for (const destination of destinations) {
+      // ‏`LIVE-93`/`WL-734`: لا تُسجَّلُ جهةٌ مسارُها يحملُ شكلَ رمزِ Bot API — البوابةُ تكتبُ العنوانَ
+      // في قيدِ المحاولةِ والإرسال، فالتسجيلُ نفسُه يجعلُ السجلَّ حاملاً للسرّ. والرفضُ **قبل** `bindHandle`
+      // فلا تستهلكُ بوابةٌ مرفوضةٌ مقبضاً مختوماً (‏`EGRESS-R8`). والرسالةُ بالمعرِّفِ وحدَه، لا بالعنوان.
+      if (uriCarriesBotToken(destination.uri)) {
+        throw new EgressError(
+          EGRESS_ERRORS.DESTINATION_SECRET_IN_URI,
+          `الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ ولا تُسجَّل جهةٌ يُكتَب عنوانها في سجل الخروج.`,
+        );
+      }
       // نسخةٌ مجمَّدةٌ لا مرجعُ المُنادي: تعديلُ القائمةِ بعدَ البناءِ لا يُعيدُ توجيهَ جهةٍ مأذونة.
       // R-6: نسخةٌ بلا نموذج — حقلٌ غائبٌ (‏`caFile`) لا يُقرأُ من `Object.prototype` ملوَّثاً.
       this.#destinations.set(
@@ -910,6 +1019,17 @@ export class EgressGate {
       throw await this.#refuse(
         EGRESS_ERRORS.DESTINATION_UNKNOWN,
         `الجهة «${destinationId}» غير معلَنة في سجل الجهات؛ الخروج إلى جهة غير معلَنة ممنوع ولو كان الفاعل مأذوناً بالخروج.`,
+        facts,
+      );
+    }
+    // ‏`LIVE-93`/`WL-734`: دفاعٌ ثانٍ عندَ الإرسال، **قبل** الحجمِ وحدِّ المعدَّلِ والتفويضِ وقيدِ
+    // المحاولة. (‏`REQUEST_INVALID` يسبقُه لأنه يفحصُ شكلَ الطلبِ نفسَه؛ فالضمانُ: لا محاولةَ محسوبةٌ
+    // ولا تذكرةُ تفويضٍ تُستهلَكُ ولا `egress.attempted`/`egress.sent`؛ والرفضُ نفسُه يُقيَّدُ
+    // `egress.refused` بالمعرِّفِ وحدَه بلا عنوان.) والرسالةُ بالمعرِّفِ وحدَه.
+    if (uriCarriesBotToken(destination.uri)) {
+      throw await this.#refuse(
+        EGRESS_ERRORS.DESTINATION_SECRET_IN_URI,
+        `الجهة «${destination.id}» تحمل رمز بوت في مسار عنوانها؛ والخروج إليها ممنوع قبل أي قيد أو تفويض.`,
         facts,
       );
     }
