@@ -28,6 +28,7 @@ import {
   signHaltAck,
 } from '../../src/root-of-trust/index.mjs';
 import { ExecutionKernel } from '../../src/core/execution-kernel.mjs';
+import { ackTarget } from './halt-ack-target.mjs';
 
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 2) {
@@ -129,13 +130,16 @@ async function attempt() {
  */
 function acknowledge() {
   const reading = halt.read();
-  if (reading.state !== 'halted' || ackedEpochs.has(reading.epoch)) return;
+  // WL-746: قراءةٌ مغلقةٌ عابرةٌ بينَ حجزِ العهدِ ونشرِ التوجيه (‏`directive: null`) لا يُقَرُّ بها —
+  // إقرارٌ فوقَ تجزئةٍ فارغةٍ يُرفَضُ (‏`HALT_NODE_PROOF_INVALID`) إن قُدِّمَ بعدَ النشر، ويُقبَلُ ويُحسَبُ إن قُدِّمَ
+  // داخلَ النافذة (‏HALT-ACK-WINDOW، `WL-750` — دَينٌ للمالك، يوثِّقُه `halt-ack-window-current.test.mjs`).
+  const target = ackTarget(reading, ackedEpochs);
+  if (target === null) return;
   // GPT-F05: يوقّع الإقرار بمفتاح العقدة فوق (تجزئة التوجيه، العهد، المعرّف)،
   // فلا يُقبل إلا من العقدة التي تملك مفتاحها.
-  const directiveHash = reading.directive?.hash ?? '';
   const proof = signHaltAck(
     String(nodePrivateKeyPem),
-    haltAckPayload(directiveHash, reading.epoch, nodeId),
+    haltAckPayload(target.directiveHash, target.epoch, nodeId),
   );
   try {
     halt.confirmHalt(nodeId, proof, `توقفت عند الفعل ${seq + 1}`);
@@ -143,8 +147,8 @@ function acknowledge() {
     if (/** @type {{ code?: string }} */ (error)?.code === 'HALT_NOT_HALTED') return;
     throw error;
   }
-  ackedEpochs.add(reading.epoch);
-  record('ack', reading.epoch);
+  ackedEpochs.add(target.epoch);
+  record('ack', target.epoch);
 }
 
 /**
