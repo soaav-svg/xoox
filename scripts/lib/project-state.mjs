@@ -1289,7 +1289,9 @@ export function clipFallback(text, n, ctx = {}) {
 
 /**
  * دمجٌ مُعلَنٌ في `config/merge-status.yaml` (‏`WL-698`، `DOC-35`): مُدخلةٌ ⇒ طلبٌ ⇒ كوميتُ الدمج.
- * @typedef {{ wl: string, pr: number, branch: string, mergeCommit: string }} MergeClaim
+ * `repo` غائبٌ في الصفوفِ السابقةِ للنقلِ (‏مالكُها `MERGE_OWNER`)، وحاضرٌ لطلبٍ في مستودعٍ مثبَّتٍ في
+ * `MERGE_REPOS` (‏`WL-747`) — فرقمُ الطلبِ لا يلتبسُ بينَ المستودعَين.
+ * @typedef {{ wl: string, pr: number, branch: string, mergeCommit: string, repo?: string }} MergeClaim
  */
 
 /**
@@ -1297,6 +1299,14 @@ export function clipFallback(text, n, ctx = {}) {
  * لا أيُّ مالك، فدمجُ طلبٍ من نسخةٍ أخرى بالعنوانِ نفسِه شكلاً لا يُقبَل.
  */
 export const MERGE_OWNER = 'ovvvog';
+
+/**
+ * المستودعاتُ المثبَّتةُ بعدَ نقلِ التاريخِ من `ovvvog/xuux` إلى `soaav-svg/xoox` (‏2026-12-19، `WL-747`):
+ * صفٌّ يحملُ `repo` يجبُ أن يكونَ مستودعُه هنا **حرفيّاً**، وعنوانُ دمجِه «… from ‹مالكُه›/‹الفرع›».
+ * قائمةٌ مغلقةٌ لا نمط — فمستودعٌ آخرُ أو مالكٌ آخرُ بالعنوانِ نفسِه شكلاً يُرفَضُ (‏`PS14/MERGE-REPO`).
+ * @type {ReadonlyMap<string, string>}
+ */
+export const MERGE_REPOS = new Map([['soaav-svg/xoox', 'soaav-svg']]);
 
 /** عباراتُ «لم يُدمَج بعد» التي يُطالَبُ بعدَها بتصحيحٍ حينَ يُعلَنُ الدمج (‏`PS15`). */
 const UNMERGED_PHRASE = /غير\s+(?:ال)?مدموج|بانتظار\s+الدمج|حت[ىي]\s+الدمج|عند\s+الدمج/gu;
@@ -1348,7 +1358,9 @@ export function verifyMergeStatus(input) {
     const branch = e['branch'];
     const sha = e['merge_commit'];
     const mergedAt = e['merged_at'];
+    const repo = e['repo'];
     if (
+      (repo !== undefined && typeof repo !== 'string') ||
       typeof wl !== 'string' ||
       !/^WL-\d{3}$/u.test(wl) ||
       typeof pr !== 'number' ||
@@ -1367,12 +1379,21 @@ export function verifyMergeStatus(input) {
       );
       continue;
     }
-    // ‏مُدخلةٌ قد تُدمَجُ بطلبَين (‏`WL-548`، `WL-557`)؛ والمكرَّرُ الزوجُ نفسُه.
-    if (seen.has(`${wl}#${pr}`)) {
-      bad('PS14/MERGE-DUPLICATE', `\`${wl}\` ⇐ \`#${pr}\` مُعلَنٌ أكثرَ من مرّة.`);
+    const owner = repo === undefined ? MERGE_OWNER : MERGE_REPOS.get(repo);
+    if (owner === undefined) {
+      bad(
+        'PS14/MERGE-REPO',
+        `\`${wl}\`: \`repo: ${String(repo)}\` ليس مستودعاً مثبَّتاً (‏${[...MERGE_REPOS.keys()].join('، ')}).`,
+      );
       continue;
     }
-    seen.add(`${wl}#${pr}`);
+    const ref = `${repo ?? ''}#${pr}`;
+    // ‏مُدخلةٌ قد تُدمَجُ بطلبَين (‏`WL-548`، `WL-557`)؛ والمكرَّرُ الزوجُ نفسُه في المستودعِ نفسِه.
+    if (seen.has(`${wl}${ref}`)) {
+      bad('PS14/MERGE-DUPLICATE', `\`${wl}\` ⇐ \`${ref}\` مُعلَنٌ أكثرَ من مرّة.`);
+      continue;
+    }
+    seen.add(`${wl}${ref}`);
     if (!input.workLogIds.has(wl)) {
       bad('PS14/MERGE-UNKNOWN-WL', `\`${wl}\` لا مُدخلةَ له في السجلّ.`);
       continue;
@@ -1388,13 +1409,13 @@ export function verifyMergeStatus(input) {
       continue;
     }
     const want = new RegExp(
-      `^Merge pull request #${pr} from ${MERGE_OWNER}/${branch.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}$`,
+      `^Merge pull request #${pr} from ${owner}/${branch.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}$`,
       'u',
     );
     if (!want.test(subject.trim())) {
       bad(
         'PS14/MERGE-SUBJECT',
-        `\`${wl}\`: عنوانُ \`${sha.slice(0, 8)}\` «${subject.trim()}» لا يطابقُ «Merge pull request #${pr} from ${MERGE_OWNER}/${branch}».`,
+        `\`${wl}\`: عنوانُ \`${sha.slice(0, 8)}\` «${subject.trim()}» لا يطابقُ «Merge pull request #${pr} from ${owner}/${branch}».`,
       );
       continue;
     }
@@ -1416,7 +1437,11 @@ export function verifyMergeStatus(input) {
       );
       continue;
     }
-    merges.push({ wl, pr, branch, mergeCommit: sha });
+    merges.push(
+      repo === undefined
+        ? { wl, pr, branch, mergeCommit: sha }
+        : { wl, pr, branch, mergeCommit: sha, repo },
+    );
   }
   /** @type {Map<string, MergeClaim[]>} */
   const merged = new Map();
@@ -1543,7 +1568,7 @@ export function renderHandoff(sources) {
     const mergeCell =
       merge === undefined
         ? '—'
-        : `مدموجٌ: ${merge.map((m) => `\`#${m.pr}\` · \`${m.mergeCommit.slice(0, 8)}\``).join('؛ ')}`;
+        : `مدموجٌ: ${merge.map((m) => `\`${m.repo ?? ''}#${m.pr}\` · \`${m.mergeCommit.slice(0, 8)}\``).join('؛ ')}`;
     out.push(
       `| \`${entry.id}\` | ${entry.date} | ${title} | ${stateOf(entry).replace(/\|/gu, '\\|')} | ${mergeCell} |`,
     );
