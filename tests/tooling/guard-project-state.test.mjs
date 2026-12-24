@@ -1174,9 +1174,16 @@ test('DOC-29 — ملخّصُ التسليمِ: المفتوحتانِ بنقط�
     // ‏`WL-698` (‏`DOC-35`): الملخّصُ المُلتزَمُ يحملُ عمودَ الدمجِ من الإعلان؛ والتحقّقُ منه مقابلَ Git في
     // ‏`merge-status.test.mjs` والحاجز — هنا المقارنةُ البايتيّةُ وحدَها.
     mergeStatus:
-      /** @type {{ merges: Array<{ wl: string, pr: number, branch: string, merge_commit: string }> }} */ (
+      /** @type {{ merges: Array<{ wl: string, pr: number, branch: string, merge_commit: string, repo?: string }> }} */ (
         parse(read('config/merge-status.yaml'))
-      ).merges.map((m) => ({ wl: m.wl, pr: m.pr, branch: m.branch, mergeCommit: m.merge_commit })),
+      ).merges.map((m) => ({
+        wl: m.wl,
+        pr: m.pr,
+        branch: m.branch,
+        mergeCommit: m.merge_commit,
+        // ‏`WL-747`: `repo` للصفِّ في المستودعِ المنقولِ وحدَه.
+        ...(m.repo === undefined ? {} : { repo: m.repo }),
+      })),
   });
   assert.equal(handoff, read(manifest.handoff), 'الملخّصُ المُلتزَمُ مولَّدٌ من مصادرِه الحاليّة');
   const section2 = handoff.split('## 2 —')[1]?.split('## 3 —')[0] ?? '';
