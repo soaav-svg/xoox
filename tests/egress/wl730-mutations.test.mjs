@@ -22,6 +22,56 @@ const GATE = path.join('src', 'egress', 'egress-gate.mjs');
  */
 const MUTANTS = [
   {
+    name: 'XV-16: رمزُ الناقلِ بـ`.has` المباشرِ ويُعادُ `desc.value` (‏الرأسُ `26114fe8`)',
+    expect: ['W730-28', 'W730-29', 'W730-31', 'W730-32'],
+    edits: [
+      [
+        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
+        "errorCode = typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value) ? desc.value : 'OTHER';",
+      ],
+    ],
+  },
+  {
+    name: 'XV-16: رمزُ الناقلِ بـ`.has` المباشرِ وحدَه (‏والقيمةُ من الجدولِ القانونيّ)',
+    expect: ['W730-29'],
+    edits: [
+      [
+        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
+        "errorCode = (typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value) && Object.hasOwn(KNOWN_TRANSPORT_CANON, desc.value) ? KNOWN_TRANSPORT_CANON[desc.value] : null) ?? 'OTHER';",
+      ],
+    ],
+  },
+  {
+    name: 'XV-16: رمزُ `verify` بـ`.has` المباشرِ ويُعادُ `desc.value` (‏الرأسُ `26114fe8`)',
+    expect: ['W730-30'],
+    edits: [
+      [
+        'const code = closedCode(KNOWN_VERIFY_CODES, KNOWN_VERIFY_CANON, desc.value);',
+        "const code = typeof desc.value === 'string' && KNOWN_VERIFY_CODES.has(desc.value) ? desc.value : null;",
+      ],
+    ],
+  },
+  {
+    name: 'XV-16: `closedCode` يفحصُ بـ`.has` المباشرِ لا المأسور',
+    expect: ['W730-29', 'W730-30'],
+    edits: [['capturedSetHas(set, value) !== true', 'set.has(value) !== true']],
+  },
+  {
+    name: 'XV-16: حقولُ الظرفِ بـ`.has` المباشر',
+    expect: ['W730-33'],
+    edits: [['capturedSetHas(ENVELOPE_FIELDS, key) !== true', '!ENVELOPE_FIELDS.has(key)']],
+  },
+  {
+    name: 'XV-16: صنفُ الخطأِ بـ`Array.prototype.find` وقتَ الاستدعاء',
+    expect: ['W730-34'],
+    edits: [
+      [
+        '        /** @type {[object, string] | null} */\n        let hit = null;\n        for (let i = 0; i < BUILTIN_ERROR_CLASSES.length; i++) {\n          const entry = /** @type {[object, string]} */ (BUILTIN_ERROR_CLASSES[i]);\n          if (entry[0] === proto) {\n            hit = entry;\n            break;\n          }\n        }',
+        '        const hit = BUILTIN_ERROR_CLASSES.find(([p]) => p === proto) ?? null;',
+      ],
+    ],
+  },
+  {
     name: 'رميُ المصنِّفِ يُعادُ خامّاً',
     expect: ['W730-1'],
     edits: [['classifierThrew = true;\n        classifierError = error;', 'throw error;']],
@@ -297,7 +347,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 27$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 34$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

@@ -1,0 +1,53 @@
+# فرقُ مراسي الطفراتِ القائمةِ التي تغيّرَ نصُّها بإصلاحِ XV-16 (الموضوعُ نفسُه: قائمةٌ مغلقةٌ تُتجاوَز)
+
+--- a/tests/egress/live84-mutations.test.mjs (26114fe8)	2026-12-24 15:14:56.911084182 +0000
++++ tests/egress/live84-mutations.test.mjs	2026-12-24 15:14:56.931084182 +0000
+@@ -64,8 +64,8 @@
+     expect: ['L84-1', 'L84-1ب', 'L84-4ج'],
+     edits: [
+       [
+-        "typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)",
+-        "typeof desc.value === 'string'",
++        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
++        "errorCode = typeof desc.value === 'string' ? desc.value : 'OTHER';",
+       ],
+     ],
+   },
+@@ -129,8 +129,8 @@
+     expect: ['L84-4ج'],
+     edits: [
+       [
+-        "typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)",
+-        "typeof desc.value === 'string' && /^(?:E[A-Z]+|ERR_[A-Z0-9_]{1,60})$/u.test(desc.value)",
++        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
++        "errorCode = typeof desc.value === 'string' && /^(?:E[A-Z]+|ERR_[A-Z0-9_]{1,60})$/u.test(desc.value) ? desc.value : 'OTHER';",
+       ],
+     ],
+   },
+--- a/tests/egress/live89-mutations.test.mjs (26114fe8)	2026-12-24 15:14:56.911084182 +0000
++++ tests/egress/live89-mutations.test.mjs	2026-12-24 15:14:56.931084182 +0000
+@@ -74,8 +74,8 @@
+     expect: ['L89-5'],
+     edits: [
+       [
+-        /typeof desc\.value === 'string' &&\s*KNOWN_VERIFY_CODES\.has\(desc\.value\)/u,
+-        "typeof desc.value === 'string'",
++        'const code = closedCode(KNOWN_VERIFY_CODES, KNOWN_VERIFY_CANON, desc.value);',
++        "const code = typeof desc.value === 'string' ? desc.value : null;",
+       ],
+     ],
+   },
+@@ -89,7 +89,12 @@
+     name: 'القائمةُ المغلقةُ تُستبدَلُ بنمطِ رمز (‏N-2 من مراجعةِ `#716`)',
+     file: GATE,
+     expect: ['L89-5'],
+-    edits: [[/KNOWN_VERIFY_CODES\.has\(desc\.value\)/u, '/^[A-Z][A-Z0-9_]*$/u.test(desc.value)']],
++    edits: [
++      [
++        'const code = closedCode(KNOWN_VERIFY_CODES, KNOWN_VERIFY_CANON, desc.value);',
++        "const code = typeof desc.value === 'string' && /^[A-Z][A-Z0-9_]*$/u.test(desc.value) ? desc.value : null;",
++      ],
++    ],
+   },
+   {
+     name: 'رمزُ `verify` يُقرأُ بالمُحصِّلِ لا بالوصفِ الذاتيّ (‏N-3 من مراجعةِ `#716`)',

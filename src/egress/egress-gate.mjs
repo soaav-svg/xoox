@@ -103,6 +103,41 @@ const getPrototypeOf = Reflect.getPrototypeOf;
 const getOwnPropertyDescriptor = Reflect.getOwnPropertyDescriptor;
 
 /**
+ * XV-16 (‏مراجعةُ `#2` على `26114fe8`): فحوصُ القوائمِ المغلقةِ بـ`.has` من النموذجِ الأوّليِّ وقتَ الاستدعاء كانت تُطيعُ
+ * تسميمَ `Set.prototype.has` **بعدَ** التحميل، ثمّ تُعيدُ `desc.value` (‏مُدخلَ الرامي نفسَه) فيخرجُ نصُّه في التشخيص.
+ * فالعضويّةُ هنا بـ`Set.prototype.has` مأسوراً عندَ التحميلِ بـ`uncurryThis` (‏كما في `dispatcher.mjs`)، والقيمةُ
+ * المُعادةُ من جدولٍ قانونيٍّ بلا نموذجٍ مجمَّدٍ بعدَ `Object.hasOwn` مأسور — لا قيمةُ المُدخل.
+ * **حدٌّ مُعلَن:** يصدُّ التسميمَ بعدَ التحميلِ لهذه الفحوصِ وحدَها؛ وما سبقَ التحميلَ فهو `EGRESS-PRELOAD-POISON` (‏XV-06).
+ */
+const uncurryThis = Function.prototype.bind.bind(Function.prototype.call);
+const capturedSetHas = uncurryThis(Set.prototype.has);
+const objectHasOwn = Object.hasOwn;
+
+/**
+ * جدولٌ قانونيٌّ بلا نموذجٍ مجمَّدٌ من مجموعةٍ مغلقة (‏يُبنى عندَ التحميل).
+ * @param {Set<string>} set
+ * @returns {Readonly<Record<string, string>>}
+ */
+function canonTable(set) {
+  /** @type {Record<string, string>} */
+  const table = Object.create(null);
+  for (const value of set) table[value] = value;
+  return Object.freeze(table);
+}
+
+/**
+ * القيمةُ القانونيّةُ من الجدولِ إن كانَ المُدخلُ نصّاً من القائمةِ المغلقة، وإلّا `null`. لا تُعادُ قيمةُ المُدخل.
+ * @param {Set<string>} set
+ * @param {Readonly<Record<string, string>>} canon
+ * @param {unknown} value
+ * @returns {string | null}
+ */
+function closedCode(set, canon, value) {
+  if (typeof value !== 'string' || capturedSetHas(set, value) !== true) return null;
+  return objectHasOwn(canon, value) ? /** @type {string} */ (canon[value]) : null;
+}
+
+/**
  * `LIVE-84` (‏R-2): رموزُ أخطاءِ Node التي يُتوقَّعُ أن يرميَها عميلُ `https` — **قائمةٌ صريحةٌ مغلقة** لا نمط؛ وما
  * سواها `OTHER` (‏فلا يعبرُ `ERR_AKIAIOSFODNN7EXAMPLE`).
  */
@@ -137,6 +172,7 @@ const KNOWN_TRANSPORT_CODES = new Set([
   'ERR_STREAM_DESTROYED',
   'ERR_STREAM_WRITE_AFTER_END',
 ]);
+const KNOWN_TRANSPORT_CANON = canonTable(KNOWN_TRANSPORT_CODES);
 
 /**
  * مفتاحُ بصمةِ النصِّ لكلِّ عمليّة (‏N-2): `HMAC` لا `sha256` عارية، فلا تُعكَسُ البصمةُ خارجَ العمليّةِ بالتجريب
@@ -159,6 +195,7 @@ const KNOWN_VERIFY_CODES = new Set([
   'AUTHORIZATION_DECISION_MISMATCH',
   'ROYAL_COMMAND_MISMATCH',
 ]);
+const KNOWN_VERIFY_CANON = canonTable(KNOWN_VERIFY_CODES);
 
 /**
  * @param {unknown} error
@@ -168,13 +205,9 @@ export function verifyRefusalCode(error) {
   try {
     if ((error !== null && typeof error === 'object') || typeof error === 'function') {
       const desc = getOwnPropertyDescriptor(/** @type {object} */ (error), 'message');
-      if (
-        desc &&
-        'value' in desc &&
-        typeof desc.value === 'string' &&
-        KNOWN_VERIFY_CODES.has(desc.value)
-      ) {
-        return desc.value;
+      if (desc && 'value' in desc) {
+        const code = closedCode(KNOWN_VERIFY_CODES, KNOWN_VERIFY_CANON, desc.value);
+        if (code !== null) return code;
       }
     }
   } catch {
@@ -205,8 +238,17 @@ export function transportFailureDiagnostic(error) {
       errorClass = 'Other';
       let proto = getPrototypeOf(/** @type {object} */ (error));
       for (let depth = 0; proto !== null && depth < 16; depth++) {
-        const hit = BUILTIN_ERROR_CLASSES.find(([p]) => p === proto);
-        if (hit) {
+        // XV-16: حلقةٌ بفهرسٍ لا `Array.prototype.find` (‏تسميمُه بعدَ التحميلِ كانَ يختارُ `errorClass`).
+        /** @type {[object, string] | null} */
+        let hit = null;
+        for (let i = 0; i < BUILTIN_ERROR_CLASSES.length; i++) {
+          const entry = /** @type {[object, string]} */ (BUILTIN_ERROR_CLASSES[i]);
+          if (entry[0] === proto) {
+            hit = entry;
+            break;
+          }
+        }
+        if (hit !== null) {
           errorClass = hit[1];
           break;
         }
@@ -221,10 +263,7 @@ export function transportFailureDiagnostic(error) {
       // خاصّيّةٌ ذاتيّةٌ بقيمةٍ لا مُحصِّل: لا يُنادى `getter` يختارُه الرامي.
       const desc = getOwnPropertyDescriptor(/** @type {object} */ (error), 'code');
       if (desc && 'value' in desc && desc.value !== undefined) {
-        errorCode =
-          typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)
-            ? desc.value
-            : 'OTHER';
+        errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';
       }
     }
   } catch {
@@ -435,7 +474,7 @@ function snapshotOutgoing(payload, envelope) {
   /** @type {Record<string, unknown>} */
   const copy = Object.create(null);
   for (const key of Reflect.ownKeys(envelope)) {
-    if (typeof key !== 'string' || !ENVELOPE_FIELDS.has(key)) {
+    if (typeof key !== 'string' || capturedSetHas(ENVELOPE_FIELDS, key) !== true) {
       return { ok: false, reason: `حقلٌ غيرُ معروفٍ في الظرف: ${String(key)}` };
     }
     const read = ownDataValue(envelope, key);
