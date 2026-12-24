@@ -11,7 +11,7 @@
 - **ما لم يتم ولماذا:** الإصلاحُ في `src` (‏الخيارات أ/ب/ج/د) قرارُ المالكِ مع إذنٍ ملفيّ؛ بعدَه يحلُّ اختبارُ انحدارٍ محلَّ الاختبارِ الموثِّق.
 - **الديون:** يُفتَحُ `HALT-ACK-WINDOW` (‏C). لا يُغلَقُ شيء. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `tests/helpers/halt-worker.mjs`، `tests/root-of-trust/halt-ack-window-current.test.mjs`، `docs/audits/WL-746-halt-ack-window.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `tests/helpers/halt-worker.mjs`، `tests/root-of-trust/halt-ack-window-current.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs` (‏توكيداتُ `R12` الثابتةُ: 78 صفّاً و`C = 17` — رسبَت في تشغيلةِ CI ‏`51506017086` على `1e325975` لأنّ الدفعةَ الأولى لم تُحدِّثْها؛ صُحِّحَت ولم تُضعَف)، `docs/audits/WL-746-halt-ack-window.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
 
 ### [2026-12-23] — WL-746 — **تشخيصُ سقوطِ `halt-switch` المتقطّع (‏`HALT_NODE_PROOF_INVALID`): نافذةُ «العهدُ محجوزٌ والتوجيهُ لم يُنشَر» — إصلاحُ مساعدِ الاختبارِ وحدَه، وإعادةُ إنتاجٍ حتميّة، وملاحظةٌ في الشيفرةِ الدستوريّةِ للمالك**
 
