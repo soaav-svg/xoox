@@ -66,6 +66,12 @@ const MAX_DECODE_ROUNDS = 8;
 /** ما يحذفُه محلِّلُ `URL` (‏WHATWG) من أيِّ موضعٍ قبلَ التحليل: الجدولةُ و`LF` و`CR`. */
 const ASCII_TAB_OR_NEWLINE = /[\t\n\r]/gu;
 const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::)/iu;
+/**
+ * ‏`F-04b` (‏`WL-749`): أشكالٌ للنقطتَين لا يفكُّها `%XX` — مرجعُ كيانِ HTML السداسيُّ والعشريُّ
+ * (‏`&#x3a;` و`&#x3A;` و`&#058;` و`&#58;`، بفاصلةٍ منقوطةٍ أو بدونها) وهروبا `\x3a` و`\u003a`.
+ * المستقبِلُ أو السجلُّ قد يفكُّها فيصيرُ المسجَّلُ رمزاً كاملاً، فتُطبَّعُ إلى `:` في المرشّحاتِ قبلَ المطابقة.
+ */
+const COLON_FORMS = /&#x0*3a;?|&#0*58;?|\\x3a|\\u0*3a|\\u\{0*3a\}/giu;
 
 /**
  * فكُّ ترميزٍ متسامحٍ: يفكُّ كلَّ `%XX` صالحٍ ويُبقي غيرَ الصالحِ حرفيّاً، بدلَ إسقاطِ المقطعِ
@@ -158,7 +164,9 @@ function uriCarriesBotToken(uri) {
     for (const segment of pathname.split('/')) addDecoded(segment);
   }
   if (unstable) return true;
-  return candidates.some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
+  // ‏`F-04b`: كلُّ مرشّحٍ (‏خامّاً ومفكوكاً) يُفحَصُ أيضاً بعدَ تطبيعِ أشكالِ النقطتَين غيرِ المئويّة.
+  const normalized = candidates.map((candidate) => candidate.replace(COLON_FORMS, ':'));
+  return [...candidates, ...normalized].some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
 }
 
 /**
