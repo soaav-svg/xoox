@@ -125,7 +125,7 @@ function onDisk(file) {
  * الشرطَين وحدَه لا يكفي.
  * و`echo-path` يردُّ 400 بوصفٍ يحملُ المسارَ المطلوبَ كما وصل (صدى صفحةِ خطأٍ)، و`echo-path-encoded`
  * يردُّ الوصفَ مُرمَّزاً بـ`encodeURIComponent` — لقياسِ حجبِ القيمةِ المحلولةِ من نصِّ الردِّ (‏`LIVE-93`/م-١).
- * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon' | 'echo-path-html-hex' | 'echo-path-html-hex-upper' | 'echo-path-html-padded' | 'echo-path-double' | 'echo-path-jshex' | 'echo-path-tail'} mode
+ * @param {'ok' | 'not-ok' | 'destroy' | 'ok-5xx' | 'ok-4xx' | 'not-ok-200' | 'echo-path' | 'echo-path-encoded' | 'echo-path-lower' | 'echo-path-json' | 'echo-path-json-upper' | 'echo-path-html' | 'echo-path-colon' | 'echo-path-html-hex' | 'echo-path-html-hex-upper' | 'echo-path-html-padded' | 'echo-path-double' | 'echo-path-jshex' | 'echo-path-tail' | 'echo-path-head'} mode
  */
 async function botApiDouble(mode) {
   /** @type {Array<{ url: string, headers: import('node:http').IncomingHttpHeaders, body: string }>} */
@@ -185,6 +185,8 @@ async function botApiDouble(mode) {
             'echo-path-jshex': raw.replace(/:/gu, String.fromCharCode(92) + 'x3a'),
             // ‏`F-04`: الخادمُ يُعيدُ ما بعدَ `:` وحدَه — المكوِّنُ الحسّاسُ بلا فاصلٍ يُطابِقُ السرَّ.
             'echo-path-tail': raw.slice(raw.lastIndexOf(':') + 1),
+            // ‏`F-04` (‏حدُّ المكوِّن): ما قبلَ `:` وحدَه — المكوِّنُ الأوّلُ بلا فاصل.
+            'echo-path-head': raw.slice(0, raw.indexOf(':')),
           };
           const echoed = /** @type {Record<string, string>} */ (echoes)[mode] ?? raw;
           response.writeHead(400, { 'content-type': 'application/json' });
@@ -632,6 +634,84 @@ test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ م�
       await server.close();
     }
   }
+});
+
+/**
+ * ‏`F-04` (‏حدُّ المكوِّنِ المستقلّ، مراجعةُ `f627ddbd`): سرٌّ مكوِّناه أقصرُ من 12 محرفاً (‏`svcuser1` ثمانيةٌ
+ * و`Pa55word_x1` أحدَ عشر) يُعادُ كلُّ مكوِّنٍ منه وحدَه في صدى الخادم. الحجبُ يعرفُ السرَّ كاملاً بكلِّ صيغِ
+ * فاصلِه، لكنّ المكوِّنَ وحدَه لا يُطابقُها؛ فيُحجَبُ مستقلاً من أربعةِ محارف (‏حدُّ `redactHeaderValues`).
+ * @param {string} secret
+ * @param {'echo-path-tail' | 'echo-path-head' | 'echo-path-html-hex'} mode
+ */
+async function dispatchWithEcho(secret, mode) {
+  const server = await botApiDouble(mode);
+  try {
+    const chain = compose(server.uriWithSecretRef(TEST_ONLY_SECRET_REF), {
+      secretResolver: testSecretResolver(secret),
+    });
+    const result = await chain.dispatcher.dispatch(
+      {
+        ownerId: chain.identity.ownerId,
+        channel: 'telegram_bot',
+        subject: 'تمرين',
+        body: 'تمرين',
+        sentAtMs: 1_700_000_000_000,
+      },
+      chain.identity.identityValue,
+    );
+    const events = await settle(chain);
+    assert.equal(server.received.length, 1, `${mode}: لم يصلِ الطلبُ السلك`);
+    assert.equal(
+      server.received[0]?.url,
+      `/bot${secret}/sendMessage`,
+      `${mode}: السرُّ لم يصلْ في المسار`,
+    );
+    assert.equal(result.state, 'failed', `${mode}: حالةُ القناة`);
+    const surface = [
+      JSON.stringify(events),
+      fs.readFileSync(chain.file, 'utf8'),
+      JSON.stringify(result),
+      String(result.failureReason ?? ''),
+    ].join('\n');
+    return { surface, result };
+  } finally {
+    await server.close();
+  }
+}
+
+for (const mode of /** @type {const} */ ([
+  'echo-path-tail',
+  'echo-path-head',
+  'echo-path-html-hex',
+])) {
+  test(`TG-9F-1 (F-04): مكوِّنا السرِّ \`svcuser1\` و\`Pa55word_x1\` (‏دونَ 12 محرفاً) محجوبانِ في الصدى — ${mode}`, async () => {
+    const secret = 'svcuser1:Pa55word_x1'; // secret-scan:allow
+    const { surface } = await dispatchWithEcho(secret, mode);
+    for (const part of ['svcuser1', 'Pa55word_x1', secret]) {
+      assert.ok(!surface.includes(part), `${mode}: \`${part}\` ظهرَ في قيدٍ أو ملفٍّ أو نتيجة`);
+    }
+  });
+}
+
+test('TG-9F-2 (F-04، الحدّ): مكوِّنٌ من أربعةِ محارفَ يُحجَبُ وحدَه، ومن ثلاثةٍ لا يُحجَبُ وحدَه (‏حدٌّ معلَن)', async () => {
+  // أربعةٌ: الحدُّ نفسُه، فالمكوِّنُ الأوّلُ وحدَه محجوب.
+  const four = await dispatchWithEcho('wq7z:Pa55word_x1', 'echo-path-head');
+  assert.ok(!four.surface.includes('wq7z'), 'مكوِّنٌ من أربعةِ محارفَ ظهرَ في الصدى');
+  // ثلاثةٌ: دونَ الحدّ، فالمكوِّنُ الأوّلُ وحدَه يبقى — والسرُّ كاملاً والمكوِّنُ الطويلُ محجوبان.
+  // هذا حدٌّ معلَنٌ لا ضمان: مكوِّنٌ دونَ أربعةِ محارفَ لا يُحجَبُ مستقلاً، خشيةَ حجبِ نصٍّ عامّ.
+  const three = await dispatchWithEcho('wq7:Pa55word_x1', 'echo-path-head');
+  assert.ok(
+    three.surface.includes('/botwq7'),
+    'المكوِّنُ القصيرُ حُجِبَ (‏الحدُّ تغيَّرَ بلا قياس)',
+  );
+  assert.ok(!three.surface.includes('Pa55word_x1'), 'المكوِّنُ الطويلُ ظهرَ في الصدى');
+});
+
+test('TG-9F-3 (F-04، لا حجبَ غيرَ مقصود): نصُّ الخطأِ العامُّ حولَ المكوِّنِ المحجوبِ يبقى', async () => {
+  const { surface } = await dispatchWithEcho('svcuser1:Pa55word_x1', 'echo-path-tail');
+  // ما بعدَ `:` محجوب، وما سواه من وصفِ الخادمِ (‏«no endpoint» و`/sendMessage`) يبقى كما هو.
+  assert.ok(surface.includes('no endpoint'), 'الحجبُ أكلَ نصّاً عامّاً');
+  assert.ok(surface.includes('/sendMessage'), 'الحجبُ أكلَ بقيّةَ المسار');
 });
 
 /** ‏`F-04`: ترميزٌ متكرّرٌ `rounds` مرّةً — يقيسُ فكَّ الترميزِ إلى نقطةٍ ثابتة. */
