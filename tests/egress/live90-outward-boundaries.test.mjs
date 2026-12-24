@@ -1362,7 +1362,10 @@ test('V90-28: XV-06 (‏`EGRESS-PRELOAD-POISON`، حدٌّ مُعلَنٌ في `
     return JSON.parse(r.stdout);
   };
   const control = run('0');
-  assert.equal(control.reason, 'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)');
+  assert.equal(
+    control.reason,
+    'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+  );
   const poisoned = run('1');
   assert.equal(poisoned.reason, 'CHANNEL_THREW (EGRESS_SECRET_CANARY): نصُّه محجوبٌ (‏LIVE-90)');
   for (const out of [control, poisoned]) assert.ok(!out.flat.includes(SECRET), out.flat);
