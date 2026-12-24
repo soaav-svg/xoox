@@ -279,7 +279,7 @@ export class EgressError extends Error {
     if (!EgressError.isNamed(candidate)) return null;
     try {
       const own = (/** @type {string} */ key) => {
-        const d = Reflect.getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);
+        const d = getOwnPropertyDescriptor(/** @type {object} */ (candidate), key);
         return d !== undefined && 'value' in d && typeof d.value === 'string' ? d.value : null;
       };
       const code = own('code');
