@@ -101,7 +101,40 @@ const MUTANTS = [
     name: 'تطبيعُ `&#x3a;`/`\\x3a` إلى النقطتَين يُزال (‏F-04b)',
     file: GATE,
     expect: ['TG-9R-42', 'TG-9R-46', 'TG-9R-47', 'TG-9R-49'],
-    edits: [["candidate.replace(COLON_FORMS, ':')", 'candidate']],
+    // ‏`WL-751`: التطبيعُ صارَ في موضعَين (‏قبلَ NFKC وبعدَه)، فالطفرةُ تُزيلُهما معاً.
+    edits: [[/\.replace\(COLON_FORMS, ':'\)/gu, '']],
+  },
+  {
+    // ‏XV-08 (‏`WL-751`، الطفرةُ (أ)): الفحصُ يعودُ إلى شكلِ `bot\\d+:` وحدَه.
+    name: 'كشفُ الرمزِ العاري يُزال فيعودُ الفحصُ إلى `bot<أرقام>:` وحدَه (‏XV-08)',
+    file: GATE,
+    expect: ['TG-9X-01', 'TG-9X-02', 'TG-9X-03', 'TG-9X-04', 'TG-9X-05', 'TG-9X-10'],
+    edits: [[' || BARE_BOT_TOKEN.test(candidate)', '']],
+  },
+  {
+    name: 'تطبيعُ NFKC والأرقامِ اليونيكوديّةِ يُزال (‏XV-08)',
+    file: GATE,
+    expect: ['TG-9X-07', 'TG-9X-08'],
+    edits: [["asciiDigits(colons.normalize('NFKC'))", 'colons']],
+  },
+  {
+    name: 'رفضُ UTF-8 المُطوَّلِ يُزال (‏XV-08)',
+    file: GATE,
+    expect: ['TG-9X-06'],
+    edits: [[' || candidates.some((candidate) => OVERLONG_UTF8.test(candidate))', '']],
+  },
+  {
+    name: 'كيانُ `&colon;` يُحذَفُ من أشكالِ النقطتَين (‏XV-08)',
+    file: GATE,
+    expect: ['TG-9X-09'],
+    edits: [['/&colon;|', '/']],
+  },
+  {
+    // ‏XV-08 (‏الطفرةُ (ب)): العنوانُ الخامُّ يعودُ إلى قيدَي المحاولةِ والإرسال.
+    name: 'العنوانُ الخامُّ يعودُ إلى `egress.attempted`/`egress.sent` (‏XV-08)',
+    file: GATE,
+    expect: ['TG-9', 'TG-9X-B'],
+    edits: [[/uri: redactedUri\(destination\.uri\),/gu, 'uri: destination.uri,']],
   },
   {
     // ‏`F-04b`: نسيانُ صيغةِ الكيانِ العشريّ وحدَها تسقطُ بـ`TG-9R-44`/`45`.

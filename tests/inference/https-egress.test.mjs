@@ -37,6 +37,18 @@ import { createDeclaredHttpsAdapter } from '../../src/inference/providers.mjs';
 import { egressBindingFor, TEST_EGRESS_DESTINATION } from '../helpers/inference-egress.mjs';
 import { issueMaterial } from '../helpers/tls-material.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
+import { createHash } from 'node:crypto';
+
+/**
+ * ‏`WL-751` (‏XV-08): الصيغةُ المتوقَّعةُ للعنوانِ في القيد — الأصلُ وبصمةُ SHA-256 مقتطَعةٌ لما بعدَه —
+ * تُحسَبُ هنا مستقلّةً عن البوابة.
+ * @param {string} raw
+ */
+function expectedLoggedUri(raw) {
+  const parsed = new URL(raw);
+  const rest = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  return `${parsed.origin}/…#sha256:${createHash('sha256').update(rest, 'utf8').digest('hex').slice(0, 16)}`;
+}
 
 const ROOT = process.cwd();
 const TMP = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'https-egress-')));
@@ -222,7 +234,12 @@ test('النداءُ يمرُّ بالبوابة: ناقلُها ينقلُ إل
     const sent = egress.log.events.filter((event) => event.type === 'egress.sent');
     assert.equal(sent.length, 1);
     assert.equal(sent[0]?.payload['destination'], TEST_EGRESS_DESTINATION);
-    assert.equal(sent[0]?.payload['uri'], uri);
+    // ‏`WL-751` (‏XV-08): القيدُ يحملُ الأصلَ وبصمةً لا العنوانَ الخامّ.
+    assert.equal(sent[0]?.payload['uri'], expectedLoggedUri(uri));
+    assert.ok(
+      !String(sent[0]?.payload['uri']).includes(new URL(uri).pathname),
+      'المسارُ الخامُّ غائبٌ عن القيد',
+    );
     // الحجمُ يشملُ الترويساتِ (‏ومنها التفويض) لا الجسمَ وحدَه: ما يخرجُ يُقاس.
     const bodyBytes = Buffer.byteLength(/** @type {string} */ (server.calls[0]), 'utf8');
     assert.ok(Number(sent[0]?.payload['bytes']) > bodyBytes + SECRET.length);
