@@ -11,7 +11,7 @@
 - **ما لم يتم ولماذا:** تفعيلُ الإبلاغِ الخاصِّ عن الثغرات إعدادُ مستودعٍ للمالك.
 - **الديون:** لا دَينَ يُفتَحُ ولا يُغلَق. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `AGENTS.md`، `docs/README.md`، `SECURITY.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+- **الملفات المتأثرة:** `AGENTS.md`، `docs/README.md`، `SECURITY.md`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` — (‏مزامنةُ 2026-12-24 بعدَ دمجِ `#19` في `562a5c71`: استثناءُ فجوةِ `WL-747` حُذِف، فخرجَ ملفُّ استثناءاتِ الترقيمِ من الفرق)
 ### [2026-12-24] — WL-747 — **حالةُ الدمجِ بعدَ نقلِ المستودع: `PS14` يقبلُ `repo: soaav-svg/xoox` المثبَّتَ وحدَه، ودمجُ `#13` (‏`WL-740`) مُعلَنٌ بكوميتِ الدمج `cf7af5cb`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «المراجعة الجنائية وتكليف الوكيل المنفّذ الجديد»، المسار A).
