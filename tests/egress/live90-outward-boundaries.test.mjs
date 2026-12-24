@@ -1332,3 +1332,38 @@ test('V90-23: B-1/B-2 (‏مراجعةُ `WL-727` على `c8df639d`) — الق�
     );
   }
 });
+
+test('V90-28: XV-06 (‏`EGRESS-PRELOAD-POISON`، حدٌّ مُعلَنٌ في `WL-754`) — تسميمُ `Set.prototype.has` **قبلَ** تحميلِ المُرسِلِ يُمرِّرُ رمزاً غيرَ مُدرَج، والنصُّ يبقى محجوباً', () => {
+  // ‏الالتقاطُ عندَ التحميلِ (‏`V90-25`/`V90-26`) يصدُّ تسميمَ ما بعدَ التحميلِ وحدَه: ما يُلتقَطُ مسموماً يبقى مسموماً.
+  // ‏هذا الاختبارُ **يوثِّقُ الحدَّ القائمَ ولا يُصلِحُه**: إن صارَ الرمزُ «غيرَ مُدرَج» تحتَ التسميمِ المسبق فقد تغيَّرَ
+  // ‏السلوكُ — حدِّثِ الصفَّ `EGRESS-PRELOAD-POISON` في سجلِّ الدَّينِ واقلِبْ هذا التوكيد. الضابطُ (‏بلا تسميم) يُثبِتُ
+  // ‏أنّ الفرقَ من التسميمِ وحدَه لا من القناة.
+  const script = [
+    "if (process.env.XV06_POISON === '1') {",
+    '  const orig = Set.prototype.has;',
+    "  Set.prototype.has = function (v) { return v === 'EGRESS_SECRET_CANARY' ? true : Reflect.apply(orig, this, [v]); };",
+    '}',
+    "const { EgressError } = await import('./src/egress/egress-gate.mjs');",
+    "const { NotificationDispatcher } = await import('./src/notifications/dispatcher.mjs');",
+    'const entries = [];',
+    'const audit = { appendSealed: async (type, actor, data) => { entries.push({ type, actor, data }); } };',
+    "const channel = { name: 'x', async send() { throw new EgressError('EGRESS_SECRET_CANARY', `نصٌّ ${process.env.XV06_SECRET}`); } };",
+    'const d = new NotificationDispatcher({ channels: [channel], clock: () => 1000, audit, forbidLoopback: false });',
+    "const r = await d.dispatch({ ownerId: 'owner:probe', channel: 'x', subject: 's', body: 'b', sentAtMs: 1000 }, '123456789');",
+    'process.stdout.write(JSON.stringify({ reason: r.failureReason, flat: JSON.stringify([r, entries]) }));',
+  ].join('\n');
+  const run = (/** @type {string} */ poison) => {
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      env: { ...process.env, XV06_POISON: poison, XV06_SECRET: SECRET },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const control = run('0');
+  assert.equal(control.reason, 'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)');
+  const poisoned = run('1');
+  assert.equal(poisoned.reason, 'CHANNEL_THREW (EGRESS_SECRET_CANARY): نصُّه محجوبٌ (‏LIVE-90)');
+  for (const out of [control, poisoned]) assert.ok(!out.flat.includes(SECRET), out.flat);
+});

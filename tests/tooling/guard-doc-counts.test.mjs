@@ -1279,7 +1279,7 @@ test('R12 — المصفوفةُ الحاضرةُ تطابقُ الصفوفَ ا
     const text = readFileSync(path.join(tmp, REG), 'utf8');
     const sec = text.slice(text.indexOf('## 8 — '));
     const ids = sec.split('\n').filter((l) => /^\| `[A-Z]/u.test(l));
-    assert.equal(ids.length, 77);
+    assert.equal(ids.length, 78);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1353,10 +1353,11 @@ test('R12/COUNT — الحادثةُ: «73 صفّاً» تبقى على جدول
   const tmp = cloneRepo();
   try {
     // ‏`WL-696` ثمّ `WL-693` ثمّ `WL-695` ثمّ `WL-699` ثمّ `WL-698` ثمّ `WL-701` ثمّ `WL-706` ثمّ `WL-721`: الجدولُ 77 صفّاً (‏بدخولِ `LIVE-90` ثمّ `DOC-34`/`DOC-35` ثمّ صفوفِ `WL-701`، ثمّ خروجِ ستّةٍ بإغلاقِها)، فالحادثةُ نفسُها بفرقِها الأصليّ (‏صفٌّ زائدٌ في النثر)؛ و76 منذُ `WL-620`، و75 منذُ `WL-647` (‏خروجُ `DOC-26`)، و72 منذُ `WL-657` (‏خروجُ `DOC-21` و`LIVE-54` و`OPS-1/R7-COST`)، و66 منذُ `WL-663` (‏خروجُ ستّةِ صفوفِ الإيقاف)، و65 منذُ `WL-665` (‏خروجُ `LIVE-26`).
-    mutateText(tmp, REG, '**77 صفّاً،', '**78 صفّاً،');
+    // ‏`WL-754`: الجدولُ 78 صفّاً بدخولِ `EGRESS-PRELOAD-POISON`، فالحادثةُ بفرقِها الأصليّ: صفٌّ زائدٌ في النثر.
+    mutateText(tmp, REG, '**78 صفّاً،', '**79 صفّاً،');
     const { code, stderr } = runGuardWithOutput(tmp);
     assert.equal(code, 1, stderr);
-    assert.match(stderr, /R12\/COUNT: §8 يقولُ 78 صفّاً والجدولُ 77/u);
+    assert.match(stderr, /R12\/COUNT: §8 يقولُ 79 صفّاً والجدولُ 78/u);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1383,7 +1384,8 @@ test('R12/COUNT — عددُ الصنفِ في سطرِ «العدد:» من ا�
     // ‏`WL-722`: `D` صارَ 50 بدخولِ `LIVE-89` من `B` (‏إصلاحُه مدموجٌ بـ`#716`).
     assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ D = 50 والجدولُ 51/u);
     // ‏`WL-706`: `C` صارَ 16 بخروجِ `EGRESS-R5` و`EGRESS-R9` بإغلاقِهما.
-    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 16 والجدولُ 15/u);
+    // ‏`WL-754`: `C` صارَ 17 بدخولِ `EGRESS-PRELOAD-POISON`.
+    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 17 والجدولُ 16/u);
   } finally {
     rmSync(tmp2, { recursive: true, force: true });
   }
