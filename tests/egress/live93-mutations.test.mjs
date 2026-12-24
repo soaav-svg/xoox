@@ -133,7 +133,16 @@ const MUTANTS = [
     // ‏XV-08 (‏الطفرةُ (ب)): العنوانُ الخامُّ يعودُ إلى قيدَي المحاولةِ والإرسال.
     name: 'العنوانُ الخامُّ يعودُ إلى `egress.attempted`/`egress.sent` (‏XV-08)',
     file: GATE,
-    expect: ['TG-9', 'TG-9X-B'],
+    expect: [
+      'TG-9',
+      'TG-9X-B',
+      'TG-9X-B1',
+      'TG-9X-B2',
+      'TG-9X-B3',
+      'TG-9X-B4',
+      'TG-9X-B5',
+      'TG-9X-B6',
+    ],
     edits: [[/uri: redactedUri\(destination\.uri\),/gu, 'uri: destination.uri,']],
   },
   {

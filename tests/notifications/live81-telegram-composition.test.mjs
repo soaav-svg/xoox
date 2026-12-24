@@ -1151,6 +1151,88 @@ test('TG-9X-B (XV-08): `?id=123456:short` يُقبَلُ، والقيدُ يحم
   }
 });
 
+/**
+ * ‏XV-08b (‏Low) وXV-08c (‏Informational) — **حدّانِ مُعلَنانِ في `WL-755` لا إصلاح** (‏المراجعةُ العدائيّةُ المستقلّةُ،
+ * ‏الدورةُ الرابعة). الكشفُ نمطيٌّ (‏`BOT_TOKEN_IN_URI` و`BARE_BOT_TOKEN` بعدَ NFKC وفكِّ الترميز)، فأشكالٌ **يُدخَلُ فيها
+ * ‏فاصلٌ** بينَ جزأَي الرمزِ أو يُرمَّزُ الرمزُ كلُّه تَعبرُه. هذه الاختباراتُ **توثِّقُ السلوكَ القائم**: الشكلُ يُقبَلُ ويبلغُ
+ * ‏السلك، **والقيدُ يحملُ الأصلَ وبصمةً لا العنوانَ الخامّ** (‏`redactedUri`، `WL-751`) — فالحدُّ «يخرجُ إلى الجهةِ المُعلَنة»
+ * ‏لا «يُكتَبُ في السجلِّ المختوم». إن صارَ شكلٌ منها مرفوضاً فقد تغيَّرَ السلوك: حدِّثِ الإعلانَ في سجلِّ الدَّينِ واقلِبِ التوكيد.
+ */
+/** @type {Array<[string, string, (server: { uri: string }) => string, string]>} */
+const XV08B_CASES = [
+  [
+    'B1',
+    'فاصلُ `+` قبلَ النقطتَين',
+    (s) => `${s.uri}?t=${XV08_ID}+:${XV08_SECRET}`,
+    `${XV08_ID}+:${XV08_SECRET}`,
+  ],
+  [
+    'B2',
+    'مسافةٌ صفريّةُ العرضِ `\\u200B`',
+    (s) => `${s.uri}?t=${XV08_ID}\u200B:${XV08_SECRET}`,
+    XV08_SECRET,
+  ],
+  ['B3', 'شرطةٌ ليّنة `\\u00AD`', (s) => `${s.uri}?t=${XV08_ID}\u00AD:${XV08_SECRET}`, XV08_SECRET],
+  [
+    'B4',
+    '`&colon` بلا فاصلةٍ منقوطة',
+    (s) => `${s.uri}?t=${XV08_ID}&colon${XV08_SECRET}`,
+    XV08_SECRET,
+  ],
+  [
+    'B5',
+    'الرمزُ كلُّه بـbase64',
+    (s) => `${s.uri}?t=${Buffer.from(XV08_TOKEN).toString('base64')}`,
+    Buffer.from(XV08_TOKEN).toString('base64'),
+  ],
+  [
+    'B6',
+    'معرِّفُ بوتٍ بخمسةِ أرقام',
+    (s) => `${s.uri}?t=12345:${XV08_SECRET}`,
+    `12345:${XV08_SECRET}`,
+  ],
+];
+
+for (const [id, label, build, raw] of XV08B_CASES) {
+  test(`TG-9X-${id} (XV-08b، حدٌّ مُعلَن): ${label} — يُقبَلُ ويبلغُ السلك، والقيدُ بلا العنوانِ الخامّ`, async () => {
+    const server = await botApiDouble('ok');
+    try {
+      const uri = build(server);
+      const chain = compose(uri);
+      const result = await dispatch(chain);
+      const events = await settle(chain);
+      assert.equal(result.state, 'sent', `تغيَّرَ الحدُّ المُعلَن: ${result.failureReason}`);
+      assert.equal(server.received.length, 1);
+      for (const event of events.filter(
+        (e) => e.type === 'egress.attempted' || e.type === 'egress.sent',
+      )) {
+        assert.equal(
+          event.data.uri,
+          expectedLoggedUri(uri),
+          `${event.type}: صيغةُ العنوانِ في القيد`,
+        );
+      }
+      const bytes = fs.readFileSync(chain.file, 'utf8');
+      assert.ok(!JSON.stringify(events).includes(raw), 'الشكلُ الخامُّ في قيد');
+      assert.ok(!bytes.includes(raw), 'الشكلُ الخامُّ في ملفِّ السجلّ');
+    } finally {
+      await server.close();
+    }
+  });
+}
+
+test('TG-9X-C (XV-08c، حدٌّ مُعلَن): قيمةٌ مشروعةٌ بشكلِ `\\d{6,}:[A-Za-z0-9_-]{30,}` تُرفَضُ رفضاً مُفرِطاً ولا تبلغُ السلك', async () => {
+  // ‏معرِّفُ طلبٍ مشروعٌ لا رمزُ بوت: الكشفُ بالشكلِ لا يميِّزُه. الرفضُ المُفرِطُ ثمنُ الإغلاقِ الافتراضيّ، مُعلَنٌ لا مستور.
+  const server = await botApiDouble('ok');
+  try {
+    const uri = `${server.uri}?ref=20261224:order_reference_abcdefghijklmnop`;
+    assert.throws(() => compose(uri), { code: 'EGRESS_DESTINATION_SECRET_IN_URI' });
+    assert.equal(server.received.length, 0);
+  } finally {
+    await server.close();
+  }
+});
+
 test('TG-9X-F (XV-08): الرمزُ وجزآه غائبةٌ عن كلِّ ملفٍّ كتبَه هذا الملفُّ في دليلِه المؤقّت', () => {
   /** @param {string} dir @returns {string[]} */
   const walk = (dir) =>
