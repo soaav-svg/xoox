@@ -12,6 +12,20 @@
 - **الديون:** يُفتَحُ `HALT-ACK-WINDOW` (‏C). لا يُغلَقُ شيء. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `tests/helpers/halt-worker.mjs`، `tests/root-of-trust/halt-ack-window-current.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs` (‏توكيداتُ `R12` الثابتةُ: 78 صفّاً و`C = 17` — رسبَت في تشغيلةِ CI ‏`51506017086` على `1e325975` لأنّ الدفعةَ الأولى لم تُحدِّثْها؛ صُحِّحَت ولم تُضعَف)، `docs/audits/WL-746-halt-ack-window.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+### [2026-12-24] — WL-748 — **تصحيحُ إشاراتِ فرعِ التكاملِ ومستودعِ الإبلاغ: `AGENTS.md` و`docs/README.md` §0 يقولانِ إنّ العملَ على `wl-532-533-integration` وهو سلفٌ لـ`main` بلا طلبٍ مفتوح؛ و`SECURITY.md` يوجّهُ إلى `ovvvog/xuux` غيرِ المتاح — وثائقُ فقط**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «صحّح إشارات AGENTS.md وdocs/README.md إلى فرع التكامل الصحيح، في PR مستقل»).
+- **المسار والخطوة:** المسار A. الفرعُ `wl-748-docs-integration-branch-refs` من `main@cf7af5cb065c8bf639c0df0d5888425237140de4`. لا ملفَّ محميّ، ولا شيفرة.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ، غيرُ مدموج، ينتظرُ CI ومراجعةً مستقلّة.
+- **ما تمَّ فعلاً:**
+  1. **المقيس:** `origin/wl-532-533-integration` على `ad45ce43d6573591fde1d55748640d92afa7f923`، و`git merge-base --is-ancestor` يُثبِتُ أنّه سلفٌ لـ`main`، و`gh pr list --base wl-532-533-integration --state open` ⇒ صفر. فالعملُ يجري على `main` وفروعِ الطلباتِ المفتوحة.
+  2. `AGENTS.md` (‏الخطوة 2) و`docs/README.md` (‏§0 البند 1): الرأسُ المرجعيُّ `origin/main`، والفرعُ القديمُ مذكورٌ بموضعِه وأنّه لا يُقرأُ رأساً.
+  3. `SECURITY.md` §3: المستودعُ الحاليُّ `soaav-svg/xoox`، و`ovvvog/xuux` غيرُ متاح، والإبلاغُ الخاصُّ غيرُ مُفعَّلٍ (‏`enabled: false`) وتفعيلُه إعدادٌ بيدِ المالك — لم يُغيَّرْ إعداد.
+  4. **لا تُعادُ كتابةُ التاريخ:** روابطُ `ovvvog/xuux` في المُدخلاتِ والديونِ والمراجعاتِ القديمةِ أدلّةٌ مؤرَّخةٌ باقيةٌ كما هي.
+- **ما لم يتم ولماذا:** تفعيلُ الإبلاغِ الخاصِّ عن الثغرات إعدادُ مستودعٍ للمالك.
+- **الديون:** لا دَينَ يُفتَحُ ولا يُغلَق. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `AGENTS.md`، `docs/README.md`، `SECURITY.md`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` — (‏مزامنةُ 2026-12-24 بعدَ دمجِ `#19` في `562a5c71`: استثناءُ فجوةِ `WL-747` حُذِف، فخرجَ ملفُّ استثناءاتِ الترقيمِ من الفرق)
 ### [2026-12-24] — WL-747 — **حالةُ الدمجِ بعدَ نقلِ المستودع: `PS14` يقبلُ `repo: soaav-svg/xoox` المثبَّتَ وحدَه، ودمجُ `#13` (‏`WL-740`) مُعلَنٌ بكوميتِ الدمج `cf7af5cb`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «المراجعة الجنائية وتكليف الوكيل المنفّذ الجديد»، المسار A).
