@@ -12,6 +12,7 @@
 //       وخطوةُ `ci-locate` تقرأُ ولا تكتب، والحكمُ يُطلَبُ بـ`--approval human`.
 //   H-9 المُحكِّمُ في وضعِ `human`: يقبلُ تشغيلةَ `pull_request` أقرَّها إنسانٌ بمسارِ `ci.yml` التامّ، ويرفضُ غيرَها؛
 //       والانتظارُ لا يَعُدُّ `action_required` مكتملة.
+//   H-14 لا `${{ inputs…` ولا `${{ github.event.inputs…` في نصِّ `run:` لأيِّ وظيفة (‏ولو للقراءةِ وحدَها)؛ وطفرتانِ في H-7.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -71,6 +72,9 @@ function grantsActionsWrite(perms) {
   );
 }
 
+/** H-14: تعبيرُ مُدخلِ `workflow_dispatch` (‏`${{ github.event.inputs…` أو `${{ inputs…`). */
+const DISPATCH_INPUT_EXPR = /\$\{\{\s*(?:github\.event\.inputs|inputs)\b/u;
+
 /**
  * يُعيدُ قائمةَ المخالفاتِ لقواعدِ H-1…H-3 في نصِّ سيرِ عمل.
  * @param {string} name
@@ -97,6 +101,12 @@ export function staticViolations(name, text) {
   const workflowEnv = envKeys(wf.env);
   for (const [jobId, job] of Object.entries(wf.jobs ?? {})) {
     const perms = job.permissions ?? wf.permissions;
+    // H-14 (‏أمرُ المراجعةِ المستقلّةِ 9، 2026-12-24): مُدخلُ `workflow_dispatch` لا يُضمَّنُ في نصِّ `run:`
+    // في **أيِّ** وظيفة — ولو بلا صلاحيةِ كتابة (‏H-2 لا يغطّيها) — فالصدفةُ تُنفِّذُ ما يكتبُه المُشغِّل.
+    for (const [i, step] of (job.steps ?? []).entries()) {
+      if (typeof step.run === 'string' && DISPATCH_INPUT_EXPR.test(step.run))
+        v.push(`H-14 ${name}/${jobId}#${i}`);
+    }
     if (!grantsWrite(perms)) continue;
     const jobEnv = envKeys(job.env);
     for (const [i, step] of (job.steps ?? []).entries()) {
@@ -683,6 +693,27 @@ test('H-7: الطفراتُ تُكتشَف', () => {
   const pub = workflow(PUBLISH);
   /** @type {Array<[string, () => boolean]>} */
   const mutants = [
+    [
+      'M-H14 مُدخلُ `inputs.ref` يُضمَّنُ في `run:` وظيفةٍ للقراءةِ وحدَها (‏H-2 لا يراه)',
+      () => {
+        const measure = 'measure-skip-baseline.yml';
+        const mutated = mutate(
+          workflow(measure),
+          `printf '%s' "$REQUESTED_REF" | grep -Eq`,
+          `printf '%s' "\${{ inputs.ref }}" | grep -Eq`,
+        );
+        const found = staticViolations(measure, mutated);
+        return found.some((x) => x.startsWith('H-14 ')) && !found.some((x) => x.startsWith('H-2 '));
+      },
+    ],
+    [
+      'M-H14ب `github.event.inputs.confirm` يُضمَّنُ في `run:`',
+      () =>
+        staticViolations(
+          PUBLISH,
+          mutate(pub, 'RUN_ID="$IN_RUN_ID"', 'RUN_ID="${{ github.event.inputs.measure_run_id }}"'),
+        ).some((x) => x.startsWith('H-14 ')),
+    ],
     [
       'M1 إعادةُ تضمينِ المُدخلِ في الصدفة',
       () =>
