@@ -939,6 +939,70 @@ const TG9R_CASES = [
     '`%3a` صغيرةٌ بلا مخطَّط',
     () => `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN.replace(':', '%3a')}/sendMessage`,
   ],
+  // ‏`F-04b` (‏`WL-749`، تقريرُ الاستلام 2026-12-24): أشكالُ النقطتَين غيرُ المئويّةِ كانت تُقبَلُ فيُسجَّلُ ذيلُ
+  // الرمزِ في `egress.attempted`/`egress.sent` ويبلغُ `\x3a` السلك. كلُّ شكلٍ في المسارِ وبلا مخطَّط.
+  [
+    '42',
+    '`&#x3a;` مرجعُ كيانٍ سداسيٌّ صغير',
+    (s) =>
+      s.uri.replace(
+        '/sendMessage',
+        `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '&#x3a;')}/sendMessage`,
+      ),
+  ],
+  [
+    '43',
+    '`&#x3A;` مرجعُ كيانٍ سداسيٌّ كبير',
+    (s) =>
+      s.uri.replace(
+        '/sendMessage',
+        `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '&#x3A;')}/sendMessage`,
+      ),
+  ],
+  [
+    '44',
+    '`&#058;` مرجعُ كيانٍ عشريٌّ بصفرٍ بادئ',
+    (s) =>
+      s.uri.replace(
+        '/sendMessage',
+        `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '&#058;')}/sendMessage`,
+      ),
+  ],
+  [
+    '45',
+    '`&#58;` مرجعُ كيانٍ عشريّ',
+    (s) =>
+      s.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '&#58;')}/sendMessage`),
+  ],
+  [
+    '46',
+    '`\\x3a` هروبٌ سداسيّ',
+    (s) =>
+      s.uri.replace('/sendMessage', `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '\\x3a')}/sendMessage`),
+  ],
+  [
+    '47',
+    '`\\u003a` هروبُ يونيكود',
+    (s) =>
+      s.uri.replace(
+        '/sendMessage',
+        `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '\\u003a')}/sendMessage`,
+      ),
+  ],
+  [
+    '48',
+    '`&#x3a;` بلا مخطَّط',
+    () => `api.telegram.org/bot${TEST_ONLY_BOT_TOKEN.replace(':', '&#x3a;')}/sendMessage`,
+  ],
+  [
+    '49',
+    '`%26%23x3a%3B` (‏كيانٌ مرمَّزٌ مئويّاً)',
+    (s) =>
+      s.uri.replace(
+        '/sendMessage',
+        `/bot${TEST_ONLY_BOT_TOKEN.replace(':', '%26%23x3a%3B')}/sendMessage`,
+      ),
+  ],
 ];
 
 for (const [id, label, build] of TG9R_CASES) {
