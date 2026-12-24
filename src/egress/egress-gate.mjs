@@ -33,7 +33,7 @@
  *     وهو منفَّذٌ في WL-024. الحاجز هنا تنظيميٌّ في الشيفرة لا حاجز نواة.
  */
 
-import { createHmac, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { loadClassificationLattice } from '../data/classification.mjs';
 import { isProductionRuntime } from '../root-of-trust/production-boot.mjs';
 import { reportAwaitingSeal } from '../governance/quarantine.mjs';
@@ -71,7 +71,59 @@ const BOT_TOKEN_IN_URI = /(?:^|[^A-Za-z0-9]|%(?:2f|5c))bot\d+(?::)/iu;
  * (‏`&#x3a;` و`&#x3A;` و`&#058;` و`&#58;`، بفاصلةٍ منقوطةٍ أو بدونها) وهروبا `\x3a` و`\u003a`.
  * المستقبِلُ أو السجلُّ قد يفكُّها فيصيرُ المسجَّلُ رمزاً كاملاً، فتُطبَّعُ إلى `:` في المرشّحاتِ قبلَ المطابقة.
  */
-const COLON_FORMS = /&#x0*3a;?|&#0*58;?|\\x3a|\\u0*3a|\\u\{0*3a\}/giu;
+const COLON_FORMS = /&colon;|&#x0*3a;?|&#0*58;?|\\x3a|\\u0*3a|\\u\{0*3a\}/giu;
+/**
+ * ‏XV-08 (‏`WL-751`): رمزُ Bot API **عارياً** — `<معرِّفُ البوت>:<السرّ>` — في أيِّ موضعٍ من العنوان
+ * (‏الاستعلامُ، الجزءُ بعدَ `#`، بياناتُ المستخدمِ قبلَ `@`، مقطعٌ بلا `bot`، `/robot…`)، لا بعدَ `bot` وحدَه.
+ * الرقمُ قبلَه ممنوعٌ كي لا يُقتطَعَ من عددٍ أطول، والسرُّ ثلاثونَ حرفاً فأكثر فلا يُرفَضُ `?id=123456:short`.
+ */
+const BARE_BOT_TOKEN = /(?<![0-9])\d{6,}:[A-Za-z0-9_-]{30,}/u;
+/**
+ * ‏XV-08: UTF-8 مُطوَّلٌ (‏overlong) — `%C0`/`%C1` وبادئةُ ثلاثيٍّ `%E0%80..%9F` ورباعيٍّ `%F0%80..%8F`.
+ * لا يفكُّه المحلِّلُ الصارمُ ويفكُّه المتساهلُ إلى `:` أو `/`، فهو **عدمُ استقرار** يُرفَضُ احتياطاً.
+ */
+const OVERLONG_UTF8 = /%c[01]|%e0%[89][0-9a-f]|%f0%8[0-9a-f]/iu;
+const UNICODE_DIGIT = /\p{Nd}/gu;
+const IS_UNICODE_DIGIT = /^\p{Nd}$/u;
+
+/**
+ * ‏XV-08: كلُّ رقمٍ عشريٍّ يونيكوديٍّ (‏عربيٌّ-هنديٌّ `٠…٩`، فارسيٌّ، دِيفاناغري…) يُطبَّعُ إلى ASCII.
+ * ‏NFKC يُطبِّعُ العريضَ (‏`１`، `：`) ولا يُطبِّعُ العربيَّ. قيمةُ الرقمِ موضعُه في كتلتِه المتّصلة.
+ * @param {string} text
+ * @returns {string}
+ */
+function asciiDigits(text) {
+  return text.replace(UNICODE_DIGIT, (digit) => {
+    const code = /** @type {number} */ (digit.codePointAt(0));
+    let start = code;
+    while (start > 0 && IS_UNICODE_DIGIT.test(String.fromCodePoint(start - 1))) start -= 1;
+    return String((code - start) % 10);
+  });
+}
+
+/**
+ * ‏XV-08: صيغةُ العنوانِ في قيدَي `egress.attempted`/`egress.sent` — **الأصلُ** (‏مخطَّطٌ ومضيفٌ ومنفذ، بلا
+ * بياناتِ مستخدم) وبصمةُ SHA-256 مقتطَعةٌ لما بعدَه، لا العنوانُ الخامّ. فلا يحملُ السجلُّ سرّاً لم يلتقطْه الفاحص.
+ * @param {string} uri
+ * @returns {string}
+ */
+function redactedUri(uri) {
+  /** @type {string} */
+  let origin = '[unparsed]';
+  /** @type {string} */
+  let rest = uri;
+  try {
+    const parsed = new URL(uri);
+    if (parsed.origin !== 'null') {
+      origin = parsed.origin;
+      rest = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+    }
+  } catch {
+    // عنوانٌ لا يُحلُّه `URL`: لا أصلَ يُكتَب، والبصمةُ للعنوانِ كلِّه.
+  }
+  const digest = createHash('sha256').update(rest, 'utf8').digest('hex').slice(0, 16);
+  return `${origin}/…#sha256:${digest}`;
+}
 
 /**
  * فكُّ ترميزٍ متسامحٍ: يفكُّ كلَّ `%XX` صالحٍ ويُبقي غيرَ الصالحِ حرفيّاً، بدلَ إسقاطِ المقطعِ
@@ -163,10 +215,18 @@ function uriCarriesBotToken(uri) {
     addDecoded(pathname);
     for (const segment of pathname.split('/')) addDecoded(segment);
   }
-  if (unstable) return true;
-  // ‏`F-04b`: كلُّ مرشّحٍ (‏خامّاً ومفكوكاً) يُفحَصُ أيضاً بعدَ تطبيعِ أشكالِ النقطتَين غيرِ المئويّة.
-  const normalized = candidates.map((candidate) => candidate.replace(COLON_FORMS, ':'));
-  return [...candidates, ...normalized].some((candidate) => BOT_TOKEN_IN_URI.test(candidate));
+  // ‏XV-08: UTF-8 مُطوَّلٌ في أيِّ مرشّحٍ عدمُ استقرار.
+  if (unstable || candidates.some((candidate) => OVERLONG_UTF8.test(candidate))) return true;
+  // ‏`F-04b` + XV-08: كلُّ مرشّحٍ (‏خامّاً ومفكوكاً) يُفحَصُ أيضاً بعدَ تطبيعِ أشكالِ النقطتَين غيرِ المئويّة،
+  // وبعدَ NFKC وتطبيعِ الأرقامِ اليونيكوديّةِ إلى ASCII؛ وبالشكلَين: بعدَ `bot`، والرمزُ العاري.
+  const normalized = candidates.flatMap((candidate) => {
+    const colons = candidate.replace(COLON_FORMS, ':');
+    const folded = asciiDigits(colons.normalize('NFKC')).replace(COLON_FORMS, ':');
+    return [colons, folded];
+  });
+  return [...candidates, ...normalized].some(
+    (candidate) => BOT_TOKEN_IN_URI.test(candidate) || BARE_BOT_TOKEN.test(candidate),
+  );
 }
 
 /**
@@ -1008,7 +1068,7 @@ export class EgressGate {
     await this.#attemptLog.append('egress.attempted', actorId, {
       attemptId,
       destination: destination.id,
-      uri: destination.uri,
+      uri: redactedUri(destination.uri),
       purpose: destination.purpose,
       bytes,
       classification,
@@ -1051,7 +1111,7 @@ export class EgressGate {
     this.#log.append('egress.sent', actorId, {
       attemptId,
       destination: destination.id,
-      uri: destination.uri,
+      uri: redactedUri(destination.uri),
       purpose: destination.purpose,
       bytes,
       classification,

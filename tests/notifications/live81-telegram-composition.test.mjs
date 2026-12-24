@@ -44,6 +44,18 @@ import { sealedAudit } from '../../src/root-of-trust/sealed-audit.mjs';
 import { minister } from '../helpers/inference-gate.mjs';
 import { issueMaterial } from '../helpers/tls-material.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
+import { createHash } from 'node:crypto';
+
+/**
+ * ‏`WL-751` (‏XV-08): الصيغةُ المتوقَّعةُ للعنوانِ في القيد — الأصلُ وبصمةُ SHA-256 مقتطَعةٌ لما بعدَه —
+ * تُحسَبُ هنا مستقلّةً عن البوابة.
+ * @param {string} raw
+ */
+function expectedLoggedUri(raw) {
+  const parsed = new URL(raw);
+  const rest = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+  return `${parsed.origin}/…#sha256:${createHash('sha256').update(rest, 'utf8').digest('hex').slice(0, 16)}`;
+}
 
 const TMP = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'live81-telegram-')));
 const TLS = issueMaterial(TMP, 'live81-telegram');
@@ -584,12 +596,12 @@ test('TG-9 (ضمان، LIVE-93): الرمزُ يُحلُّ من علامةِ م�
         .map((e) => e.type)
         .filter((t) => t === 'egress.attempted' || t === 'egress.sent');
       assert.deepEqual(egressTypes, recorded, `${label}: قيودُ المحاولةِ والإرسال`);
-      // الحضور: العنوانُ المسجَّلُ في القيدِ هو العلامةُ حرفيّاً — لا محلولاً ولا غائباً.
+      // الحضور: العنوانُ في القيدِ صيغةُ الشكلِ المسجَّلِ بالعلامة (‏الأصلُ وبصمتُه، `WL-751`) — لا المحلول.
       for (const type of recorded) {
         const event = events.find((e) => e.type === type);
         assert.equal(
           event?.data.uri,
-          refUri,
+          expectedLoggedUri(refUri),
           `${label}: ${type} لا يحملُ الشكلَ المسجَّلَ بالعلامة`,
         );
       }
@@ -1029,6 +1041,130 @@ for (const [id, label, build] of TG9R_CASES) {
     }
   });
 }
+
+/**
+ * ‏XV-08 (‏`WL-751`، المراجعةُ العدائيّةُ المستقلّةُ، الدورةُ الثانية): عشرةُ عناوينَ كانت تُقبَلُ على رأسِ `#20`
+ * ‏(`9566a28c`). الرمزُ يُركَّبُ وقتَ التشغيلِ فلا يقعُ في الشجرةِ حرفيّاً بشكلِ رمزِ Bot API.
+ */
+const XV08_ID = '123456789';
+const XV08_SECRET = 'AAHdqTcvCH1vGWJxfSeofSAs0K5PALDsaw';
+const XV08_TOKEN = [XV08_ID, XV08_SECRET].join(':');
+/** @type {Array<[string, string, (server: { uri: string }) => string]>} */
+const XV08_CASES = [
+  ['01', 'الرمزُ عارياً في الاستعلام', (s) => `${s.uri}?token=${XV08_TOKEN}`],
+  [
+    '02',
+    'الرمزُ في بياناتِ المستخدمِ قبلَ `@`',
+    (s) => s.uri.replace('https://', `https://${XV08_TOKEN}@`),
+  ],
+  [
+    '03',
+    '`/robot<الرمز>` (‏حرفٌ قبلَ `bot`)',
+    (s) => s.uri.replace('/sendMessage', `/robot${XV08_TOKEN}/x`),
+  ],
+  ['04', 'الرمزُ بعدَ `#`', (s) => `${s.uri}#${XV08_TOKEN}`],
+  [
+    '05',
+    'الرمزُ مقطعاً بلا `bot`',
+    (s) => s.uri.replace('/sendMessage', `/${XV08_TOKEN}/sendMessage`),
+  ],
+  [
+    '06',
+    'نقطتانِ بـUTF-8 مُطوَّل `%C0%BA`',
+    (s) => s.uri.replace('/sendMessage', `/bot${XV08_ID}%C0%BAAAH/sendMessage`),
+  ],
+  [
+    '07',
+    'نقطتانِ عريضتان `\\uFF1A`',
+    (s) => s.uri.replace('/sendMessage', `/bot${XV08_ID}\uFF1AAAH/sendMessage`),
+  ],
+  [
+    '08',
+    'أرقامٌ عربيّةٌ-هنديّة `\\u0661\\u0662\\u0663`',
+    (s) => s.uri.replace('/sendMessage', `/bot\u0661\u0662\u0663:AAH/sendMessage`),
+  ],
+  [
+    '09',
+    'كيانُ HTML المسمّى `&colon;`',
+    (s) => s.uri.replace('/sendMessage', `/bot${XV08_ID}&colon;AAH/sendMessage`),
+  ],
+  ['10', 'الرمزُ عارياً في استعلامِ مضيفٍ آخر', () => `https://h.example/x?t=${XV08_TOKEN}`],
+];
+
+for (const [id, label, build] of XV08_CASES) {
+  test(`TG-9X-${id} (XV-08): ${label} — يُرفَضُ برمزٍ مسمّى ولا يبلغُ السلك`, async () => {
+    const server = await botApiDouble('ok');
+    try {
+      const uri = build(server);
+      assert.throws(
+        () => compose(uri),
+        (error) => {
+          assert.ok(error instanceof EgressError, 'الرفضُ ليس `EgressError`');
+          assert.equal(error.code, 'EGRESS_DESTINATION_SECRET_IN_URI');
+          for (const part of [XV08_TOKEN, XV08_ID, XV08_SECRET]) {
+            assert.ok(
+              !String(error.message).includes(part),
+              'رسالةُ الرفضِ تحملُ الرمزَ أو جزءاً منه',
+            );
+          }
+          return true;
+        },
+      );
+      assert.equal(server.received.length, 0, 'الرفضُ لم يمنعِ السلك');
+    } finally {
+      await server.close();
+    }
+  });
+}
+
+test('TG-9X-B (XV-08): `?id=123456:short` يُقبَلُ، والقيدُ يحملُ الأصلَ وبصمةً لا العنوانَ الخامّ', async () => {
+  const server = await botApiDouble('ok');
+  try {
+    const uri = `${server.uri}?id=123456:short`;
+    const chain = compose(uri);
+    const result = await dispatch(chain);
+    const events = await settle(chain);
+    assert.equal(result.state, 'sent', `العنوانُ الحميدُ رُفِض: ${result.failureReason}`);
+    assert.equal(server.received.length, 1, 'العنوانُ الحميدُ لم يبلغِ السلك');
+    const egressEvents = events.filter(
+      (e) => e.type === 'egress.attempted' || e.type === 'egress.sent',
+    );
+    assert.deepEqual(
+      egressEvents.map((e) => e.type),
+      ['egress.attempted', 'egress.sent'],
+    );
+    for (const event of egressEvents) {
+      assert.equal(
+        event.data.uri,
+        expectedLoggedUri(uri),
+        `${event.type}: صيغةُ العنوانِ في القيد`,
+      );
+    }
+    // الغياب: المسارُ والاستعلامُ الخامّانِ في أيِّ قيدٍ أو بايتِ ملفّ.
+    const bytes = fs.readFileSync(chain.file, 'utf8');
+    for (const raw of ['/sendMessage', '123456:short']) {
+      assert.ok(!JSON.stringify(events).includes(raw), `«${raw}» في قيد`);
+      assert.ok(!bytes.includes(raw), `«${raw}» في ملفِّ السجلّ`);
+    }
+  } finally {
+    await server.close();
+  }
+});
+
+test('TG-9X-F (XV-08): الرمزُ وجزآه غائبةٌ عن كلِّ ملفٍّ كتبَه هذا الملفُّ في دليلِه المؤقّت', () => {
+  /** @param {string} dir @returns {string[]} */
+  const walk = (dir) =>
+    fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      return entry.isDirectory() ? walk(full) : [full];
+    });
+  for (const file of walk(TMP)) {
+    const text = fs.readFileSync(file, 'latin1');
+    for (const part of [XV08_TOKEN, XV08_ID, XV08_SECRET]) {
+      assert.ok(!text.includes(part), `${path.relative(TMP, file)} يحملُ الرمزَ أو جزءاً منه`);
+    }
+  }
+});
 
 test('TG-9M (LIVE-93): علامةُ سرٍّ خارجَ المسارِ تُرفَضُ ولا تُحَلُّ — ولا بايتَ يخرج', async () => {
   const server = await botApiDouble('ok');

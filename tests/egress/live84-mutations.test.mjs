@@ -139,10 +139,7 @@ const MUTANTS = [
     file: GATE,
     expect: ['L84-1ب'],
     edits: [
-      [
-        "import { createHmac, randomBytes, randomUUID } from 'node:crypto';",
-        "import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';",
-      ],
+      // ‏`WL-751`: `createHash` مستورَدٌ أصلاً (‏`redactedUri`)، فالطفرةُ تستبدلُ النداءَ وحدَه.
       ["createHmac('sha256', DIAGNOSTIC_KEY)", "createHash('sha256')"],
     ],
   },
