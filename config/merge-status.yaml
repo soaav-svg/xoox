@@ -15,6 +15,10 @@
 # «غيرُ مدموج»؛ وطلباتٌ دُمِجَت بلا كوميتِ دمجٍ (‏`#680`، `#653`) أو بعنوانٍ آخرَ (‏`#612`، `#629`–`#631`، `#549`)
 # لا تُعلَنُ هنا لأنّ العنوانَ لا يُتحقَّقُ منه. والقائمةُ الأولى (‏2026-12-12) كلُّ طلبٍ مدموجٍ في
 # `wl-532-533-integration` فرعُه `wl-NNN-…` بمُدخلةٍ `WL-NNN`، مقروءةً من `gh pr list --state merged`.
+#
+# **`repo` (‏`WL-747`):** نُقِلَ التاريخُ من `ovvvog/xuux` إلى `soaav-svg/xoox` (‏أُنشئَ 2026-12-19) فبدأَ ترقيمُ الطلباتِ من
+# `#1` — فصفٌّ لطلبٍ في المستودعِ الجديدِ يحملُ `repo: soaav-svg/xoox` ويُطابَقُ عنوانُه بـ«from soaav-svg/‹الفرع›»؛
+# والصفُّ بلا `repo` طلبٌ في `ovvvog/xuux` كما كان. والمستودعاتُ قائمةٌ مغلقةٌ في `MERGE_REPOS`، لا نمط.
 
 version: 1
 merges:
@@ -823,3 +827,9 @@ merges:
     branch: wl-728-merge-status-736
     merge_commit: e6aac23abc8272fb707a121df4fb3a078cfb1255
     merged_at: 2026-12-18
+  - wl: WL-740
+    pr: 13
+    repo: soaav-svg/xoox
+    branch: wl-740-delete-branch-dependents
+    merge_commit: cf7af5cb065c8bf639c0df0d5888425237140de4
+    merged_at: 2026-12-23

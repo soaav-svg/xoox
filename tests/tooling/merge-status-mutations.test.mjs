@@ -1,6 +1,6 @@
 /**
  * `DOC-35` (‏`WL-698`) — قياسُ حاجزِ حالةِ الدمجِ بالطفرات: كلُّ طفرةٍ تُعيدُ ثغرةً بعينِها في نسخةٍ مؤقّتةٍ من
- * الشجرة، ثمّ يُشغَّلُ `merge-status.test.mjs` (‏MS-1…MS-4 وMS-6، بلا MS-5 الذي يقرأُ وثائقَ المستودع) عليها، **ويجبُ أن
+ * الشجرة، ثمّ يُشغَّلُ `merge-status.test.mjs` (‏MS-1…MS-4 وMS-6 وMS-7، بلا MS-5 الذي يقرأُ وثائقَ المستودع) عليها، **ويجبُ أن
  * يرسبَ الاختبارُ المسمّى**. والشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخةِ نفسِها، وإلّا كانَ الرسوبُ من النسخِ لا من
  * الطفرة. ولا تُمَسُّ ملفّاتُ المستودع.
  */
@@ -50,7 +50,7 @@ const MUTANTS = [
     name: 'الإعلانُ المكرَّرُ يُقبَل',
     file: LIB,
     expect: ['MS-2'],
-    edits: [['if (seen.has(`${wl}#${pr}`)) {', 'if (false) {']],
+    edits: [['if (seen.has(`${wl}${ref}`)) {', 'if (false) {']],
   },
   {
     name: 'لا فحصَ لصفوفِ الدَّينِ القديمةِ الدمج (‏PS15 محذوف)',
@@ -115,8 +115,8 @@ const MUTANTS = [
   {
     name: 'R-2: أيُّ مالكٍ في عنوانِ الدمجِ يُقبَل',
     file: LIB,
-    expect: ['MS-6'],
-    edits: [['from ${MERGE_OWNER}/${branch.replace', 'from [^/\\\\s]+/${branch.replace']],
+    expect: ['MS-6', 'MS-7'],
+    edits: [['from ${owner}/${branch.replace', 'from [^/\\\\s]+/${branch.replace']],
   },
   {
     name: 'R-4: `merged_at` لا يُقارَنُ بتاريخِ كوميتِ الدمج',
@@ -129,6 +129,48 @@ const MUTANTS = [
     file: GUARD,
     expect: ['MS-4'],
     edits: [['violations.push(...merges.violations);', '']],
+  },
+  // ‏`WL-747` — `repo` المثبَّتُ بعدَ النقلِ إلى `soaav-svg/xoox` (‏`MS-7`).
+  {
+    name: 'WL-747: مستودعٌ غيرُ مثبَّتٍ يرجعُ إلى ovvvog',
+    file: LIB,
+    expect: ['MS-7'],
+    edits: [['MERGE_REPOS.get(repo);', '(MERGE_REPOS.get(repo) ?? MERGE_OWNER);']],
+  },
+  {
+    name: 'WL-747: المالكُ يُشتَقُّ من `repo` بلا تثبيت',
+    file: LIB,
+    expect: ['MS-7'],
+    edits: [['MERGE_REPOS.get(repo);', "String(repo).split('/')[0];"]],
+  },
+  {
+    name: 'WL-747: الصفُّ القديمُ بلا `repo` يقبلُ مالكَ المستودعِ الجديد',
+    file: LIB,
+    expect: ['MS-7'],
+    edits: [
+      [
+        'const owner = repo === undefined ? MERGE_OWNER : MERGE_REPOS.get(repo);',
+        'const owner = MERGE_REPOS.get(String(repo)) ?? MERGE_OWNER;',
+      ],
+    ],
+  },
+  {
+    name: 'WL-747: التكرارُ يتجاهلُ المستودع',
+    file: LIB,
+    expect: ['MS-7'],
+    edits: [["const ref = `${repo ?? ''}#${pr}`;", 'const ref = `#${pr}`;']],
+  },
+  {
+    name: 'WL-747: الملخّصُ يُخفي المستودع',
+    file: LIB,
+    expect: ['MS-7'],
+    edits: [["\\`${m.repo ?? ''}#${m.pr}\\`", '\\`#${m.pr}\\`']],
+  },
+  {
+    name: 'WL-747: لا فحصَ لنوعِ `repo`',
+    file: LIB,
+    expect: ['MS-7'],
+    edits: [["(repo !== undefined && typeof repo !== 'string') ||", '']],
   },
 ];
 
@@ -148,7 +190,7 @@ function copyTree() {
 function runTarget(dir) {
   const r = spawnSync(
     process.execPath,
-    ['--test', '--test-reporter=tap', '--test-name-pattern=^MS-[1-46]:', TARGET],
+    ['--test', '--test-reporter=tap', '--test-name-pattern=^MS-[1-467]:', TARGET],
     { cwd: dir, encoding: 'utf8', env: { ...process.env, NODE_TEST_CONTEXT: undefined } },
   );
   return { status: r.status, out: `${r.stdout}\n${r.stderr}` };
@@ -157,7 +199,7 @@ function runTarget(dir) {
 test('MS-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 5$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 6$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {
