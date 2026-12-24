@@ -131,7 +131,8 @@ async function attempt() {
 function acknowledge() {
   const reading = halt.read();
   // WL-746: قراءةٌ مغلقةٌ عابرةٌ بينَ حجزِ العهدِ ونشرِ التوجيه (‏`directive: null`) لا يُقَرُّ بها —
-  // الإقرارُ فوقَ تجزئةٍ فارغةٍ يرفضُه `confirmHalt` بـ`HALT_NODE_PROOF_INVALID` حينَ يُنشَر التوجيه.
+  // إقرارٌ فوقَ تجزئةٍ فارغةٍ يُرفَضُ (‏`HALT_NODE_PROOF_INVALID`) إن قُدِّمَ بعدَ النشر، ويُقبَلُ ويُحسَبُ إن قُدِّمَ
+  // داخلَ النافذة (‏HALT-ACK-WINDOW، `WL-750` — دَينٌ للمالك، يوثِّقُه `halt-ack-window-current.test.mjs`).
   const target = ackTarget(reading, ackedEpochs);
   if (target === null) return;
   // GPT-F05: يوقّع الإقرار بمفتاح العقدة فوق (تجزئة التوجيه، العهد، المعرّف)،

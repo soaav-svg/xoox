@@ -1,3 +1,18 @@
+### [2026-12-24] — WL-750 — **`HALT-ACK-WINDOW` (‏XV-13): إقرارٌ في نافذةِ نشرِ الإيقافِ يُقبَلُ ويُحسَبُ لتوجيهٍ لم تَرَه العقدة — يُسجَّلُ دَيناً للمالك، ويُصحَّحُ تعليقُ `acknowledge()`، ويوثِّقُه اختبارٌ يسقطُ حينَ يُصلَح؛ لا تغييرَ في `src/`؛ مكدَّسٌ على `#18`**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بأمرِ المراجعةِ العدائيّةِ المستقلّة (‏الدورةُ الثانية، الأمر 3، 2026-12-24) الذي نقلَه المالك.
+- **المسار والخطوة:** المسار D. الفرعُ `wl-750-halt-ack-window-debt` من رأسِ `#18` ‏`308c5162332bc2317148c4d9d27aef79724aa298`، وطلبُه إلى فرعِ `#18` كي يبقى حكمُ المراجعةِ على `308c5162` قائماً. **لم يُمَسَّ `src/root-of-trust/halt-switch.mts`** — ملفٌّ دستوريٌّ ينتظرُ قرارَ المالكِ وإذنَه الملفيّ.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ، غيرُ مدموج، ينتظرُ CI ومراجعةً مستقلّة. `HALT-ACK-WINDOW` **مفتوحٌ صنف C**.
+- **ما تمَّ فعلاً:**
+  1. **الدَّين:** صفٌّ في §4.6 وصفٌّ في مصفوفةِ §8 من `docs/roadmap/06-debt-register.md` (‏78 صفّاً، `C = 17`)، وإعادةُ توليدِ `UNIFIED_DEBT_REGISTER.md`، وملاحظةٌ مؤرَّخةٌ مضافةٌ في `docs/audits/WL-746-halt-ack-window.md` §4.
+  2. **التعليق** في `tests/helpers/halt-worker.mjs` قربَ `acknowledge()` كان يقولُ إنّ الإقرارَ فوقَ تجزئةٍ فارغةٍ «يرفضُه `confirmHalt` حينَ يُنشَر التوجيه» — صحيحٌ إن قُدِّمَ بعدَ النشرِ وحدَه. صارَ: يُرفَضُ بعدَ النشر، ويُقبَلُ ويُحسَبُ داخلَ النافذة.
+  3. **اختبارٌ موثِّقٌ للسلوكِ القائم** `tests/root-of-trust/halt-ack-window-current.test.mjs`: في النافذةِ يُقبَلُ الإقرارُ فوقَ تجزئةٍ فارغة، وبعدَ النشرِ `pendingConfirmations() = []` و`isFullyConfirmed() = true`. رسائلُ توكيدِه تُسمّي الدَّين وتطلبُ تحديثَه إلى انحدارٍ بقرارِ المالك.
+- **الدليل:** الاختبارُ الجديدُ ناجحٌ على الشجرة؛ و**طفرةٌ تُحاكي الإصلاحَ (أ)** على نسخةٍ مبنيّةٍ مؤقّتة (‏`HALT_ACK_DIRECTIVE_UNPUBLISHED` عندَ `directive === null`) أسقطَته (‏0/1)، ثمّ أُعيدَ الملفُّ وتُحقِّقَ بـ`cmp`. `tests/root-of-trust/halt-switch.test.mjs` و`halt-worker-ack-race.test.mjs` كما هما.
+- **ما لم يتم ولماذا:** الإصلاحُ في `src` (‏الخيارات أ/ب/ج/د) قرارُ المالكِ مع إذنٍ ملفيّ؛ بعدَه يحلُّ اختبارُ انحدارٍ محلَّ الاختبارِ الموثِّق.
+- **الديون:** يُفتَحُ `HALT-ACK-WINDOW` (‏C). لا يُغلَقُ شيء. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `tests/helpers/halt-worker.mjs`، `tests/root-of-trust/halt-ack-window-current.test.mjs`، `docs/audits/WL-746-halt-ack-window.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-23] — WL-746 — **تشخيصُ سقوطِ `halt-switch` المتقطّع (‏`HALT_NODE_PROOF_INVALID`): نافذةُ «العهدُ محجوزٌ والتوجيهُ لم يُنشَر» — إصلاحُ مساعدِ الاختبارِ وحدَه، وإعادةُ إنتاجٍ حتميّة، وملاحظةٌ في الشيفرةِ الدستوريّةِ للمالك**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوب. **نجاحُ CI ليس دليلَ إغلاق.**
