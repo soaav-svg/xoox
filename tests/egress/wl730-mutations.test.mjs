@@ -66,8 +66,8 @@ const MUTANTS = [
     expect: ['W730-7'],
     edits: [
       [
-        '    } catch {\n      outcome.refusalRecorded = false;\n    }',
-        '    } catch (e) {\n      throw e;\n    }',
+        '    } catch (recordError) {\n      outcome.refusalRecorded = false;',
+        '    } catch (recordError) {\n      throw recordError;',
       ],
     ],
   },
@@ -76,8 +76,33 @@ const MUTANTS = [
     expect: ['W730-8'],
     edits: [
       [
-        '      } catch {\n        outcome.quarantineReported = false;\n      }',
-        '      } catch (e) {\n        throw e;\n      }',
+        '      } catch (reportError) {\n        outcome.quarantineReported = false;',
+        '      } catch (reportError) {\n        throw reportError;',
+      ],
+    ],
+  },
+  {
+    name: 'تشخيصُ عطلِ قيدِ الرفضِ يحملُ الرسالةَ الخامّة',
+    expect: ['W730-26'],
+    edits: [
+      [
+        'outcome.refusalRecordDiagnostic = transportFailureDiagnostic(recordError);',
+        'outcome.refusalRecordDiagnostic = { ...transportFailureDiagnostic(recordError), message: String(/** @type {any} */ (recordError)?.message) };',
+      ],
+    ],
+  },
+  {
+    name: 'تشخيصُ عطلِ قيدِ الرفضِ يُحذَف',
+    expect: ['W730-26'],
+    edits: [['outcome.refusalRecordDiagnostic = transportFailureDiagnostic(recordError);', '']],
+  },
+  {
+    name: 'تشخيصُ عطلِ حاجبِ الحجرِ يحملُ الرسالةَ الخامّة',
+    expect: ['W730-27'],
+    edits: [
+      [
+        'outcome.quarantineReportDiagnostic = transportFailureDiagnostic(reportError);',
+        'outcome.quarantineReportDiagnostic = { ...transportFailureDiagnostic(reportError), message: String(/** @type {any} */ (reportError)?.message) };',
       ],
     ],
   },
@@ -272,7 +297,7 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 25$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 27$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

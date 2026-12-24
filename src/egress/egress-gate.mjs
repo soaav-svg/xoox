@@ -787,8 +787,11 @@ export class EgressGate {
         ...facts,
         ...ledgerOnly,
       });
-    } catch {
+    } catch (recordError) {
       outcome.refusalRecorded = false;
+      // مراجعةُ `#2` (‏الدورةُ الثالثة، البند 3): أثرُ عطلِ السجلِّ لا يضيع — تشخيصٌ آمنٌ (‏صنفٌ من قائمةٍ مغلقة،
+      // ورمزٌ من قائمةٍ مغلقة، وبصمةُ `HMAC` للنصّ) لا الرسالةُ الخامّة ولا السرّ. الدالّةُ كلّيّةٌ فلا تُسقِطُ الرفض.
+      outcome.refusalRecordDiagnostic = transportFailureDiagnostic(recordError);
     }
     if (this.#quarantine !== null) {
       try {
@@ -797,8 +800,9 @@ export class EgressGate {
           subject: facts.actorId,
           detail: { code, destination: facts.destination, bytes: facts.bytes },
         });
-      } catch {
+      } catch (reportError) {
         outcome.quarantineReported = false;
+        outcome.quarantineReportDiagnostic = transportFailureDiagnostic(reportError);
       }
     }
     return new EgressError(code, message, outcome);

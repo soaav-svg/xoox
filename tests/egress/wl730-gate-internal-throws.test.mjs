@@ -686,3 +686,59 @@ test('W730-25 (‏مراجعةُ `#2` الخامسة): قيدُ `egress.refused`
   assert.equal(seen.length, 0, `رفضٌ غيرُ معالَج: ${seen.map(String).join(' | ')}`);
   assert.equal(calls.count, 0);
 });
+
+/**
+ * مراجعةُ `#2` (‏الدورةُ الثالثة، البند 3؛ أمرُ الدورةِ الخامسة 4): الكتلتانِ `catch` في `#refuse` لا تبتلعانِ أثرَ العطل —
+ * تشخيصٌ آمنٌ من `transportFailureDiagnostic` (‏صنفٌ ورمزٌ من قائمتَين مغلقتَين وبصمةُ `HMAC` للنصّ) **لا يحملُ
+ * `error.message` الخامَّ ولا السرّ**.
+ * @param {unknown} diagnostic
+ */
+function assertSafeDiagnostic(diagnostic) {
+  assert.ok(diagnostic && typeof diagnostic === 'object', 'التشخيصُ حاضر');
+  assert.deepEqual(Object.keys(/** @type {object} */ (diagnostic)).sort(), [
+    'errorClass',
+    'errorCode',
+    'messageHmac',
+  ]);
+  const d = /** @type {{ errorClass: unknown, errorCode: unknown, messageHmac: unknown }} */ (
+    diagnostic
+  );
+  assert.equal(d.errorClass, 'Error');
+  assert.equal(d.errorCode, null);
+  assert.match(String(d.messageHmac), /^[0-9a-f]{16}$/u);
+  const text = JSON.stringify(diagnostic);
+  assert.ok(!text.includes(SECRET), 'لا سرَّ في التشخيص');
+  assert.ok(!text.includes('ECONNREFUSED'), 'لا نصَّ خامّاً في التشخيص');
+}
+
+test('W730-26: قيدُ الرفضِ يرمي بسرّ ⇒ `refusalRecordDiagnostic` آمنٌ بلا الرسالةِ الخامّة ولا السرّ', async () => {
+  const { gate, calls } = setup({ failOn: 'egress.refused' });
+  const error = await rejectsNamed(
+    gate.send(request('federation:unknown')),
+    EGRESS_ERRORS.DESTINATION_UNKNOWN,
+  );
+  assert.equal(error.detail.refusalRecorded, false);
+  assertSafeDiagnostic(error.detail.refusalRecordDiagnostic);
+  const all = `${String(error.message)} ${JSON.stringify(error.detail)}`;
+  assert.ok(!all.includes(SECRET) && !all.includes('ECONNREFUSED'));
+  assert.equal(calls.count, 0);
+});
+
+test('W730-27: حاجبُ الحجرِ يرمي بسرّ ⇒ `quarantineReportDiagnostic` آمنٌ بلا الرسالةِ الخامّة ولا السرّ', async () => {
+  const { gate, calls } = setup({
+    quarantine: {
+      report: () => {
+        throw RAW();
+      },
+    },
+  });
+  const error = await rejectsNamed(
+    gate.send(request('federation:unknown')),
+    EGRESS_ERRORS.DESTINATION_UNKNOWN,
+  );
+  assert.equal(error.detail.quarantineReported, false);
+  assertSafeDiagnostic(error.detail.quarantineReportDiagnostic);
+  const all = `${String(error.message)} ${JSON.stringify(error.detail)}`;
+  assert.ok(!all.includes(SECRET) && !all.includes('ECONNREFUSED'));
+  assert.equal(calls.count, 0);
+});
