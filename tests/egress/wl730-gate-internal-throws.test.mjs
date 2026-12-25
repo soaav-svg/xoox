@@ -873,3 +873,66 @@ test('W730-34 (‏XV-16، القائمةُ المغلقةُ لأصنافِ ال�
   assert.equal(d.errorClass, 'Error');
   assert.ok(!JSON.stringify(d).includes(SECRET));
 });
+
+test('W730-35 (‏XR-05): تسميمُ `RegExp.prototype.exec`/`test` و`String.prototype.charCodeAt`/`charAt` بعدَ التحميلِ لا يُمرِّرُ `attemptId` غيرَ UUID', () => {
+  const poisoned = 'CANARY-SECRET-0001\nInjected: line';
+  const error = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'x', {
+    afterAttempt: true,
+    attemptId: poisoned,
+  });
+  const goodId = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  const good = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'x', {
+    afterAttempt: true,
+    attemptId: goodId,
+  });
+  const targets = /** @type {Array<[object, string, unknown]>} */ ([
+    [RegExp.prototype, 'exec', () => []],
+    [RegExp.prototype, 'test', () => true],
+    [String.prototype, 'charCodeAt', () => 48],
+    [String.prototype, 'charAt', () => '0'],
+  ]);
+  for (const [proto, key, fake] of targets) {
+    const original = Reflect.get(proto, key);
+    /** @type {ReturnType<typeof transportAttemptOf>} */
+    let facts;
+    /** @type {ReturnType<typeof transportAttemptOf>} */
+    let goodFacts;
+    /** @type {boolean} */
+    let shape;
+    try {
+      Reflect.set(proto, key, fake);
+      facts = transportAttemptOf(error);
+      goodFacts = transportAttemptOf(good);
+      shape = isAttemptIdShape(poisoned);
+    } finally {
+      Reflect.set(proto, key, original);
+    }
+    assert.ok(facts !== null, key);
+    assert.equal(facts.attemptId, null, `${key}: المعرِّفُ المسمومُ يُقرأُ null`);
+    assert.equal(shape, false, `${key}: isAttemptIdShape`);
+    assert.ok(!JSON.stringify(facts).includes('CANARY-SECRET'), key);
+    assert.ok(
+      goodFacts !== null && goodFacts.attemptId === goodId,
+      `${key}: ضابط — UUID صحيحٌ يبقى`,
+    );
+  }
+});
+
+test('W730-36 (‏XR-05، ضابطُ الشكلِ بلا تسميم): الحلقةُ الفهرسيّةُ تقبلُ UUID بأحرفٍ صغيرةٍ وحدَه', () => {
+  assert.equal(isAttemptIdShape('0f8fad5b-d9cb-469f-a165-70867728950e'), true);
+  for (const bad of [
+    '0F8FAD5B-D9CB-469F-A165-70867728950E',
+    '0f8fad5b-d9cb-469f-a165-70867728950',
+    '0f8fad5b-d9cb-469f-a165-70867728950e0',
+    '0f8fad5bxd9cb-469f-a165-70867728950e',
+    '0f8fad5b-d9cb-469f-a165x70867728950e',
+    '0f8fad5b-d9cb-469f-a165-7086772895g0',
+    '0f8fad5b-d9cb-469f-a165-7086772895\n0',
+    '',
+    null,
+    42,
+    new String('0f8fad5b-d9cb-469f-a165-70867728950e'),
+  ]) {
+    assert.equal(isAttemptIdShape(bad), false, String(bad));
+  }
+});

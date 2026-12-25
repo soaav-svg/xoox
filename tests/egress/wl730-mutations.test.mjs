@@ -308,6 +308,32 @@ const MUTANTS = [
     ],
   },
   {
+    name: 'XR-05: فحصُ شكلِ `attemptId` بـ`RegExp.prototype.test` المأسورِ (‏يستدعي `exec` الديناميكيّة، الرأسُ `1c09f9a8`)',
+    expect: ['W730-35'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        "  if (typeof value !== 'string' || value.length !== UUID_LENGTH) return false;",
+        "  return typeof value === 'string' && Reflect.apply(XR05_TEST, XR05_SHAPE, [value]) === true;\n  // eslint-disable-next-line no-unreachable\n  if (typeof value !== 'string' || value.length !== UUID_LENGTH) return false;",
+      ],
+      [
+        'const UUID_LENGTH = 36;',
+        'const UUID_LENGTH = 36;\nconst XR05_TEST = RegExp.prototype.test;\nconst XR05_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;',
+      ],
+    ],
+  },
+  {
+    name: 'XR-05: موضعُ شرطةٍ لا يُفحَص (‏الموضعُ 23)',
+    expect: ['W730-36'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        'if (i === 8 || i === 13 || i === 18 || i === 23) {',
+        'if (i === 8 || i === 13 || i === 18) {',
+      ],
+    ],
+  },
+  {
     name: 'قيدُ `egress.sent` لا يُنتظَر',
     expect: ['W730-24'],
     edits: [["await this.#log.append('egress.sent'", "this.#log.append('egress.sent'"]],
@@ -344,10 +370,10 @@ function runTarget(dir) {
 /** @param {string} s */
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
-test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
+test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة (‏36 بعدَ W730-35/36، XR-05)', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 34$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 36$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

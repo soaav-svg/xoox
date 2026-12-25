@@ -1,3 +1,19 @@
+### [2026-12-25] — WL-758 — **XR-05 (‏مراجعةُ `#2` على `1c09f9a8`، Medium، حاجب): `isAttemptIdShape` بـ`RegExp.prototype.test` المأسورِ يستدعي `exec` الديناميكيّة، فتسميمُها بعدَ التحميلِ يُمرِّرُ أيَّ نصٍّ معرِّفاً — حلقةٌ فهرسيّةٌ بلا intrinsic وقتَ النداء؛ `W730-35`/`W730-36` وطفرتان**
+
+- **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتوجيهِ المالكِ (‏2026-12-25، «التوجيه الشامل للوكيل المنفّذ الجديد» المرحلة 3) وطلبِ التعديلِ الرسميِّ من `xuuux-voox` على `1c09f9a8`. **نجاحُ CI ليس دليلَ إغلاق.**
+- **المسار والخطوة:** فرعُ `#2` ‏`wl-730-live90-egressgate-internal-throws` بكوميتٍ عاديٍّ فوقَ `1c09f9a8` (‏مُزامَنٌ سلفاً مع `main@a965207f`). لا ملفَّ محميّ، ولا مسَّ لسيرِ عمل.
+- **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ مختبَرٌ محلّيّاً، غيرُ مدموج، ينتظرُ CI ومراجعةً مستقلّةً على الرأسِ الجديد.
+- **ما تمَّ فعلاً:**
+  1. **العيب (‏أُعيدَ إنتاجُه):** `apply(regexpTest, ATTEMPT_ID_SHAPE, [value])` — `test` مأسورٌ لكنّه يقرأُ `exec` من الكائنِ وقتَ النداء؛ فـ`RegExp.prototype.exec = () => []` بعدَ التحميلِ ⇒ `transportAttemptOf` على `'CANARY-SECRET-0001\nInjected: line'` يُعيدُ المعرِّفَ نفسَه لا `null`.
+  2. **الإصلاح (‏`src/egress/attempt-facts.mjs`):** `typeof` ثمّ طولٌ 36 ثمّ حلقةٌ على `value[i]` (‏فهرسُ النصِّ الأوّليِّ وطولُه خاصّيّتانِ ذاتيّتانِ لا تُسمَّمان) بمقارنةِ محارفَ بعواملِ اللغة: `-` في 8 و13 و18 و23، و`0-9a-f` فيما سواها. حُذِفَ `regexpTest` و`ATTEMPT_ID_SHAPE`.
+  3. **الاختبارات** (‏`tests/egress/wl730-gate-internal-throws.test.mjs`): `W730-35` يسمِّمُ بالتتابع `RegExp.prototype.exec` و`test` و`String.prototype.charCodeAt` و`charAt` بعدَ التحميل، ويُعيدُ الأصلَ في `finally`؛ المسمومُ ⇒ `attemptId: null` و`isAttemptIdShape` ⇒ `false` ولا `CANARY-SECRET` في الحقائق، والضابطُ: UUID صحيحٌ يبقى. `W730-36` ضابطُ الشكلِ بلا تسميم (‏أحرفٌ كبيرة، طولٌ ناقصٌ وزائد، شرطةٌ مُزاحة، `g`، سطرٌ جديد، فارغ، `null`، رقم، `String` مغلَّف).
+  4. **الطفرتان** (‏`tests/egress/wl730-mutations.test.mjs`): إعادةُ فحصِ الـregex المأسورِ ⇒ يرسبُ `W730-35`؛ موضعُ الشرطةِ 23 لا يُفحَص ⇒ يرسبُ `W730-36`. وتوقّعُ `W730-M0` صارَ 36 ناجحاً.
+- **الدليل (‏محلّيّاً، ليسَ CI):** (١) **قبل:** `W730-35` على `1c09f9a8` (‏الاختبارُ وحدَه مضافاً) ⇒ `not ok 35`، pass 0 / fail 1. (٢) **بعد:** `wl730-gate-internal-throws` و`wl715-attempt-facts` ⇒ 41/41؛ `wl730-mutations` ⇒ 39/39 (‏منها الطفرتانِ الجديدتانِ مقتولتان). (٣) حزمُ `tests/egress` و`tests/notifications` و`tests/inference/https-egress.test.mjs` مذكورةٌ بأعدادِها في تعليقِ الطلب.
+- **حدودٌ مُعلَنة:** (أ) التسميمُ **قبلَ** التحميلِ يبقى `EGRESS-PRELOAD-POISON` (‏`C`، قرارُ إقلاع). (ب) عيبُ `messageHmac` المذكورُ في `WL-757` (‏`Hmac.prototype.update`) خارجَ هذا الإصلاح.
+- **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`)؛ لا يُدَّعى إغلاقُ XR-05 قبلَ المراجعةِ المستقلّة؛ `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
+- **الملفات المتأثرة:** `src/egress/attempt-facts.mjs`، `tests/egress/wl730-gate-internal-throws.test.mjs`، `tests/egress/wl730-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-24] — WL-757 — **XV-16 (‏مراجعةُ `#2` على `26114fe8`، Medium، حاجب): فحوصُ القوائمِ المغلقةِ في `egress-gate` تُطيعُ تسميمَ `Set.prototype.has` بعدَ التحميل — `uncurryThis`/`hasOwn` مأسوران، وجدولٌ قانونيٌّ بلا نموذج، و`W730-28`..`W730-34` وستُّ طفرات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «تكليف إصلاح XV-16 وإعادة قياس PR #2 — الدورة التاسعة») وحكمِ المراجعِ المستقلِّ `xuuux-voox` (‏REQUEST CHANGES على `26114fe8`).
