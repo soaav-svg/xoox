@@ -14,18 +14,69 @@ import { EGRESS_ERRORS, EgressError } from './egress-gate.mjs';
  */
 
 /**
- * حقائقُ المحاولةِ لخطأِ فشلِ النقلِ المسمّى، و`null` لما سواه (‏رفضٌ قبلَ النقل، أو خطأٌ غيرُ مسمّى).
+ * رموزُ البوابةِ التي تعني «المحاولةُ قُيِّدَت والنقلُ ربّما وقع» (‏`WL-730`، مراجعةُ `#2` الحاجبة): فشلُ النقلِ نفسِه،
+ * وفشلُ قيدِ الخاتمةِ بعدَ نقلٍ **تمَّ** (‏`EGRESS_OUTCOME_LOG_FAILED`). قائمةٌ مغلقةٌ لا نمط؛ وما سواها رفضٌ قبلَ النقل.
+ *
+ * مراجعةُ `#2` الرابعة: المجموعةُ **داخليّةٌ غيرُ مصدَّرة** (‏`Object.freeze` لا يمنعُ `Set#add`، ومجموعةٌ مصدَّرةٌ
+ * كانت تُوسَّعُ فيُقرأُ رفضٌ قبلَ النقلِ «ربّما وصل»). المصدَّرُ مصفوفةٌ مجمَّدةٌ للقراءة، ودالّةُ فحصٍ بـ`has` مأسور.
+ */
+const AFTER_ATTEMPT = new Set([EGRESS_ERRORS.TRANSPORT_FAILED, EGRESS_ERRORS.OUTCOME_LOG_FAILED]);
+/** `Set.prototype.has` و`Reflect.apply` مأسورانِ عندَ التحميل (‏مراجعةُ `#2` الخامسة). */
+const setHas = Set.prototype.has;
+const apply = Reflect.apply;
+/**
+ * شكلُ `attemptId` المقبولُ وحدَه (‏مراجعةُ `#6` الحاجبة): البوابةُ تولِّدُه بـ`randomUUID()`، فما ليس UUID بأحرفٍ
+ * صغيرةٍ — سرٌّ أو سطرٌ جديدٌ أو نصٌّ حرٌّ — لا يُنسخُ إلى سببِ الفشلِ ولا إلى سجلِّ التدقيق، ويُقرأُ `null`.
+ *
+ * **XR-05 (‏مراجعةُ `#2` على `1c09f9a8`):** `RegExp.prototype.test` المأسورُ يستدعي `exec` **الديناميكيّةَ** من
+ * `RegExp.prototype` وقتَ النداء، فتسميمُها بعدَ التحميلِ كانَ يُمرِّرُ أيَّ نصّ. الفحصُ الآنَ بلا أيِّ intrinsic
+ * يُقرأُ وقتَ النداء: `typeof` وطولُ النصِّ الأوّليِّ وفهرستُه (‏خاصّيّاتٌ ذاتيّةٌ للنصِّ الأوّليّ لا تُسمَّم) ومقارنةُ
+ * محارفَ بعواملِ اللغة.
+ */
+const UUID_LENGTH = 36;
+/** نسخةٌ للقراءة: مصفوفةٌ مجمَّدة. */
+export const AFTER_ATTEMPT_CODES = Object.freeze([...AFTER_ATTEMPT]);
+
+/**
+ * هل الرمزُ من رموزِ «بعدَ المحاولة»؟
+ * @param {unknown} code
+ * @returns {boolean}
+ */
+export function isAfterAttemptCode(code) {
+  return typeof code === 'string' && apply(setHas, AFTER_ATTEMPT, [code]) === true;
+}
+
+/**
+ * هل القيمةُ معرِّفُ محاولةٍ بشكلِ UUID؟ نصٌّ أوّليٌّ فقط.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export function isAttemptIdShape(value) {
+  if (typeof value !== 'string' || value.length !== UUID_LENGTH) return false;
+  for (let i = 0; i < UUID_LENGTH; i++) {
+    const c = /** @type {string} */ (value[i]);
+    if (i === 8 || i === 13 || i === 18 || i === 23) {
+      if (c !== '-') return false;
+    } else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * حقائقُ المحاولةِ لخطأٍ مسمّى برمزٍ من `AFTER_ATTEMPT_CODES`، و`null` لما سواه (‏رفضٌ قبلَ النقل، أو خطأٌ غيرُ مسمّى).
  * @param {unknown} error
  * @returns {TransportAttempt | null}
  */
 export function transportAttemptOf(error) {
   const named = EgressError.namedText(error);
-  if (named === null || named.code !== EGRESS_ERRORS.TRANSPORT_FAILED) return null;
+  if (named === null || !isAfterAttemptCode(named.code)) return null;
   const detail = ownValue(error, 'detail');
   const attemptId = ownValue(detail, 'attemptId');
   return {
     afterAttempt: ownValue(detail, 'afterAttempt') === true,
-    attemptId: typeof attemptId === 'string' && attemptId !== '' ? attemptId : null,
+    attemptId: isAttemptIdShape(attemptId) ? attemptId : null,
   };
 }
 

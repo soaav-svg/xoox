@@ -151,7 +151,9 @@ export function EmailChannel(deps) {
           // وما سواه رميٌ خامٌّ نصُّه محجوبٌ — كانَ `'code' in error` ونصُّ `error.message` يُنسخانِ إلى نتيجةٍ تُقيَّدُ وتُعاد.
           const named = EgressError.namedText(error);
           const code = named?.code ?? '';
-          const isRefusal = code.startsWith('EGRESS_') && code !== 'EGRESS_TRANSPORT_FAILED';
+          // ‏`WL-730` (‏مراجعةُ `#2` الحاجبة): «بعدَ المحاولة» من القائمةِ المغلقةِ في `attempt-facts` — فشلُ قيدِ الخاتمةِ
+          // بعدَ نقلٍ تمَّ (‏`EGRESS_OUTCOME_LOG_FAILED`) ليس رفضاً «لم يخرج» يُعادُ إرسالُه أعمى.
+          const isRefusal = code.startsWith('EGRESS_') && transportAttemptOf(error) === null;
           // الرفضُ يبقى برمزِهِ المستقرِّ (`EGRESS_REFUSED`) معَ ظهورِ رمزِ البوابةِ
           // المحدَّدِ في الرسالةِ — لا رمزًا مُلَفَّقًا يُخفي سببَ الرفضِ.
           const prefix = isRefusal ? 'EGRESS_REFUSED' : 'EGRESS_TRANSPORT_FAILED';

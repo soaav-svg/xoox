@@ -887,3 +887,39 @@ merges:
     branch: wl-733-actions-publish-hardening
     merge_commit: 7452a147778c97ffe4089ba679f5b78d1026f8ce
     merged_at: 2026-12-25
+  - wl: WL-730
+    pr: 2
+    repo: soaav-svg/xoox
+    branch: wl-730-live90-egressgate-internal-throws
+    merge_commit: b2bcadfe43160e2f0c9cb12062c74fefab79f2f5
+    merged_at: 2026-12-25
+  - wl: WL-736
+    pr: 2
+    repo: soaav-svg/xoox
+    branch: wl-730-live90-egressgate-internal-throws
+    merge_commit: b2bcadfe43160e2f0c9cb12062c74fefab79f2f5
+    merged_at: 2026-12-25
+  - wl: WL-756
+    pr: 2
+    repo: soaav-svg/xoox
+    branch: wl-730-live90-egressgate-internal-throws
+    merge_commit: b2bcadfe43160e2f0c9cb12062c74fefab79f2f5
+    merged_at: 2026-12-25
+  - wl: WL-757
+    pr: 2
+    repo: soaav-svg/xoox
+    branch: wl-730-live90-egressgate-internal-throws
+    merge_commit: b2bcadfe43160e2f0c9cb12062c74fefab79f2f5
+    merged_at: 2026-12-25
+  - wl: WL-758
+    pr: 2
+    repo: soaav-svg/xoox
+    branch: wl-730-live90-egressgate-internal-throws
+    merge_commit: b2bcadfe43160e2f0c9cb12062c74fefab79f2f5
+    merged_at: 2026-12-25
+  - wl: WL-760
+    pr: 2
+    repo: soaav-svg/xoox
+    branch: wl-730-live90-egressgate-internal-throws
+    merge_commit: b2bcadfe43160e2f0c9cb12062c74fefab79f2f5
+    merged_at: 2026-12-25
