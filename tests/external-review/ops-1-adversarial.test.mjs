@@ -11,7 +11,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
@@ -1186,35 +1186,139 @@ function workflowDoc(rel) {
 }
 
 /**
- * أوامرُ الشِّلِّ في نصِّ `run` **بلا أجسادِ الـheredoc**.
+ * أسطرُ نصِّ `run` كلُّها، **بما فيها أجسادُ الـheredoc**.
  *
- * **ولماذا هذا التمييزُ مقيسٌ لا تجميليٌّ:** متنُ طلبِ الدمجِ يُكتَبُ بـheredoc
- * داخلَ `run`، وهوَ يَشرحُ ما أُزيلَ فيَذكُرُ `|| true` نصّاً. فتوكيدٌ يَقرأُ الجسدَ
- * يَسقُطُ على شرحٍ صادقٍ، **ولو عُومِلَ الجسدُ أمراً لَجازَ عكسُهُ**: كتابةُ الشرطِ
- * في متنٍ لتَمريرِ الحاجزِ. فالمقيسُ ما يُنفِّذُهُ الشِّلُّ وحدَهُ.
+ * كانَتِ النسخةُ السابقةُ تُسقِطُ كلَّ جسدٍ فوراً، فكانَ إطلاقٌ مخفيٌّ في جسدِ
+ * `bash`/`node`/`python` يَمرُّ بلا فحص. ولا يُستثنى جسدٌ استثناءً عامّاً هنا:
+ * الفحصُ يَقرأُ النصَّ المُنفَّذَ كاملاً، ويرفضُ ما لا يُثبِتُ براءتَه.
  *
  * @param {string} script
  * @returns {string[]}
  */
 function shellCommands(script) {
+  return script.split('\n');
+}
+
+/**
+ * أسطرُ الصدفةِ المنطقيّةُ بعدَ ضمِّ استمرارِ `\`، لفحصِ أمرٍ واحدٍ لا نصِّ الخطوةِ كاملاً.
+ * لا تُستثنى أجسادُ الـheredoc هنا أيضاً؛ الضمُّ لا يُخفِي نصّاً، وإنّما يَمنَعُ أن
+ * تُستكمَلَ حمولةُ إطلاقٍ ناقصٍ من أمرٍ آخرَ في الخطوةِ نفسِها.
+ *
+ * @param {string} script
+ * @returns {string[]}
+ */
+function logicalShellLines(script) {
   /** @type {string[]} */
   const out = [];
-  /** @type {string | null} */
-  let terminator = null;
+  let current = '';
   for (const line of script.split('\n')) {
-    if (terminator !== null) {
-      if (line.trim() === terminator) terminator = null;
-      continue;
+    const continued = /\\[ \t]*$/u.test(line);
+    current += continued ? line.replace(/\\[ \t]*$/u, '') : line;
+    if (!continued) {
+      out.push(current);
+      current = '';
     }
-    const opened = /<<-?\s*'?([A-Za-z_][A-Za-z0-9_]*)'?/.exec(line);
-    if (opened) {
-      out.push(line);
-      terminator = opened[1] ?? null;
-      continue;
+  }
+  if (current.length > 0) out.push(current);
+  return out;
+}
+
+/**
+ * يُقسِّمُ السطرَ المنطقيَّ إلى أوامرَ تنفيذيّةٍ مستقلّةٍ، لا إلى نصِّ الخطوةِ كاملاً.
+ * الفصلُ يَقعُ على `;` و`&&` و`||` و`|` خارجَ الاقتباسِ وحدَهُ، ويُزالُ التعليقُ
+ * غيرُ المُقتبَسِ قبلَ التحليلِ. فلا تَستعيرُ حمولةُ أمرٍ ناقصٍ مُدخَلاً من أمرٍ آخرَ
+ * في السطرِ نفسِهِ.
+ *
+ * @param {string} script
+ * @returns {string[]}
+ */
+function shellCommandSegments(script) {
+  /** @type {string[]} */
+  const out = [];
+  for (const logical of logicalShellLines(script)) {
+    let current = '';
+    /** @type {string | null} */
+    let quote = null;
+    let escaped = false;
+    const flush = () => {
+      const trimmed = current.trim();
+      if (trimmed.length > 0) out.push(trimmed);
+      current = '';
+    };
+    for (let i = 0; i < logical.length; i += 1) {
+      const ch = logical[i] ?? '';
+      if (escaped) {
+        current += ch;
+        escaped = false;
+        continue;
+      }
+      if (quote !== null) {
+        current += ch;
+        if (quote === '"' && ch === '\\' && i + 1 < logical.length) {
+          current += logical[i + 1] ?? '';
+          i += 1;
+        } else if (ch === quote) {
+          quote = null;
+        }
+        continue;
+      }
+      if (ch === '\\') {
+        current += ch;
+        escaped = true;
+        continue;
+      }
+      if (ch === "'" || ch === '"') {
+        quote = ch;
+        current += ch;
+        continue;
+      }
+      if (ch === '#') {
+        const previous = i === 0 ? '' : (logical[i - 1] ?? '');
+        if (i === 0 || /[\s;|&()]/u.test(previous)) break;
+        current += ch;
+        continue;
+      }
+      if (ch === ';' || ch === '|' || ch === '&') {
+        if ((ch === '|' || ch === '&') && logical[i + 1] === ch) i += 1;
+        flush();
+        continue;
+      }
+      current += ch;
     }
-    out.push(line);
+    flush();
   }
   return out;
+}
+
+/**
+ * يُعيدُ إسناداً بسيطاً (`NAME=value`) إن كانَ الأمرُ إسناداً وحدَهُ.
+ * @param {string} command
+ * @returns {{ name: string, value: string } | null}
+ */
+function shellAssignment(command) {
+  const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$/su.exec(command);
+  if (!match) return null;
+  return { name: match[1] ?? '', value: match[2] ?? '' };
+}
+
+/**
+ * يُضيفُ إلى جسمِ الأمرِ قيمَ الإسناداتِ التي يَستعملُها هوَ فقط. فلا تُغذّي
+ * حمولةُ `echo` أمرَ `curl` آخرَ، ولا تُستكمَلُ حمولةٌ ناقصةٌ من سطرٍ جارٍ.
+ *
+ * @param {string} command
+ * @param {Map<string, string>} assignments
+ * @returns {string}
+ */
+function commandWithOwnAssignments(command, assignments) {
+  let body = command;
+  for (const match of command.matchAll(
+    /\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))/gu,
+  )) {
+    const name = match[1] ?? match[2] ?? '';
+    const value = assignments.get(name);
+    if (value !== undefined) body += `\n${value}`;
+  }
+  return body;
 }
 
 /**
@@ -1243,22 +1347,793 @@ function collect(node, key) {
   return found;
 }
 
-test('ع١٨ — سيرُ النشرِ يَفحَصُ أنَّ تعريفَهُ من `refs/heads/main` ويُحرَّكُ بـ`workflow_run`', () => {
+// ‏`A-4` (‏`WL-733`): كانَ هذا الحاجزُ يَشترطُ `workflow_run` و`branches: [main]`، لأنَّ
+// ضمانَ «التعريفُ من `main`» كانَ يَأتي من قيدِ المُحرِّكِ. وبعدَ عزلِ النشرِ عن أيِّ
+// إطلاقٍ تلقائيٍّ لم يَبقَ ذلكَ المُحرِّكُ — فبدلَ أن يُحذَفَ الضمانُ نُقِلَ إلى الشيفرةِ
+// ويُقاسُ هنا: أوّلُ خطوةٍ تَفحَصُ `github.workflow_ref` أنّه `@refs/heads/main`، فلا
+// تُكمِلُ تشغيلةٌ تعريفُها من فرعٍ ولو أُطلِقَت يدويّاً. والتوكيدُ صارَ على الشجرةِ
+// المُحلَّلةِ: `workflow_dispatch` وحدَهُ مُحرِّكاً، وتأكيدٌ بشريٌّ حرفيٌّ إلزاميٌّ —
+// وهوَ أقوى من `branches: [main]` لأنّه يَحكُمُ التعريفَ المُنفَّذَ لا الحدثَ المُرسَلَ.
+test('ع١٨ — سيرُ النشرِ لا يُطلَقُ تلقائيّاً، ويَفحَصُ أنَّ تعريفَهُ من `refs/heads/main`، ويَشترطُ تأكيداً بشريّاً (‏A-4)', () => {
   const text = workflow('publish-skip-baseline.yml');
-  assert.match(text, /workflow_run:/);
-  assert.match(text, /branches:\s*\[main\]/);
+  const doc = workflowDoc('publish-skip-baseline.yml');
+  assert.deepEqual(
+    Object.keys(doc.on ?? {}),
+    ['workflow_dispatch'],
+    'النشرُ لا يُحرَّكُ إلا يدويّاً — لا `workflow_run` ولا مُحرِّكَ دفعٍ.',
+  );
+  assert.equal(
+    doc.on?.workflow_dispatch?.inputs?.confirm?.required,
+    true,
+    'تأكيدُ الإطلاقِ البشريِّ مُدخَلٌ إلزاميٌّ لا اختياريٌّ.',
+  );
   assert.match(text, /publish-skip-baseline\.yml@refs\/heads\/main/);
   assert.match(text, /PUBLISH_WORKFLOW_REF_NOT_MAIN/);
+  assert.match(text, /PUBLISH_CONFIRM_REQUIRED/);
+});
+
+const PUBLISH_WORKFLOW = 'publish-skip-baseline.yml';
+
+/**
+ * هل هدفُ الإطلاقِ غيرُ قابلٍ للإثباتِ من الشجرة؟ المتغيّرُ والمركّبُ والمعرّفُ الرقميُّ كلُّها
+ * أهدافٌ مغلقةٌ: لا تُقبلُ لأنّ الشجرةَ لا تُثبتُ أنّها ليست سيرَ النشرِ.
+ *
+ * @param {string} target
+ * @returns {boolean}
+ */
+function dynamicDispatchTarget(target) {
+  return target.length === 0 || /[$<>{*?]/u.test(target) || target.startsWith('-');
+}
+
+/**
+ * هل يمرّرُ نصُّ الإطلاقِ مُدخَلاً إلزاميّاً بقيمةٍ غيرِ فارغة؟
+ * يقبلُ حمولةَ API (`inputs: { key: ... }` أو مفتاحاً مُقتبَساً) أو وسيطَ
+ * `gh workflow run` (`-f`/`--field`/`--raw-field`/`-F`). ولا يقبلُ ظهورَ الاسمِ
+ * خارجَ الحمولةِ، ولا قيمةً فارغةً، ولا يُكملُ نقصَ إطلاقٍ من إطلاقٍ آخر.
+ *
+ * @param {string} body
+ * @param {string} key
+ * @returns {boolean}
+ */
+function hasRequiredInput(body, key) {
+  /**
+   * القيمةُ الفارغةُ أو المؤلفةُ من فراغٍ فقط ليست قيمةً، سواءٌ كانت مُقتبَسةً أم لا.
+   * @param {string} raw
+   * @returns {boolean}
+   */
+  const hasValue = (raw) => {
+    const value = raw.trim();
+    if (value.length === 0) return false;
+    const quoted = /^(['"])([\s\S]*)\1$/u.exec(value);
+    return (quoted?.[2] ?? value).trim().length > 0;
+  };
+  // الحمولةُ قد تَكونُ JSON مُتداخلاً؛ لا نُفسِّرُ الأقواسَ بتعبيرٍ نمطيٍّ يفترضُ
+  // افتراضِ عدمِ تداخلٍ. نَستخرجُ كلَّ جسمٍ متوازنٍ ونُحلِّلُه، فإن صَلَحَ JSON
+  // قُرِئَ `inputs` منه مباشرةً. وتبقى المُقارنةُ النصّيةُ احتياطاً لحمولةٍ
+  // مصدرُها إسنادٌ ديناميكيٌّ لا يُثبتُ محتواهُ كاملاً.
+  /** @type {unknown[]} */
+  const jsonObjects = [];
+  for (let start = 0; start < body.length; start += 1) {
+    if (body[start] !== '{') continue;
+    let depth = 0;
+    /** @type {string | null} */
+    let quote = null;
+    let escaped = false;
+    for (let end = start; end < body.length; end += 1) {
+      const ch = body[end] ?? '';
+      if (quote !== null) {
+        if (escaped) escaped = false;
+        else if (ch === '\\') escaped = true;
+        else if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"') {
+        quote = ch;
+        continue;
+      }
+      if (ch === '{') depth += 1;
+      else if (ch === '}') {
+        depth -= 1;
+        if (depth !== 0) continue;
+        try {
+          jsonObjects.push(JSON.parse(body.slice(start, end + 1)));
+        } catch {
+          // ليسَ JSON صالحاً؛ قد يَكونُ جزءاً من صدفةٍ أو نصٍّ آخر.
+        }
+        break;
+      }
+    }
+  }
+  for (const candidate of jsonObjects) {
+    if (candidate === null || typeof candidate !== 'object' || Array.isArray(candidate)) continue;
+    const inputs = /** @type {Record<string, unknown>} */ (candidate)['inputs'];
+    if (inputs === null || typeof inputs !== 'object' || Array.isArray(inputs)) continue;
+    if (!Object.prototype.hasOwnProperty.call(inputs, key)) continue;
+    const raw = /** @type {Record<string, unknown>} */ (inputs)[key];
+    if (hasValue(typeof raw === 'string' ? raw : JSON.stringify(raw))) return true;
+  }
+  const escaped = key.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  const keyPattern = `(?:["']${escaped}["']|${escaped})`;
+  const api = new RegExp(
+    `(?:^|[^A-Za-z0-9_])["']?inputs["']?[ \\t]*:[ \\t]*[{][^{}]*${keyPattern}[ \\t]*:[ \\t]*([^,}]+)`,
+    'u',
+  ).exec(body);
+  if (api && hasValue(api[1] ?? '')) return true;
+  const gh = new RegExp(
+    `(?:-f|--field|--raw-field|-F)[ \\t]+["']?${escaped}["']?[ \\t]*=[ \\t]*([^ \\t]+)`,
+    'u',
+  ).exec(body);
+  if (!gh) return false;
+  return hasValue(gh[1] ?? '');
+}
+
+/**
+ * أجسادُ `actions/github-script` وحدَها، من الشجرةِ المُحلَّلةِ، بلا قراءةِ تعليقات.
+ *
+ * @param {unknown} node
+ * @returns {string[]}
+ */
+function githubScriptBodies(node) {
+  /** @type {string[]} */
+  const out = [];
+  /** @param {unknown} current */
+  const walk = (current) => {
+    if (Array.isArray(current)) {
+      for (const item of current) walk(item);
+      return;
+    }
+    if (current === null || typeof current !== 'object') return;
+    const obj = /** @type {Record<string, unknown>} */ (current);
+    if (typeof obj['uses'] === 'string' && /^actions\/github-script@/iu.test(obj['uses'])) {
+      const withBlock = obj['with'];
+      if (withBlock !== null && typeof withBlock === 'object' && !Array.isArray(withBlock)) {
+        const script = /** @type {Record<string, unknown>} */ (withBlock)['script'];
+        if (typeof script === 'string') out.push(script);
+      }
+    }
+    for (const value of Object.values(obj)) walk(value);
+  };
+  walk(node);
+  return out;
+}
+
+/**
+ * @param {string} rel
+ * @param {string} target
+ * @param {string} body
+ * @param {Record<string, string>} workflows
+ * @param {string[]} violations
+ */
+function checkDispatchTarget(rel, target, body, workflows, violations) {
+  if (dynamicDispatchTarget(target)) {
+    violations.push(`${rel}: هدفُ إطلاقٍ متغيّرٌ لا يُثبَتُ من الشجرة — ${target || '(فارغ)'}.`);
+    return;
+  }
+  if (target === PUBLISH_WORKFLOW) {
+    violations.push(`${rel}: إطلاقُ سيرِ النشرِ خارجَ ملفِّه — ${target}.`);
+    return;
+  }
+  if (!Object.prototype.hasOwnProperty.call(workflows, target)) {
+    violations.push(`${rel}: يُطلِقُ سيراً غيرَ موجودٍ (${target}).`);
+    return;
+  }
+  const targetDoc = parseYaml(workflows[target] ?? '');
+  const inputs = targetDoc?.on?.workflow_dispatch?.inputs ?? {};
+  for (const key of Object.keys(inputs)) {
+    if (inputs[key]?.required !== true) continue;
+    if (!hasRequiredInput(body, key)) {
+      violations.push(
+        `${rel}: حمولةُ الإطلاقِ إلى ${target} لا تُمرِّرُ المُدخَلَ الإلزاميَّ \`${key}\`.`,
+      );
+    }
+  }
+}
+
+/**
+ * مخالفاتُ إطلاقِ سيرِ النشرِ في مجموعةِ سيرِ عمل — تُقاسُ على الشجرةِ **المُحلَّلة** وحدَها:
+ * التعليقاتُ لا تُقرأُ، وأجسادُ الـheredoc تُفحَصُ ولا تُستثنى استثناءً عامّاً. ويُفحَصُ
+ * `run` و`uses` وقيمُ `with` و`actions/github-script` بقائمةِ سماحٍ للإجراءاتِ، وكلُّ
+ * هدفٍ متغيّرٍ أو رقميٍّ أو استدعاءِ dispatch غيرِ مُثبَتٍ يُرفَضُ رفضاً مغلقاً.
+ *
+ * @param {Record<string, string>} workflows
+ * @returns {string[]}
+ */
+export function publishDispatchViolations(workflows) {
+  /** @type {string[]} */
+  const violations = [];
+  const allowedAction =
+    /^actions\/(?:checkout|setup-node|upload-artifact|download-artifact)@[0-9a-f]{40}$/iu;
+  const allowedGithubScript = /^actions\/github-script@[0-9a-f]{40}$/iu;
+  const dispatchSyntax =
+    /createworkflowdispatch|github\s*\.\s*request|github\s*\[\s*['"]request['"]\s*\]/iu;
+  for (const rel of Object.keys(workflows)) {
+    if (rel === PUBLISH_WORKFLOW) continue;
+    const doc = parseYaml(workflows[rel] ?? '');
+    for (const raw of collect(doc, 'uses')) {
+      const use = String(raw).trim();
+      if (
+        /publish-skip-baseline/iu.test(use) ||
+        /\$\{\{/u.test(use) ||
+        (!allowedAction.test(use) && !allowedGithubScript.test(use))
+      ) {
+        violations.push(`${rel}: مرجعُ سيرٍ/إجراءٍ غيرُ مسموحٍ به أو غيرُ مثبَّتٍ — ${use}`);
+      }
+    }
+    for (const raw of collect(doc, 'with')) {
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) continue;
+      for (const value of Object.values(raw)) {
+        const text = String(value);
+        if (/publish-skip-baseline/iu.test(text) || dispatchSyntax.test(text)) {
+          violations.push(`${rel}: قيمةُ \`with\` قد تُخفي إطلاقاً — ${text.trim().slice(0, 160)}`);
+        }
+      }
+    }
+    for (const raw of collect(doc, 'env')) {
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) continue;
+      for (const value of Object.values(raw)) {
+        if (/publish-skip-baseline/iu.test(String(value))) {
+          violations.push(`${rel}: اسمُ سيرِ النشرِ في متغيّرِ بيئةٍ خارجَ ملفِّه.`);
+        }
+      }
+    }
+    for (const raw of collect(doc, 'run')) {
+      const script = shellCommands(String(raw));
+      const body = script.join('\n');
+      if (dispatchSyntax.test(body)) {
+        violations.push(`${rel}: استدعاءُ dispatch API خارجَ ملفِّ النشر — لا يُثبَتُ أمانُه.`);
+      }
+      const segments = shellCommandSegments(body);
+      /** @type {Map<string, string>} */
+      const assignments = new Map();
+      for (const segment of segments) {
+        const command = segment.trim();
+        if (command.length === 0) continue;
+        // الإسنادُ يُؤثِّرُ في الأوامرِ التي تَليهِ وحدَها؛ فلا يَستعيرُ أمرٌ
+        // حمولةً من إسنادٍ لم يَنفُذْ بعدُ في ترتيبِ الصدفةِ.
+        const assignment = shellAssignment(command);
+        if (assignment !== null) assignments.set(assignment.name, assignment.value);
+        const commandBody = commandWithOwnAssignments(command, assignments);
+        if (/publish-skip-baseline/iu.test(command)) {
+          violations.push(`${rel}: إطلاقُ سيرِ النشرِ خارجَ ملفِّه — ${command}`);
+        }
+        if (/actions\/workflows\/\d+\/dispatches|gh\s+workflow\s+run\s+\d+/iu.test(command)) {
+          violations.push(`${rel}: إطلاقٌ بمعرّفٍ رقميٍّ لا يُثبَتُ هدفُه من الشيفرة — ${command}`);
+        }
+        const api = /actions\/workflows\/([^\s"'`]+)\/dispatches/iu.exec(command);
+        if (api?.[1] !== undefined) {
+          checkDispatchTarget(rel, api[1], commandBody, workflows, violations);
+        }
+        if (/\bgh\s+alias\b/iu.test(command)) {
+          violations.push(`${rel}: \`gh alias\` قد يُخفي إطلاقاً — ${command}`);
+        }
+        if (/\bgh\s+api\b/iu.test(command)) {
+          violations.push(`${rel}: \`gh api\` قد يُخفي إطلاقاً — ${command}`);
+        }
+        const gh =
+          /(?:^|[\s;&|])(?:["']?\$GH["']?|\$\{GH\}|gh)\b[^\n]*?\bworkflow\s+run\b([^;&|]*)/iu.exec(
+            command,
+          );
+        if (gh) {
+          const args = (gh[1] ?? '').trim();
+          const target = (args.split(/\s+/u)[0] ?? '').replace(/^['"]|['"]$/gu, '');
+          checkDispatchTarget(rel, target, commandBody, workflows, violations);
+        }
+      }
+    }
+    for (const raw of githubScriptBodies(doc)) {
+      const body = String(raw);
+      if (dispatchSyntax.test(body)) {
+        violations.push(`${rel}: استدعاءُ dispatch API من github-script — لا يُثبَتُ أمانُه.`);
+      }
+      for (const line of body.split('\n')) {
+        if (/publish-skip-baseline/iu.test(line)) {
+          violations.push(`${rel}: إطلاقُ سيرِ النشرِ من github-script — ${line.trim()}`);
+        }
+      }
+      for (const call of body.matchAll(/createWorkflowDispatch\s*\(([\s\S]*?)\)/giu)) {
+        const chunk = call[1] ?? '';
+        const id = /workflow_id\s*:\s*(['"`])([^'"`]+)\1/iu.exec(chunk);
+        if (id?.[2] === undefined) {
+          violations.push(`${rel}: createWorkflowDispatch بهدفٍ غيرِ مثبَّتٍ من الشجرة.`);
+          continue;
+        }
+        checkDispatchTarget(rel, id[2], chunk, workflows, violations);
+      }
+    }
+  }
+  return violations;
+}
+
+/**
+ * كلُّ سيرِ العملِ في الشجرةِ الحاليّة: اسمٌ ⇒ نصّ.
+ * @returns {Record<string, string>}
+ */
+function allWorkflows() {
+  /** @type {Record<string, string>} */
+  const out = {};
+  for (const rel of readdirSync(path.join(REPO_ROOT, '.github', 'workflows'))) {
+    if (rel.endsWith('.yml')) out[rel] = workflow(rel);
+  }
+  return out;
+}
+
+test('ع١٨ب — فحصٌ ساكنٌ أفضل جهد: لا إطلاقَ لسيرِ النشرِ خارجَ ملفِّه، وكلُّ إطلاقٍ آخرَ يُمرِّرُ مُدخَلاتِه الإلزاميّة (‏F-03 · F-10)', () => {
+  // العيبُ المقيسُ قبلَ الإصلاح: `dispatch-publish` في `measure-skip-baseline` كانَ يُرسِلُ
+  // حمولةً بلا `confirm`، وهو مُدخَلٌ `required: true` في سيرِ النشرِ — فالإطلاقُ التلقائيُّ
+  // كانَ يفشلُ بـ422، والأخطرُ أنّ وجودَ المسارِ يُغرِي بتمريرِ تأكيدٍ آليٍّ لاحقاً.
+  // والفجوةُ في الصياغةِ الأولى: الفحصُ كانَ يَبحثُ عن مسارٍ واحدٍ حرفيّاً في ثلاثةِ ملفّاتٍ
+  // فقط، فلا يَكشِفُ إطلاقاً بالاسمِ ولا بـ`gh workflow run` ولا بمعرّفٍ رقميّ، ولا يُفحَصُ
+  // مُدخَلٌ إلزاميٌّ في إطلاقٍ آخر. هذا الفحصُ الساكنُ أفضلُ جهدٍ دفاعٌ في العمقِ، وليسَ
+  // إثباتاً شاملاً: قد تَفلِتُ صيغٌ مُجزَّأةٌ أو مُرمَّزةٌ (‏M5) أو تنفيذُ سكربتٍ محلّيٍّ (‏M8).
+  // الضمانُ التشغيليُّ الملزِمُ هو الحارسُ البنيويُّ في `publish-skip-baseline.yml` (‏P-3).
+  assert.deepEqual(publishDispatchViolations(allWorkflows()), []);
+});
+
+test('ع١٨ج — طفرةٌ: إدخالُ `gh workflow run publish-skip-baseline.yml` في `auto-measure` يُسقِطُ الفحص (‏F-10)', () => {
+  const workflows = allWorkflows();
+  const name = 'auto-measure-skip-baseline.yml';
+  const original = workflows[name] ?? '';
+  const anchor = '          set -euo pipefail\n';
+  const at = original.indexOf(anchor);
+  assert.notEqual(at, -1, 'مرساةُ الطفرةِ لم تُوجَد — حدِّثْها ولا تُسقِطْها.');
+  const injected = `          gh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\n`;
+  const mutated =
+    original.slice(0, at + anchor.length) + injected + original.slice(at + anchor.length);
+  const violations = publishDispatchViolations({ ...workflows, [name]: mutated });
+  assert.ok(
+    violations.some((v) => v.includes(name) && v.includes('publish-skip-baseline')),
+    `الإطلاقُ المُدخَلُ لم يُكتشَف: ${violations.join(' | ')}`,
+  );
+
+  // وطفرةٌ ثانيةٌ: حذفُ المُدخَلِ الإلزاميِّ `ref` من حمولةِ القياسِ يُكتشَفُ بالفحصِ العامّ.
+  const withoutRef = original.replaceAll('inputs: { ref:', 'inputs: { other:');
+  assert.notEqual(withoutRef, original, 'مرساةُ طفرةِ الحمولةِ لم تُوجَد.');
+  const missing = publishDispatchViolations({ ...workflows, [name]: withoutRef });
+  assert.ok(
+    missing.some((v) => v.includes('measure-skip-baseline.yml') && v.includes('`ref`')),
+    `حذفُ المدخلِ الإلزاميِّ لم يُكتشَف: ${missing.join(' | ')}`,
+  );
+});
+
+test('ع١٨ز — أجسادُ heredoc في اللغات التنفيذية لا تُخفِي إطلاقَ النشر (‏P-1)', () => {
+  const workflows = allWorkflows();
+  const name = 'auto-measure-skip-baseline.yml';
+  const original = workflows[name] ?? '';
+  const anchor = '          set -euo pipefail\n';
+  const at = original.indexOf(anchor);
+  assert.notEqual(at, -1, 'مرساةُ الطفرةِ لم تُوجَد — حدِّثْها ولا تُسقِطْها.');
+  /** @type {Array<[string, string]>} */
+  const attacks = [
+    [
+      'bash',
+      "bash <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'bash -s',
+      "bash -s <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'sh -',
+      "sh - <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'zsh',
+      "zsh <<'SH'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nSH",
+    ],
+    [
+      'node',
+      "node <<'JS'\nrequire('child_process').execFileSync('gh', ['workflow', 'run', 'publish-skip-baseline.yml'])\nJS",
+    ],
+    [
+      'python3 -',
+      "python3 - <<'PY'\nimport subprocess\nsubprocess.run(['gh', 'workflow', 'run', 'publish-skip-baseline.yml'])\nPY",
+    ],
+    [
+      'pwsh',
+      "pwsh <<'PS'\ngh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline\nPS",
+    ],
+    ['ruby', "ruby <<'RB'\nsystem('gh workflow run publish-skip-baseline.yml')\nRB"],
+    ['perl', "perl <<'PL'\nsystem('gh workflow run publish-skip-baseline.yml');\nPL"],
+    [
+      'deno',
+      "deno <<'JS'\nDeno.run({ cmd: ['gh', 'workflow', 'run', 'publish-skip-baseline.yml'] })\nJS",
+    ],
+  ];
+  for (const [label, attack] of attacks) {
+    const injected =
+      attack
+        .split('\n')
+        .map((line) => `          ${line}`)
+        .join('\n') + '\n';
+    const mutated =
+      original.slice(0, at + anchor.length) + injected + original.slice(at + anchor.length);
+    const violations = publishDispatchViolations({ ...workflows, [name]: mutated });
+    assert.ok(
+      violations.some((v) => v.includes(name) && v.includes('publish-skip-baseline')),
+      `جسدُ ${label} أخفى الإطلاق: ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨ط — مساراتُ P-2 في `auto-measure` الحقيقيِّ لا تَمرُّ', () => {
+  const workflows = allWorkflows();
+  const name = 'auto-measure-skip-baseline.yml';
+  const original = workflows[name] ?? '';
+  const anchor = '          set -euo pipefail\n';
+  const at = original.indexOf(anchor);
+  assert.notEqual(at, -1, 'مرساةُ الطفرةِ لم تُوجَد — حدِّثْها ولا تُسقِطْها.');
+  /** @type {Array<[string, string]>} */
+  const attacks = [
+    ['$GH', '$GH workflow run "$TARGET"'],
+    ['-R', 'gh -R owner/repo workflow run "$TARGET"'],
+    ['gh api', 'gh api "repos/o/r/actions/workflows/$WF/dispatches"'],
+    ['gh alias', "gh alias set pub 'workflow run publish-skip-baseline.yml'"],
+    [
+      'node -e',
+      "node -e \"require('child_process').execFileSync('gh',['workflow','run','publish-skip-baseline.yml'])\"",
+    ],
+    [
+      'python',
+      "python3 -c \"import subprocess; subprocess.run(['gh','workflow','run','publish-skip-baseline.yml'])\"",
+    ],
+  ];
+  for (const [label, attack] of attacks) {
+    const mutated =
+      original.slice(0, at + anchor.length) +
+      `          ${attack}\n` +
+      original.slice(at + anchor.length);
+    const violations = publishDispatchViolations({ ...workflows, [name]: mutated });
+    assert.ok(
+      violations.some((v) => v.includes(name)),
+      `مسارُ ${label} في auto-measure لم يُكتشَف: ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨ح — `$GH` و`-R` و`gh api` و`github.request` وقيمُ `with` لا تُخفِي الإطلاق (‏P-2 · P-4)', () => {
+  const caller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          $GH workflow run "$TARGET"
+          gh -R owner/repo workflow run "$TARGET"
+          gh api "repos/o/r/actions/workflows/$WF/dispatches"
+          gh alias set pub 'workflow run publish-skip-baseline.yml'
+      - uses: evil/action@${'a'.repeat(40)}
+        with:
+          workflow: publish-skip-baseline.yml
+      - uses: actions/GitHub-Script@${'b'.repeat(40)}
+        with:
+          script: |
+            await github.request('POST /repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches', {
+              workflow_id: 'target.yml',
+            })
+`;
+  const violations = publishDispatchViolations({ 'caller.yml': caller });
+  for (const marker of [
+    'هدفُ إطلاقٍ متغيّر',
+    'gh api',
+    'مرجعُ سيرٍ/إجراءٍ',
+    'قيمةُ `with`',
+    'github.request',
+  ]) {
+    assert.ok(
+      violations.some((v) => v.includes(marker)),
+      `المسارُ البديلُ لم يُكتشَف (${marker}): ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨هـ٢ — حمولةُ الإطلاقِ لا تُكملُ نقصاً من إطلاقٍ آخر، وتُميِّزُ الفارغ (‏P-5)', () => {
+  const target = `name: target
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        required: true
+`;
+  /** @param {string} body @returns {string} */
+  const make = (body) => `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+${body}
+`;
+  const complete = make('          gh workflow run target.yml -F ref=main');
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': complete, 'target.yml': target }),
+    [],
+    '`-F` بقيمةٍ غيرِ فارغةٍ يجبُ أن يَمرّ.',
+  );
+  const json = make(
+    `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":"main"}}'`,
+  );
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': json, 'target.yml': target }),
+    [],
+    'مفتاحُ JSON مُقتبَسٌ بقيمةٍ غيرِ فارغةٍ يجبُ أن يَمرّ.',
+  );
+  const multiline = make('          gh workflow run \\\n            target.yml -F ref=main');
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': multiline, 'target.yml': target }),
+    [],
+    'أمرُ `gh` الممتدُّ على أسطرٍ يجبُ أن يَمرّ ولا يُقرأَ نصفَ أمر.',
+  );
+  /** @type {Array<[string, string]>} */
+  const badPayloads = [
+    ['-f الفارغ', '          gh workflow run target.yml -f ref='],
+    [
+      'JSON الفارغ',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":""}}'`,
+    ],
+    [
+      'إطلاقٌ ثانٍ بلا ref',
+      '          gh workflow run target.yml -f ref=main\n          gh workflow run target.yml',
+    ],
+    [
+      'إطلاقا curl، ثانيهما بلا ref',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":"main"}}'\n          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches"`,
+    ],
+    [
+      'curl بلا ref ثم echo يحمل ref',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches"\n          echo '{"inputs":{"ref":"main"}}'`,
+    ],
+    [
+      'JSON بقيمة فراغية',
+      `          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches" -d '{"inputs":{"ref":" "}}'`,
+    ],
+  ];
+  for (const [label, body] of badPayloads) {
+    const violations = publishDispatchViolations({
+      'caller.yml': make(body),
+      'target.yml': target,
+    });
+    assert.ok(
+      violations.some((v) => v.includes('target.yml') && v.includes('`ref`')),
+      `${label} لم يُرفَض: ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨هـ٣ — الأوامرُ تُحلَّلُ منفصلةً، والإسنادُ لا يَستعيرُ حمولةً من أمرٍ آخر (R-2)', () => {
+  const target = `name: target
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        required: true
+`;
+  /** @param {string} body @returns {string} */
+  const make = (body) => `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+${body}
+`;
+  const curl =
+    'curl -X POST "https://api.github.com/repos/o/r/actions/workflows/target.yml/dispatches"';
+  const echo = `echo '{"inputs":{"ref":"main"}}'`;
+  /** @type {Array<[string, string]>} */
+  const rejected = [
+    ['B01 echo قبل curl ناقص في السطر نفسه', `          ${echo}; ${curl}`],
+    ['B02 curl ناقص ثم echo عبر &&', `          ${curl} && ${echo}`],
+    [
+      'B03 gh مكتمل ثم gh ناقص عبر ;',
+      '          gh workflow run target.yml -f ref=main; gh workflow run target.yml',
+    ],
+    ['B04 المدخل في تعليق لا يُحتسب', `          ${curl} # ${echo}`],
+    [
+      'B05 curl مكتمل لا يغطّي آخر ناقصاً',
+      `          ${curl} -d '{"inputs":{"ref":"main"}}'\n          ${curl}`,
+    ],
+    ['B06 المدخل بعد pipe لا يغطّي curl السابق', `          ${curl} | ${echo}`],
+    ['B07 المدخل في تعليق استمرارٍ لا يُحتسب', `          ${curl} \\\n          # ${echo}`],
+    [
+      'B09 إسنادٌ لاحقٌ لا يغطّي أمراً سابقاً',
+      `          ${curl}\n          PAYLOAD='{"inputs":{"ref":"main"}}'`,
+    ],
+  ];
+  for (const [label, body] of rejected) {
+    const violations = publishDispatchViolations({
+      'caller.yml': make(body),
+      'target.yml': target,
+    });
+    assert.ok(
+      violations.some((v) => v.includes('target.yml') && v.includes('`ref`')),
+      `${label} لم يُرفَض: ${violations.join(' | ')}`,
+    );
+  }
+
+  // C23: الإسنادُ في سطرٍ منفصلٍ ثم استعمالُهُ في curl — يُقرأُ من الإسنادِ لا من سطرِ الأمر.
+  const viaAssignment = make(
+    `          PAYLOAD='{"inputs":{"ref":"main"}}'\n          ${curl} -d "$PAYLOAD"`,
+  );
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': viaAssignment, 'target.yml': target }),
+    [],
+    'C23: حمولةُ إسنادٍ في سطرٍ منفصلٍ يجبُ أن تُقرأَ وتَمرّ.',
+  );
+
+  // B08: JSON متداخلٌ قبل المفتاح لا يُسقِطُ التحليلَ إلى regex يفترضُ عدمَ التداخل.
+  const nested = make(`          ${curl} -d '{"inputs":{"meta":{"nested":true},"ref":"main"}}'`);
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': nested, 'target.yml': target }),
+    [],
+    'B08: JSON متداخلٌ صالحٌ يجبُ أن يَمرّ.',
+  );
+});
+
+test('ع١٨د — المتغيّر و`uses` و`github-script` لا تُخفِي إطلاقَ النشر (‏F-10)', () => {
+  const caller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          TARGET=unknown
+          gh workflow run "$TARGET"
+      - run: |
+          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/$WF/dispatches"
+      - uses: ./.github/workflows/publish-skip-baseline.yml
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: target,
+              ref: 'main',
+              inputs: {},
+            })
+`;
+  const violations = publishDispatchViolations({ 'caller.yml': caller });
+  for (const marker of ['هدفُ إطلاقٍ متغيّر', 'مرجعُ سيرٍ/إجراءٍ', 'createWorkflowDispatch']) {
+    assert.ok(
+      violations.some((v) => v.includes(marker)),
+      `المسارُ البديلُ لم يُكتشَف (${marker}): ${violations.join(' | ')}`,
+    );
+  }
+});
+
+test('ع١٨هـ — كلُّ مُدخَلٍ إلزاميٍّ يُفحَص، لا مُدخَلٌ واحدٌ فقط (‏F-10)', () => {
+  const target = `name: target
+on:
+  workflow_dispatch:
+    inputs:
+      one:
+        required: true
+      two:
+        required: true
+`;
+  const caller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run target.yml -f one=x
+`;
+  const missing = publishDispatchViolations({ 'caller.yml': caller, 'target.yml': target });
+  assert.ok(
+    missing.some((v) => v.includes('target.yml') && v.includes('`two`')),
+    `المُدخَلُ الإلزاميُّ الثاني لم يُكتشَف: ${missing.join(' | ')}`,
+  );
+  assert.ok(
+    !missing.some((v) => v.includes('`one`')),
+    `المُدخَلُ المُمرَّرُ اتُّهِمَ خطأً: ${missing.join(' | ')}`,
+  );
+
+  const complete = caller.replace('-f one=x', '-f one=x -f two=y');
+  assert.deepEqual(
+    publishDispatchViolations({ 'caller.yml': complete, 'target.yml': target }),
+    [],
+    'إطلاقٌ صحيحٌ إلى سيرٍ آخرَ سقطَ خطأً.',
+  );
+});
+
+test('ع١٨و — الأهدافُ الرقميةُ والفارغةُ و`env` و`github-script` المباشرُ لا تَمرُّ (‏F-10)', () => {
+  const envCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      TARGET: publish-skip-baseline.yml
+    steps:
+      - run: echo no-dispatch
+`;
+  const envViolations = publishDispatchViolations({ 'caller.yml': envCaller });
+  assert.ok(
+    envViolations.some((v) => v.includes('اسمُ سيرِ النشرِ في متغيّرِ بيئةٍ')),
+    `مرجعُ env لم يُكتشَف: ${envViolations.join(' | ')}`,
+  );
+
+  const numericCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run 12345
+`;
+  const numericViolations = publishDispatchViolations({ 'caller.yml': numericCaller });
+  assert.ok(
+    numericViolations.some((v) => v.includes('معرّفٍ رقميٍّ')),
+    `الهدفُ الرقميُّ لم يُرفَض: ${numericViolations.join(' | ')}`,
+  );
+
+  const emptyCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run ""
+`;
+  const emptyViolations = publishDispatchViolations({ 'caller.yml': emptyCaller });
+  assert.ok(
+    emptyViolations.some((v) => v.includes('(فارغ)')),
+    `الهدفُ الفارغُ لم يُرفَض: ${emptyViolations.join(' | ')}`,
+  );
+
+  const apiCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -X POST "https://api.github.com/repos/o/r/actions/workflows/publish-skip-baseline.yml/dispatches"
+`;
+  const apiViolations = publishDispatchViolations({ 'caller.yml': apiCaller });
+  assert.ok(
+    apiViolations.some((v) => v.includes('إطلاقُ سيرِ النشرِ خارجَ ملفِّه')),
+    `إطلاقُ API المباشرُ لم يُكتشَف: ${apiViolations.join(' | ')}`,
+  );
+
+  const scriptCaller = `name: caller
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'publish-skip-baseline.yml',
+              ref: 'main',
+              inputs: {},
+            })
+`;
+  const scriptViolations = publishDispatchViolations({ 'caller.yml': scriptCaller });
+  assert.ok(
+    scriptViolations.some((v) => v.includes('github-script')),
+    `هدفُ github-script المباشرُ لم يُكتشَف: ${scriptViolations.join(' | ')}`,
+  );
 });
 
 test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في أيِّ موضعٍ مُنفَّذٍ', () => {
+  const text = workflow('measure-skip-baseline.yml');
   const doc = workflowDoc('measure-skip-baseline.yml');
   assert.equal(doc.permissions?.contents, 'read');
   const permissionBlocks = collect(doc, 'permissions');
   assert.ok(permissionBlocks.length >= 4, 'صلاحيّةٌ مُعلَنةٌ في القمّةِ وفي كلِّ job.');
   // الوظائفُ التي تُنفِّذُ كوداً مقاساً لا تملِكُ إلّا القراءةَ.
-  // `dispatch-publish` (LIVE-22) لا يُنفِّذُ كوداً مقاساً — يُرسِلُ `workflow_dispatch`
-  // فقط، فـ`actions: write` مطلوبةٌ لإرسالِ الحدثِ ولا تُمكِّنُ من كتابةِ المحتوى.
+  // ‏`F-03` (‏`WL-733`): أُزيلَت وظيفةُ `dispatch-publish` كلُّها — لا إطلاقَ تلقائيَّ
+  // للنشرِ من سيرِ القياسِ، فلا حاجةَ إلى `actions: write` في أيِّ وظيفةٍ هنا.
   const executingJobs = ['resolve', 'produce-tap', 'classify-and-write'];
   for (const jobName of executingJobs) {
     const job = doc.jobs?.[jobName];
@@ -1268,25 +2143,20 @@ test('ب١ — سيرُ القياسِ بلا صلاحيّةِ كتابةٍ في
       `مرحلةُ القياسِ ${jobName} تُنفِّذُ كوداً مقاساً — فلا صلاحيّةَ كتابةٍ.`,
     );
   }
-  const dispatchJob = doc.jobs?.['dispatch-publish'];
-  if (dispatchJob) {
-    assert.equal(
-      dispatchJob.permissions?.contents,
-      'read',
-      'dispatch-publish لا يملِكُ صلاحيّةَ كتابةِ محتوى.',
-    );
-    assert.equal(
-      dispatchJob.permissions?.actions,
+  assert.equal(doc.jobs?.['dispatch-publish'], undefined, 'لا وظيفةَ إطلاقِ نشرٍ تلقائيٍّ.');
+  for (const block of collect(doc, 'permissions')) {
+    assert.notEqual(
+      /** @type {any} */ (block)?.actions,
       'write',
-      'dispatch-publish يملِكُ actions:write لإرسالِ workflow_dispatch (LIVE-22).',
+      'لا `actions: write` في سيرِ القياسِ بعدَ إزالةِ إطلاقِ النشرِ (‏F-03).',
     );
   }
-  assert.deepEqual(Object.keys(doc.jobs ?? {}), [
-    'resolve',
-    'produce-tap',
-    'classify-and-write',
-    'dispatch-publish',
-  ]);
+  assert.equal(
+    text.includes('publish-skip-baseline.yml/dispatches'),
+    false,
+    'سيرُ القياسِ لا يُرسِلُ `workflow_dispatch` للنشرِ — النشرُ يدويٌّ وحدَه (‏A-4/`F-03`).',
+  );
+  assert.deepEqual(Object.keys(doc.jobs ?? {}), ['resolve', 'produce-tap', 'classify-and-write']);
 });
 
 test('ب١ب — ومرحلةُ النشرِ وحدَها تملِكُ الكتابةَ، ولا تُنفِّذُ كوداً مقاساً', () => {
@@ -1410,13 +2280,13 @@ test('ب٦ — مرحلةُ النشرِ تُشغِّلُ الحاجزَ حاس�
   assert.ok(prIndex > pushIndex, 'وطلبُ الدمجِ بعدَ الدفعِ — ودفعٌ بلا طلبٍ أنتجَ REPO-1.');
 });
 
-test('ب٧ — مسارُ النشرِ يُقِرُّ تشغيلةَ `pull_request` المحجوزةَ على طلبِه حاسماً (OPS-1/BOT-PR-CI · WL-318)', () => {
+test('ب٧ — مسارُ النشرِ يُحدِّدُ تشغيلةَ `pull_request` على طلبِه حاسماً ولا يُقِرُّها (OPS-1/BOT-PR-CI · WL-318 · WL-733)', () => {
   // `WL-311` أرسلَ `workflow_dispatch` إلى الفرعِ؛ وقِيسَ في `WL-318` أنَّ فحصَه لا يدخلُ
-  // `statusCheckRollup` للطلبِ (‏`#237` بقيَ `BLOCKED`). فالمقيسُ الآنَ: خطوةٌ تَجِدُ تشغيلةَ
-  // `pull_request` على البصمةِ المدفوعةِ بعينِها وتُقِرُّها بـ`GITHUB_TOKEN`، حاسمةً.
+  // `statusCheckRollup` للطلبِ (‏`#237` بقيَ `BLOCKED`). و`WL-318` أقرَّ التشغيلةَ المحجوزةَ آليّاً؛
+  // و`WL-733` (‏A-3، قرارُ المالك) أزالَ الإقرارَ: الخطوةُ تَجِدُ التشغيلةَ على البصمةِ المدفوعةِ بعينِها ولا تُقِرُّها.
   const doc = workflowDoc('publish-skip-baseline.yml');
   const job = doc.jobs?.publish;
-  assert.equal(job?.permissions?.actions, 'write', 'الإقرارُ يَحتاجُ actions:write.');
+  assert.equal(job?.permissions?.actions, 'read', 'لا إقرارَ آليّاً، فلا actions:write (‏WL-733).');
   assert.equal(
     job?.environment,
     'publish-skip-baseline',
@@ -1429,11 +2299,16 @@ test('ب٧ — مسارُ النشرِ يُقِرُّ تشغيلةَ `pull_reque
     -1,
     'إرسالُ workflow_dispatch أُزيلَ: فحصُه لا تراه الحماية.',
   );
-  const approveIndex = steps.findIndex((s) => s.id === 'ci-approve');
+  assert.equal(
+    steps.findIndex((s) => s.id === 'ci-approve'),
+    -1,
+    'خطوةُ ci-approve أُزيلَت (‏WL-733 · A-3).',
+  );
+  const locateIndex = steps.findIndex((s) => s.id === 'ci-locate');
   const prIndex = steps.findIndex((s) => String(s.run ?? '').includes('/pulls'));
-  assert.ok(approveIndex > -1, 'خطوةُ ci-approve قائمةٌ.');
-  assert.ok(prIndex > -1 && approveIndex > prIndex, 'والإقرارُ بعدَ إنشاءِ طلبِ الدمجِ.');
-  const step = steps[approveIndex];
+  assert.ok(locateIndex > -1, 'خطوةُ ci-locate قائمةٌ.');
+  assert.ok(prIndex > -1 && locateIndex > prIndex, 'والتحديدُ بعدَ إنشاءِ طلبِ الدمجِ.');
+  const step = steps[locateIndex];
   assert.equal(step?.if, "steps.delta.outputs.changed == 'true'");
   assert.equal(step?.env?.HEAD_SHA, '${{ steps.branch.outputs.head_sha }}');
   assert.equal(step?.env?.GH_TOKEN, '${{ secrets.GITHUB_TOKEN }}', 'بلا سرٍّ جديدٍ ولا PAT.');
@@ -1443,10 +2318,14 @@ test('ب٧ — مسارُ النشرِ يُقِرُّ تشغيلةَ `pull_reque
     /runs\?event=pull_request&head_sha=\$HEAD_SHA/,
     'التشغيلةُ على البصمةِ المدفوعةِ بعينِها وبحدثِ pull_request.',
   );
-  assert.match(commands, /endsWith\('ci\.yml'\)/, 'وتشغيلةُ ci.yml لا غيرُها.');
-  assert.match(commands, /\/runs\/\$RUN_ID\/approve/);
-  assert.match(commands, /"\$HTTP_CODE" != '201'/, 'غيرُ 201 يُسقِطُ الخطوةَ.');
-  assert.match(commands, /BOT_PR_APPROVE_FAILED/);
+  assert.match(
+    commands,
+    /x\.path==='\.github\/workflows\/ci\.yml'/,
+    'وتشغيلةُ ci.yml بمسارِها التامّ لا غيرُها.',
+  );
+  assert.doesNotMatch(commands, /\/approve/, 'ولا نداءَ لإقرارِ التشغيلة.');
+  assert.doesNotMatch(commands, /-X POST/, 'والخطوةُ تقرأُ ولا تكتب.');
+  assert.match(commands, /BOT_PR_RUN_NEEDS_HUMAN_APPROVAL/);
   assert.match(commands, /BOT_PR_RUN_NOT_FOUND/, 'وغيابُ التشغيلةِ يُسقِطُها.');
   assert.doesNotMatch(commands, /\|\| true/);
   const branchStep = steps.find((s) => s.id === 'branch');
@@ -1469,7 +2348,7 @@ test('ب٨ — النشرُ لا يَخضرُّ حتّى يقعَ حكمُ CI ا
   assert.deepEqual(Object.keys(doc.jobs ?? {}), ['publish', 'bot-pr-verdict']);
   const publish = doc.jobs.publish;
   assert.equal(publish.outputs?.pr_number, '${{ steps.pr.outputs.number }}');
-  assert.equal(publish.outputs?.ci_run_id, '${{ steps.ci-approve.outputs.run_id }}');
+  assert.equal(publish.outputs?.ci_run_id, '${{ steps.ci-locate.outputs.run_id }}');
   assert.equal(publish.outputs?.changed, '${{ steps.delta.outputs.changed }}');
   /** @type {Array<{ id?: string, run?: string }>} */
   const steps = publish.steps ?? [];
@@ -1495,6 +2374,7 @@ test('ب٨ — النشرُ لا يَخضرُّ حتّى يقعَ حكمُ CI ا
   assert.equal(run.env?.GH_TOKEN, '${{ secrets.GITHUB_TOKEN }}');
   const commands = shellCommands(String(run.run)).join('\n');
   assert.match(commands, /--wait-run "\$CI_RUN_ID"/, 'تنتظرُ التشغيلةَ المُقَرَّةَ بعينِها.');
+  assert.match(commands, /--approval human/, 'والإقرارُ بشريٌّ لا آليّ (‏WL-733 · A-3).');
   assert.match(commands, /--pr "\$PR_NUMBER"/);
   assert.doesNotMatch(commands, /\|\| true|continue-on-error/, 'الحكمُ حاسمٌ.');
   assert.equal(run['continue-on-error'], undefined);
@@ -1662,7 +2542,7 @@ test('ب٩ب — حكمُ BOT-PR-CI حاسمٌ على الحالاتِ الحد�
   );
 });
 
-test('ب٣ب — مُعِينُ استخراجِ الأوامرِ مقيسٌ: يُسقِطُ الجسدَ ولا يُسقِطُ أمراً', () => {
+test('ب٣ب — مُعِينُ استخراجِ الأوامرِ يَفحَصُ الجسدَ ولا يُسقِطُ أمراً', () => {
   const script = [
     'set -euo pipefail',
     "BODY=\"$(cat <<'EOF'",
@@ -1673,7 +2553,10 @@ test('ب٣ب — مُعِينُ استخراجِ الأوامرِ مقيسٌ: ي
   ].join('\n');
   const commands = shellCommands(script);
   assert.ok(commands.includes('npm run guard:skip-baseline'), 'الأمرُ بعدَ الجسدِ باقٍ.');
-  assert.ok(!commands.some((c) => c.includes('أُزيلَ')), 'وجسدُ الـheredoc خارجٌ.');
+  assert.ok(
+    commands.some((c) => c.includes('أُزيلَ')),
+    'وجسدُ الـheredoc مفحوصٌ — لا استثناءَ عامّاً يُخفيه.',
+  );
   assert.ok(
     shellCommands('npm rebuild pkcs11js || true').some((c) => c.includes('|| true')),
     'ولا يُسقِطُ أمراً فيهِ الشرطُ فعلاً — وإلا كانَ الاستثناءُ ثُقباً.',
