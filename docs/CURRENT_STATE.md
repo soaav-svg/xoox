@@ -313,6 +313,8 @@ manifest · sealed log · ledger · halt) → King identity (HSM public key) →
 
 ## 7 — حالُ GitHub المقيسُ
 
+> **تصحيحٌ مؤرَّخٌ (‏2026-12-26، `WL-759`، XR-03):** الجدولُ أدناه قياسُ `WL-711` على `ovvvog/xuux` ولا يصفُ المستودعَ الحاليّ. **المقيسُ على `soaav-svg/xoox`** (‏أُنشئَ 2026-12-19، قراءةٌ بالـAPI بحسابِ `soaav-svg` المالك): لا حمايةَ فرعٍ كلاسيكيّةً، وقاعدةٌ واحدةٌ (‏Ruleset `30242509`، مفعّلة، `bypass_actors: []`) فيها `deletion` و`non_fast_forward` و`pull_request` (‏موافقةٌ واحدة، إسقاطُ القديمةِ بالدفع، `require_last_push_approval: true`)، و**`required_status_checks: []` — لا فحصَ مطلوبَ حتّى تطبيقِ `M0.06`**، و`enforce_admins` لا وجودَ له. والدمجُ والمضغوطُ وإعادةُ التأسيسِ مسموحةٌ في الإعداد. `delete_branch_on_merge: true`، ومفاتيحُ النشرِ 0 والـwebhooks 0. وسيرُ `delete-merged-branch` يفشلُ عندَ الإقلاع: GitHub يحجبُ `pull_request_target` في المستودعاتِ العامّةِ افتراضيّاً (‏XR-04، قرارُ إعدادٍ للمالك، دينُ `OPS-3`). والفروعُ البعيدةُ 48، منها 32 بلا طلبٍ مفتوح.
+
 | البندُ | المقيسُ (‏2026-12-14، `WL-711` — قراءةٌ بالـAPI لا كتابةٌ) |
 | --- | --- |
 | المستودعُ | `ovvvog/xuux` — **عامٌّ** · `delete_branch_on_merge: true` · `allow_auto_merge: false` · الدمجُ بكوميتٍ والدمجُ المضغوطُ وإعادةُ التأسيسِ مسموحةٌ كلُّها في الإعداد (‏والمتّبَعُ كوميتُ الدمج) |

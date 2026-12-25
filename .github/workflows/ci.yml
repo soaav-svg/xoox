@@ -727,6 +727,8 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  # WL-759 (‏XR-03): ما يلي وصفُ حمايةِ `ovvvog/xuux`. في `soaav-svg/xoox` **لا فحصَ مطلوبَ** (‏Ruleset 30242509:
+  # `required_status_checks` فارغة) حتّى تطبيقِ `M0.06`؛ والاسمُ يبقى ثابتاً لأنّ `M0.06` سيُلزِمُه.
   # WL-685: **الفحصُ المطلوبُ** في حمايةِ `main` وفرعِ التكامل (‏`required_status_checks.contexts` =
   # [«فحص الجودة الكامل»]، `app_id` 15368). GitHub يُسمّي فحصَ الوظيفةِ باسمِها `name:`، فهذه الوظيفةُ
   # تحملُ الاسمَ وحدَها ولا تحملُه وظيفةٌ أخرى. وهي تَجري في كلِّ تشغيلةٍ (‏`pull_request` و`push` و`workflow_dispatch`)
