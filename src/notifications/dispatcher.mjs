@@ -45,7 +45,7 @@
  */
 
 import { NOTIFICATION_ERRORS, NotificationError } from './errors.mjs';
-import { EgressError } from '../egress/egress-gate.mjs';
+import { EGRESS_ERRORS, EgressError } from '../egress/egress-gate.mjs';
 
 const LOOPBACK_RE = /^(https?:\/\/)?(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])/i;
 
@@ -322,13 +322,13 @@ export class NotificationDispatcher {
  * @returns {string}
  */
 export function maskDestination(destination) {
-  if (destination.length <= 4) return '*'.repeat(destination.length);
-  return `${destination.slice(0, 2)}***${destination.slice(-2)}`;
+  if (destination.length <= 4) return stringRepeat('*', destination.length);
+  return `${stringSlice(destination, 0, 2)}***${stringSlice(destination, -2)}`;
 }
 
 /**
  * سببُ الفشلِ حينَ ترمي القناةُ نفسُها (‏`LIVE-90` ③، `WL-722`). النتيجةُ تُقيَّدُ في `notification.dispatched` وتُعادُ
- * للمُنادي، فلا يُنسَخُ إليها إلّا نصُّ الخطأِ **المسمّى** بـ`EgressError.namedText` (‏بالعلامةِ الخاصّةِ ومن وصفِ الخاصّيّةِ
+ * للمُنادي، فلا يُنسَخُ إليها إلّا **رمزُ** الخطأِ المسمّى بـ`EgressError.namedText` من القائمةِ المغلقة (‏`WL-729`: لا نصُّه) (‏بالعلامةِ الخاصّةِ ومن وصفِ الخاصّيّةِ
  * الذاتيّة — لا يُنادى `getter` ولا فخُّ وكيل)؛ وما سواه نصٌّ ثابت: رميٌ خامٌّ من قناةٍ قد يحملُ سرّاً أو تفصيلاً داخليّاً.
  * وكانَ `error instanceof Error` نفسُه يُنادي فخَّ `getPrototypeOf` لوكيلٍ مرميٍّ فيُفلِتُ رميٌ خامٌّ من `dispatch`.
  * @param {unknown} error
@@ -337,5 +337,32 @@ export function maskDestination(destination) {
 function channelThrowReason(error) {
   const named = EgressError.namedText(error);
   if (named === null) return 'CHANNEL_THREW: خطأٌ غيرُ مسمّى من القناة (‏نصُّه محجوبٌ، LIVE-90)';
-  return `CHANNEL_THREW (${named.code}): ${named.text}`;
+  // `WL-729` (‏مراجعةُ `WL-727` N-A، المسبار P-B): **الاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ نصِّه** — مُنشئُ `EgressError`
+  // مُصدَّرٌ فأيُّ قناةٍ تبني به خطأً بأيِّ نصٍّ وأيِّ رمز. فالمنسوخُ الرمزُ من القائمةِ المغلقةِ وحدَه (‏مبدأُ `WL-724`/`WL-725`
+  // في بوابةِ الاستدلال)، وما سواه «غيرُ مُدرَج»، والنصُّ محجوب.
+  const listed = setHas(LISTED_EGRESS_CODES, named.code);
+  const code = listed ? named.code : 'CHANNEL_UNLISTED_NAMED_CODE';
+  return `CHANNEL_THREW (${code}): نصُّه محجوبٌ (‏LIVE-90)`;
 }
+
+/**
+ * كلُّ intrinsic يَلمِسُه هذا الملفُّ **مُلتقَطٌ ومُجرَّدٌ عندَ تحميلِ الوحدةِ**، لا مقروءٌ
+ * من النموذجِ وقتَ التنفيذ.
+ *
+ * **ولماذا هذا فرقٌ في الأمنِ لا في الأسلوب:** كودُ القناةِ يُنفَّذُ قبلَ `channelThrowReason`
+ * في `dispatch`. فقناةٌ تكتبُ `Set.prototype.has = () => true` تُحوِّلُ القائمةَ المغلقةَ
+ * إلى «كلُّ رمزٍ مُدرَج». والأخطرُ أنّ `SET_HAS.call(...)` نفسَه يقرأُ
+ * `Function.prototype.call` **وقتَ الاستدعاء**، فقناةٌ تكتبُ `Function.prototype.call =
+ * () => true` تُبطِلُ الفحصَ كلَّه وتُخرِجُ رمزاً بنته هي إلى `failureReason` وإلى القيد
+ * المختوم (‏`F-01`، أُعيدَ إنتاجُه). فالتجريدُ `uncurryThis` يُثبِّتُ `call` و`bind`
+ * الأصليَّينِ **قبلَ** أن يَملِك أحدٌ فرصةَ تبديلِهما، ويُنتِجُ دوالَّ لا تَقرأُ النموذجَ
+ * بعدَ ذلك. وكذلك `slice` و`repeat` المستعملتانِ في الإخفاء.
+ */
+const uncurryThis = Function.prototype.bind.bind(Function.prototype.call);
+const setHas = uncurryThis(Set.prototype.has);
+const stringSlice = uncurryThis(String.prototype.slice);
+const stringRepeat = uncurryThis(String.prototype.repeat);
+
+/** رموزُ بوابةِ الخروجِ المُدرَجةُ التي تُنسَخُ حرفاً (‏`WL-729`): القائمةُ المغلقةُ لا نمط. */
+/** @type {ReadonlySet<string>} */
+const LISTED_EGRESS_CODES = new Set(Object.values(EGRESS_ERRORS));

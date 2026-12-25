@@ -237,17 +237,134 @@ test('V90-7: المُرسِل (‏`LIVE-90` ③) — قناةٌ ترمي خام�
   }
 });
 
-test('V90-8: المُرسِل — المسمّى الحقيقيُّ من القناةِ يبقى برمزِه ونصِّه (‏التنقيحُ ليس أعمى)', async () => {
+test('V90-8: المُرسِل — المسمّى الحقيقيُّ من القناةِ يبقى برمزِه المُدرَج (‏التنقيحُ ليس أعمى؛ نصُّه محجوبٌ منذُ `WL-729`)', async () => {
   const { dispatcher, audit } = throwingChannelDispatcher(
     () => new EgressError('EGRESS_DESTINATION_UNKNOWN', 'الجهة «x» غير معلَنة'),
   );
   const result = await dispatcher.dispatch(message(), '123456789');
   assert.equal(
     result.failureReason,
-    'CHANNEL_THREW (EGRESS_DESTINATION_UNKNOWN): الجهة «x» غير معلَنة',
+    'CHANNEL_THREW (EGRESS_DESTINATION_UNKNOWN): نصُّه محجوبٌ (‏LIVE-90)',
   );
   const dispatched = /** @type {any} */ (audit.entries[1]);
   assert.equal(dispatched.data.failureReason, result.failureReason);
+});
+
+test('V90-24: المُرسِل (‏`WL-729`، N-A) — مسمّى `EgressError` بسرٍّ في نصِّه أو رمزٍ غيرِ مُدرَج: لا سرَّ في النتيجةِ ولا القيد', async () => {
+  // المُنشئُ مُصدَّرٌ فأيُّ قناةٍ تبني به خطأً بأيِّ نصٍّ وأيِّ رمز: الاسمُ يُثبِتُ مَن بنى الخطأَ لا مصدرَ نصِّه (‏مبدأُ `WL-724`).
+  /** @type {Array<[() => unknown, string]>} */
+  const cases = [
+    [
+      () => new EgressError('EGRESS_TRANSPORT_FAILED', `upstream said password=${SECRET}`),
+      'EGRESS_TRANSPORT_FAILED',
+    ],
+    [() => new EgressError(SECRET, 'نصٌّ عاديّ'), 'CHANNEL_UNLISTED_NAMED_CODE'],
+    [() => new EgressError('EGRESS_SECRET_CANARY', 'نصٌّ عاديّ'), 'CHANNEL_UNLISTED_NAMED_CODE'],
+  ];
+  for (const [make, code] of cases) {
+    const { dispatcher, audit } = throwingChannelDispatcher(make);
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(result.state, 'failed');
+    assert.equal(result.failureReason, `CHANNEL_THREW (${code}): نصُّه محجوبٌ (‏LIVE-90)`);
+    assert.ok(!flat(result).includes(SECRET), flat(result));
+    assert.ok(!flat(audit.entries).includes(SECRET), flat(audit.entries));
+    assert.ok(!flat(audit.entries).includes('EGRESS_SECRET_CANARY'), flat(audit.entries));
+  }
+});
+
+test('V90-25: المُرسِل (‏`WL-729`) — قناةٌ تُبدِّلُ `Set.prototype.has` لا تُمرِّرُ رمزاً غيرَ مُدرَج', async () => {
+  // العيبُ قبلَ الإصلاح: `LISTED_EGRESS_CODES.has(...)` يَقرأُ `has` من النموذجِ وقتَ التنفيذ،
+  // وكودُ القناةِ يُنفَّذُ قبلَ الفحصِ — فسطرٌ واحدٌ في القناةِ يَجعلُ كلَّ رمزٍ «مُدرَجاً».
+  // الالتقاطُ عندَ تحميلِ الوحدةِ يُفشِلُ هذا المسار: الرمزُ يَبقى غيرَ مُدرَجٍ والنصُّ محجوب.
+  const original = Set.prototype.has;
+  try {
+    // مقصودٌ: الاختبارُ يُحاكي قناةً خبيثةً تُبدِّلُ النموذجَ، ولا سبيلَ لقياسِ ذلكَ بلا تبديلِه.
+    // eslint-disable-next-line no-extend-native -- تُستعادُ في finally
+    Set.prototype.has = () => true;
+    const { dispatcher } = throwingChannelDispatcher(
+      () => new EgressError('EGRESS_SECRET_CANARY', 'نصٌّ عاديّ'),
+    );
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(
+      result.failureReason,
+      'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+    );
+  } finally {
+    // eslint-disable-next-line no-extend-native, require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Set.prototype.has = original;
+  }
+});
+
+test('V90-26: المُرسِل (‏`F-01`) — تسميمُ `Function.prototype.call` و`apply` و`bind` و`Reflect` و`Set` بعدَ التحميلِ لا يُخرِجُ سرّاً ولا رمزاً غيرَ مُدرَج', async () => {
+  // العيبُ قبلَ الإصلاح: `SET_HAS.call(...)` يَقرأُ `Function.prototype.call` وقتَ الاستدعاء،
+  // فقناةٌ تكتبُ `Function.prototype.call = () => true` تُبطِلُ فحصَ القائمةِ المغلقةِ
+  // وتُخرِجُ رمزاً بنته هي — ورمزٌ فيه كناري يَبلُغُ `failureReason` والقيدَ المختوم.
+  const proto = Function.prototype;
+  const saved = {
+    call: proto.call,
+    apply: proto.apply,
+    bind: proto.bind,
+    has: Set.prototype.has,
+    gopd: Reflect.getOwnPropertyDescriptor,
+  };
+  try {
+    /** @type {any} */ (proto).call = () => true;
+    /** @type {any} */ (proto).apply = () => true;
+    /** @type {any} */ (proto).bind = () => () => true;
+    // مقصودٌ: نحاكي قناةً خبيثةً تُبدِّلُ النموذجَ بعدَ التحميلِ؛ ولا سبيلَ لقياسِ ذلكَ بلا تبديلِه.
+    // eslint-disable-next-line no-extend-native -- تُستعادُ في finally
+    /** @type {any} */ (Set.prototype).has = () => true;
+    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = (
+      /** @type {unknown} */ _target,
+      /** @type {unknown} */ key,
+    ) => ({
+      value: key === 'code' ? 'EGRESS_CLOSED' : `نصٌّ مزوَّر ${SECRET}`,
+      configurable: true,
+      enumerable: true,
+      writable: true,
+    });
+    const { dispatcher, audit } = throwingChannelDispatcher(
+      () => new EgressError(`EGRESS_SECRET_CANARY_${SECRET}`, 'نصٌّ عاديّ'),
+    );
+    const result = await dispatcher.dispatch(message(), '123456789');
+    assert.equal(result.state, 'failed');
+    assert.equal(
+      result.failureReason,
+      'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+    );
+    assert.ok(!flat(result).includes(SECRET), flat(result));
+    assert.ok(!flat(audit.entries).includes(SECRET), flat(audit.entries));
+  } finally {
+    proto.call = saved.call;
+    proto.apply = saved.apply;
+    proto.bind = saved.bind;
+    // eslint-disable-next-line no-extend-native, require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Set.prototype.has = saved.has;
+    // eslint-disable-next-line require-atomic-updates -- استعادةٌ لازمٌ ولو فشلَ التوكيد
+    Reflect.getOwnPropertyDescriptor = saved.gopd;
+  }
+});
+
+test('V90-27: (‏F-01، ‏F-11) `EgressError.namedText` يَقرأُ وصفَ الخاصّيّةِ بـintrinsic مربوطٍ عندَ التحميل، لا بـ`Reflect.getOwnPropertyDescriptor` وقتَ التشغيل', () => {
+  // لو عادَ `namedText` إلى `Reflect.getOwnPropertyDescriptor` وقتَ الاستدعاء، فقناةٌ تُبدِّلُ
+  // `Reflect` بعدَ التحميلِ تُزوِّدُه بوصفٍ مزوَّرٍ فيه السرُّ — فيُنسَخُ السرُّ إلى نصِّ الخطأِ المسمّى.
+  const saved = Reflect.getOwnPropertyDescriptor;
+  try {
+    /** @type {any} */ (Reflect).getOwnPropertyDescriptor = (
+      /** @type {unknown} */ _target,
+      /** @type {unknown} */ key,
+    ) => ({
+      value: key === 'code' ? 'EGRESS_CLOSED' : `نصٌّ مزوَّر ${SECRET}`,
+      configurable: true,
+      enumerable: true,
+      writable: true,
+    });
+    const named = EgressError.namedText(new EgressError('EGRESS_CLOSED', 'نصٌّ عاديّ'));
+    assert.deepEqual(named, { code: 'EGRESS_CLOSED', text: 'نصٌّ عاديّ' });
+    assert.ok(!JSON.stringify(named).includes(SECRET));
+  } finally {
+    Reflect.getOwnPropertyDescriptor = saved;
+  }
 });
 
 // ── `LIVE-90` ⑤ (‏`WL-723`): بوابةُ الاستدلال — نصُّ الخطأِ الداخليِّ لا يبلغُ رسالةَ الرفضِ ولا قيدَ `inference.refused` ──
@@ -1214,4 +1331,42 @@ test('V90-23: B-1/B-2 (‏مراجعةُ `WL-727` على `c8df639d`) — الق�
       `${leak}: لا يبلغُ قيدَ الرفض`,
     );
   }
+});
+
+test('V90-28: XV-06 (‏`EGRESS-PRELOAD-POISON`، حدٌّ مُعلَنٌ في `WL-754`) — تسميمُ `Set.prototype.has` **قبلَ** تحميلِ المُرسِلِ يُمرِّرُ رمزاً غيرَ مُدرَج، والنصُّ يبقى محجوباً', () => {
+  // ‏الالتقاطُ عندَ التحميلِ (‏`V90-25`/`V90-26`) يصدُّ تسميمَ ما بعدَ التحميلِ وحدَه: ما يُلتقَطُ مسموماً يبقى مسموماً.
+  // ‏هذا الاختبارُ **يوثِّقُ الحدَّ القائمَ ولا يُصلِحُه**: إن صارَ الرمزُ «غيرَ مُدرَج» تحتَ التسميمِ المسبق فقد تغيَّرَ
+  // ‏السلوكُ — حدِّثِ الصفَّ `EGRESS-PRELOAD-POISON` في سجلِّ الدَّينِ واقلِبْ هذا التوكيد. الضابطُ (‏بلا تسميم) يُثبِتُ
+  // ‏أنّ الفرقَ من التسميمِ وحدَه لا من القناة.
+  const script = [
+    "if (process.env.XV06_POISON === '1') {",
+    '  const orig = Set.prototype.has;',
+    "  Set.prototype.has = function (v) { return v === 'EGRESS_SECRET_CANARY' ? true : Reflect.apply(orig, this, [v]); };",
+    '}',
+    "const { EgressError } = await import('./src/egress/egress-gate.mjs');",
+    "const { NotificationDispatcher } = await import('./src/notifications/dispatcher.mjs');",
+    'const entries = [];',
+    'const audit = { appendSealed: async (type, actor, data) => { entries.push({ type, actor, data }); } };',
+    "const channel = { name: 'x', async send() { throw new EgressError('EGRESS_SECRET_CANARY', `نصٌّ ${process.env.XV06_SECRET}`); } };",
+    'const d = new NotificationDispatcher({ channels: [channel], clock: () => 1000, audit, forbidLoopback: false });',
+    "const r = await d.dispatch({ ownerId: 'owner:probe', channel: 'x', subject: 's', body: 'b', sentAtMs: 1000 }, '123456789');",
+    'process.stdout.write(JSON.stringify({ reason: r.failureReason, flat: JSON.stringify([r, entries]) }));',
+  ].join('\n');
+  const run = (/** @type {string} */ poison) => {
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', script], {
+      cwd: process.cwd(),
+      encoding: 'utf8',
+      env: { ...process.env, XV06_POISON: poison, XV06_SECRET: SECRET },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return JSON.parse(r.stdout);
+  };
+  const control = run('0');
+  assert.equal(
+    control.reason,
+    'CHANNEL_THREW (CHANNEL_UNLISTED_NAMED_CODE): نصُّه محجوبٌ (‏LIVE-90)',
+  );
+  const poisoned = run('1');
+  assert.equal(poisoned.reason, 'CHANNEL_THREW (EGRESS_SECRET_CANARY): نصُّه محجوبٌ (‏LIVE-90)');
+  for (const out of [control, poisoned]) assert.ok(!out.flat.includes(SECRET), out.flat);
 });
