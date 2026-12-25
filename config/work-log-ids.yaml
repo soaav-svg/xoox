@@ -19,10 +19,6 @@ allowed_gaps:
     reason: >-
       محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-751-xv08-bare-token-redacted-uri (طلبُ الدمجِ #23) في soaav-svg/xoox غيرِ المدموجِ في main؛ ومُدخلةُ WL-752
       تفرّعَت من main@cf7af5cb قبلَه (سابقةُ WL-529). يُحذَفُ هذا الاستثناءُ عندَ دمجِه.
-  - id: WL-753
-    reason: >-
-      محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-733-actions-publish-hardening (طلبُ الدمجِ #8 في soaav-svg/xoox) غيرِ المدموجِ في main؛ ومُدخلةُ WL-754
-      على فرعِ #1 (wl-729-live90-residuals) بعدَه في الترقيم. يُحذَفُ هذا الاستثناءُ عندَ دمجِه.
   - id: WL-730
     reason: >-
       محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-730-live90-egressgate-internal-throws (طلبُ الدمجِ #2 في soaav-svg/xoox) غيرِ المدموجِ في main؛ ومُدخلةُ WL-746
@@ -34,10 +30,6 @@ allowed_gaps:
   - id: WL-732
     reason: >-
       محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-732-live90-channel-named-text (طلبُ الدمجِ #6 في soaav-svg/xoox) غيرِ المدموجِ في main؛ ومُدخلةُ WL-746
-      تفرّعَت من main@e6aac23a قبلَه (سابقةُ WL-529). يُحذَفُ هذا الاستثناءُ عندَ دمجِه.
-  - id: WL-733
-    reason: >-
-      محجوزٌ لمُدخلةٍ على الفرعِ المفتوحِ wl-733-actions-a1-input-env وwl-733-actions-publish-hardening (طلبُ الدمجِ #7 و#8 في soaav-svg/xoox) غيرِ المدموجِ في main؛ ومُدخلةُ WL-746
       تفرّعَت من main@e6aac23a قبلَه (سابقةُ WL-529). يُحذَفُ هذا الاستثناءُ عندَ دمجِه.
   - id: WL-734
     reason: >-

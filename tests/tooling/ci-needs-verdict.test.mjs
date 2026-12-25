@@ -168,7 +168,8 @@ test('WL-685/ب٣ — المحاكي في tpm-sim وحدَها، بلا شرطٍ
   );
   assert.equal(upload.with['if-no-files-found'], 'error');
   assert.equal(
-    job.steps.find((/** @type {any} */ s) => s.uses === 'actions/checkout@v4').with['fetch-depth'],
+    job.steps.find((/** @type {any} */ s) => String(s.uses ?? '').startsWith('actions/checkout@'))
+      .with['fetch-depth'],
     0,
   );
   const runs = job.steps.map((/** @type {any} */ s) => s.run);
