@@ -9,11 +9,13 @@
 // **تَرفُضُ** ما كان يمرُّ قبلَها، ومُطفَرةٌ (mutation) تُصطنَع في الشفرةِ نفسِها
 // فيُشغَّل الحاجزُ فيها ويُشترَط رمزُ خروجٍ غيرُ الصفرِ — **فقاعدةٌ لم تُرَ رافضةً
 // مرّةً واحدةً قاعدةٌ لا يُعرَف أتعملُ أصلاً.** والأصلُ يُردُّ في `finally` بايتاً
-// ببايتٍ ويُثبَت ردُّه.
+// ببايتٍ ويُثبَت ردُّه. (‏`WL-759`، XR-12: صارت الطفرةُ على نسخةٍ مؤقّتةٍ من الشجرةِ لا على `src/` — انظرْ
+// `runGuardOnMutatedCopy` أدناه.)
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import test from 'node:test';
@@ -30,7 +32,6 @@ import {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
-const GUARD = path.join(ROOT, 'scripts/guard-readiness.mjs');
 const EVIDENCE = path.join(ROOT, 'src/readiness/evidence.mjs');
 
 /** @param {string} body @returns {string[]} */
@@ -44,14 +45,55 @@ function kindsFor(body) {
   }).map((ref) => ref.kind);
 }
 
-/** @returns {{ status: number | null, stderr: string }} */
-function runGuard() {
-  const result = spawnSync(process.execPath, [GUARD], {
-    cwd: ROOT,
+/** @param {string} root @returns {{ status: number | null, stderr: string }} */
+function runGuardAt(root) {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/guard-readiness.mjs')], {
+    cwd: root,
     encoding: 'utf8',
     timeout: 180_000,
   });
   return { status: result.status, stderr: `${result.stdout}\n${result.stderr}` };
+}
+
+// ── `WL-759` (‏XR-12): الطفرةُ على نسخةٍ مؤقّتةٍ لا على `src/` ──
+//
+// كانت الطفرتانِ تكتبانِ في `src/readiness/evidence.mjs` الحقيقيِّ ثمّ تُعيدانِه في `finally`؛ فتشغيلٌ متزامنٌ لاختبارٍ آخرَ
+// يقرأُ الشفرةَ مطفَّرةً فيسقطُ سقوطاً غيرَ حتميّ (‏مقيسٌ في المراجعةِ الجنائيّة: `attribution-not-mention.test.mjs:111`)، وقطعُ
+// العمليّةِ قبلَ `finally` يتركُ الشفرةَ مطفَّرةً. فالآنَ يُنسَخُ ما يقرؤه الحاجزُ (‏`src` و`scripts` و`config` و`docs` و`tests/readiness` و`.github/workflows` وملفّاتُ الجذر — `R9` يقرأُ الأخيرَين)
+// إلى مجلدٍ مؤقّت، وتُطفَّرُ النسخةُ ويُشغَّلُ حاجزُها هي، ويُثبَتُ أنّ الأصلَ لم يُلمَسْ بايتاً.
+const COPIED_DIRS = ['src', 'scripts', 'config', 'docs', 'tests/readiness', '.github/workflows'];
+
+/**
+ * @param {string} needle
+ * @param {string} replacement
+ * @returns {{ status: number | null, stderr: string, controlStatus: number | null }}
+ */
+function runGuardOnMutatedCopy(needle, replacement) {
+  const before = fs.readFileSync(EVIDENCE, 'utf8');
+  assert.ok(before.includes(needle), 'موضعُ المُطفَرةِ غيرُ موجودٍ — فالاختبارُ لا يقيس شيئاً.');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'xuux-r11-'));
+  try {
+    for (const name of fs.readdirSync(ROOT, { withFileTypes: true })) {
+      if (name.isFile()) fs.copyFileSync(path.join(ROOT, name.name), path.join(tmp, name.name));
+    }
+    for (const dir of COPIED_DIRS) {
+      fs.cpSync(path.join(ROOT, dir), path.join(tmp, dir), { recursive: true });
+    }
+    fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(tmp, 'node_modules'), 'dir');
+    // ضابط: النسخةُ غيرُ المطفَّرةِ تمرُّ — فالرسوبُ بعدَها من الطفرةِ لا من النسخ.
+    const control = runGuardAt(tmp);
+    const target = path.join(tmp, 'src/readiness/evidence.mjs');
+    fs.writeFileSync(target, before.replace(needle, replacement), 'utf8');
+    const mutated = runGuardAt(tmp);
+    return { ...mutated, controlStatus: control.status };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+    assert.equal(
+      fs.readFileSync(EVIDENCE, 'utf8'),
+      before,
+      'الأصلُ في src/ تغيّر — الطفرةُ يجبُ ألّا تلمسَه.',
+    );
+  }
 }
 
 test('حقلُ «المسار والخطوة» يُقرأ إسناداً مُعلَناً لا ذِكراً', () => {
@@ -120,38 +162,24 @@ test('العقدُ والشفرةُ مصدرٌ واحدٌ للقاعدةِ لا 
   assert.ok(kinds.includes('evidence:worklog-mention'));
 });
 
-test('R11 يرفض إلغاءَ التمييزِ — مُطفَرةٌ تُعيدُ قراءةَ كلِّ المتنِ إسناداً', () => {
-  const original = fs.readFileSync(EVIDENCE, 'utf8');
-  const needle = 'const attribution = attributionTextOf(entry.body);';
-  assert.ok(original.includes(needle), 'موضعُ المُطفَرةِ غيرُ موجودٍ — فالاختبارُ لا يقيس شيئاً.');
-  try {
-    fs.writeFileSync(EVIDENCE, original.replace(needle, 'const attribution = entry.body;'), 'utf8');
-    const { status, stderr } = runGuard();
-    assert.notEqual(status, 0, 'الحاجزُ مرَّ على شفرةٍ لا تُفرِّقُ الإسنادَ من السياقِ.');
-    assert.match(stderr, /R11/u);
-  } finally {
-    fs.writeFileSync(EVIDENCE, original, 'utf8');
-  }
-  assert.equal(fs.readFileSync(EVIDENCE, 'utf8'), original);
+test('R11 يرفض إلغاءَ التمييزِ — مُطفَرةٌ تُعيدُ قراءةَ كلِّ المتنِ إسناداً (‏على نسخةٍ مؤقّتة، `WL-759`)', () => {
+  const { status, stderr, controlStatus } = runGuardOnMutatedCopy(
+    'const attribution = attributionTextOf(entry.body);',
+    'const attribution = entry.body;',
+  );
+  assert.equal(controlStatus, 0, 'الحاجزُ على النسخةِ غيرِ المطفَّرةِ لم يمرَّ — النسخُ ناقص.');
+  assert.notEqual(status, 0, 'الحاجزُ مرَّ على شفرةٍ لا تُفرِّقُ الإسنادَ من السياقِ.');
+  assert.match(stderr, /R11/u);
 });
 
-test('R11 يرفض إلغاءَ صيغةِ الإحالةِ المحيَّدةِ', () => {
-  const original = fs.readFileSync(EVIDENCE, 'utf8');
-  const needle = "export const NEUTRAL_REFERENCE_PREFIX = 'لا-إسناد:';";
-  assert.ok(original.includes(needle), 'موضعُ المُطفَرةِ غيرُ موجودٍ — فالاختبارُ لا يقيس شيئاً.');
-  try {
-    fs.writeFileSync(
-      EVIDENCE,
-      original.replace(needle, "export const NEUTRAL_REFERENCE_PREFIX = 'لا-إسنادٌ-آخرُ:';"),
-      'utf8',
-    );
-    const { status, stderr } = runGuard();
-    assert.notEqual(status, 0, 'الحاجزُ مرَّ على صيغةٍ في الشفرةِ تخالفُ المُعلَنَ في العقدِ.');
-    assert.match(stderr, /R11/u);
-  } finally {
-    fs.writeFileSync(EVIDENCE, original, 'utf8');
-  }
-  assert.equal(fs.readFileSync(EVIDENCE, 'utf8'), original);
+test('R11 يرفض إلغاءَ صيغةِ الإحالةِ المحيَّدةِ (‏على نسخةٍ مؤقّتة، `WL-759`)', () => {
+  const { status, stderr, controlStatus } = runGuardOnMutatedCopy(
+    "export const NEUTRAL_REFERENCE_PREFIX = 'لا-إسناد:';",
+    "export const NEUTRAL_REFERENCE_PREFIX = 'لا-إسنادٌ-آخرُ:';",
+  );
+  assert.equal(controlStatus, 0, 'الحاجزُ على النسخةِ غيرِ المطفَّرةِ لم يمرَّ — النسخُ ناقص.');
+  assert.notEqual(status, 0, 'الحاجزُ مرَّ على صيغةٍ في الشفرةِ تخالفُ المُعلَنَ في العقدِ.');
+  assert.match(stderr, /R11/u);
 });
 
 test('التقريرُ المُقيَّدُ يُسمّي القسمَينِ ويُعلِنُ الصيغةَ المحيَّدةَ', () => {

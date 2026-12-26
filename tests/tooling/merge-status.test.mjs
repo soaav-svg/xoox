@@ -457,3 +457,112 @@ test('MS-7: `WL-747` — `repo` المثبَّتُ بعدَ النقلِ إلى 
   assert.match(row('WL-901'), /مدموجٌ: `soaav-svg\/xoox#13` · `bbbbbbbb`/u, row('WL-901'));
   assert.match(row('WL-900'), /مدموجٌ: `#950` · `aaaaaaaa`/u, row('WL-900'));
 });
+
+// ── `WL-759` (‏XR-10): الدمجُ الواقعُ غيرُ المُعلَن ──
+//
+// **العيبُ (‏مقيس):** `PS14` يتحقّقُ من صدقِ المُعلَنِ ولا يقيسُ أنّ كلَّ دمجٍ وقعَ مُعلَن — فبعدَ النقلِ إلى
+// `soaav-svg/xoox` دُمِجَت `WL-729`/`746`/`747`/`748`/`750`/`752`/`754` (‏ثمّ `WL-733`/`753` في `#8`) بلا صفّ،
+// فعرضَها `docs/HANDOFF.md` «—» ولم يرسبْ شيء. **والقياسُ هنا من Git لا من GitHub:** كلُّ دمجٍ على الخطِّ الأوّلِ
+// للرأسِ عنوانُه «Merge pull request #N from soaav-svg/‹الفرع›» تُستخرَجُ مُدخلاتُه بفرقِ عناوينِ
+// `docs/roadmap/05-work-log.md` بينَ أبِه الأوّلِ وبينَه، ولكلٍّ منها صفٌّ في `config/merge-status.yaml`.
+//
+// **حدٌّ مُعلَنٌ (‏مهلةُ التسجيل):** الصفُّ لا يُكتَبُ إلا بعدَ وقوعِ الدمج (‏كوميتُه لا يوجدُ قبلَه)، فالحزمةُ التاليةُ
+// تُسجِّلُه. لذا تُعفى أحدثُ `MERGE_STATUS_GRACE` دمجاتٍ على الخطِّ الأوّل؛ وما أقدمُ منها بلا صفٍّ يُسقِطُ الاختبار.
+// ولا يُقاسُ ما قبلَ إنشاءِ المستودعِ (‏2026-12-19): ففي التاريخِ المنقولِ دمجاتٌ بعنوانِ «from soaav-svg/…» أيضاً
+// (‏`#1` على `3b812072`، ‏`WL-043`) من مستودعٍ سابقٍ، وذاكَ حدُّ `#612`/`#629`–`#631` المعلَنُ في رأسِ الملفّ.
+// **ويلزمُ تاريخٌ كامل:** استنساخٌ سطحيٌّ يُسقِطُ الاختبارَ صراحةً لا تخطّياً (‏CI بـ`fetch-depth: 0`).
+
+const MERGE_STATUS_GRACE = 3;
+/** إنشاءُ `soaav-svg/xoox` (‏GitHub: `created_at`، المعرّف 1502743311) — ما قبلَه تاريخٌ منقولٌ لا دمجٌ فيه. */
+const REPO_CREATED_UNIX = Date.parse('2026-12-19T01:35:37Z') / 1000;
+const SOAAV_MERGE = /^Merge pull request #([1-9][0-9]*) from soaav-svg\/(\S+)$/u;
+const WL_HEADING = /^### \[[0-9-]+\] — (WL-[0-9]+)(?: |$)/gmu;
+
+/** @param {string[]} args */
+const gitOut = (args) =>
+  execFileSync('git', ['-C', REPO, '-c', 'core.quotePath=false', ...args], {
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+  });
+
+/** @param {string} sha */
+function workLogIdsAt(sha) {
+  /** @type {string} */
+  let text;
+  try {
+    text = gitOut(['show', `${sha}:docs/roadmap/05-work-log.md`]);
+  } catch {
+    return new Set();
+  }
+  return new Set([...text.matchAll(WL_HEADING)].map((m) => String(m[1])));
+}
+
+/**
+ * الدمجاتُ الواقعةُ في المستودعِ الجديدِ على الخطِّ الأوّلِ للرأس، بمُدخلاتِها، من الأحدثِ إلى الأقدم.
+ * @returns {{ sha: string, pr: number, wls: string[] }[]}
+ */
+function landedMerges() {
+  const lines = gitOut(['log', '--first-parent', '--merges', '--format=%H%x09%ct%x09%s', 'HEAD'])
+    .split('\n')
+    .filter(Boolean);
+  /** @type {{ sha: string, pr: number, wls: string[] }[]} */
+  const out = [];
+  for (const line of lines) {
+    const [sha = '', ct = '0', subject = ''] = line.split('\t');
+    if (Number(ct) < REPO_CREATED_UNIX) continue;
+    const m = SOAAV_MERGE.exec(subject);
+    if (!m) continue;
+    const before = workLogIdsAt(`${sha}^1`);
+    const wls = [...workLogIdsAt(sha)].filter((wl) => !before.has(wl)).sort();
+    out.push({ sha, pr: Number(m[1]), wls });
+  }
+  return out;
+}
+
+/**
+ * @param {{ sha: string, pr: number, wls: string[] }[]} merges
+ * @param {ReadonlySet<string>} declared
+ * @param {number} grace
+ */
+function undeclaredMerges(merges, declared, grace) {
+  return merges
+    .slice(grace)
+    .flatMap((m) =>
+      m.wls.filter((wl) => !declared.has(wl)).map((wl) => `${wl} (#${m.pr} ${m.sha.slice(0, 8)})`),
+    );
+}
+
+test('MS-8: `WL-759` (‏XR-10) — كلُّ دمجٍ واقعٍ في soaav-svg/xoox بمُدخلةٍ أقدمَ من مهلةِ التسجيلِ مُعلَنٌ في `config/merge-status.yaml`، وحذفُ صفٍّ يُكتشَف', () => {
+  assert.equal(
+    gitOut(['rev-parse', '--is-shallow-repository']).trim(),
+    'false',
+    'MS-8 يحتاجُ تاريخاً كاملاً (‏`fetch-depth: 0` أو `git fetch --unshallow`) — لا يُتخطّى.',
+  );
+  const raw = parse(readFileSync(path.join(REPO, 'config', 'merge-status.yaml'), 'utf8'));
+  /** @type {{ wl: string }[]} */
+  const rows = raw.merges;
+  const declared = new Set(rows.map((r) => r.wl));
+  const merges = landedMerges();
+  assert.ok(
+    merges.length > MERGE_STATUS_GRACE,
+    `دمجاتُ المستودعِ الجديدِ ${merges.length} — القياسُ لم يجدْها`,
+  );
+  assert.deepEqual(
+    undeclaredMerges(merges, declared, MERGE_STATUS_GRACE),
+    [],
+    'دمجٌ واقعٌ غيرُ مُعلَن',
+  );
+
+  // ضابطُ الحساسيّة: حذفُ صفٍّ مُعلَنٍ لدمجٍ خارجَ المهلةِ يُكتشَفُ باسمِه — وإلّا فالقياسُ لا يرى شيئاً.
+  const probe = merges.slice(MERGE_STATUS_GRACE).find((m) => m.wls.length > 0);
+  assert.ok(probe, 'لا دمجَ بمُدخلةٍ خارجَ المهلةِ ليُختبَرَ به الحذف');
+  const removed = String(probe.wls[0]);
+  const without = new Set([...declared].filter((wl) => wl !== removed));
+  const found = undeclaredMerges(merges, without, MERGE_STATUS_GRACE);
+  assert.ok(
+    found.some((s) => s.startsWith(`${removed} (#${probe.pr} `)),
+    `حذفُ ${removed} لم يُكتشَف: ${found.join(' · ')}`,
+  );
+  // والمهلةُ لا تُعفي إلا الأحدث: بمهلةٍ صفريّةٍ يبقى الحذفُ مكتشَفاً.
+  assert.ok(undeclaredMerges(merges, without, 0).some((s) => s.startsWith(`${removed} `)));
+});
