@@ -617,9 +617,10 @@ export function verifyHistoryPreserved(input) {
   /** @type {Array<{ id: string, by: string, fields: string[] }>} */
   const fieldAmendments = [];
   for (const raw of input.headAmendments) {
-    const item = /** @type {{ id?: unknown, action?: unknown, by?: unknown, reason?: unknown, fields?: unknown }} */ (
-      raw ?? {}
-    );
+    const item =
+      /** @type {{ id?: unknown, action?: unknown, by?: unknown, reason?: unknown, fields?: unknown }} */ (
+        raw ?? {}
+      );
     const id = String(item.id ?? '');
     const action = String(item.action ?? '');
     const by = String(item.by ?? '');
@@ -665,7 +666,11 @@ export function verifyHistoryPreserved(input) {
             message: `إعلانُ \`amend\` لـ\`${id}\` يُعلِنُ حقل \`${f}\` وليسَ من حقولِ المادة 6 (‏${ARTICLE6_FIELDS.join(' · ')}).`,
           });
         }
-        fieldAmendments.push({ id, by, fields: declared.filter((f) => ARTICLE6_FIELDS.includes(f)) });
+        fieldAmendments.push({
+          id,
+          by,
+          fields: declared.filter((f) => ARTICLE6_FIELDS.includes(f)),
+        });
       }
     }
   }

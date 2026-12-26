@@ -2213,7 +2213,9 @@ function amendArticle6(root, spec = {}) {
     'config/work-log-ids.yaml',
     `gaps: []\nhistory_amendments:\n  - id: WL-001\n    action: amend\n    by: WL-002\n    fields:\n${declare
       .map((f) => `      - ${f}`)
-      .join('\n')}\n    reason: إضافةُ حقلَي المادة 6 إلى WL-001 بإعلانٍ مملوكٍ ومالكٍ صريحٍ (‏XV2-11).\n`,
+      .join(
+        '\n',
+      )}\n    reason: إضافةُ حقلَي المادة 6 إلى WL-001 بإعلانٍ مملوكٍ ومالكٍ صريحٍ (‏XV2-11).\n`,
   );
   addEntry(root, {
     id: 'WL-002',
@@ -2267,7 +2269,10 @@ test('XV2-11 — طفرةٌ: حذفُ سطرِ أحدِ الحقلَينِ من 
 test('XV2-11 — إعلانُ `amend` لا يُمرِّرُ سطراً خارجَ الحقولِ المُعلَنةِ (‏PS16/AMEND-UNDECLARED-EDIT)', () => {
   const root = amendArticle6(fixture(), {
     mutate: (log) =>
-      log.replace('- **الـ commit:** قيمةٌ مقيسةٌ', '- **الـ commit:** قيمةٌ مقيسةٌ\n- سطرٌ مُهاجِمٌ لم يُعلَنْ'),
+      log.replace(
+        '- **الـ commit:** قيمةٌ مقيسةٌ',
+        '- **الـ commit:** قيمةٌ مقيسةٌ\n- سطرٌ مُهاجِمٌ لم يُعلَنْ',
+      ),
   });
   const r = runGuard(root);
   assert.equal(r.status, 1, r.out);
