@@ -31,6 +31,7 @@
 - **الديون:** لا يُغلَقُ دَين. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك، والعملُ سجلّاتٌ ومزامنةٌ وحدَها.
 - **الملفات المتأثرة:** `PROJECT_STATUS.md`، `config/merge-status.yaml`، `docs/HANDOFF.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/ops/EXECUTOR-CHECKPOINT.md`
+
 ### [2026-12-26] — WL-763 — **مزامنةُ `#27` (‏`WL-759`) مع `main@b2bcadfe` بعدَ دمجِ `#2`: كوميتُ دمجٍ عاديٌّ، وصفوفُ `#2` في سجلِّ الدمج، ونقطةُ التفتيشِ مُحدَّثة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتوجيهِ المالكِ (‏2026-12-25، «التوجيه الشامل للوكيل المنفّذ الجديد») وتصحيحِ المراجعِ `xuuux-voox` (‏2026-12-26) لحسابِ دفعتَي `M0.06`. **نجاحُ CI ليس دليلَ إغلاق.**
@@ -47,6 +48,7 @@
 - **الديون:** لا يُغلَقُ دَين. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `config/merge-status.yaml`، `docs/ops/EXECUTOR-CHECKPOINT.md`، `docs/HANDOFF.md`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+
 ### [2026-12-26] — WL-762 — **سجلُّ الدفعةِ الأولى لـM0.06: دمجُ `#30` بكوميتِ دمجٍ `baf63fb5` بعدَ تحقّقٍ حيٍّ، و`push` CI على `main` أخضرُ 4/4 — سجلّاتٌ وحدَها بلا مسٍّ للنطاق**
 
 - **المنفِّذ:** Perplexity Computer (‏حسابُ `soaav-svg`) بتوجيهِ المالكِ (‏2026-12-26، «المراجعة الجنائية وتوجيه استلام الوكيل الجديد» §4 و§13). **نجاحُ CI ليس دليلَ إغلاقٍ ولا يُعلنُ جاهزية.**
@@ -73,6 +75,7 @@
 - **الملفات المتأثرة:** `PROJECT_STATUS.md`
 - **الـ commit:** `591e8f7214713213d01d1b3f644d5aac5af789f0` (رأسُ `#31`) · كوميتُ الدمجِ `aebc45cc519524b5791048458b34ee26ee4a6cc0`.
 - **الأثر على المسارات الأخرى:** سجلّاتٌ وحدَها: لا شيفرةَ ولا اختبارَ ولا إعدادَ ولا سيرَ عمل. وبصمةُ النطاقِ على `aebc45cc` = `2dd3df14539a4711a4f7c38d47ef96413359887f3d76bd824768d7cd6faa43e0` كما على `baf63fb5` — لا انزياحَ مقيساً.
+
 ### [2026-12-26] — WL-761 — **عائقُ M0.06 (‏`OPS-1/R7-COST`): `docs/HANDOFF.md` مولَّدٌ محروسٌ بايتيّاً فيُستثنى من بصمةِ النطاقِ بقرارِ المالك — بعدَ إثباتِ أنّ مصادرَه غيرَ المستثناةِ باقيةٌ في النطاق، واختبارُ `و١٦` وطفرتان**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بقرارِ المالكِ (‏2026-12-26، «تكليف معالجة عائق M0.06 — HANDOFF Scope Drift»). القرارُ مشروطٌ بإثباتِ صحّةِ التصنيف.
@@ -104,6 +107,7 @@
 - **الملفات المتأثرة:** `PROJECT_STATUS.md`، `config/skip-baseline-scope.yaml`، `docs/HANDOFF.md`، `docs/ops/WL-761-handoff-nonscope-evidence.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `tests/external-review/skip-baseline-scope.test.mjs`
 - **الـ commit:** `19da6a47cb192eb1302e8e14c619cd4225e17ca1` (كوميتُ هذا العملِ، على `main`) · كوميتُ الدمجِ `4e3d223c302b65d677e48f57bd59ab1aaf16f7f3` (‏`#29`).
 - **الأثر على المسارات الأخرى:** `docs/HANDOFF.md` وحدَه خرجَ من بصمةِ النطاقِ؛ ولا مسارَ آخرَ تغيَّرتْ تغطيتُه (‏المصادرُ الثلاثةُ كانت مستثناةً أصلاً وما سواها باقٍ في النطاق). وبصمةُ الدمجِ `4e3d223c` = `2dd3df14539a4711a4f7c38d47ef96413359887f3d76bd824768d7cd6faa43e0` مقيسةٌ، والبقعةُ الجديدةُ الوحيدةُ اختبارُ `DOC-31` المسمّى.
+
 ### [2026-12-26] — WL-760 — **مزامنةُ `#2` مع `main@38b1c51f` بعدَ دمجِ `#8` و`#26`: كوميتُ دمجٍ عاديٌّ يحلُّ تعارضاتِ الذاكرةِ والسجلّاتِ وحدَها، بلا مسٍّ للشيفرةِ ولا للاختبارات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتوجيهِ المالكِ (‏2026-12-25، «التوجيه الشامل للوكيل المنفّذ الجديد») وترتيبِ الدمجِ الذي كتبَه المراجعُ `xuuux-voox` (‏#8، ثمّ القياس، ثمّ #2). **نجاحُ CI ليس دليلَ إغلاق.**
@@ -119,6 +123,7 @@
 - **الديون:** `LIVE-90` و`EGRESS-PRELOAD-POISON` يبقيانِ مفتوحَين. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+
 ### [2026-12-26] — WL-759 — **المرحلة 2 (‏صدقُ الوثائقِ وسلامةُ الأدوات): XR-10 تسعةُ صفوفِ دمجٍ و`MS-8`؛ XR-03/XR-11 تصحيحُ ادّعاءِ الحماية؛ XR-12 طفرةُ R11 على نسخةٍ مؤقّتة؛ XR-04 و`OPS-3` دَينانِ للمالك؛ نقطةُ التفتيشِ وقراراتُ المالكِ المعلَّقة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتوجيهِ المالكِ («التوجيه الشامل للوكيل المنفّذ الجديد» §5 المرحلة 2 و§8 و§5 المرحلة 9). **نجاحُ CI ليس دليلَ إغلاق.**
@@ -139,6 +144,7 @@
 - **ما لم يتمَّ ولماذا:** `TEST-INPLACE-MUTATION` مؤجَّلٌ إلى المرحلة 7؛ وقرارا `OPS-3`/`OPS-4` للمالك؛ و`M0.06` بعدَ خضرتَين متتاليتَين.
 - **الديون:** دخلَ `DOC-36` (‏`B`) و`OPS-3`/`OPS-4` (‏`C`) و`TEST-INPLACE-MUTATION` (‏`A`)؛ المصفوفةُ 80 ⇒ 84. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `config/merge-status.yaml`، `tests/tooling/merge-status.test.mjs`، `tests/readiness/attribution-not-mention.test.mjs`، `README.md`، `docs/CURRENT_STATE.md`، `.github/workflows/ci.yml`، `AGENTS.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/ops/EXECUTOR-CHECKPOINT.md`، `docs/owner-approvals/PENDING-2026-12-26.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-25] — WL-758 — **XR-05 (‏مراجعةُ `#2` على `1c09f9a8`، Medium، حاجب): `isAttemptIdShape` بـ`RegExp.prototype.test` المأسورِ يستدعي `exec` الديناميكيّة، فتسميمُها بعدَ التحميلِ يُمرِّرُ أيَّ نصٍّ معرِّفاً — حلقةٌ فهرسيّةٌ بلا intrinsic وقتَ النداء؛ `W730-35`/`W730-36` وطفرتان**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتوجيهِ المالكِ (‏2026-12-25، «التوجيه الشامل للوكيل المنفّذ الجديد» المرحلة 3) وطلبِ التعديلِ الرسميِّ من `xuuux-voox` على `1c09f9a8`. **نجاحُ CI ليس دليلَ إغلاق.**
@@ -154,6 +160,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`)؛ لا يُدَّعى إغلاقُ XR-05 قبلَ المراجعةِ المستقلّة؛ `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `src/egress/attempt-facts.mjs`، `tests/egress/wl730-gate-internal-throws.test.mjs`، `tests/egress/wl730-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-24] — WL-757 — **XV-16 (‏مراجعةُ `#2` على `26114fe8`، Medium، حاجب): فحوصُ القوائمِ المغلقةِ في `egress-gate` تُطيعُ تسميمَ `Set.prototype.has` بعدَ التحميل — `uncurryThis`/`hasOwn` مأسوران، وجدولٌ قانونيٌّ بلا نموذج، و`W730-28`..`W730-34` وستُّ طفرات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «تكليف إصلاح XV-16 وإعادة قياس PR #2 — الدورة التاسعة») وحكمِ المراجعِ المستقلِّ `xuuux-voox` (‏REQUEST CHANGES على `26114fe8`).
@@ -171,6 +178,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً، و`EGRESS-PRELOAD-POISON` يبقى `C`، ولا يُدَّعى إغلاقُ XV-06 ولا XV-16؛ `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md`.
 - **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/egress/wl730-gate-internal-throws.test.mjs`، `tests/egress/wl730-mutations.test.mjs`، `tests/egress/live84-mutations.test.mjs`، `tests/egress/live89-mutations.test.mjs`، `docs/audits/WL-757-evidence/`، `docs/audits/WL-756-evidence/wl730-mutation-single-runs.txt`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-24] — WL-756 — **`LIVE-90` ④ (‏`#2`): تشخيصٌ آمنٌ في كتلتَي `catch` في `#refuse` — `W730-26`/`W730-27` وثلاثُ طفرات؛ بصمةُ HMAC بمفتاحٍ لكلِّ عمليّةٍ وتطابقُها داخلَ العمليّةِ حدٌّ مُعلَن**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24) وأوامرِ المراجعِ المستقلِّ `xuuux-voox` في الدورتَين الخامسةِ والسادسةِ والسابعة.
@@ -188,6 +196,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏لا ادّعاءَ بإغلاقِه)؛ `EGRESS-PRELOAD-POISON` يبقى `C`؛ `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md`.
 - **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/egress/wl730-gate-internal-throws.test.mjs`، `tests/egress/wl730-mutations.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `docs/audits/WL-756-evidence/`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-24] — WL-754 — **XV-06 مُسجَّلٌ دَيناً: `EGRESS-PRELOAD-POISON` (‏صنفُ `C`) — تسميمُ الـintrinsics قبلَ تحميلِ المُرسِلِ يُمرِّرُ رمزاً غيرَ مُدرَج؛ `V90-28` يوثِّقُ الحدَّ، ولا تغييرَ في `src`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «المراجعة الجنائية وتكليف الوكيل المنفّذ الجديد») وتقريرِ المراجعِ المستقلِّ للدورةِ الرابعة (‏XV-06 شرطٌ لدمجِ `#1`).
@@ -204,6 +213,7 @@
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **[إضافةٌ مؤرَّخة، 2026-12-24 — مزامنةُ `#1` الوحيدةُ بعدَ `#18` و`#24` (‏XV-15)؛ النصُّ قبلَها لا يُعدَّل:]** زُومِنَ الفرعُ مع `main@ad0d3f44` بكوميتِ دمج. `#18` أدخلَ `HALT-ACK-WINDOW` (‏`WL-750`) وهذا الطلبُ يُدخِلُ `EGRESS-PRELOAD-POISON`، وكلاهما كتبَ «78 صفّاً» و`C = 17`؛ فصارَ §8 **79 صفّاً** و**`C = 18`** بالصفَّين معاً، وأُعيدَ توليدُ `UNIFIED_DEBT_REGISTER` (‏`--write` ثمّ `--check` مطابق)، وحُدِّثَت حادثةُ `R12/COUNT` في `tests/tooling/guard-doc-counts.test.mjs` بفرقِها الأصليّ (‏صفٌّ زائدٌ في النثر: 80 على 79؛ وتبديلُ صنفِ صفٍّ: `C = 18` على 17) ومطابقةُ المصفوفةِ (‏79). وحُذِفَت فجوةُ `WL-729` (‏مُدخلتُه في هذه الشجرة) وبقيت `WL-749` و`WL-751` و`WL-753`. والتعارضُ الباقي في ملفّاتِ الذاكرةِ وحدَها. وملاحظةٌ على `main` لا على هذا الطلب: حاجزُ خطِّ أساسِ التخطّي يُسقِطُ `R6/STALE` إلى جانبِ `R7/SCOPE-DRIFT` لأنّ الأساسَ قيسَ على 351 ملفَّ اختبارٍ والشجرةَ 353 — ملفّانِ أضافَهما `#18` و`#22` — والعلاجُ القرارُ 5-ح.
 - **الملفات المتأثرة:** `tests/egress/live90-outward-boundaries.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`
+
 ### [2026-12-24] — WL-753 — **`H-14`: لا `${{ inputs…` ولا `${{ github.event.inputs…` في نصِّ `run:` لأيِّ وظيفةٍ (‏ولو للقراءةِ وحدَها) — حاجزٌ في اختبارِ `WL-733` وطفرتان؛ ومزامنةُ `#8` مع `main` بكوميتِ دمج؛ لا يُمَسُّ سيرُ عمل**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بأمرِ المراجعةِ العدائيّةِ المستقلّة (‏الدورةُ الثانية، الأمر 9، 2026-12-24) الذي نقلَه المالك.
@@ -216,6 +226,7 @@
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md`.
 - **[إضافةٌ مؤرَّخة، 2026-12-25 — مزامنةٌ ثانيةٌ مع `main@a965207f` (‏بعدَ `#13` و`#19` و`#21` و`#18` و`#22` و`#24` و`#1`) بكوميتِ دمجٍ لا بإعادةِ تأسيس، والنصُّ قبلَها باقٍ:]** تسعةُ ملفّاتِ ذاكرةٍ متعارضةٌ حُلَّت بالجانبَين (‏`AGENTS.md` §2): (١) `05-work-log.md`: `WL-753` بينَ `WL-754` و`WL-752`، و`WL-733` قبلَ `WL-729`؛ (٢) `config/work-log-ids.yaml`: حُذِفَ استثناءا `WL-733` و`WL-753` لأنّ مُدخلتَيهما في الشجرة، وبقيت استثناءاتُ `main`؛ (٣) `work-log-id-map.md`: صفوفُ `main` وصفوفُ هذا الفرع، و`WL-733`/`WL-753` «مُحرَّرٌ في فرعِ #8»؛ (٤) §8 من سجلِّ الديون **80 صفّاً و`C = 19`** (‏`OPS-2` معَ `EGRESS-PRELOAD-POISON` و`HALT-ACK-WINDOW`) وتوقّعاتُ `R12` في `guard-doc-counts.test.mjs` معها؛ (٥) `ROOT_OF_TRUST.md`: 354 ملفَّ اختبار؛ (٦) `UNIFIED_DEBT_REGISTER.md` و`HANDOFF.md` مولَّدانِ بمولِّدَيهما. **الدليلُ محلّيّاً على الرأسِ المدموج:** `guard:project-state` ⇒ 0، `guard:doc-counts` ⇒ 0، `guard:work-log-ids` ⇒ 0؛ وستّةُ ملفّاتِ اختبارٍ معنيّة (‏`guard-doc-counts` و`wl733-actions-hardening` و`ci-needs-verdict` و`scope-drift-check` و`ops-1-adversarial` و`guard-project-state`) ⇒ 288/288. **ليسَ CI.** والمنفِّذُ: Perplexity Computer بحسابِ `soaav-svg` بتوجيهِ المالكِ (‏2026-12-25، «التوجيه الشامل للوكيل المنفّذ الجديد» المرحلة 1-1).
 - **الملفات المتأثرة:** `tests/tooling/wl733-actions-hardening.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-24] — WL-752 — **`AGENTS.md`: «فحص الجودة الكامل» حكمٌ هندسيٌّ لا فحصٌ إلزاميٌّ في GitHub حتى قرارِ المالك (‏`M0.06`) — تصحيحُ وصفٍ لا تغييرُ إعداد**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بأمرِ المراجعةِ العدائيّةِ المستقلّة (‏الدورةُ الثانية، الأمر 2، 2026-12-24) الذي نقلَه المالك — متابعةٌ لـ`#21` في طلبٍ مستقلٍّ كي لا تسقطَ موافقتُه.
@@ -227,6 +238,7 @@
 - **الديون:** لا يُفتَحُ ولا يُغلَق. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md`.
 - **الملفات المتأثرة:** `AGENTS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-24] — WL-750 — **`HALT-ACK-WINDOW` (‏XV-13): إقرارٌ في نافذةِ نشرِ الإيقافِ يُقبَلُ ويُحسَبُ لتوجيهٍ لم تَرَه العقدة — يُسجَّلُ دَيناً للمالك، ويُصحَّحُ تعليقُ `acknowledge()`، ويوثِّقُه اختبارٌ يسقطُ حينَ يُصلَح؛ لا تغييرَ في `src/`؛ مكدَّسٌ على `#18`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بأمرِ المراجعةِ العدائيّةِ المستقلّة (‏الدورةُ الثانية، الأمر 3، 2026-12-24) الذي نقلَه المالك.
@@ -241,6 +253,7 @@
 - **الديون:** يُفتَحُ `HALT-ACK-WINDOW` (‏C). لا يُغلَقُ شيء. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `tests/helpers/halt-worker.mjs`، `tests/root-of-trust/halt-ack-window-current.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs` (‏توكيداتُ `R12` الثابتةُ: 78 صفّاً و`C = 17` — رسبَت في تشغيلةِ CI ‏`51506017086` على `1e325975` لأنّ الدفعةَ الأولى لم تُحدِّثْها؛ صُحِّحَت ولم تُضعَف)، `docs/audits/WL-746-halt-ack-window.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-24] — WL-748 — **تصحيحُ إشاراتِ فرعِ التكاملِ ومستودعِ الإبلاغ: `AGENTS.md` و`docs/README.md` §0 يقولانِ إنّ العملَ على `wl-532-533-integration` وهو سلفٌ لـ`main` بلا طلبٍ مفتوح؛ و`SECURITY.md` يوجّهُ إلى `ovvvog/xuux` غيرِ المتاح — وثائقُ فقط**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «صحّح إشارات AGENTS.md وdocs/README.md إلى فرع التكامل الصحيح، في PR مستقل»).
@@ -255,6 +268,7 @@
 - **الديون:** لا دَينَ يُفتَحُ ولا يُغلَق. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `AGENTS.md`، `docs/README.md`، `SECURITY.md`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` — (‏مزامنةُ 2026-12-24 بعدَ دمجِ `#19` في `562a5c71`: استثناءُ فجوةِ `WL-747` حُذِف، فخرجَ ملفُّ استثناءاتِ الترقيمِ من الفرق)
+
 ### [2026-12-24] — WL-747 — **حالةُ الدمجِ بعدَ نقلِ المستودع: `PS14` يقبلُ `repo: soaav-svg/xoox` المثبَّتَ وحدَه، ودمجُ `#13` (‏`WL-740`) مُعلَنٌ بكوميتِ الدمج `cf7af5cb`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-24، «المراجعة الجنائية وتكليف الوكيل المنفّذ الجديد»، المسار A).
@@ -271,6 +285,7 @@
 - **الديون:** لا دينَ يُغلَق. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `scripts/lib/project-state.mjs`، `tests/tooling/merge-status.test.mjs`، `tests/tooling/merge-status-mutations.test.mjs`، `tests/tooling/guard-project-state.test.mjs`، `config/merge-status.yaml`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-23] — WL-746 — **تشخيصُ سقوطِ `halt-switch` المتقطّع (‏`HALT_NODE_PROOF_INVALID`): نافذةُ «العهدُ محجوزٌ والتوجيهُ لم يُنشَر» — إصلاحُ مساعدِ الاختبارِ وحدَه، وإعادةُ إنتاجٍ حتميّة، وملاحظةٌ في الشيفرةِ الدستوريّةِ للمالك**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوب. **نجاحُ CI ليس دليلَ إغلاق.**
@@ -283,6 +298,7 @@
 - **الديون:** لم يُفتَح دَينٌ ولم يُغلَق، فالملاحظةُ معروضةٌ على المالك. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `tests/helpers/halt-ack-target.mjs`، `tests/helpers/halt-worker.mjs`، `tests/root-of-trust/halt-worker-ack-race.test.mjs`، `docs/audits/WL-746-halt-ack-window.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار).
+
 ### [2026-12-22] — WL-740 — **حذفُ الفرعِ المدموجِ محافظٌ: فرعٌ هو أساسُ طلبٍ مفتوحٍ (‏مكدَّسٌ عليه) لا يُحذَف، وإعادةُ قراءةٍ قبيلَ الحذفِ للسباق، وفشلُ الواجهةِ أو بياناتٌ ناقصةٌ ⇒ لا حذفَ وسيرٌ أحمر؛ `DMB-01`..`DMB-14` وسبعُ طفرات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-22، المرحلة 3: «يجب أن يكون الحذف محافظاً: عند عدم القدرة على إثبات عدم وجود اعتماديات، لا تحذف الفرع»). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
@@ -304,6 +320,7 @@
 - **الديون:** لا دينَ يُغلَق.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `scripts/lib/merged-branch.mjs`، `scripts/delete-merged-branch.mjs`، `tests/tooling/delete-merged-branch.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-22] — WL-736 — **`LIVE-90` (‏تكاملُ `#1`→`#2`): تحديثُ أساسِ `#2` إلى رأسِ `#1` ‏`e3f3851d` بكوميتِ دمج، وإزالةُ تكرارِ المعرِّفِ `V90-25` الذي أحدثَه الدمج (‏`V90-25`→`V90-29` في `#2`)، وحارسُ تفرُّدِ `V90-N` — بلا تغييرِ شيفرةِ إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-22، توجيهُ متابعةِ التنفيذِ بعدَ اعتمادِ المرحلةِ صفر). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
@@ -321,6 +338,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `tests/egress/v90-id-uniqueness.test.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/HANDOFF.md`
+
 ### [2026-12-20] — WL-733 — **تقويةُ سيرِ عملِ النشرِ (‏`OPS-2`، مراجعةُ أمنِ Actions A-1/A-2/A-5/A-6): لا `${{ }}` في صدفةِ وظيفةِ كتابة، وفحصُ شكلِ كلِّ مُدخلٍ وحقلِ منشأ، وبصماتٌ كاملةٌ، و`--ignore-scripts` — بلا تشغيلِ سيرِ عملٍ ولا تغييرِ إعدادات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ (‏2026-12-20) اعتماداً على رأيٍ خارجيٍّ أحالَه إليه: «طلبٌ منفصلٌ يقوّي `publish-skip-baseline.yml`… لا تعدّل إعداداتِ المستودعِ أو البيئة، ولا تفعّل أو تعطّل Actions».
@@ -356,6 +374,7 @@
 - **تصحيحٌ مؤرَّخ (2026-12-20، مراجعةُ `#8` — `F-03`):** كانَ `dispatch-publish` في `measure-skip-baseline.yml` يُرسِلُ `workflow_dispatch` للنشرِ بحمولةٍ **بلا `confirm`**، وهو مُدخَلٌ `required: true` في سيرِ النشرِ بعدَ `A-4` — فالإطلاقُ التلقائيُّ يفشلُ حتماً، ووجودُ المسارِ يُغرِي بتمريرِ تأكيدٍ آليٍّ يُفرِّغُ الشرطَ من معناه. **أُزيلَ المسارُ التلقائيُّ كلُّه:** حُذِفَت وظيفةُ `dispatch-publish` ومُدخَلُ `publish_channel`، وحُذِفَ تمريرُه من `auto-measure-skip-baseline.yml`. فالنشرُ لا يقعُ إلا بإطلاقٍ بشريٍّ من `main` مع كتابةِ `publish-skip-baseline` حرفاً. **الاختبار:** `ع١٨ب` يُثبِتُ أنّه لا سيرَ عملٍ يُرسِلُ إلى `publish-skip-baseline.yml/dispatches`، و`ب١` صارَ يُثبِتُ ثلاثَ وظائفَ فقط ولا `actions: write` في سيرِ القياسِ؛ وM7 أُعيدَ توجيهُها إلى حقنِ تعبيرٍ في سكربتِ النشرِ بدلَ المقارنةِ الحرفيّة. `wl733-actions-hardening` ‏9/9 و`ops-1-adversarial` (‏ع١٨ وع١٨ب وب١) ناجحة. **لم يُشغَّلْ سيرُ عملٍ ولم تُلمَسْ إعداداتٌ.**
 - **تصحيحٌ مؤرَّخ (2026-12-21، مراجعةُ `#8` — `F-10`):** اختبارُ `ع١٨ب` كانَ **أضيقَ من وصفِه**: يَبحثُ عن المسارِ الحرفيِّ `publish-skip-baseline.yml/dispatches` في ثلاثةِ ملفّاتٍ فقط، فلا يَكشِفُ إطلاقاً باسمِ السيرِ ولا بـ`gh workflow run` ولا بمعرّفٍ رقميّ، ولا يُفحَصُ أيُّ مُدخَلٍ إلزاميٍّ في إطلاقٍ آخر. صارَ الفحصُ دالّةً (`publishDispatchViolations`) تَقرأُ **الشجرةَ المُحلَّلةَ** لكلِّ سيرِ عملٍ (لا التعليقاتَ، وأجسادُ الـheredocِ منزوعةٌ بـ`shellCommands`)، وتَرفُضُ: أيَّ ذكرٍ لسيرِ النشرِ خارجَ ملفِّه، وأيَّ إطلاقٍ بمعرّفٍ رقميٍّ (رفضٌ مغلقٌ لأنّ الهدفَ لا يُثبَتُ من الشيفرة)، وتَفحَصُ كلَّ إطلاقٍ آخرَ: هدفُه محلّيٌّ موجود، وكلُّ مُدخَلٍ `required: true` فيه حاضرٌ **داخلَ كائنِ `inputs`** في الحمولة. والطفرتانِ `ع١٨ج` تُثبِتانِ الالتقاط: إدخالُ `gh workflow run publish-skip-baseline.yml -f confirm=publish-skip-baseline` في `auto-measure`، وحذفُ `inputs.ref` من حمولةِ القياس. **ولم يُفعَّلْ سيرُ عملٍ ولم يُشغَّلْ.**
 - **الملفات المتأثرة:** `.github/workflows/auto-measure-skip-baseline.yml`، `.github/workflows/ci.yml`، `.github/workflows/delete-merged-branch.yml`، `.github/workflows/measure-skip-baseline.yml`، `.github/workflows/publish-skip-baseline.yml`، `tests/tooling/wl733-actions-hardening.test.mjs`، `tests/tooling/ci-needs-verdict.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `tests/external-review/ops-1-adversarial.test.mjs`، `tests/external-review/scope-drift-check.test.mjs`، `scripts/verify-bot-pr-ci.mjs`، `tests/external-review/ops-1-adversarial.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`.
+
 ### [2026-12-19] — WL-730 — **`LIVE-90` ④: رميٌ خامٌّ من داخلِ `EgressGate` (‏المصنِّف، `authorize`، سجلُّ المحاولات، قيدُ الخاتمةِ والرفض، الحاجب) لا يخرجُ خامّاً — `W730-1`..`W730-10` وثماني طفرات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-19، استئنافُ التطويرِ على `soaav-svg/xoox`). **النجاحُ المحلّيُّ ليس CI رسميّاً، ونجاحُ CI ليس دليلَ إغلاق.**
@@ -394,6 +413,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`). `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `src/egress/egress-gate.mjs`، `tests/egress/wl730-gate-internal-throws.test.mjs`، `tests/egress/wl730-mutations.test.mjs`، `tests/egress/wl715-attempt-facts.test.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/egress/egress-write-ahead.test.mjs`، `tests/egress/egress-r5-r9-closure.test.mjs`، `tests/egress/egress-r5-r9-mutations.test.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `src/egress/attempt-facts.mjs`، `src/notifications/channels/email.mjs`، `src/inference/adapters/https.mjs`، `tests/inference/https-egress.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 351 ⇐ 353 لحاجزِ `guard:doc-counts`).
+
 ### [2026-12-18] — WL-729 — **`LIVE-90` ③ (‏بقيّةُ N-A من مراجعةِ `WL-727`): المُرسِلُ لا ينسخُ نصَّ `EgressError` المسمّى ولا رمزَه غيرَ المُدرَج — `V90-24` وثلاثُ طفرات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-17). **نجاحُ CI ليس دليلَ إغلاق.**
@@ -411,6 +431,7 @@
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **تصحيحٌ مؤرَّخ (2026-12-21، مراجعةُ `#1` — `F-11`):** (١) **طفرةُ `V90-27`:** اختبارٌ جديدٌ يَقرأُ `EgressError.namedText` على خطأٍ مسمّى و`Reflect.getOwnPropertyDescriptor` مسمومٌ بعدَ التحميل، ويُثبِتُ أنّ القراءةَ من **الوصفِ المربوطِ عندَ التحميل** لا من `Reflect` وقتَ التشغيل؛ وطفرةٌ في `live90-mutations` تُعيدُ النمطَ غيرَ الآمنَ (`Reflect.getOwnPropertyDescriptor` داخلَ `namedText`) فتُسقِطُه — أُعيدَ إنتاجُ الرسوبِ ثمّ استُعيدَ الملف. (٢) **قياسُ كلفةِ CI:** تشغيلُ `#1` (‏`086cc91e`) استغرقَ **59 دقيقةً و57 ثانية** من مهلةِ 60 (‏`19:58:12Z`→`20:58:09Z`، ناجحٌ بحدٍّ حرج). وسجلُّ TAP لا ينسِبُ المدّةَ إلى ملفٍ (لا سطرَ `# Subtest: tests/…` فيه: `npm test` يشغّلُ الشجرةَ في عمليةٍ واحدة)، فقِيسَ **محلّيّاً** زمنُ كلِّ ملفٍّ على حِدة (`node --test <file>`، ستُّ عملياتٍ متوازية، فالأزمنةُ زمنُ جدارٍ تحتَ تنافسٍ لا زمنُ CPU صافٍ): أبطأُ عشرةٍ — `tests/tooling/guard-doc-counts.test.mjs` ‏345.2ث، `guard-incident-response-r13-mutations` ‏325.7ث، `guard-readiness` ‏309.9ث، `tests/egress/live90-mutations` ‏286.3ث، `guard-project-state` ‏259.7ث، `guard-supply-chain` ‏215.3ث، `merge-status-mutations` ‏214.0ث، `guard-incident-response-r13` ‏208.5ث، `tests/royal/decision-attestations` ‏163.9ث، `tests/notifications/live81-telegram-composition-mutations` ‏133.5ث؛ ومجموعُ زمنِ الجدارِ للملفّاتِ 351 كلِّها 102.5 دقيقةً على ستِّ عمليات. (٣) **قرارُ الكلفةِ لم يُنفَّذ:** لا حذفَ حالةٍ ولا تخفيفَ تغطية؛ والتقسيمُ أو الموازاةُ على مستوى CI يمسّانِ طوبولوجيا `ci.yml` وكلفةَ العدّادات، فأعرضُهما قراراً للمالكِ مع قياسِ الأزمنةِ أعلاه بدلَ تنفيذِهما، ولا أرفعُ `timeout-minutes` من نفسي. (٤) **ملاحظةُ `ownDataValue` (غيرُ حاجزة):** `ownDataValue` في `src/egress/egress-gate.mjs` يقرأُ `Object.getOwnPropertyDescriptor` **وقتَ التشغيل** لا من مرجعٍ مربوطٍ عندَ التحميل — فهو خارجَ ما ربطَه `F-01`، ويبقى منفذَ تسميمٍ محتمَلاً إن صارَ `Object` مُبدَّلاً بعدَ التحميل. لم أُغيِّرْه هنا (خارجَ نطاقِ `F-01` المُغلَق)، ويُسجَّلُ بنداً للمراجعةِ لا إغلاقاً.
 - **الملفات المتأثرة:** `src/notifications/dispatcher.mjs`، `src/egress/egress-gate.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/merge-status.yaml` (‏صفُّ `WL-728` ⇐ `#740`، `e6aac23a`)، `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` (‏مزامنةُ 2026-12-24)
+
 ### [2026-12-18] — WL-728 — **تصحيحُ حالةِ الدمج: `#736` (‏`WL-724`..`WL-727`) مدموجٌ بكوميتِ الدمج `be216480` وفقَ `WL-711` — سجلّاتٌ وحدَها، بلا تغييرِ شيفرة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-17). **نجاحُ CI ليس دليلَ إغلاق.**
@@ -422,6 +443,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): بقيّةُ ③ (‏N-A ‏`dispatcher.mjs:340` و`:271`؛ N-D سقفُ Telegram 120 محرفاً)، وN-C فرعٌ ميّتٌ في `inference-gate.mjs`، وقناةٌ خفيّةٌ ≈206 بتّاتٍ لكلِّ رفض، و④⑦ غيرُ مصلَحَين، و⑥ محميّ، وN-5 قرارُ المالك. `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/merge-status.yaml`.
+
 ### [2026-12-17] — WL-727 — **`LIVE-90` ⑤ (‏مراجعةُ المكدَّسِ الموثَّقةُ قبلَ الدمجِ وفقَ `WL-711`): `#733` و`#734` مدموجانِ بكوميتَي دمج، وثغرتا الكشفِ B-1/B-2 في اختباراتِ `#736` مسدودتانِ بـ`V90-23` وسبعِ طفراتٍ للمراجع — بلا تغييرِ شيفرةِ إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، حسابُ `soaav-svg`) بتكليفِ المالكِ المكتوبِ (‏2026-12-17، «تكليفُ الاستلامِ الهندسيِّ الشاملِ والتنفيذِ المستمرّ»). **المراجِعُ** وكيلٌ منفصلٌ (‏Claude Opus 5.5، Anthropic) — **من عائلةِ المنفِّذِ نفسِها**، فهي مراجعةٌ هندسيّةٌ وفقَ `WL-682` §5 وحدَه، **لا حكمَ مجلسِ المادة 11**؛ ولم تتوفّرْ في الجلسةِ عائلةُ نماذجَ أخرى. **نجاحُ CI ليس دليلَ إغلاق.**
@@ -439,6 +461,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): ⑤ ينتظرُ دمجَ `#736` وCI على `main`؛ ③ بقيّةٌ مقيسةٌ أعلاه؛ ④⑦ غيرُ مصلَحَين، و⑥ محميّ. `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/merge-status.yaml`، `docs/reviews/WL-727/live90-stack-review.md`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`.
+
 ### [2026-12-17] — WL-726 — **`LIVE-90` ⑤ (‏ملاحظاتُ اعتمادِ `#736` على `07d67567`): اختباراتٌ لأربعِ ثغراتِ كشف (‏F-1..F-4) وسبعُ طفراتٍ تثبتُها — بلا تغييرِ شيفرةِ إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ المالكِ اعتماداً على مراجعةٍ هندسيّةٍ لـ`#736` على `07d67567` حكمُها APPROVE مع ملاحظاتٍ غيرِ حاجبة (‏المراجعُ من عائلةِ النموذجِ نفسِها بإقرارِه — فلا يفي بشرطِ عائلةٍ أخرى إن اشترطَه المجلس، والاعتمادُ ليس إذنَ دمجٍ ولا إغلاقاً لـ⑤). **نجاحُ CI ليس دليلَ إغلاق.**
@@ -455,6 +478,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): ⑤ ينتظرُ المراجعةَ المستقلّةَ والدمجَ بالترتيب `#733` ← `#734` ← `#736` وCI على الشجرةِ المدموجة؛ ④⑦ غيرُ مصلَحَين، و⑥ محميّ، و`sha256` العلنيّةُ في `#auditText` (‏N-5) قرارُ تصميمٍ للمالكِ أو المجلس (‏توصيةُ المراجعِ: HMAC بمفتاح). `RISK-0054 = NO-GO`، و`M0.06` للمالك.
 - **غيرُ متأثّر:** كلُّ `src/`، والسياسة، والملفّاتُ المحميّة، و`#706`/`#628`.
 - **الملفّاتُ المتأثّرة:** `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، والتقاريرُ المولَّدة.
+
 ### [2026-12-16] — WL-725 — **`LIVE-90` ⑤ (‏مراجعةُ `#736` المستقلّة): لا رمزَ ولا نصَّ حرّاً من خطأٍ مسمّى (‏N-1)، والحدُّ الكلّيُّ يُمرِّرُ ما رفعَته البوابةُ وحدَه (‏N-2)، واختباراتٌ لثلاثةِ تغييراتٍ بلا اختبار (‏N-3)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ المالكِ اعتماداً على مراجعةٍ مستقلّةٍ لـ`#736` على `38c20473` (‏المراجعُ من عائلةِ النموذجِ نفسِها بإقرارِه — فلا يفي بشرطِ عائلةٍ أخرى إن اشترطَه المجلس). **نجاحُ CI ليس دليلَ إغلاق.**
@@ -473,6 +497,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): ⑤ ينتظرُ المراجعةَ المستقلّةَ الجديدةَ والدمجَ وCI على الشجرةِ المدموجة؛ ④⑦ غيرُ مصلَحَين، و⑥ محميّ، و`sha256` العلنيّةُ في `#auditText` (‏N-5) قرارُ تصميمٍ للمالكِ أو المجلس. `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/INFERENCE.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `src/inference/inference-gate.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`.
+
 ### [2026-12-16] — WL-724 — **`LIVE-90` ⑤ (‏مراجعةٌ مستقلّة): نصُّ ردِّ المزوّدِ لا يعبرُ الخطأَ المسمّى (‏D-1/D-2)، ورميُ `authorize` لا يخرجُ خامّاً (‏D-3)، وفشلُ الميزانيةِ يُقيَّدُ ولا يُدّعى قيدٌ لم يُكتَب (‏D-4)، واختبارُ getter (‏T-1)، وسقفُ وصفِ Telegram (‏O-1)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ المالكِ (‏2026-12-16) اعتماداً على تقريرِ مراجعةٍ هندسيّةٍ مستقلّةٍ لـ`#733`/`#734` مرجعاً للعيوب. مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة، **ونجاحُ CI ليس دليلَ إغلاق**.
@@ -493,6 +518,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): ⑤ ينتظرُ المراجعةَ المستقلّةَ الجديدةَ والدمجَ وCI على الشجرةِ المدموجة؛ ④⑦ غيرُ مصلَحَين، و⑥ محميّ. `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/INFERENCE.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `src/inference/inference-gate.mjs`، `src/inference/adapters/contract.mjs`، `src/inference/adapters/https.mjs`، `src/notifications/channels/telegram-bot.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `tests/inference/https-adapter.test.mjs`.
+
 ### [2026-12-16] — WL-723 — **`LIVE-90` ⑤: بوابةُ الاستدلالِ كانت تنسخُ نصَّ الخطأِ الداخليِّ الخامَّ (‏ومنه مسارُ ملفِّ مخزنِ الميزانية) في سبعِ رسائلِ رفض — صارَ المسمّى بعلامتِه وحدَه يُنسَخ؛ وتصحيحُ مؤشِّرَي اختبارِ `LIVE-6`/`LIVE-57`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ المالكِ (‏2026-12-16، المسارُ B). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -509,6 +535,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): الباقي (٤)(٧)، و(٦) محميٌّ يحتاجُ إذنَ المالكِ ببصمة. `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `src/inference/inference-gate.mjs`، `src/inference/adapters/contract.mjs`، `src/egress/egress-gate.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`.
+
 ### [2026-12-16] — WL-722 — **`LIVE-90` ③: المُرسِلُ كانَ ينسخُ نصَّ رميِ القناةِ الخامَّ إلى `failureReason` المختوم — صارَ المسمّى وحدَه يُنسَخ؛ وتصحيحُ حالةِ دمجِ `LIVE-89`/`LIVE-90` (‏`#716`/`#707` في `main` والصفّانِ يقولانِ «طلبٌ مفتوح»)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ المالكِ (‏2026-12-16، المسارُ B: جردٌ فعليٌّ لبنودِ `LIVE` وإصلاحُ المأذون). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -524,6 +551,7 @@
 - **الديون:** `LIVE-90` يبقى مفتوحاً (‏`B`): الباقي (٤)(٥)(٧)، و(٦) يحتاجُ إذنَ المالكِ ببصمة. `LIVE-89` مفتوحٌ (‏`D`). `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `src/notifications/dispatcher.mjs`، `tests/egress/live90-outward-boundaries.test.mjs`، `tests/egress/live90-mutations.test.mjs`، `tests/notifications/dispatcher.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`.
+
 ### [2026-12-16] — WL-721 — **دفعةُ إغلاق: `LIVE-85` و`LIVE-86` و`LIVE-92` و`LIVE-91` مُغلَقةٌ بمعيارِ كلِّ صفٍّ — دمجٌ (‏`merged=true`) وCI ناجحٌ ومراجعةٌ مستقلّةٌ على `main@700ee1ce`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ التنفيذ (‏2026-12-16). **المنفِّذُ يُسجِّلُ ولا يُصدِرُ الحكم:** الحكمُ لمراجِعٍ لم ينفّذ `#705` ولا `#721` ولا `#724` ولا `#726`.
@@ -538,6 +566,7 @@
 - **الديون:** `LIVE-85` و`LIVE-86` و`LIVE-92` و`LIVE-91` ⇐ مُغلَقة. `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `scripts/gen-unified-register.mjs`، `tests/tooling/gen-unified-register.test.mjs`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/README.md`، `docs/roadmap/06-debt-register.md`، `config/merge-status.yaml`، `docs/HANDOFF.md`، `docs/reviews/WL-721/closure-review-700ee1ce.md`، `tests/tooling/guard-doc-counts.test.mjs`.
+
 ### [2026-12-16] — WL-720 — **السجلُّ الموحَّدُ حيٌّ بحالاتِ أمرِ التنفيذِ (‏2026-12-16): كلُّ صفٍّ مفتوحٍ بحالةٍ موحَّدةٍ مشتقّةٍ آليّاً من «مالكِ القرار» وصنفِ §8، وبآخرِ تاريخٍ مكتوب — بلا سجلٍّ موازٍ**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ التنفيذِ من المالك (‏2026-12-16). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -550,6 +579,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنف. `RISK-0054 = NO-GO`، و`M0.06` غيرُ مرفوع.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — أداةُ عرضٍ لا حالةٌ موصوفة.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `scripts/gen-unified-register.mjs`، `tests/tooling/gen-unified-register.test.mjs`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/README.md`، `docs/roadmap/06-debt-register.md`، `config/merge-status.yaml`، `docs/HANDOFF.md`.
+
 ### [2026-12-15] — WL-719 — **حكمُ النشرِ الآليِّ لخطِّ أساسِ التخطّي كانَ ينتظرُ 40 د تشغيلةَ CI سقفُها 70 د فسقطَ بـ`BOT_PR_CI_TIMEOUT` على طلبٍ ناجح (‏`#728`) — النافذةُ تغطّي الآنَ سقفَ `ci.yml` باختبارٍ يقرأُه وطفرتَين تسقطان؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ والتنفيذِ من المالك (‏2026-12-14، «تابع» 2026-12-15). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -561,6 +591,7 @@
 - **الديون:** لا دخولَ ولا خروج؛ ملاحظةٌ مؤرَّخةٌ في `docs/ops/ci-job-cap-2026-11-28.md`. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — سيرُ نشرٍ لا حالةٌ موصوفة.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `.github/workflows/publish-skip-baseline.yml`، `tests/external-review/ops-1-adversarial.test.mjs`، `docs/ops/ci-job-cap-2026-11-28.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-15] — WL-718 — **`LIVE-81`/ط-٤ (‏ع-٩): مُوائمُ `Notifier` ⇒ `NotificationDispatcher` — `src/notifications/incident-sender.mjs` يُسلِّمُ تنبيهَ الحوادثِ عبرَ المُرسِلِ بقيدَيه المنتظَرَين، بمساراتٍ محقونةٍ بلا افتراض، وقناةٌ بلا مسارٍ رفضٌ قبلَ أيِّ نداء، والقبولُ ليس التسليم؛ مكتبةٌ غيرُ مركَّبة، `LIVE-81` مفتوح، `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ والتنفيذِ من المالك (‏2026-12-14، «تابع» 2026-12-15). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -576,6 +607,7 @@
 - **إعلانُ الدمج:** `config/merge-status.yaml` — `#726` (‏`WL-715`) بـ`24e457606f933b6c3ba99abb879fdec3b9badb5a`. وطلبُ البوتِ `#727` لا يُعلَنُ (‏لا مُدخلةَ له، كسوابقِه). وصفوفُ ط-٢/ط-٣/ط-٤ في `docs/decisions/WL-701-live-81-composition-contracts.md` تحملُ ملاحظاتٍ مؤرَّخة.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — مكتبةٌ غيرُ مركَّبة، لا تغيّرَ في الحالةِ الموصوفة.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `src/notifications/incident-sender.mjs`، `src/notifications/errors.mjs`، `src/notifications/index.mjs`، `tests/notifications/wl718-incident-dispatch-sender.test.mjs`، `docs/NOTIFICATIONS.md`، `docs/decisions/WL-701-live-81-composition-contracts.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/merge-status.yaml`، `docs/ROOT_OF_TRUST.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-15] — WL-717 — **خطّافُ `pre-push` كانَ يقيسُ «طبقةً» فوقَ فرعِ تكاملٍ بلغَ `main` كلُّه فيردُّ دفعاً سليماً بـ`PS5` على مُدخلةٍ مدموجة — `scripts/lib/push-history-base.mjs` لا يختارُ فرعَ تكاملٍ هو سلفٌ لـ`origin/main`، بطفرتَين تسقطان؛ `RISK-0054 = NO-GO`**
 
 - **السياق:** مزامنةُ `#726` (‏`WL-715`) مع `main@f56b75d6` بعدَ دمجِ `#725`. `guard:project-state` على `origin/main` ✅، لكنَّ الدفعَ رسبَ في الخطّاف: `PS5/PHANTOM-CLAIM` لـ`config/work-log-ids.yaml` «على فرقِ الطبقةِ فوقَ `origin/wl-532-533-integration`».
@@ -586,6 +618,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صفّ. `RISK-0054 = NO-GO`، و`M0.06` مرفوعٌ لا.
 - **الأثرُ على المساراتِ الأخرى:** في الطلبِ نفسِه مع `WL-715` (‏`#726`) لأنّ دفعَه متوقّفٌ عليه؛ ويُريحُ كلَّ فرعٍ فوقَ `main` بعدَه.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `scripts/lib/push-history-base.mjs`، `tests/tooling/push-history-base.test.mjs`، `docs/HANDOFF.md`.
+
 ### [2026-12-15] — WL-716 — **دورةُ النشرِ لخطِّ أساسِ التخطّي على `main@689a4829` توقّفت بـ`S8/UNKNOWN_REASON` كما صُمِّمت: سببُ تخطٍّ جديدٌ («`XUUX_CGROUP_PARENT` غيرُ مضبوط») لا بندَ له في قالبِ `scripts/sync-plan-commits.mjs` — أُضيفَ بندُه عمداً ومُقيسَت السلسلةُ محلّيّاً على الأثرِ الحقيقيّ؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ والتنفيذِ من المالك (‏2026-12-14، «تابع» 2026-12-15). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -603,6 +636,7 @@
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — أداةُ نشرٍ لا سلوكٌ موصوفٌ هناك.
 - **فجواتُ الترقيم:** أُعلِنَ `WL-714` (‏`#724` المفتوح) و`WL-715` (‏ط-٢، غيرُ مدفوع) في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` استثناءَين محجوزَين يُحذَفانِ عندَ دمجِهما (‏سابقةُ `WL-529`). ثمّ دُمِجَ `#724` (‏`66615668`) فدُمِجَ `main` في هذا الفرعِ بكوميتِ دمج، وحُذِفَ استثناءُ `WL-714` (‏`R4`) ووُسِمَ صفُّه «مُحرَّراً»، وأُعلِنَ دمجُ `#724` في `config/merge-status.yaml`. وأُلحِقَ بصفِّ `LIVE-91` في `docs/roadmap/06-debt-register.md` تصحيحٌ مؤرَّخٌ بحالةِ الدمجِ (‏`PS15`؛ الصفُّ مفتوحٌ بعد)، و`docs/roadmap/UNIFIED_DEBT_REGISTER.md` مولَّدٌ من جديد.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `scripts/sync-plan-commits.mjs`، `tests/external-review/ops-1-adversarial.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `config/merge-status.yaml`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-15] — WL-715 — **`LIVE-81`/ط-٢ (‏ع-٣): فشلُ النقلِ بعدَ قيدِ المحاولةِ يحملُ «ربّما وصل» ومعرِّفَ `egress.attempted` نفسَه في البريدِ ومُوائمِ الاستدلالِ كما في Telegram — بوحدةٍ مشترَكةٍ `src/egress/attempt-facts.mjs` تقرأُ أوصافاً ذاتيّةً بلا مُحصِّل، وثماني طفراتٍ جديدةٍ تسقط؛ `LIVE-81` مفتوح، `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ والتنفيذِ من المالك (‏2026-12-14، «تابع» 2026-12-15). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -622,6 +656,7 @@
 - **غيرُ متأثِّرٍ:** `docs/NOTIFICATIONS.md` — لا يصفُ نصَّ سببِ الفشل؛ `docs/CURRENT_STATE.md` — لا تغيّرَ في الحالةِ الموصوفة.
 - **مزامنةٌ ثانية (‏بعدَ دمجِ `#725`):** دُمِجَ `#725` (‏`WL-716`) في `main` بـ`f56b75d6`، فدُمِجَ `main` في هذا الفرعِ بكوميتِ دمجٍ ثانٍ يحفظُ الطرفَين: حُذِفَ استثناءُ `WL-715` الذي أعلنَه `WL-716` في `config/work-log-ids.yaml` (‏`R4`؛ المُدخلةُ هنا) ووُسِمَ صفُّه في `docs/audit/work-log-id-map.md` «مُحرَّراً»، وأُعلِنَ دمجُ `#725` في `config/merge-status.yaml`. وتصحيحُ حالةِ الدمجِ على صفِّ `LIVE-91` وصلَ `main` بنصٍّ مطابقٍ من `WL-716`، فأُبقيَ نصُّ `main` وحدَه دونَ تكرارِ ملاحظتَين متطابقتَين؛ فلا يبقى في فرقِ `06-debt-register.md` إلا ملاحظةُ `WL-715` على صفِّ `LIVE-81`، ونُقِلَت هذه المُدخلةُ وسطرُ «آخر تحديث» تحتَ `WL-716` لأنّ الترتيبَ تنازليٌّ بالمعرِّف (‏`R6` في `guard:work-log-ids`، و`R4` في `guard:status-freshness`). ورسبَ الدفعُ بعدَها في الخطّافِ على قاعدةِ تكاملٍ بلغَت `main` كلُّها — سببُه وإصلاحُه في `WL-717` أعلاه.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `src/egress/attempt-facts.mjs`، `src/notifications/channels/telegram-bot.mjs`، `src/notifications/channels/email.mjs`، `src/inference/adapters/https.mjs`، `tests/egress/wl715-attempt-facts.test.mjs`، `tests/inference/https-egress.test.mjs`، `tests/notifications/live81-telegram-composition.test.mjs`، `tests/notifications/live81-telegram-composition-mutations.test.mjs`، `docs/INFERENCE.md`، `docs/decisions/WL-701-live-81-composition-contracts.md`، `docs/ROOT_OF_TRUST.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `config/merge-status.yaml`، `docs/HANDOFF.md`.
+
 ### [2026-12-15] — WL-714 — **`LIVE-91` وط-٣ في المُرسِل: `NotificationDispatcher` لا يُبنى بلا سجلٍّ ذي `appendSealed`، وكلُّ إرسالٍ مسبوقٌ بقيدِ محاولةٍ منتظَرٍ ومتبوعٌ بقيدِ نتيجةٍ منتظَرٍ بمعرِّفٍ واحد — وإعلانُ دمجِ `#723`؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ والتنفيذِ من المالك (‏2026-12-14، «تابع» 2026-12-15). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -641,6 +676,7 @@
 - **الأثرُ على المساراتِ الأخرى:** كلُّ مُركِّبٍ للمُرسِلِ (‏`LIVE-81`) يجبُ أن يحقنَ `sealedAudit(...)`؛ ولا مُركِّبَ في `src/` أو `scripts/` اليوم (‏البناءُ في الاختباراتِ وحدَها).
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا تغيّرَ في حالةِ الفروعِ أو الحمايةِ أو التركيب؛ `docs/decisions/WL-701-live-81-composition-contracts.md` — وثيقةُ قرارٍ مؤرَّخةٌ لا تُعدَّل، والتنفيذُ مقيَّدٌ هنا وفي صفِّ الدين.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `src/notifications/dispatcher.mjs`، `src/notifications/errors.mjs`، `tests/notifications/live91-dispatcher-audit.test.mjs`، `tests/notifications/dispatcher.test.mjs`، `tests/notifications/external-delivery.test.mjs`، `tests/notifications/live81-owner-inputs-fail-closed.test.mjs`، `docs/NOTIFICATIONS.md`، `config/events.yaml`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md` (‏مولَّد)، `config/merge-status.yaml`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 348 ⇐ 349)، `docs/HANDOFF.md`.
+
 ### [2026-12-14] — WL-713 — **إخفاقٌ أجنبيٌّ يمنعُ قياسَ خطِّ أساسِ التخطّي على `main@b1808fd8`: شرطُ «CI يُعلِنُ خادماً قديماً» (‏`WL-662`) يُطبَّقُ حيثُ تُعلَنُ القاعدةُ وحدَها — مُصلَحٌ مقيسٌ قبلَ وبعد؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ والتنفيذِ من المالك (‏2026-12-14). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -656,6 +692,7 @@
 - **الأثرُ على المساراتِ الأخرى:** يفتحُ دورةَ خطِّ الأساسِ على `main`؛ وإلى اكتمالِها CI على `main` أحمرُ في ذلك الحاجزِ وحدَه.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — اختبارٌ لا يغيّرُ سلوكاً موصوفاً هناك.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `tests/persistence/min-server-wl662.test.mjs`، `docs/HANDOFF.md`.
+
 ### [2026-12-14] — WL-712 — **ترقيةُ `wl-532-533-integration` إلى `main` وقعَت: دمجُ `#721` بكوميتِ الدمج `b1808fd8` بقرارِ المالكِ `WL-711` وشروطِه، والتحقّقُ على `main`، وإعلانُ دمجِ `#718`/`#719`/`#720` في `config/merge-status.yaml`؛ `#542`–`#546` يعدُّها GitHub مدموجة؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ والتنفيذِ من المالك (‏2026-12-14). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -674,6 +711,7 @@
 - **الأثرُ على المساراتِ الأخرى:** `main` صارَ يحملُ عملَ `WL-532`…`WL-711`؛ والمراحلُ B–G من أمرِ الاستلامِ تبدأُ من `main@b1808fd8`.
 - **غيرُ متأثِّرٍ:** `docs/READINESS_REPORT.md` — لا تغيّرَ في مصادرِه إلّا إن أعادَ `readiness:report` توليدَه.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `config/merge-status.yaml`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-14] — WL-711 — **قرارُ المالكِ الصريحُ بترقيةِ الأعمالِ الصالحةِ إلى `main` مقيَّداً بنصِّه (‏لا قرارَ نيابةً عنه)، وتحديثُ `docs/CURRENT_STATE.md` §7 بقياسٍ حيٍّ و§11 على رأسِ التكاملِ `ea291b36`، وإيداعُ مراجعةِ الترقيةِ المستقلّةِ ومراجعةِ `WL-710` الثانية؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بقرارِ المالكِ الصريحِ في 2026-12-14. مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -689,6 +727,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنف. `RISK-0054 = NO-GO`.
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ `#706` و`#628` معزولانِ بلا تغيير.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/decisions/WL-711-owner-promotion-decision.md`، `docs/reviews/WL-711/promotion-review-ee007e40.md`، `docs/reviews/WL-710/re-review-71cb8bc1.md`، `docs/reviews/WL-711/independent-review-baa751a1.md`، `docs/reviews/WL-711/re-review-b51f5a4d.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`.
+
 ### [2026-12-14] — WL-710 — **توحيدُ الفروعِ (‏المرحلة A بقرارِ المالك 2026-12-14): دمجُ المكدّسِ `#542`→`#543`→`#544` (‏`WL-529`–`WL-531`، توثيقٌ صرف) ثمّ قطارُ دمجٍ واحدٌ لـ`#717` و`#716` على التكاملِ بعدَ `#718`، كلُّه بكوميتاتِ دمجٍ تحفظُ التاريخ، وجردُ الفروعِ الـ34 بمصيرِ كلٍّ منها، وإيداعُ ثلاثِ مراجعاتٍ مستقلّة؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بقرارِ المالكِ الصريحِ في 2026-12-14 «توحيدُ فروعِ المشروعِ ودمجُ الأعمالِ في `main`». مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -708,6 +747,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنفٍ **بهذه المُدخلة** (‏ملاحظاتٌ مؤرَّخةٌ فقط)؛ وما في القطارِ من إغلاقاتٍ ونقلٍ فهو لـ`WL-706`/`WL-707` بمُدخلتَيهما ومراجعتَيهما. `RISK-0054 = NO-GO`.
 - **الأثرُ على المساراتِ الأخرى:** `#716`/`#717`/`#718` تلمسُ `config/work-log-ids.yaml` والسجلَّ نفسَه، فتُزامَنُ بعدَ دمجِ أيِّها بكوميتِ دمجٍ يحفظُ الطرفَين.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/roadmap/06-debt-register.md`، `docs/decisions/WL-514-production-blockers.md`، `docs/decisions/LIVE-39-decision-package.md`، `docs/CURRENT_STATE.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md` (‏مولَّدٌ من سجلِّ الديون)، `docs/reviews/WL-709/independent-review-cf0bce33.md`، `docs/reviews/WL-706/independent-review-37dd4b58.md`، `docs/reviews/WL-707/independent-review-6dc756b8.md`، `docs/reviews/WL-710/independent-review-ee007e40.md`.
+
 ### [2026-12-14] — WL-709 — **مراجعةُ تأجيلاتِ `M11.04`/`M11.05`/`M11.06`/`M11.09`/`G11` قبلَ استحقاقِها (‏كان `guard:readiness` سيُسقِطُ كلَّ CI من 2026-12-18 UTC) — الموانعُ قائمةٌ بلا تغيير؛ وإعلانُ فجواتِ الترقيمِ `WL-706`–`WL-708`؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بأمرِ الاستلامِ الشاملِ من المالك. مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -724,6 +764,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنف. `RISK-0054 = NO-GO`.
 - **الأثرُ على المساراتِ الأخرى:** الطلباتُ المفتوحةُ (‏`#706`، `#716`، `#717`) والمكدّسُ نحوَ `main` تحملُ التواريخَ القديمة، فيرسبُ CI عليها بعدَ 2026-12-17 ما لم تُزامَنْ مع التكاملِ بعدَ دمجِ هذا الطلب.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `config/readiness-deferrals.yaml`، `tests/readiness/deferral-recheck.test.mjs`، `docs/READINESS_REPORT.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-13] — WL-707 — **`LIVE-89`: فشلُ `https` غيرُ المتزامنِ لا يحملُ نصَّ خطئِه الخامَّ، ورسالةُ `TICKET_INVALID` من قائمةٍ مغلقةٍ لرموزِ `verify` — مُصلَحٌ مقيسٌ بطفرات، غيرُ مدموج**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
@@ -757,6 +798,7 @@
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
   - `docs/ROOT_OF_TRUST.md`
+
 ### [2026-12-13] — WL-706 — **دفعةُ إغلاق: `DRILL-REVIEW/N2`–`N4` و`EGRESS-R5` و`EGRESS-R9` و`LIVE-84` مُغلَقةٌ بمعيارِ كلِّ صفٍّ — دمجٌ وCI ناجحٌ ومراجعةٌ مستقلّةٌ على الشجرةِ المدموجة `65f3e0c8`**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13). **المنفِّذُ يُسجِّلُ ولا يُصدِرُ الحكم:** الحكمُ للمراجِعِ المستقلّ (‏لم ينفّذ `#715` ولا `#704` ولا `#707`).
@@ -783,6 +825,7 @@
   - `docs/roadmap/06-debt-register.md`
   - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-13] — WL-705 — **`DRILL-REVIEW/N2`–`N4`: تقريرُ التمرينِ لا يظهرُ قبلَ قيدِ حكمِه، ولا `refused` بعدَ الالتزام، والرمزُ المسمّى داخلَ مجموعتِه — مُصلَحٌ مقيسٌ بطفرات، غيرُ مدموج، والصفوفُ غيرُ مغلقة**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
@@ -822,6 +865,7 @@
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
   - `docs/ROOT_OF_TRUST.md`
+
 ### [2026-12-13] — WL-703 — **قالبُ وحدةِ systemd الإنتاجيّة (‏م3/م6) وحارسُه، ونقلُ الحاجزِ `R14` من `#711`، والشطرُ المفوَّضُ من `DRILL-O4/CLOSE-THROW`، وإغلاقُ `DRILL-O2` و`DRILL-O4` بدليلٍ مُثلَّث، وتسجيلُ `ROT-PIN-ENV`**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
@@ -861,6 +905,7 @@
   - `docs/roadmap/06-debt-register.md`
   - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-13] — WL-702 — **`DOC-20` بقرارِ المالكِ م8: حقلا `stage` و`completion.gate` في `version.json` إحالةٌ إلى `docs/CURRENT_STATE.md` و`guard:progress` لا لقطة — بنطاقِ القرارِ وحدَه وببصمةٍ مُعادِ قياسِها؛ يحلُّ محلَّ `#697` (‏`WL-683`) غيرِ المدموج — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق**
 
 - **المنفِّذ:** Perplexity Computer (‏الوكيلُ الجذرُ في أمرِ الاستلامِ الشاملِ 2026-12-13).
@@ -892,6 +937,7 @@
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-12] — WL-701 — **`LIVE-81`: تحليلُ اعتماديّاتِ الوحداتِ الأربعِ وعقودُ ربطِها، وتركيبُ Telegram على السلسلةِ الحقيقيّةِ ببدائلِ اختبارٍ صريحةٍ يكشفُ عيبَين في القناةِ يُصلَحان — بلا تركيبٍ ولا مدخلِ مالك**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ شطرُ المنفِّذِ من `LIVE-81` مفوَّض، والتركيبُ ومدخلاتُه للمالك.
@@ -941,6 +987,7 @@
   - `docs/ROOT_OF_TRUST.md`
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-12] — WL-700 — **`EGRESS-R5`/`EGRESS-R9`: معيارُ الإغلاقِ مقيسٌ بطرفَين حقيقيَّين (‏ناقلُ `https` وسجلٌّ دائمٌ بـ`sealedAudit`) — والصفّانِ مفتوحانِ حتى الدمجِ وCI على الشجرةِ المدموجةِ والمراجعةِ المستقلّة؛ بلا تغييرِ شفرة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفّانِ مفوَّضانِ للمنفِّذ.
@@ -976,6 +1023,7 @@
   - `docs/roadmap/05-work-log.md`
   - `docs/ROOT_OF_TRUST.md`
   - `PROJECT_STATUS.md`
+
 ### [2026-12-12] — WL-699 — **`LIVE-84`: رميٌ متزامنٌ برسالةٍ تحملُ سرّاً لا يبلغُ نصَّ الرفضِ ولا قيدَه ولا سببَه — التنقيحُ عندَ حدِّ البوابة، وتشخيصٌ آمنٌ للسجلِّ وحدَه؛ منفَّذٌ مختبَرٌ غيرُ مدموج (‏من `A` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.
@@ -1042,6 +1090,7 @@
   - `docs/HANDOFF.md`
   - `config/work-log-ids.yaml`
   - `PROJECT_STATUS.md`
+
 ### [2026-12-12] — WL-698 — **حالةُ الدمجِ مصدرٌ مُتحقَّقٌ منه مقابلَ Git (‏`DOC-35`): عمودُ الدمجِ في الملخّص، و`PS14`/`PS15`، وتصحيحُ صفوفِ السجلِّ القديمةِ بأقواسٍ مؤرَّخة؛ وO-5 (‏`DOC-34`) ملاحظةٌ وثائقيّة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الحزمةُ مفوَّضةٌ للمنفِّذ.
@@ -1084,6 +1133,7 @@
   - `docs/ROOT_OF_TRUST.md`
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-12] — WL-696 — **إغلاقُ `DRILL-O3` و`DRILL-O6` بدفعةِ إغلاقٍ منفصلةٍ بعدَ دمجِ `#710` وتشغيلاتِ CI والمراجعةِ المستقلّة** (‏لا يُغلَقُ دَينٌ في دفعةِ التنفيذِ نفسِها)
 
 - **المنفِّذ:** Perplexity Computer، ضمنَ أمرِ استلامِ مشروعِ XUUX ومتابعةِ `WL-694`؛ الصفّانِ مفوَّضانِ للمنفِّذِ إصلاحاً، والحكمُ لغيرِه.
@@ -1115,6 +1165,7 @@
   - `docs/roadmap/06-debt-register.md`
   - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
   - `tests/tooling/guard-doc-counts.test.mjs`
+
 ### [2026-12-12] — WL-695 — **`DRILL-O4` (‏O-4 من مراجعةِ #696): `runIncidentDrill` يُغلِقُ سجلَّه الدائمَ في `finally` فلا يبقى `events.log.lock` — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق (‏`B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ متابعاتِ #696؛ الصفُّ مفوَّضٌ للمنفِّذ.
@@ -1187,6 +1238,7 @@
   - `scripts/lib/incident-drill-facts.mjs`
   - `tests/incident-response/incident-drill.test.mjs`
   - `tests/tooling/guard-doc-counts.test.mjs`
+
 ### [2026-12-12] — WL-693 — **`DRILL-O2` (‏O-2 من مراجعةِ #696): `R13` يُحصي استيراداتِ ملفَّيِ التمرينِ بقائمةِ سماحٍ دقيقةٍ ويمشي إغلاقَهما — منفَّذٌ مختبَر، غيرُ مدموج، والصفُّ غيرُ مغلق (‏`B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ متابعاتِ #696؛ الصفُّ مفوَّضٌ للمنفِّذ.
@@ -1228,6 +1280,7 @@
   - `docs/HANDOFF.md`
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
+
 ### [2026-12-12] — WL-692 — **`EGRESS-R8`: ناقلُ `https` مقبضٌ مختومٌ لا يعملُ إلا عبرَ `EgressGate.send` — شطرُ الختمِ منفَّذٌ مقيس، والصفُّ غيرُ مغلق (‏من `C` إلى `B`)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ والاستكمال؛ الصفُّ مفوَّضٌ للمنفِّذ.
@@ -1276,6 +1329,7 @@
   - `docs/reviews/WL-692/probes/p08-private-field-attacks.mjs.txt`
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-06] — WL-691 — **`EGRESS-R5`/`EGRESS-R9`: قيدُ محاولةٍ يسبقُ النقلَ في بوابةِ الخروج، وخاتمةٌ تفصلُ «خرجَ» عن «نجحَ الردّ» — منفَّذٌ مختبَرٌ غيرُ مدموج**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ الشامل؛ الصفّانِ مفوَّضانِ للمنفِّذ.
@@ -1308,6 +1362,7 @@
   - `docs/HANDOFF.md`
   - `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
   - `docs/ROOT_OF_TRUST.md`
+
 ### [2026-12-06] — WL-690 — **تصحيحُ معيارِ `EXT-6` بعدَ ADR 0007 §13، وحزمةُ فعلِ المالكِ لـ`M0.06` (‏م7) — لا تسجيلَ ولا إغلاق**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) ضمنَ أمرِ التسليمِ الشامل.
@@ -1335,6 +1390,7 @@
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
   - `docs/reviews/WL-690/sovereignty-429dde8f.md`
+
 ### [2026-12-06] — WL-688 — **م2 (‏ن1): خريطةُ البصماتِ المجمَّعةُ مطبَّقةٌ حرفاً — بابُ `WL-668` موصولٌ بنقطةِ الدخول، ومصدرُ أسرارِ `LIVE-80` (‏دليلُ اعتمادِ systemd) موصولٌ بالمصادقة، و`attachGateway` الديوانِ وفقَ ش3؛ تسعُ بصماتٍ مطابقةٌ لـ§10.6، و`WL688_OWNER_AUTHORIZED`، وطفراتٌ تسقط؛ منفَّذٌ مختبَرٌ غيرُ مغلق. `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بقرارِ المالكِ م2 (‏ن1) وم3 (‏B) وش3 في `docs/decisions/WL-681-owner-reviewer-decision-package.md` وتوجيهِه المؤرَّخِ 2026-12-05.
@@ -1382,6 +1438,7 @@
   - `docs/roadmap/05-work-log.md`
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-05] — WL-687 — **`WL-673/T2` (‏الفجوةُ ف5): منفِّذُ تمرينِ الاستجابةِ للحوادث `scripts/incident-drill.mjs` بعقدِ خروجٍ 0/78/79 — تنبيه ⇒ حادثة ⇒ إبلاغٌ مُقيَّدٌ غيرُ مُسلَّم ⇒ مراجعة على الوحدةِ الحقيقيّة، بلا قناةٍ خارجيّةٍ ولا مناوبٍ مُختلَق؛ حكمُه بالعقدِ المُلتزَمِ 78 لأنّ المناوبين غيرُ مسمَّين. `LIVE-81` مفتوح. `RISK-0054 = NO-GO`**
 
 - **المنفّذ:** Perplexity Computer (‏Claude Opus 5.5)، منفِّذُ الحزمةِ `WL-687` بتفويضٍ من `/root` (‏`WL-673/T2`).
@@ -1426,6 +1483,7 @@
   - `docs/audit/work-log-id-map.md`
   - `docs/ROOT_OF_TRUST.md`
   - `docs/reviews/WL-687/ops-818d6200.md`
+
 ### [2026-12-05] — WL-686 — **ف4 (‏`WL-673/T1`): مُوائمُ HTTPS للاستدلالِ لا يخرجُ إلا عبرَ `EgressGate.send` بوجهةٍ مسجَّلة، ولا يُبنى بلا بوابةٍ حقيقيّةٍ (‏`INFERENCE_ADAPTER_EGRESS_GATE_REQUIRED`)، والمِقبسُ في ناقلٍ واحدٍ خارجَ الاستدلال، والحاجزُ `I13` يرسبُ على الطرقِ البديلةِ المعروفة (‏فحصٌ ساكنٌ بأفضلِ جهد)، ومراجعتا الجودةِ والأمنِ معالَجتان؛ بلا مزوِّدٍ ولا مفتاحٍ ولا وجهةٍ حقيقيّة، و`LIVE-81` مفتوح**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5)، وكيلٌ منفِّذٌ مفوَّضٌ من المنسِّقِ على الحزمةِ `WL-686` (‏`WL-673/T1`، الفجوةُ ف4 في `WL-681`).
@@ -1480,6 +1538,7 @@
   - `tests/inference/https-egress.test.mjs`
   - `tests/inference/providers.test.mjs`
   - `tests/tooling/guard-inference-i13.test.mjs`
+
 ### [2026-12-05] — WL-685 — **فجوةُ ف2 بقرارِ المالكِ م10 = أ: خطوةُ محاكي TPM في وظيفةٍ متوازيةٍ `tpm-sim`، و«فحص الجودة الكامل» صارَ وظيفةَ حكمٍ تحتاجُ الحزمةَ والمحاكي معاً وتسقطُ بأيِّ نتيجةٍ غيرِ `success`؛ لا اختبارَ حُذِفَ ولا تخطٍّ ولا مهلةٌ رُفِعَت (‏60)، وحمايةُ `main` لم تُمَسّ**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، وكيلُ التنفيذِ `ci_engineer`) بتكليفٍ من الجذرِ تنفيذاً لقرارِ المالكِ م10 = أ في `WL-681` (‏توجيهُ المالكِ 2026-12-05).
@@ -1537,6 +1596,7 @@
   - `docs/roadmap/05-work-log.md`
   - `docs/reviews/WL-685/ci.md`
   - `docs/reviews/WL-685/response.md`
+
 ### [2026-12-05] — WL-684 — **`LIVE-68`: تطبيقُ رقعتَي نشرِ حدِّ القارئِ بقرارِ المالكِ م1 (‏`WL-681` §10.4): `production-runtime.mts` ‏`67aa6a5b` ⇒ `5b6ebe24` بالبصماتِ حرفاً، وخريطةُ `WL684_OWNER_AUTHORIZED` في حارسِ `WL-429`، و3/3 وخمسُ طفراتٍ تسقط؛ منفَّذٌ مختبَرٌ غيرُ مغلق. `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، وكيلُ التنفيذِ للحزمِ المحميّة) بقرارِ المالكِ م1 (‏`LIVE-68` = س1) في `docs/decisions/WL-681-owner-reviewer-decision-package.md` وتوجيهِه المؤرَّخِ 2026-12-05.
@@ -1582,6 +1642,7 @@
   - `docs/roadmap/05-work-log.md`
   - `PROJECT_STATUS.md`
   - `docs/HANDOFF.md`
+
 ### [2026-12-05] — WL-682 — **التوجيهُ السياديُّ للمالك: م1–م10 وش1–ش3، وسياسةُ المراجعةِ المستقلّة، وADR 0007 §13، ومصفوفةُ التنفيذ؛ وم9 مطبَّقٌ مقيس (‏الموافقةُ المطلوبةُ 0). `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5، الوكيلُ الجذر) بتوجيهِ المالكِ المكتوبِ 2026-12-05 17:37 +03.
@@ -1620,6 +1681,7 @@
 - **ما لم يتم ولماذا:** لا دينَ أُغلِق (‏الاعتمادُ ليس تنفيذاً). `M0.06` لم يُسجَّل — إقرارٌ مباشرٌ للمالك (‏§4). وموافقاتُ المالكِ على GitHub (‏#692–#696) ليست مراجعةً تقنيّةً ولا إغلاقاً (‏`docs/EXECUTION_MATRIX.md`).
 - **الأثر على المسارات الأخرى:** يحدّدُ المرجعيّةَ لـ`WL-683`…`WL-687` ولـ`WL-688` المعادِ بناؤه ولمراجعيها.
 - **المراجعةُ النهائيّةُ على `1284c3be` (‏2026-12-06):** مراجعٌ تقنيٌّ مستقلٌّ عن المنفِّذ — **موافقةٌ بشروطٍ بلا ملاحظةٍ حاجبة** (‏`docs/reviews/WL-682/sovereignty-final-1284c3be.md`، وهي مراجعةٌ آليّةٌ لا موافقةٌ بشريّة). عولجَ هنا: F1 (‏أساسُ المصفوفةِ `fe40836b`)، وF3 (‏قيدا ش3: `CONSOLE_GATEWAY_ATTACHED` وفكُّ الربطِ القديم)، وF4 (‏حقولُ م8 الثلاثةُ وشرطُ `guard:progress`). وبقيَ خارجَ هذه الحزمةِ بنطاقِها: F2 (‏موافقاتٌ لاحقةٌ على طلباتٍ أخرى لا تغيّرُ قراراً)، وF5 (‏ملفّا `M0.06` حزمةٌ مستقلّة)، وF6 (‏معيارُ `EXT-6` في سجلِّ الديونِ حزمةٌ مستقلّة)، وF7 (‏سطورُ لوحةٍ موروثةٌ لا تُعادُ كتابتُها — `PS12`).
+
 ### [2026-12-05] — WL-681 — **حزمةُ قرارِ المالكِ والمراجعِ الموحَّدة (‏`XUUX — OWNER & REVIEWER DECISION PACKAGE`): 8 مشكلاتٍ جذريّة، و17 ديناً غيرَ `D` و6 فجوات، و10 قراراتٍ للمالكِ وقرارٌ للمراجعِ و3 مشتركة، وبصماتُ الحزمِ المحميّةِ مقيسةٌ على `28615b5b`؛ لا تغييرَ محميّاً ولا إذن. `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالكِ في 2026-12-05 14:15 +03 («الوكيل يقدم التحليل والخيارات والتوصية، أما القرار النهائي فيعود إلى المالك والمراجع»).
@@ -1642,6 +1704,7 @@
   - `PROJECT_STATUS.md`
   - `docs/decisions/WL-681-owner-reviewer-decision-package.md`
   - `docs/roadmap/05-work-log.md`
+
 ### [2026-12-05] — WL-680 — **إغلاقُ `LIVE-82` بقرارِ المالك: المعيارُ العدديُّ مستوفى بعشرٍ خضراءَ متتاليةٍ على `ccf5e0f9` (‏أدلّتُها العشرةُ محفوظة)، وقيدٌ صريحٌ أنّ `WL-675`/`WL-676` لم يكونا في ذلك الرأس؛ وسلسلةٌ رابعةٌ منفصلةٌ عشرٌ خضراءُ على الرأسِ النهائيّ `8fd7a000`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بقرارٍ تنفيذيٍّ من المالكِ في 2026-12-05 03:02 +03 (‏«أغلق LIVE-82 في سجل الديون؛ معيار الإغلاق العددي مستوفى بعشر تشغيلات خضراء متتالية على الرأس ccf5e0f9… أضف قيداً صريحاً بأن WL-675 وWL-676 لم يكونا موجودين في الرأس»). **لا مراجعةَ مستقلّة.**
@@ -1661,6 +1724,7 @@
 - **الأثر:** يخرجُ `LIVE-82` من الديونِ المفتوحة بدليلٍ محفوظٍ تشغيلاً تشغيلاً، مع حدٍّ مُعلَنٍ لا يُبالَغُ فيه.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ إنتاجيٌّ تغيّر.
 - **الملفات المتأثرة:** `docs/external-review/evidence/live82-ci-runs-2026-12-03/README.md`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-1-47334867236.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-2-47341340931.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-3-47350372849.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-4-47360211976.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-5-47367417095.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-6-47377834906.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-7-47384706965.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-8-47394641921.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-9-47401474727.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-4/run-10-47408581934.json`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/HANDOFF.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `tests/tooling/guard-doc-counts.test.mjs`
+
 ### [2026-12-04] — WL-679 — **تصحيحُ تشخيصِ `WL-677`: التشغيلُ 47234648673 أنهى عملَه كلَّه ناجحاً (‏0 رسوب) وعلِقَت خطوةُ `Complete job` لدى مُشغِّلِ GitHub المستضاف؛ لا عيبَ في المستودع، والسقفُ لم يُرفَع، والتشغيلُ باقٍ غيرَ معدود؛ ودمجُ #686/#687/#688 بالتحقّق، وبدءُ السلسلةِ الرابعةِ على الرأسِ الحاوي الإصلاحين**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالكِ في 2026-12-04 13:43 +03 (‏«الموافقةُ على دمجِ #686 ثمّ #687 ثمّ #688… عدمُ إغلاقِ LIVE-82 حالياً… عدمُ استثناءِ إلغاءاتِ المشغّلِ من معيارِ العدّ… عدمُ رفعِ سقفِ الإلغاءِ البالغِ 60 دقيقةً دونَ سببٍ مثبت»). **لا مراجعةَ مستقلّة:** هذا قياسُ المنفِّذِ ومراجعتُه لنفسِه.
@@ -1706,6 +1770,7 @@
   - `docs/decisions/WL-679-ci-job-duration-margin.md`
   - `config/work-log-ids.yaml`
   - `docs/audit/work-log-id-map.md`
+
 ### [2026-12-04] — WL-678 — **معيارُ إغلاقِ `LIVE-82` العدديُّ اكتمل: عشرُ تشغيلاتٍ خضراءَ متتاليةٍ على `ccf5e0f9` بالمعيارين، بلا إعادةٍ ولا رفعِ حدٍّ ولا تخطٍّ؛ والصفُّ لم يُنقَل إلى الإغلاقِ بانتظارِ المالك**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ في 2026-12-03 22:40 +03 (‏«ابدأ احتسابَ معيارِ الإغلاقِ ذي التشغيلاتِ الخضراءِ العشرة… وسجّلْ كلَّ تشغيلٍ بدليله»). **لا مراجعةَ مستقلّة.**
@@ -1725,6 +1790,7 @@
 - **الأثر:** دليلُ إغلاقِ `LIVE-82` قائمٌ تشغيلاً تشغيلاً، والقرارُ للمالك.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ إنتاجيٌّ تغيّر.
 - **الملفات المتأثرة:** `docs/external-review/evidence/live82-ci-runs-2026-12-03/README.md`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-1-47244254230.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-2-47250827085.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-3-47257949339.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-4-47262910936.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-5-47268785306.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-6-47274578801.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-7-47279136369.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-8-47284317106.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-9-47289864967.json`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-3/run-10-47294893968.json`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-04] — WL-677 — **إلغاءُ تشغيلِ `LIVE-82` ‏47234648673 بسقفِ الستّين دقيقة: الشواهدُ على توقّفِ المُشغِّلِ لا تعلّقِ اختبار — فرضيّةُ التعلّقِ في `guard-retention` مدحوضةٌ بمِسبارٍ مقيس، فلا كودَ ولا مهلةَ تغيّرا؛ والتشغيلُ ليس أخضرَ والعدُّ صُفِّر**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ في 2026-12-03 22:40 +03 (‏«سجّلْ كلَّ تشغيلٍ بدليله») وتوجيهِه (‏«حدّدِ السببَ الجذريّ»). **لا مراجعةَ مستقلّة.**
@@ -1743,6 +1809,7 @@
 - **الأثر:** إلغاءٌ قطعَ العدَّ صارَ مصنَّفاً بشواهدِه، دونَ تعديلٍ يُخفي سبباً لم يُثبَت.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ إنتاجيٌّ تغيّر.
 - **الملفات المتأثرة:** `docs/external-review/evidence/live82-ci-runs-2026-12-03/README.md`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/probe-file-timeout.sh`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-2/run-1-47234648673.json`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-04] — WL-676 — **رسوبُ `SIM_NO_FREE_PORTS` الذي قطعَ عدَّ `LIVE-82` عندَ 5: زوجُ منافذِ swtpm `(p, p+1)` كانَ يُختارُ من المدى المؤقّتِ فيصطدمُ `p+1` الزوجيُّ بمقابسِ TIME_WAIT — سببٌ مقيسٌ ومعادُ الإنتاجِ على النواة، وإصلاحٌ باختبارِ انحدارٍ بطفرة؛ وسجلُّ تشغيلاتِ `LIVE-82` بدليلِ كلٍّ منها**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ في 2026-12-03 22:40 +03 (‏عدُّ `LIVE-82` «وسجّلْ كلَّ تشغيلٍ بدليله») وتوجيهِه السابق (‏«حدّدِ السببَ الجذريَّ وأصلحْه باختبارِ انحدار»). **لا مراجعةَ مستقلّة.**
@@ -1761,6 +1828,7 @@
 - **الأثر:** رسوبٌ متقطّعٌ رابعٌ في CI صارَ سببُه مقيساً ومعادَ الإنتاج، وعدُّ `LIVE-82` موثَّقٌ تشغيلاً تشغيلاً بقطعِه.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ إنتاجيٌّ تغيّر.
 - **الملفات المتأثرة:** `sim/freshness-nv/swtpm-harness.mjs`، `tests/sim/freshness-nv/swtpm-port-pair.test.mjs`، `docs/external-review/evidence/wl676-swtpm-port-pair-2026-12-04/saturate-repro.mjs`، `docs/external-review/evidence/wl676-swtpm-port-pair-2026-12-04/saturation-repro.json`، `docs/external-review/evidence/wl676-swtpm-port-pair-2026-12-04/b2-timewait-sample.txt`، `docs/external-review/evidence/wl676-swtpm-port-pair-2026-12-04/ci-47232145549-excerpt.txt`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/README.md`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/record-run.mjs`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/step.sh`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/summarize.py`، `docs/external-review/evidence/live82-ci-runs-2026-12-03/streak-1/`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-03] — WL-675 — **رسوبُ «23 !== 24» في اختبارِ الحِمل: التصريفُ كانَ جولةً واحدةً تخرجُ عندَ «لا قابلَ للحجزِ الآن» فتتركُ مهمّةً مؤجَّلةً (‏مُعادةً للمحاولة) — صارَ يتكرّرُ حتى لا يبقى غيرُ نهائيّ، باختبارِ انحدارٍ بطفرة؛ بلا رفعِ حدٍّ ولا تخطٍّ**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالكِ في 2026-12-03 (‏`LIVE-82`: «حدّدِ السببَ الجذريَّ وأصلحْه باختبارِ انحدار»). **لا مراجعةَ مستقلّة.**
@@ -1778,6 +1846,7 @@
 - **الـcommit:** على الفرع `wl-675-stress-drain-pending` (‏انظرِ الطلب).
 - **الأثر:** رسوبٌ متقطّعٌ ثالثٌ في CI مفسَّرٌ ومصلَحٌ باختبارٍ يفشلُ بدونِ الإصلاح، فلا يكسرُ عدَّ `LIVE-82` بسببٍ غيرِ ما يقيسُه.
 - **الملفات المتأثرة:** `scripts/stress.mjs`، `tests/execution/stress.test.mjs`، `docs/external-review/evidence/wl675-stress-drain-2026-12-03/ci-47100004227-attempt1-excerpt.txt`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-03] — WL-674 — **فجوةُ خطّافِ `pre-push`: بقاءُ التاريخِ على فرعِ التكاملِ صارَ يُقاسُ محلّيّاً كما في CI (‏اختبارٌ بطفرة)، وتشخيصُ رسوبِ «النافذة 758 ms» في حاصدِ الانقضاء — الباقي المعلَنُ في `WL-652`، لا إصلاحَ ولا رفعَ حدّ**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل وتوجيهِه في 2026-12-03. **لا مراجعةَ مستقلّة.**
@@ -1793,6 +1862,7 @@
 - **الأثر:** دفعٌ يمحو تاريخاً على التكاملِ يرسبُ محلّيّاً قبلَ CI، ورسوبُ النافذةِ مفسَّرٌ بقياسٍ لا بإعادةِ تشغيل.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ إنتاجيٌّ تغيّر؛ والنطاقُ المحميُّ كلُّه.
 - **الملفات المتأثرة:** `scripts/lib/push-history-base.mjs`، `scripts/hooks/pre-push`، `tests/tooling/push-history-base.test.mjs`، `docs/ops/wl674-reaper-spanning-call-2026-12-03.md`، `docs/external-review/evidence/wl674-reaper-spanning-call-2026-12-03/`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`.
+
 ### [2026-12-03] — WL-673 — **حزمُ قرارِ المالك: بابُ الإنتاجِ ببصماتِه الكاملة، ومقارنةُ مصادرِ الحداثةِ بمجموعةِ مطابقة، ومصدرُ أسرارِ العاملِ الثاني بقياسِ systemd حيّ، وتصميمُ الديوانِ وسلسلةِ الإيقاف (‏ثلاثةُ فروقٍ محميّةٍ غيرُ مطبَّقة)، وفحصُ رؤيةِ `LIVE-81`، وحمايةُ فرعِ التكامل؛ وإصلاحُ انزياحِ السجلِّ الموحَّدِ باختبارِ انحدار — لا صنفَ تغيّر**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل وتوجيهِه في 2026-12-03. **لا مراجعةَ مستقلّة.**
@@ -1815,6 +1885,7 @@
 - **الأثر:** كلُّ قرارٍ معلَّقٍ للمالكِ صارَ حزمةً بفرقٍ مقيسٍ وبصمةٍ وأثرِ عدمِ القرار، وسجلٌّ مولَّدٌ صارَ انزياحُه رسوباً لا صمتاً.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ إنتاجيٌّ تغيّر؛ والنطاقُ المحميُّ كلُّه.
 - **الملفات المتأثرة:** `docs/owner-approvals/WL-668-production-entry-door.md`، `docs/owner-approvals/WL-673-console-and-halt-chain.md`، `docs/owner-approvals/WL-673-console-gateway.patch`، `docs/owner-approvals/WL-673-console-gateway-tests.patch`، `docs/owner-approvals/WL-673-live-68-reader-floor.patch`، `docs/owner-approvals/WL-673-live-68-reader-floor-tests.patch`، `docs/owner-approvals/WL-673-live-80-factor-secrets-wiring.patch`، `docs/decisions/WL-670-live-80-factor-secrets.md`، `docs/decisions/WL-673-ext-6-freshness-practical.md`، `docs/decisions/WL-673-integration-branch-protection.md`، `docs/decisions/WL-673-live-81-vision-and-inputs.md`، `docs/audits/WL-673-debt-register-reaudit.md`، `docs/audits/WL-667-council-executor-evidence.md`، `docs/external-review/evidence/wl673-council-split-2026-12-03/summary.txt`، `docs/external-review/evidence/wl673-council-split-2026-12-03/row-test-map-delta.json`، `src/authn/factor-secrets-credential-dir.mjs`، `tests/authn/factor-secrets-credential-dir.test.mjs`، `tests/helpers/state-bound-socket-conformance.mjs`، `tests/root-of-trust/state-bound-socket-conformance.test.mjs`، `tests/sim/freshness-nv/swtpm-nv-conformance.test.mjs`، `tests/tooling/gen-unified-register.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `docs/ROOT_OF_TRUST.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-03] — WL-672 — **`LIVE-82`: ملفُّ `backup-restore` قُسِمَ خمسةً بلا تغييرِ مهلةٍ ولا حذفِ تأكيد (‏88 اختباراً بأسمائها)، وضابطُ SUP-06 صارَ ينتظرُ الحصادَ بشرطٍ مقيس؛ واختبارُ عمليّةٍ على `production-entry.mjs` نفسِه — `LIVE-82` من `A` إلى `B`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل وتوجيهِه في 2026-12-03. **لا مراجعةَ مستقلّة.**
@@ -1834,6 +1905,7 @@
 - **الأثر:** فحصٌ أحمرُ بلا عيبٍ صارَ سببُه مقيساً وإصلاحُه بلا تليينٍ للحاجز؛ ونقطةُ الدخولِ الإنتاجيّةُ صارَ رفضُها المغلقُ مختبَراً على العمليّةِ نفسِها.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ إنتاجيٌّ تغيّر.
 - **الملفات المتأثرة:** `tests/helpers/backup-restore-harness.mjs`، `tests/persistence/backup-restore.test.mjs`، `tests/persistence/backup-staging.test.mjs`، `tests/persistence/restore-fence-guard.test.mjs`، `tests/persistence/backup-content-digest.test.mjs`، `tests/persistence/backup-digest-coverage.test.mjs`، `tests/tooling/ci-gates.test.mjs`، `tests/fence/l75-worker-send.test.mjs`، `tests/door/production-entry-process.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/BACKUP.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-03] — WL-671 — **تسجيلُ `LIVE-82`: CI يرسبُ متقطّعاً بلا عيبٍ في الفرق — `backup-restore` على حافّةِ مهلتِه (‏239.3 من 240 ث) وضابطُ SUP-06 معتمدٌ على التوقيت؛ تسجيلٌ لا إصلاح**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة.**
@@ -1850,6 +1922,7 @@
 - **الأثر:** رسوبٌ متقطّعٌ صارَ دَيناً مسمّى بقياسِه بدلَ إعادةِ تشغيلٍ صامتةٍ حتى يخضرّ.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ تغيّر.
 - **الملفات المتأثرة:** `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-03] — WL-670 — **تحضيرُ `LIVE-80` لقرارِ المالك (‏مصدرُ أسرارِ العاملِ الثاني: أربعةُ خياراتٍ بأثرِها)، وتحديدُ أنّ بقيّتَي `LIVE-68`/`LIVE-73` في النطاقِ المحميّ — بلا سرٍّ ولا تركيبٍ ولا تغييرِ صنف**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة.**
@@ -1865,6 +1938,7 @@
 - **الأثر:** قرارُ `LIVE-80` صارَ قابلاً للاتّخاذِ من وثيقةٍ واحدة، وبقيّتا `LIVE-68`/`LIVE-73` صارَ مانعُهما مسمّى بملفِّه وبصمتِه.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا سلوكَ تغيّر.
 - **الملفات المتأثرة:** `docs/decisions/WL-670-live-80-factor-secrets.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-03] — WL-669 — **الوحداتُ اليتيمة (‏`LIVE-81`): ستٌّ لا خمس بقياسٍ من كلِّ المسارات، صُنِّفت «مكتبةً غيرَ مركَّبة» بسببٍ ومانعٍ مسمّى ويحرسُها قياسٌ يرسبُ على اليُتمِ غيرِ المصنَّف — وتركيبُها الحقيقيُّ بمدخلاتِ المالك**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏أمرُ الاستلامِ والقيادةِ الهندسيّة). **لا مراجعةَ مستقلّة**؛ القياسُ ذاتيٌّ قابلٌ للإعادة.
@@ -1885,6 +1959,7 @@
 - **الأثر:** صارَ اليُتمُ معلَناً ومحروساً: وحدةٌ جديدةٌ لا يبلغُها مسارٌ تُسقِطُ الاختبارَ حتى تُركَّبَ أو يُكتَبَ سببُها، وتركيبُ وحدةٍ مصنَّفةٍ يُسقِطُه حتى يُحذَفَ تصنيفُها.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا وحدةَ رُكِّبت ولا سلوكَ تغيّر.
 - **الملفات المتأثرة:** `config/unmounted-libraries.yaml`، `scripts/measure-runtime-reach.mjs`، `tests/tooling/unmounted-libraries.test.mjs`، `docs/roadmap/03-roadmap-to-100.md`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/ROOT_OF_TRUST.md` (‏عددُ ملفّاتِ الاختبار 301→302)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-03] — WL-668 — **بابُ الإنتاجِ (‏`LIVE-79`، شطرُ المنفِّذ): وحدةٌ تُركِّبُ البوابةَ والنقلَ على النظامِ الإنتاجيِّ المُقلَعِ نفسِه بـTLS متبادلٍ وفشلٍ مغلق — وربطُها في `production-entry.mjs` ينتظرُ إذنَ المالكِ بالبصمة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏أمرُ الاستلامِ والقيادةِ الهندسيّة). **لا مراجعةَ مستقلّة**؛ القياسُ ذاتيٌّ قابلٌ للإعادة.
@@ -1910,6 +1985,7 @@
 - **الأثر:** صارَ للإنتاجِ بابٌ مبنيٌّ ومقيسٌ على مكوّناتِه هو، وما يفصلُه عن التشغيلِ قراران للمالكِ مُسمَّيان ببصماتِهما لا عملٌ هندسيٌّ مجهول.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — سلوكُ نقطةِ الدخولِ الإنتاجيّةِ لم يتغيّر (‏الوحدةُ غيرُ موصولة)، ولا وصفَ فيه يصيرُ خطأً.
 - **الملفات المتأثرة:** `src/door/production-door.mjs`، `tests/door/production-door.test.mjs`، `docs/owner-approvals/WL-668-production-entry-door.md`، `docs/owner-approvals/WL-668-production-entry-door.patch`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/ROOT_OF_TRUST.md` (‏عددُ ملفّاتِ الاختبار 300→301)، `config/environment.yaml` و`docs/ENVIRONMENT.md` (‏إعلانُ `XUUX_PRODUCTION_DOOR` و`XUUX_PRODUCTION_DOOR_HOST` و`XUUX_DOOR_REPOSITORIES` — كشفَه `UF-08`)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-02] — WL-667 — **شطرُ المنفِّذِ في صفوفِ المجلس: 49 صفّاً من 49 باختباراتٍ ناجحةٍ على رأسٍ مسمّى — بلا إغلاقٍ ولا حكم**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة**؛ التشغيلُ ذاتيٌّ قابلٌ للإعادة.
@@ -1923,6 +1999,7 @@
 - **الأثر:** لكلِّ صفٍّ أمامَ المجلسِ دليلُ اختبارٍ مسمّى برأسٍ وعدّادات، فتبدأُ جولةُ التحقّقِ من قياسٍ لا من وصف.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا تغييرَ في الكودِ ولا في سلوكٍ موصوف.
 - **الملفات المتأثرة:** `docs/audits/WL-667-council-executor-evidence.md`، `docs/external-review/evidence/wl667-council-2026-12-02/summary.txt`، `docs/external-review/evidence/wl667-council-2026-12-02/row-test-map.json`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`
+
 ### [2026-12-02] — WL-666 — **تدقيقُ التخطّيات و`--no-verify` ومصفوفةُ الرؤية: التخطّياتُ مفصولةٌ ومُفعَّلٌ ما يعمل، وثلاثةُ ديونِ منتجٍ مكتشفةٌ بالقياس (‏لا بابَ إنتاجيٌّ، وخمسُ وحداتٍ يتيمة)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة**؛ المصفوفةُ قياسٌ ذاتيٌّ قابلٌ للإعادة.
@@ -1940,6 +2017,7 @@
 - **الـcommit:** على الفرع `wl-666-audits` (‏انظرِ الطلب).
 - **الأثر:** «100/105» لم يعُد يُقرأُ «يعملُ في الإنتاج»؛ الفرقُ مقيسٌ ومُسجَّل.
 - **الملفات المتأثرة:** `.github/workflows/ci.yml`، `tests/fence/ed25519.test.mjs`، `scripts/measure-runtime-reach.mjs`، `scripts/gen-unified-register.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/audits/WL-666-skip-and-no-verify-audit.md`، `docs/audits/WL-666-integration-branch-protection.md`، `docs/audits/WL-666-vision-matrix.md`، `docs/proposals/DOC-20-version-json.patch`، `docs/proposals/DOC-20-version-json.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md`، `PROJECT_STATUS.md`.
+
 ### [2026-12-02] — WL-665 — **سجلُّ الوكلاءِ يدومُ عبرَ إعادةِ تشغيلِ الإنتاج (‏`LIVE-26`): السجلُّ المختومُ هو مخزنُ الهويّات**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة.**
@@ -1960,6 +2038,7 @@
 - **إذنُ المالكِ بالفرقِ المحميّ (‏حارسُ `WL-429`):** الملفّاتُ الثلاثةُ في نطاقِ الإقلاعِ المحميّ. عُرِضَت فروقُها ببصماتِها على المالك، فأذنَ صراحةً في 2026-12-02 16:30 +03: «أذنتُ بالفرقين كما هما». أُضيفَ الإذنُ استثناءً مسمّى `WL665_OWNER_AUTHORIZED` في `tests/sim/tpm-ceremony-guard.test.mjs`. وطفرةُ سطرٍ في كلٍّ من الملفّاتِ الثلاثة تُعيدُ رسوبَ الحارس (‏3 من 3).
 - **عقدُ الحدث (‏حاجزُ الأحداث `R3`/`R6`):** أوقفَ الخطّافُ الدفعَ لأنّ `agent.registered` صارَ يُرسلُ `name`/`owner`/`kind`/`certificate` بلا إعلان. فأُعلِنَت إلزاميّةً في `config/events.yaml`، ورُفِعَت النسخةُ إلى 2 لأنّ إضافةَ إلزاميٍّ كسرُ توافق. ولم يُمَسَّ خطُّ الأساس. `guard:events` ناجح، و395 اختباراً في الأحداثِ والهويّةِ والحواجزِ و`wl-665` ناجحة.
 - **الملفات المتأثرة:** `src/identity/agent-registry.mjs`، `src/root-of-trust/production-runtime.mts`، `src/production/entrypoint.mjs`، `tests/production/wl-665-agent-registry-restart.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/decisions/WL-665-agent-registry-store.md`، `docs/external-review/evidence/wl665-agent-registry-2026-12-02/mutations.txt`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`، `tests/sim/tpm-ceremony-guard.test.mjs`، `docs/CURRENT_STATE.md`، `config/events.yaml`
+
 ### [2026-12-02] — WL-664 — **العاملُ القارئُ يحملُ حدَّ العهدِ الخارجيّ (‏بقيّةُ `LIVE-68`، `WL-663/T1`): محوُ ملفّاتِ الإيقافِ الثلاثةِ لا يُقرأُ `running` بعدَ اليوم**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة.**
@@ -1980,6 +2059,7 @@
 - **الـcommit:** على الفرع `wl-664-reader-floor` (‏انظرِ الطلب).
 - **الأثر:** قارئُ الإيقافِ في العاملِ لا يُخدَعُ بمحوِ ملفّاتِه.
 - **الملفات المتأثرة:** `src/fence/db-fence.mjs`، `src/fence/halt-integrity.mjs`، `scripts/worker.mjs`، `tests/fence/wl-664-reader-floor.test.mjs`، `docs/ENVIRONMENT.md`، `docs/external-review/evidence/wl664-reader-floor-2026-12-02/mutations.txt`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`
+
 ### [2026-12-02] — WL-663 — **سلسلةُ مفتاحِ الإيقاف: ستّةٌ من ثمانيةِ صفوفٍ (‏`LIVE-67`/`69`/`70`/`71`/`72`/`74`) مُغلَقةٌ بقياسٍ وطفرات، و`LIVE-68`/`LIVE-73` جزئيّانِ ببقيّةٍ مقيسة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة**: التحقّقُ بقياسٍ وطفراتٍ تُعادُ.
@@ -1998,6 +2078,7 @@
 - **الأثر:** مفتاحُ الإيقافِ لا يقرأُ تاريخاً مكسوراً «سليماً»، ولا يوقّعُ عهداً مرّتين تحتَ الانقطاعِ أو التزامن.
 - **إذنُ المالكِ بالفرقِ المحميّ (‏حارسُ `WL-429`):** `src/root-of-trust/halt-switch.mts` في النطاقِ المحميّ. كشفَ الحارسُ ذلك حين شُغِّلَ محلّيّاً مع `swtpm` حيّ، وكانَ يُتخطّى محلّيّاً قبلَها. عُرِضَ الفرقُ ببصمتَيه (‏`b47060cd` ⇒ `617b2708`) على المالك، فأذنَ صراحةً في 2026-12-02 16:30 +03: «أذنتُ بالفرقين كما هما». أُضيفَ الإذنُ استثناءً مسمّى `WL663_OWNER_AUTHORIZED` مربوطاً بالبصمة في `tests/sim/tpm-ceremony-guard.test.mjs`. وطفرةُ سطرٍ واحدٍ في الملفّ تُعيدُ رسوبَ الحارس.
 - **الملفات المتأثرة:** `src/root-of-trust/halt-switch.mts`، `tests/root-of-trust/halt-switch.test.mjs`، `tests/root-of-trust/wl-663-halt-chain.test.mjs`، `tests/root-of-trust/wl-326-commit-barrier.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs` (‏أعدادُ `R12` المثبَّتةُ: 66/‏C=13/‏B=2)، `tests/helpers/wl-663-halt-racer.mjs`، `tests/helpers/wl-663-halt-crash-child.mjs`، `tests/helpers/wl-663-signed-log.mjs`، `docs/decisions/WL-663-halt-chain-decisions.md`، `docs/external-review/evidence/wl663-halt-chain-2026-12-02/mutations.txt`، `docs/external-review/evidence/wl663-halt-chain-2026-12-02/mutate.py`، `docs/external-review/evidence/wl663-halt-chain-2026-12-02/matrix-and-race.txt`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`، `tests/sim/tpm-ceremony-guard.test.mjs`، `docs/CURRENT_STATE.md`
+
 ### [2026-12-02] — WL-662 — **ستُّ ملاحظاتِ مراجعةٍ متابَعة: كلُّها صحيحةٌ ومُصلَحةٌ بسببِها، ولكلٍّ انحدارٌ بطفرة؛ والسادسةُ أوسعُ ممّا قيل — الخادمُ الأدنى 16 لا 14**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. **لا مراجعةَ مستقلّة**: التحقّقُ بقياسٍ وطفراتٍ تُعادُ.
@@ -2016,6 +2097,7 @@
 - **الـcommit:** على الفرع `wl-662-reviewer-followups` (‏انظرِ الطلب).
 - **الأثر:** ستّةُ مواضعَ كانَ الأخضرُ فيها لا يُثبتُ ما يدّعيه صارت تُثبتُه، وعيبٌ حقيقيٌّ (‏استعادةٌ «ناجحةٌ» على 15) أُغلِق.
 - **الملفات المتأثرة:** `src/persistence/migrator.mjs`، `scripts/restore.mjs`، `tests/persistence/migrator.test.mjs`، `tests/persistence/restore-heartbeat-wl662.test.mjs`، `tests/persistence/min-server-wl662.test.mjs`، `tests/persistence/restore-atomicity.test.mjs`، `scripts/bench/ceremony-pid-reuse-probe.mjs`، `tests/sim/tpm-ceremony-wl416.test.mjs`، `.github/workflows/ci.yml`، `docs/RECOVERY.md`، `docs/ops/wl662-reviewer-followups-2026-12-02.md`، `docs/external-review/evidence/wl662-reviewer-followups-2026-12-02/measurements.txt`، `docs/external-review/evidence/wl662-reviewer-followups-2026-12-02/item3-probe-n20-noload.jsonl`، `docs/external-review/evidence/wl662-reviewer-followups-2026-12-02/item3-probe-n20-yes3.jsonl`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`، `docs/CURRENT_STATE.md`
+
 ### [2026-12-02] — WL-661 — **`WL-558`: الإغلاقُ بمعاييرِه المكتوبة — التفسيرُ بدليل، و50 تشغيلاً كاملاً نظيفاً، وCI أخضرُ على التكامل**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. لا مراجعةَ مستقلّة: الإغلاقُ بقياسٍ يُعادُ تشغيلُه لا بحكمِ مراجع، ومراجعاتُ `WL-644`/`WL-646` من العائلةِ نفسِها.
@@ -2031,6 +2113,7 @@
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** دَينٌ اختباريٌّ مفتوحٌ منذُ `WL-558` (‏2026-11-18) يُغلَقُ بدليلٍ يُعادُ تشغيلُه.
 - **الملفات المتأثرة:** `scripts/gen-unified-register.mjs`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/ops/wl558-clean-environment-diagnosis-2026-12-01.md`، `docs/external-review/evidence/wl661-wl558-closure-2026-12-02/runs-50.txt`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-12-02] — WL-660 — **`LIVE-78/DIGEST-COVERAGE`: مسارُ الترقيةِ عبرَ إصدارٍ رئيسيٍّ بإذنٍ صريحٍ وتحقّقِ البياناتِ وحدَها، والبنيةُ تُعادُ قراءتُها بعدَ النسخ**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل. المراجعةُ التي أنتجت هذه الملاحظاتِ **بسياقٍ جديدٍ من العائلةِ نفسِها** (‏Claude Opus 5.5) — ليست مراجعةً مستقلّة، ولا عائلةَ نماذجَ أخرى متاحة.
@@ -2046,6 +2129,7 @@
 - **ما لم يتمَّ ولماذا:** التحقّقُ من البنيةِ عبرَ الإصدارات (‏تمثيلٌ مستقرٌّ عبرَها غيرُ مقيسٍ إلا على مخطّطِ XUUX في اتّجاهٍ واحد)؛ توقيعُ البيان (‏للمالك)؛ الحكمُ المستقلّ.
 - **الأثر:** `LIVE-78/DIGEST-COVERAGE` يبقى `C` (‏توقيعُ البيان)؛ لا تغيّرَ في العدد. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `scripts/restore.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/decisions/WL-659-digest-coverage-v2.md`، `docs/external-review/evidence/wl660-cross-major-2026-12-02/pg17-to-18.txt`، `docs/external-review/evidence/wl660-cross-major-2026-12-02/mutations.txt`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`.
+
 ### [2026-12-02] — WL-659 — **`LIVE-78/DIGEST-COVERAGE`: بصمةُ المحتوى بالإصدار 2 تضمُّ البنية؛ الباقي توقيعُ البيانِ وحدَه**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل وتوجيهِ 2026-12-02 (‏رابعاً). مراجعةُ المنفِّذِ نفسِه لا تُحسَب، ولا مراجعةَ من عائلةٍ أخرى متاحة.
@@ -2061,6 +2145,7 @@
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `scripts/restore.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/decisions/WL-659-digest-coverage-v2.md`، `docs/external-review/evidence/wl659-digest-coverage-2026-12-02/mutations.txt`، `docs/external-review/evidence/wl659-digest-coverage-2026-12-02/pg17-cross-major.txt`، `docs/RECOVERY.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** عبثٌ بنيويٌّ بعدَ الاستعادةِ لم يعدْ يمرُّ `[CONTENT_VERIFIED]`؛ ما بقيَ في الدَّينِ يخصُّ المالكَ وحدَه.
+
 ### [2026-12-02] — WL-658 — **`LIVE-78` و`LIVE-78/CONTENT-INTEGRITY`: قبولُ الكلفةِ المقيسةِ قرارٌ تشغيليٌّ بالتفويض، ومن `C` إلى `D`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل وتوجيهِ 2026-12-02 (‏رابعاً). لا مراجعةَ من عائلةٍ أخرى متاحة.
@@ -2073,6 +2158,7 @@
 - **الملفات المتأثرة:** `docs/decisions/WL-658-live78-cost-acceptance.md`، `docs/RECOVERY.md`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs` (‏`D = 49`/`C = 21`)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** لم يبقَ في الدَّينَين ما ينتظرُ المالك؛ ما بقيَ حكمٌ مستقلّ.
+
 ### [2026-12-02] — WL-657 — **ثلاثةُ صفوفٍ وسمُها «مالك» وموضوعُها قرارٌ عاديٌّ: `DOC-21` (‏العيّنةُ مرجعٌ دائم) و`OPS-1/R7-COST` (‏الثمنُ مقبولٌ بلا تضييق) و`LIVE-54` (‏مُعادُ القياسِ بطفرة) — مُغلَقةٌ بالتفويض**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-12-02، رابعاً). مراجعةُ المنفِّذِ نفسِه لا تُحسَب، ولا مراجعةَ من عائلةٍ أخرى (‏غيرُ متاحة).
@@ -2090,6 +2176,7 @@
 - **الملفات المتأثرة:** `docs/decisions/WL-657-delegated-debt-decisions.md`، `docs/external-review/evidence/wl657-debt-sweep-2026-12-02/`، `docs/audit/template-allowlist.txt`، `tests/tooling/guard-doc-counts.test.mjs` (‏الجدولُ 72 صفّاً، والشاهدُ `DOC-20`، و`D = 47`/`C = 23`)، `README.md`، `docs/PROJECT_MAP.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** لا يبقى في السجلِّ قرارٌ منسوبٌ إلى المالكِ وهو ضمنَ التفويض في هذه الصفوفِ الثلاثة، والباقي موسوماً «مالك» له سببٌ مكتوب.
+
 ### [2026-12-02] — WL-656 — **بروفةُ المراسمِ على swtpm: شطرُ المنفِّذِ في `LIVE-48` … `LIVE-52` منفَّذٌ ومقيس (‏إصلاحانِ، شاهدُ `more=0`، والشقوقُ الثلاثةُ لـ`LIVE-52` مقيسةٌ بلا عيب)؛ الحكمُ للمجلس**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-12-02، رابعاً). المسلكُ في الصفوفِ الخمسةِ «يختارُه المالك» وهو قرارٌ هندسيٌّ عاديٌّ ضمنَ التفويض. مراجعةُ المنفِّذِ نفسِه لا تُحسَب، ولا مراجعةَ من عائلةٍ أخرى (‏غيرُ متاحة).
@@ -2107,6 +2194,7 @@
 - **الملفات المتأثرة:** `sim/tpm-ceremony/TpmCeremonyCore.cs`، `tests/helpers/TpmCeremonyFaultTransport.cs`، `tests/helpers/tpm-ceremony-harness.ps1`، `tests/sim/tpm-ceremony-wl416.test.mjs`، `scripts/bench/ceremony-pid-reuse-probe.mjs`، `docs/ops/wl656-tpm-ceremony-live48-52-2026-12-02.md`، `docs/external-review/evidence/wl656-tpm-ceremony-live48-52-2026-12-02/`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs` (‏`D = 46`/`C = 27`)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** من يقرأُ نصَّ إيقافِ حاجزِ NV يجدُه يطابقُ الخطوات، وخطأُ الاختبارِ الأصليُّ لا يُحجَبُ بخطأِ تنظيف، والحالاتُ التي كانت «غيرَ مقيسةٍ» صارت مقيسةً بمسبارٍ قابلٍ لإعادةِ التشغيل.
+
 ### [2026-12-02] — WL-655 — **`DOC-26`: لا قرارَ معلّقٌ على المالك — صياغةُ عمودِ المسؤولِ صُحِّحت، وحدودُ الإغلاقِ مقيسة (‏39 من 49 حكماً موروثةٌ لم تُراجَع، و`WL-140`/`WL-148`/`WL-331` على التكاملِ لا على `main`)؛ الإغلاقُ باقٍ**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-12-02، ثالثاً). مراجعةُ المنفِّذِ نفسِه لا تُحسَب، ولا مراجعةَ من عائلةٍ أخرى (‏غيرُ متاحة).
@@ -2122,6 +2210,7 @@
 - **الملفات المتأثرة:** `docs/decisions/WL-647-doc26-editorial-decisions.md`، `docs/roadmap/06-debt-register.md`، `docs/ops/evidence/wl655-doc26-recount-2026-12-02/`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** من يقرأُ `DOC-26` لا يجدُ قراراً منسوباً إلى المالكِ وهو محسوم، ويعرفُ ما أُغلِقَ بإعادةِ تحقّقٍ وما بالوراثة، وأنّ «مُستعاد» يعني «على التكامل».
+
 ### [2026-12-02] — WL-654 — **`LIVE-78`: الخادمُ يُحرِّرُ الجلسةَ والقفلَ بعدَ موتِ العميلِ والوسيطُ حيٌّ يبتلع (‏كانا باقيَين حتى إغلاقِه)؛ حدُّ الخطوةِ خمولٌ منذُ آخرِ تقدّمٍ وقيمتُه 600000 مقيسةٌ حتى 3 ملايينِ صفّ؛ قيدُ `COPY` النشطِ مُعلَن**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل وتوجيهِ 2026-12-02 (‏أوّلاً). تغييرٌ عالي الخطورة (‏الاستعادةُ والقفل) بمراجعةِ المنفِّذِ وحدَه: لا نموذجَ من عائلةٍ أخرى متاح — قيدٌ مُعلَن.
@@ -2139,6 +2228,7 @@
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `scripts/bench/restore-step-durations.mjs`، `config/db-connection-map.yaml` (‏تسجيلُ أداةِ القياسِ `LAB_ONLY`)، `tests/helpers/restore-admin-cli.mjs`، `tests/persistence/restore-stall.test.mjs`، `tests/persistence/restore-session-timeouts.test.mjs`، `tests/persistence/restore-admin-partition.test.mjs`، `tests/persistence/restore-atomicity.test.mjs`، `docs/ops/wl654-live78-server-side-cleanup-2026-12-02.md`، `docs/external-review/evidence/wl654-live78-server-side-cleanup-2026-12-02/`، `docs/RECOVERY.md`، `docs/decisions/WL-640-restore-pump-unresponsive-server.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** موتُ الأداةِ خلفَ شبكةٍ تبتلعُ لا يُبقي القفلَ ولا معاملةً خاملةً بلا حدّ؛ وحدُّ الخطوةِ موثَّقٌ معناه وقيمتُه بقياس.
+
 ### [2026-12-02] — WL-653 — **متابعةُ #663: انتظارٌ حتميٌّ لـ`onStop` بدلَ `sleep(800)` (‏14/14 تحتَ حملِ قرصٍ بـroot، 21/21 بلا تخطٍّ)، ومطابقةُ عنوانِ الخلفيّةِ في قياسِ الذاكرةِ بـ`cluster_name` الفعليّ (‏كانت `18/main` حرفيّاً)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل وتوجيهِ 2026-12-02 (‏ثانياً). مراجعةُ المنفِّذِ نفسِه لا تُحسَب، ولا مراجعةَ من عائلةٍ أخرى (‏غيرُ متاحة).
@@ -2153,6 +2243,7 @@
 - **الملفات المتأثرة:** `tests/fence/lease-reap-window.test.mjs`، `tests/helpers/pg.mjs`، `docs/external-review/evidence/wl653-keeper-wait-cluster-title-2026-12-02/`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** اختبارُ الحارسِ لا يتوقّفُ على زمنٍ ثابتٍ تحتَ الحمل، وقياسُ الذاكرةِ يقيسُ على أيِّ عنقود.
+
 ### [2026-12-01] — WL-652 — **حاصدُ الانقضاء: زمنُ النداءِ كانَ يُضافُ إلى النوم (‏مقيسٌ: `w` ≈ مدّةُ النداءِ السابق) فأُصلِح، ومطابقةُ `cluster_name` كانت تُخفي محورَ `SIGSTOP` فصارَ يعمل (‏21/21 بلا تخطٍّ بصلاحيّةِ root)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏2026-12-01). مراجعةُ المنفِّذِ نفسِه لا تُحسَب، ولا مراجعةَ من عائلةٍ أخرى (‏غيرُ متاحة).
@@ -2169,6 +2260,7 @@
 - **الملفات المتأثرة:** `src/fence/db-fence.mjs`، `tests/fence/lease-reap-window.test.mjs`، `docs/ops/wl652-reaper-due-latency-2026-12-01.md`، `docs/external-review/evidence/wl652-reaper-due-latency-2026-12-01/`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** النافذةُ المُعلَنةُ للحاصد («تأخّرُ المؤقِّت + زمنُ النداء») صارت ما يفعلُه فعلاً، ومحورُ `SIGSTOP` يُشغَّلُ حيثُ يمكن بدلَ تخطٍّ صامت.
+
 ### [2026-12-01] — WL-651 — **`LIVE-78`: الضخُّ مع ضغطِ رجوعٍ وخادمٍ لا يردّ — قياسٌ مكرَّرٌ (‏خمسٌ لكلِّ سيناريو) يُثبِتُ تعليقاً بلا حدٍّ عندَ انقسامِ `COPY ` (‏10/10)، وإصلاحٌ بحدِّ الخطوةِ القائمِ بلا رقمٍ جديد (‏محدودٌ 10/10)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏2026-12-01): ما كانَ «معروضاً على المالك» في `WL-640` يُقرَّرُ هندسيّاً بالقياس. مراجعةُ المنفِّذِ نفسِه لا تُحسَب، ولا مراجعةَ من عائلةٍ أخرى (‏غيرُ متاحة).
@@ -2186,6 +2278,7 @@
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `scripts/bench/restore-pump-diag.mjs`، `scripts/bench/restore-tcp-fault-probe.mjs`، `tests/persistence/restore-admin-partition.test.mjs`، `tests/persistence/restore-stall.test.mjs`، `tests/helpers/restore-admin-cli.mjs`، `docs/ops/wl651-live78-pump-backpressure-2026-12-01.md`، `docs/decisions/WL-640-restore-pump-unresponsive-server.md`، `docs/RECOVERY.md`، `docs/external-review/evidence/wl651-restore-pump-backpressure-2026-12-01/`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** آخرُ مسارٍ بلا حدٍّ معروفٍ في ضخِّ `restore --force` صارَ محدوداً بحدٍّ قائم، مقيساً قبلَ وبعد، ومحروساً باختبار.
+
 ### [2026-12-01] — WL-650 — **`LIVE-75/RLS-INITPLAN`: عقدُ القراءةِ أثناءَ الإيقافِ مقيسٌ ومحروس — الفراغُ بلا خطأ يبقى لأنّ كلَّ كتابةٍ عليه تُرفَض، وREPEATABLE READ مقطوعةٌ بمهلةِ `halt_lock`، والتراجعُ `XF012`؛ كلفةُ الساعة ≈ 0.11 µs/صفّ؛ بلا هجرة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏2026-12-01): ما كانَ «للحكم» في `WL-642` §3 يُقرَّرُ هندسيّاً بالقياس. مراجعةُ المنفِّذِ نفسِه لا تُحسَب.
@@ -2202,6 +2295,7 @@
 - **الملفات المتأثرة:** `tests/fence/rls-halted-readers.test.mjs`، `scripts/bench/l75-rls-clock-cost.mjs`، `src/fence/db-fence.mjs`، `docs/ops/wl650-live75-halted-readers-2026-12-01.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/ROOT_OF_TRUST.md`، `PROJECT_STATUS.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** عقدُ القراءةِ أثناءَ الإيقافِ لم يعدْ استنتاجاً من الكود: محروسٌ باختبارٍ وطفراتٍ وكلفتُه مقيسة.
+
 ### [2026-12-01] — WL-649 — **`DOC-32`: القصُّ يُقاسُ بعقدِ خليّةِ GFM السطريّة — أربعُ حالاتٍ مقيسةٌ بعرضِ GitHub نفسِه (‏HTML خامّ، `~~` فرديّة، رابطٌ آليٌّ مجرَّد، علامةُ كتلةٍ بادئة)**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏2026-12-01): «لا تغلق أي بند اعتماداً على تقرير مراجع فقط». مراجعةُ المنفِّذِ نفسِه لا تُحسَب.
@@ -2218,6 +2312,7 @@
 - **الملفات المتأثرة:** `scripts/lib/project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** قصُّ ملخّصِ التسليمِ لم يعدْ يفتحُ وسماً أو يُظهِرُ محدِّداً أو يربطُ إلى هدفٍ خاطئٍ أو يخرجُ فارغاً حينَ يعرضُه GitHub.
+
 ### [2026-12-01] — WL-648 — **خريطةٌ تقنيّةٌ للمشروع وعرضٌ موحَّدٌ مولَّدٌ لكلِّ دَينٍ بلا علامةِ إغلاقٍ بالمالكِ الفعليِّ بعدَ التفويض (‏77 صفّاً: 75 من السجلّ + `RISK-0054` و`WL-558`) — وثائقُ ومولِّدٌ لا تغييرَ في السلوك**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتكليفٍ من الوكيلِ القائد (‏المسار 7): خريطةٌ تقنيّةٌ وسجلُّ ديونٍ موحَّدٌ بلا أرقامٍ بلا سند.
@@ -2236,6 +2331,7 @@
 - **الملفات المتأثرة:** `docs/PROJECT_MAP.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `scripts/gen-unified-register.mjs`، `tests/tooling/gen-unified-register.test.mjs`، `docs/README.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** وكيلٌ جديدٌ يجدُ الخريطةَ في وثيقةٍ واحدة، وكلُّ دَينٍ مفتوحٍ في صفٍّ واحدٍ بمالكِه الفعليِّ ومؤشِّرِ مصدرِه — والسجلُّ `06` يبقى الحاكم.
+
 ### [2026-12-01] — WL-647 — **`DOC-26`: قراراتٌ تحريريّةٌ بالتفويض، واستعادةُ `WL-331`، وبرهانُ 49 = 46 + 3 — الدينُ مُغلَق**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏2026-12-01)، والقراراتُ في نطاقِ `DOC-26` وحدَه ولا يُنقِصُ أيٌّ منها سيادةَ المالك. مراجعةُ المنفِّذِ نفسِه لا تُحسَب.
@@ -2255,6 +2351,7 @@
 - **الأثر:** `DOC-26` مُغلَقٌ بأدلّةٍ قابلةٍ لإعادةِ التشغيل، والتاريخُ محفوظٌ بلا تعديلٍ لمُدخلةٍ قديمة.
 
 ---
+
 ### [2026-12-01] — WL-646 — **`WL-558`: سببُ نافذةِ 1095 ms مُثبَت — تجديدٌ يلتزمُ بعدَ `SIGKILL` والاختبارُ قرأَ الانقضاءَ قبلَه؛ إصلاحُ القياسِ واختبارُ انحدارٍ حتميٌّ بطفرة، و`reaper_health` حدٌّ معلَنٌ بلا هجرة**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتفويضِ المالكِ الشامل (‏2026-12-01). مراجعةُ المنفِّذِ نفسِه لا تُحسَب.
@@ -2271,6 +2368,7 @@
 - **الملفات المتأثرة:** `tests/fence/sovereign-reaper-process.test.mjs`، `docs/ops/wl558-clean-environment-diagnosis-2026-12-01.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** الشذوذُ الذي فتحَ `WL-558` صارَ مفسَّراً بتجربةٍ ومحروساً باختبار، والاختبارُ لم يعدْ يقيسُ قراءةً قديمة.
+
 ### [2026-12-01] — WL-645 — **`DOC-26`: إعادةُ عدٍّ آليّةٌ ومطابقةٌ — 49 مُدخلةً = 46 + 3 تعديلاتٍ مُعلَنة؛ الدينُ يبقى مفتوحاً**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-12-01). المراجعةُ: تُسجَّلُ في الطلب (‏من العائلةِ نفسِها إن كانت).
@@ -2284,6 +2382,7 @@
 - **الأثر:** العددُ الحاليُّ مُفسَّرٌ بالفرق ومُعادٌ إنتاجُه بأداةٍ.
 
 ---
+
 ### [2026-12-01] — WL-644 — **`WL-558`: تشخيصٌ في بيئةٍ نظيفة — عيبُ عزلٍ في اختبارِ الحاصدِ مُثبَتٌ ومُصلَح؛ سببُ النافذةِ الشاذّةِ غيرُ محدَّدٍ**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-12-01). مراجعةٌ من العائلةِ نفسِها إن وُجدت: تُسجَّلُ في الطلب.
@@ -2299,6 +2398,7 @@
 - **الأثر:** فشلٌ واحدٌ في اختبارٍ لم يعد يُسقِطُ ثلاثةً بعدَه فيُخفي السببَ الأصليّ.
 
 ---
+
 ### [2026-11-30] — WL-643 — **`LIVE-78` (B1): سببُ فشلِ CI على رأسِ التكامل مُثبَتٌ — اختبارٌ غيرُ حتميٍّ (‏نقطةُ انقسامٍ تتركُ ≈ 142 KB من خرجِ `pg_restore` فتدخلُ الضخَّ في ضغطِ رجوعٍ تُعفيه الحمايةُ) لا ضغطُ CI ولا عيبُ أداةٍ جديد؛ وعيبٌ مستقلٌّ: تسرّبُ `/tmp/xuux-restore-*` (‏نسخةٌ كاملةٌ من الأرشيف) عندَ الإشارات — أُصلِحَ بمعالجِ إشاراتٍ وعلامةِ مالكٍ وكنسٍ صارم**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-30): «شخِّصْ B1 بالأدلّةِ قبلَ أيِّ تغيير، ولا ترفعِ المهلةَ ولا تُضِفْ skip». مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2318,6 +2418,7 @@
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `scripts/restore.mjs`، `tests/persistence/restore-admin-partition.test.mjs`، `tests/persistence/restore-tmp-hygiene.test.mjs`، `docs/RECOVERY.md`، `docs/decisions/WL-640-restore-pump-unresponsive-server.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار)، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** فشلُ B1 العشوائيُّ سببُه مُثبَتٌ ومُعالَجٌ في الاختبارِ بلا إخفاءٍ للفجوةِ الحقيقيّة؛ ونسخةُ الدولةِ المؤقّتةُ لم تعدْ تبقى على القرصِ عندَ الإشاراتِ الملتقَطة، وتُكنَسُ بقايا الباقي بأمان.
+
 ### [2026-11-30] — WL-642 — **`LIVE-75/RLS-INITPLAN`: قياسُ حدثٍ يلتزمُ أثناءَ عبارةٍ جارية (‏تجديدُ الإيجار، طلبُ الإيقافِ وقفلُه، إلغاءُ الاعتماد) — ما كانَ «نظريّاً غيرَ مقيس» في `WL-640` §2 صارَ مقيساً؛ نقطتانِ للحكمِ لا عيبانِ مُصلَحان**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بإذنِ المالك (‏2026-11-30): «مسموح بالاستمرار — قياس RLS-INITPLAN فقط ضمن الأعمال التي لا تتطلب قرارًا إضافيًا». مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2334,6 +2435,7 @@
 - **الملفات المتأثرة:** `tests/fence/rls-initplan-midstatement.test.mjs`، `docs/ops/wl642-rls-initplan-midstatement-2026-11-30.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار)، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** سلوكُ السياجِ عندَ حدثٍ يلتزمُ أثناءَ عبارةٍ صارَ مقيساً بحتميّةٍ ومحروساً بطفرات؛ وما يخالفُ النصَّ المعلنَ مُسمّى للحكمِ لا مستور.
+
 ### [2026-11-30] — WL-641 — **`LIVE-78`: وصلةُ الإدارةِ في `restore --force` كانت ترثُ `idle_session_timeout`/`statement_timeout` — الخادمُ أنهاها في منتصفِ الاستعادةِ فتحرّرَ القفلُ بصمت والأداةُ أعلنت `[RESTORE_OK]`؛ الآنَ تحييدٌ قبلَ القفلِ وفحصُ القفلِ قبلَ `COMMIT` (‏`RESTORE_TARGET_LOCK_LOST`)، وإصلاحُ ترميزِ `options` لجلسةِ psql**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك `WL-638` (‏2026-11-30، §5 هـ: «مراجعةٌ ثالثةٌ مركّزةٌ لـ`WL-637`؛ أصلِحْ ما ثبتَ عيبُه فقط»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2354,6 +2456,7 @@
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `tests/persistence/restore-session-timeouts.test.mjs`، `docs/RECOVERY.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار)، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** حدُّ خمولٍ أو عبارةٍ موروثٌ من الدورِ أو القاعدةِ لم يَعُدْ يُحرِّرُ قفلَ الهدفِ بصمتٍ ثمّ يُعلِنُ نجاحاً؛ فقدُ القفلِ قبلَ `COMMIT` يُسمّى ولا يُثبَّتُ شيء.
+
 ### [2026-11-30] — WL-640 — **تحقّقٌ مركّز (‏`LIVE-78`، `LIVE-75/RLS-INITPLAN`، `WL-558`) ووثيقةُ قرارِ مالكٍ للضخِّ مع خادمٍ لا يردُّ عبرَ TCP سليم (‏مقيس: تعليقٌ 144.5 ث والقفلُ ممسوك)، وإصلاحاتُ r3 الصغيرةُ لـ`WL-637`، ومراجعةُ `DOC-32`/`DOC-33`؛ لا تغيّرَ صنف؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك `WL-638` (‏§5 أ، ب، ج، د، هـ، و).
@@ -2372,6 +2475,7 @@
 - **ما لم يتمَّ ولماذا:** لا مراجعةَ من عائلةٍ أخرى ولا بشريّة (‏غيرُ متاحة). سحبُ الإيجارِ أثناءَ عبارةٍ في `RLS-INITPLAN` لم يُقَس. لم يُعَدْ تشغيلُ `tests/tooling/guard-project-state.test.mjs` لأمثلةِ المراجعِ هنا.
 - **الملفات المتأثرة:** `docs/ops/wl640-verification-2026-11-30.md`، `docs/decisions/WL-640-restore-pump-unresponsive-server.md`، `docs/external-review/evidence/wl640-restore-unresponsive-server-2026-11-30/`، `docs/decisions/RISK-0054-freshness-source-decision.md`، `.prettierignore`، `scripts/bench/restore-tcp-fault-probe.mjs`، `tests/persistence/restore-admin-partition.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الأثر:** قرارُ الضخِّ صارَ أمامَ المالكِ بقياسٍ لا بافتراض، وسببانِ ممكنانِ لهشاشةِ `WL-558` فُصِلا (‏واحدٌ مُثبَتٌ آليّتُه، والأصليُّ مفتوح)، و`DOC-32` لا يُغلَقُ بادّعاءٍ أوسعَ من شيفرتِه.
+
 ### [2026-11-30] — WL-639 — **`DOC-26`: مراجعةُ المُدخلاتِ الأربعِ والأربعينَ واحدةً واحدةً بدليلٍ من git وCI — 39 مثبتة، 3 مثبتة جزئياً، 2 خطأٌ مُثبَت (‏`WL-004`/`WL-005` تحملانِ بصماتِ `WL-006`)، وتصحيحاتٌ مؤرَّخةٌ هنا لا في مواضعِها؛ الدَّينُ يبقى `A`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك `WL-638` (‏2026-11-30، §4). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2396,6 +2500,7 @@
 - **الملفات المتأثرة:** `docs/ops/doc26-per-entry-review-2026-11-30.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md` (‏مُولَّد).
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** لكلِّ مُدخلةٍ من الأربعِ والأربعينَ حكمٌ بدليلٍ مقروء، وخطآنِ في حقلِ الـcommit وثلاثُ مُدخلاتٍ مثبتةٍ جزئياً (‏`WL-054`، `WL-083`، `WL-102`) صارت مُسمّاةً ومصحَّحةً بإلحاقٍ لا بمحو.
+
 ### [2026-11-30] — WL-638 — **`LIVE-75/RLS-SILENT-SKIP`: مصفوفةٌ حتميّةٌ لـ`UPDATE` و`DELETE` منفصلَين عبرَ انقضاءِ الإيجار (‏14 سيناريو بعدَ المراجعة ومسحُ 50 علاقةً محميّة، بوّاباتُ أقفالٍ استشاريّةٍ لا نوم) — لا نجاحَ ظاهريٌّ بصفوفٍ متخطّاة؛ ثلاثُ طفراتٍ تُحمِّرُها وطفرةُ حارسِ البدءِ مكافئة؛ بقيّتا `L75-W1` (‏التزامٌ بعدَ الانقضاء، ونقطةُ حفظ) مُثبَّتتانِ وقرارُهما للمالك؛ لا تغييرَ في الهجرات؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك `WL-638` (‏2026-11-30، §3). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2415,6 +2520,7 @@
 - **الملفات المتأثرة:** `tests/helpers/fence-harness.mjs`، `tests/helpers/silent-skip-matrix.mjs`، `tests/fence/silent-skip-matrix-update.test.mjs`، `tests/fence/silent-skip-matrix-delete.test.mjs`، `docs/ops/live75-silent-skip-matrix-2026-11-30.md`، `docs/decisions/LIVE-75-L75-W1-commit-after-expiry.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `docs/ROOT_OF_TRUST.md` (‏عددُ ملفّاتِ الاختبار 288 ⇒ 290)، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** سلوكُ السياجِ عبرَ الانقضاءِ لكلِّ عمليّةٍ ولكلِّ موضعِ انقضاءٍ صارَ مقيساً ومثبَّتاً باختبارٍ تحمرُّ طفراتُه، والبقيّتانِ مُسمّاتانِ باختبارٍ يحمرُّ إن تغيّرَ سلوكُهما بلا قصد.
+
 ### [2026-11-29] — WL-637 — **`LIVE-78`: وصلةُ الإدارةِ في `restore --force` بلا حدّ — حجبٌ شبكيٌّ أثناءَ الضخِّ كانَ يُعلِّقُ الأداةَ (‏240 ث+) ويُبقي القفلَ الاستشاريَّ ممسوكاً؛ الآنَ حدودُ TCP للخادمِ على جلستِها وحدودُ اتّصالٍ وعبارةٍ وإغلاق، وحارسٌ لتوقّفِ الضخّ؛ أثرُ الإعدادِ مقيسٌ بعطلٍ حقيقيٍّ وطفرة؛ `LIVE-78` يبقى `C`؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك `WL-636` (‏2026-11-29، §4 أ/ب). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2434,6 +2540,7 @@
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `scripts/bench/restore-tcp-fault-probe.mjs`، `config/db-connection-map.yaml`، `tests/helpers/pg-fault-proxy.mjs`، `tests/persistence/restore-admin-partition.test.mjs`، `docs/ops/restore-tcp-limits-2026-11-29.md`، `docs/RECOVERY.md`، `docs/external-review/evidence/restore-tcp-limits-2026-11-29/after-all.json`، `docs/external-review/evidence/restore-tcp-limits-2026-11-29/before-blackhole-connect-kill-pump.json`، `docs/external-review/evidence/restore-tcp-limits-2026-11-29/before-blackhole-pump.json`، `docs/external-review/evidence/restore-tcp-limits-2026-11-29/before-terminate-pump.json`، `docs/external-review/evidence/restore-tcp-limits-2026-11-29/mutation-no-server-tcp-limits.json`، `.prettierignore`، `docs/external-review/council-2026-11-28/rereview_r10_wl637_a_raw.md`، `docs/external-review/council-2026-11-28/rereview_r10_wl637_b_raw.md`، `docs/external-review/council-2026-11-28/rereview_r10_wl637_c_raw.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 287 ⇒ 288)، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** انقطاعٌ صامتٌ أثناءَ الضخِّ لا يُعلِّقُ الأداةَ ولا يحجزُ الهدفَ بعدَ الآن (‏مقيسٌ على Linux)، والاتّصالُ المحجوبُ يُسمّى؛ ويبقى حدٌّ واحدٌ معلَنٌ للضخّ.
+
 ### [2026-11-29] — WL-636 — **`LIVE-75` (‏SUP-06): السببُ المرجَّحُ لرسوبِ «العنيدُ حيٌّ بلا مُشرِف» في عُدّةِ الاختبار — `process.send` بلا نداءٍ راجعٍ إلى مُشرِفٍ ميّتٍ قبلَ معالجةِ `disconnect` ⇒ `EPIPE` غيرُ معالَجٍ يقتلُ العامل؛ الآليّةُ مُستنسَخةٌ والسجلُّ الأصليُّ غيرُ متاح؛ اختبارُ انحدارٍ أحمرُ بالطفرة؛ لا تغييرَ إنتاجيّ؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك `WL-636` (‏2026-11-29). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2453,6 +2560,7 @@
 - **الملفات المتأثرة:** `tests/helpers/fence-harness.mjs`، `tests/fence/l75-worker-send.test.mjs`، `tests/fence/fence-lifecycle.test.mjs`، `tests/fence/halt-integrity.test.mjs`، `docs/external-review/council-2026-11-28/rereview_r9_wl636_a_raw.md`، `docs/external-review/council-2026-11-28/rereview_r9_wl636_b_raw.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 286 ⇒ 287)، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
 - **الـcommit:** يُسجَّلُ في الطلب.
 - **الأثر:** رسوبٌ متقطّعٌ في الخطّافِ له الآن تفسيرٌ مرجَّحٌ مُستنسَخُ الآليّةِ ومُصلَحٌ في العُدّة، ورسوبٌ قادمٌ يحملُ stderr؛ نافذةُ SUP-06 نفسُها (‏عنيدٌ يكتبُ حتى انقضاءِ الإيجار) كما هي معلنة.
+
 ### [2026-11-28] — WL-635 — **CI: حدُّ وظيفةِ «فحص الجودة الكامل» ‏45 ⇒ 60 دقيقة بقياس — أربعُ محاولاتٍ من اثنتَي عشرةَ أُلغيت عندَ الحدِّ والاختباراتُ جاريةٌ بلا رسوب على مُشغِّلٍ أبطأ؛ مهلةُ ملفِّ الاختبارِ لم تُمَسّ؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2466,6 +2574,7 @@
 - **ما لم يتمَّ ولماذا:** `bot-pr-verdict` ينتظرُ CI بـ`--timeout-sec 2400` (‏40 د) وهو دونَ أزمنةٍ ناجحةٍ مقيسة — لم يُغيَّر لأنّ مسارَه يمسُّ `main` وطلباتِه الآليّة؛ وتقسيمُ الوظيفةِ يمسُّ اسمَ الفحصِ المطلوبِ في حمايةِ `main`؛ كلاهما للمالك. لا مراجعةَ مستقلّة.
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `.github/workflows/ci.yml`، `docs/ops/ci-job-cap-2026-11-28.md`، `docs/CURRENT_STATE.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-28] — WL-634 — **`LIVE-75`: متابعاتُ مراجعةِ r7 لـ`WL-633` — D2 صارَ يقرأُ `fence.coverage_problems()` (‏ثلاثُ طفراتٍ كانت تمرُّ صارت ترسب)، وD1 يقارنُ md5 نصوصِ 0037 حرفيّاً؛ ومصدرُ XF009 بعدَ صفٍّ في `L75-C1` يُفصَلُ بالرسالة (‏زنادُ النهاية أو USING على صفِّ RETURNING)؛ وتصحيحُ ادّعاءاتِ `WL-633`؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2482,6 +2591,7 @@
 - **ما لم يتمَّ ولماذا:** مسارُ «انقضى أثناءَ العبارة» في `L75-C1` نافذتُه ميكروثوانٍ ولم يُرَ — مُصنَّفٌ لا مُعادُ الإنتاج؛ ثوابتُ md5 تحتاجُ تحديثاً إن عُدِّلت 0037 (‏ولا يجوزُ تعديلُ هجرةٍ مدموجة)؛ لا مراجعةَ لهذا التغيير بعد.
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). إلحاقٌ مؤرَّخٌ في صفِّ `LIVE-75` بلا تغيّرِ صنف. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `.github/workflows/ci.yml`، `tests/helpers/lease-expiry-suite.mjs`، `docs/external-review/council-2026-11-28/rereview_r7_wl633_raw.md`، `docs/external-review/council-2026-11-28/rereview_r8_wl634_raw.md`، `docs/CURRENT_STATE.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`.
+
 ### [2026-11-28] — WL-633 — **`LIVE-75`: متابعاتُ مراجعةِ r6 — رجوعُ 0038 صارَ يُفحَصُ بنصوصِ الدوالِّ الثلاث (‏D1) وتقديمُها الأخيرُ بتغطيةِ `xf_guard_end` كاملةً مفعَّلة (‏D2)؛ ومخرجُ زنادِ النهايةِ في `L75-C1` يُصنَّفُ بشروطِه بدلَ أن يُرسِب، ويُختبَرُ حتميّاً في `L75-C1-END` (‏R1)؛ `RISK-0054 = NO-GO`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2496,6 +2606,7 @@
 - **ما لم يتمَّ ولماذا:** R2 (‏لا حدَّ أعلى لـ`STATEMENT − PRE`) يبقى خطراً مُعلَناً — الفصلُ الحتميُّ في `L75-C1-RACE`؛ ومخرجُ زنادِ النهايةِ في `L75-C1` العشوائيِّ لم يُرَ محلّيّاً (‏مُصنَّفٌ لا مُعادُ الإنتاج)؛ لا مراجعةَ مستقلّةً لهذا التغيير.
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). إلحاقٌ مؤرَّخٌ في صفِّ `LIVE-75` بلا تغيّرِ صنف. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `.github/workflows/ci.yml`، `tests/helpers/lease-expiry-suite.mjs`، `docs/external-review/council-2026-11-28/rereview_r6_raw.md`، `docs/CURRENT_STATE.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`.
+
 ### [2026-11-28] — WL-632 — **`LIVE-75` (‏C1-RACE): رسوبُ `L75-C1` على CI ‏(‏run 46105237618، ‏+0.072 ms) خطأُ قياسٍ لا عيبُ زناد — قراءةُ الزنادِ صارت محصورةً بمِسبارٍ قبلَه (‏`PRE`) وآخرَ بعدَه، والشرطُ اللازمُ `PRE < exp`؛ والحالةُ غيرُ القابلةِ للفصلِ تُعلَنُ ولا تُحسَبُ إثباتاً**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2510,6 +2621,7 @@
 - **ما لم يتمَّ ولماذا:** تكرارُ الحالةِ النادرةِ عمداً غيرُ ممكنٍ بلا تحكّمٍ في الساعة؛ لا مراجعةَ مستقلّة. **ومُلاحَظٌ غيرُ مُشخَّص:** خطّافُ ما قبلَ الدفعِ لفرعِ `WL-628` (‏`21f163d4`) رسبَ مرّةً في `SUP-06` (‏`tests/fence/fence-lifecycle.test.mjs:1732`، «العنيدُ حيٌّ بلا مُشرِف»: العاملُ العنيدُ ماتَ بعدَ قتلِ المُشرِف)؛ 3834 اختباراً، 1 رسوب. فرضيّةٌ غيرُ مُثبَتة: كتابةٌ إلى `stdout/stderr` مُوجَّهةٍ إلى مُشرِفٍ ميّت ⇒ `EPIPE`. أُعيدَ الدفعُ ولم يُغيَّر الاختبار.
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). إلحاقٌ مؤرَّخٌ في صفِّ `LIVE-75` بلا تغيّرِ صنف. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `tests/helpers/lease-expiry-suite.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-28] — WL-631 — **`DOC-26`: تصنيفُ كلِّ مُدخلةٍ تغيّرَ نصُّها بعدَ دمجِها بأداةٍ في المستودع (‏463 كوميتاً على الأبِ الأوّلِ لـ`main`، 58 معرِّفاً، 46 بفرقٍ صافٍ)؛ استعادةُ اثنتَين فاقدتَين حرفيّاً (‏`WL-140`، `WL-148`)؛ وحكمُ العُرفِ القديمِ لـ30 للمالك؛ `DOC-26` يبقى `A`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2524,6 +2636,7 @@
 - **ما لم يتمَّ ولماذا:** حكمُ العُرفِ القديمِ في ك1–ك3 (‏30) للمالك؛ إقرارُ ك4/ك4ب (‏13) مقترَحٌ لا مُعلَن؛ سطورُ اللوحةِ (‏79) لم تُصنَّف؛ لا مراجعةَ مستقلّة.
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). `DOC-26` يبقى `A` بإلحاقٍ مؤرَّخ. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `docs/external-review/evidence/doc26-work-log-drift-2026-11-28/`، `docs/ops/doc26-classification-2026-11-28.md`، `config/work-log-ids.yaml`، `.prettierignore`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-28] — WL-630 — **`LIVE-78`: كلفةُ حجبِ القرّاءِ مقيسةٌ بأداةٍ في المستودع (‏27 تشغيلة، 0 شذوذٍ دلاليٍّ بفحصٍ مُشدَّد، الانتظارُ ≈ زمنُ الاستعادة: 27–35 ث عند مليونِ صفٍّ على آلةٍ محمَّلة) وتوصيةٌ للمالك؛ و`DOC-32`: احتياطُ القصِّ بعقدٍ مفحوص (‏طولٌ ≤ n، سطرٌ واحد)؛ لا تغيّرَ صنف**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2539,6 +2652,7 @@
 - **ما لم يتمَّ ولماذا:** قياسٌ على آلةٍ هادئةٍ وعلى مخطّطِ ما بعدَ 0024 (‏الهدفُ المُسيَّجُ يرفضُ `--force`)؛ قرارُ الكلفة (‏للمالك)؛ مراجعةٌ مستقلّةٌ لإصلاحِ `DOC-32`.
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). `LIVE-78` يبقى `C` و`DOC-32` يبقى `D`، كلٌّ بإلحاقٍ مؤرَّخ. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `scripts/bench/live78-reader-blocking.mjs`، `scripts/lib/project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`، `config/db-connection-map.yaml`، `.prettierignore`، `docs/ops/live78-reader-blocking-2026-11-28.md`، `docs/external-review/evidence/live78-reader-blocking-2026-11-28/`، `docs/external-review/council-2026-11-28/rereview_r5_restore_stall.md`، `docs/RECOVERY.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-28] — WL-629 — **`LIVE-78`: انقطاعٌ صامتٌ عندَ `COMMIT` كانَ يُعلِّقُ الاستعادةَ بلا حدٍّ والأقفالُ ممسوكة — حدٌّ للخادمِ (‏`idle_in_transaction_session_timeout` بعدَ الضخّ) وللعميل (‏ردُّ `COMMIT`، ووصلةُ السؤال)؛ اختبارا توقّفٍ أحمران قبلَه؛ واختبارُ حارسِ `WL-623` يُتخطّى بلا قاعدة؛ `LIVE-78` يبقى `C`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2556,6 +2670,7 @@
 - **ما لم يتمَّ ولماذا:** توقّفٌ صامتٌ **أثناءَ الضخّ** (‏`COPY`) بلا حدٍّ زمنيٍّ من العميل، وحدُّ الخمولِ مُصفَّرٌ فيه بخرجِ `pg_restore`؛ حدودُ TCP تكشفُ الانقطاعَ الحقيقيَّ فقط ولم تُختبَر؛ كلفةُ حجبِ القرّاء قرارُ المالك (‏قياسٌ منفصل).
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). `LIVE-78` يبقى `C` بإلحاقٍ مؤرَّخ. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `scripts/lib/psql-session.mjs`، `tests/helpers/pg-fault-proxy.mjs`، `docs/external-review/council-2026-11-28/rereview_r5_restore_stall.md`، `tests/persistence/restore-stall.test.mjs`، `tests/fence/lease-expiry.test.mjs`، `tests/fence/lease-expiry-silent-skip.test.mjs`، `docs/RECOVERY.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-28] — WL-628 — **`LIVE-75/RLS-SILENT-SKIP`: ثغرتا ما بعدَ 0037 أعادَ المراجعونَ إنتاجَهما أُصلِحتا بالهجرة 0038 — المؤشّرُ/البوّابةُ لا يُبتَرُ صامتاً (‏`window_breach` بساعةِ المعاملة)، و`DELETE` بخطّةِ Hash Join لا يلتزمُ بعدَ الانقضاء (‏`xf_guard_end`)؛ `L75-R1` يتغيّرُ داخلَ المعاملةِ من صفرٍ صامتٍ إلى `XF009`؛ الدَّينُ يبقى `D`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2574,6 +2689,7 @@
 - **ما لم يتمَّ ولماذا:** الالتزامُ بعدَ الانقضاء (‏`L75-W1`) باقٍ؛ تراجعُ الساعةِ إلى داخلِ النافذة؛ الكلفة: `guard_write` تُستدعى مرّتين لكلِّ عبارةٍ كاتبة (‏لم تُقَس).
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً). `LIVE-75/RLS-SILENT-SKIP` يبقى `D` بملاحظةٍ مؤرَّخة. `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `docs/CURRENT_STATE.md` (‏تصحيحٌ مؤرَّخٌ لخطوةِ M3.03)، `.github/workflows/ci.yml` (‏خطوةُ M3.03: رجوعُ 0038 يُسقِطُ `xf_guard_end` ثمّ رجوعٌ ثانٍ إلى 0037 — كشفَ غيابَها فشلُ CI على #640، run 46106810269)، `migrations/0038_fence_end_guard.up.sql`، `migrations/0038_fence_end_guard.down.sql`، `tests/fence/end-guard.test.mjs`، `docs/external-review/council-2026-11-28/rereview_r4_fence0038.md`، `tests/persistence/migrator.test.mjs`، `tests/helpers/lease-expiry-suite.mjs`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-28] — WL-627 — **`LIVE-78`: ثلاثةُ عيوبٍ في `restore.mjs` أعادَ المراجعونَ إنتاجَها على `fcb379ca` أُصلِحت — «أُنشئَ» يحذفُ قاعدةَ غيرِه (‏قفلُ الهدفِ وإنشاءٌ يُبلِغُ عن نفسِه)، والحذفُ على نتيجةِ `COMMIT` مجهولة، و`[CONTENT_VERIFIED]` قبلَ آخرِ عبارةٍ كاتبة؛ خمسةُ اختباراتٍ حمراءَ قبلَ الإصلاح؛ التقاريرُ الخامُ في المستودع؛ `LIVE-78` يبقى `C`**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28، «أمر استلام وقيادة واستكمال مشروع XUUUX»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2592,6 +2708,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنف (‏76 صفّاً). `LIVE-78` يبقى `C` (‏ملاحظةٌ مؤرَّخةٌ في صفِّه). `RISK-0054 = NO-GO`.
 - **الأثرُ على المساراتِ الأخرى:** المشغِّلُ يرى رمزاً جديداً `RESTORE_TARGET_BUSY`، وهدفاً مُنشأً باقياً بعدَ `RESTORE_COMMIT_OUTCOME_UNKNOWN` (‏`docs/RECOVERY.md`).
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `tests/helpers/pg-fault-proxy.mjs`، `config/db-connection-map.yaml`، `tests/persistence/restore-target-ownership.test.mjs`، `docs/RECOVERY.md`، `docs/external-review/council-2026-11-28/README.md`، `docs/external-review/council-2026-11-28/BRIEF.md`، `docs/external-review/council-2026-11-28/council_r1-part1.md`، `docs/external-review/council-2026-11-28/council_r1-part2.md`، `docs/external-review/council-2026-11-28/council_r2.md`، `docs/external-review/council-2026-11-28/council_r3.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-28] — WL-626 — **تثبيتُ حالةِ الاستلام: `push` التكاملِ على `fcb379ca` أخضرُ (‏3821 اختباراً، 0 رسوب) فـ`WL-625` مكتمل؛ مراجعةُ تأجيلاتِ `M11.04`–`M11.06` المستحقّةُ أمسِ (‏كانت توقِفُ كلَّ CI اليوم)؛ استثناءُ `WL-609` فجوةٌ دائمةٌ مُعلَنة؛ ومجلسُ المادة 11 متعذّرٌ في هذه البيئة (‏مزوّدٌ واحد)؛ `RISK-0054 = NO-GO` و`#545` غيرُ مدموج**
 
 - **المنفِّذ:** Perplexity Computer (‏Claude Opus 5.5) بتوجيهِ المالك (‏2026-11-28، «أمر استلام وقيادة واستكمال مشروع XUUUX»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2610,6 +2727,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنف (‏76 صفّاً؛ D = 41، C = 32، F = 0، E = 2، A = 1، B = 0 — أُعيدَ عدُّها من جدولِ §8). `LIVE-78` يبقى `C` (‏ملاحظةٌ مؤرَّخةٌ في صفِّه). `RISK-0054 = NO-GO`.
 - **الأثرُ على المساراتِ الأخرى:** لا أثرَ على السلوك. **`main` والطلباتُ المفتوحةُ نحوَه (‏`#542`، `#545`) تحملُ التواريخَ القديمةَ نفسَها فيرسبُ CI عليها إن أُعيدَ تشغيلُه** — لا يُصلَحُ هنا (‏لا مساسَ بـ`main`)، ويلزمُ المراجعةَ نفسَها على أيِّ طلبٍ إليه.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `config/work-log-ids.yaml`، `config/readiness-deferrals.yaml`، `tests/readiness/deferral-recheck.test.mjs`، `docs/READINESS_REPORT.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-27] — WL-625 — **`push` التكاملِ على `cfac2baa` (‏دمجُ `#636`) أحمرُ بمهلةِ ملفٍّ لا باختبارٍ راسب: `atomicity.test.mjs` قُسِّمَ حرفيّاً على ملفّين بلا رفعِ المهلة (‏22 اختباراً قبلُ وبعد)؛ `LIVE-78` يبقى `C`**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27، «التوجيه التنفيذي التالي»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2626,6 +2744,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنف (‏76 صفّاً؛ D = 41، C = 32، F = 0، E = 2، A = 1، B = 0). `LIVE-78` يبقى `C`: مدموجٌ في `cfac2baa` و`push` عليه أحمرُ بالمهلة — الإكمالُ `push` أخضرُ بعدَ هذا الطلب، ثمّ المراجعةُ وقبولُ المالك.
 - **الأثرُ على المساراتِ الأخرى:** لا أثرَ على السلوك؛ ملفُّ اختبارٍ جديدٌ يُلتقَطُ بنمطِ `test:suite` نفسِه.
 - **الملفات المتأثرة:** `tests/persistence/atomicity.test.mjs`، `tests/persistence/restore-atomicity.test.mjs` (‏جديد)، `tests/helpers/live78-restore.mjs` (‏جديد)، `docs/RECOVERY.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/06-debt-register.md` (‏ملاحظةٌ مؤرَّخةٌ في صفِّ `LIVE-78`)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`.
+
 ### [2026-11-27] — WL-624 — **`LIVE-78`: الاستعادةُ معاملةٌ واحدةٌ صريحةٌ و`COMMIT` الانتقالُ الوحيدُ بإقرارٍ من الخادم — أحمرُ `todo` منذُ `WL-603` أخضرُ بلا تليين، واختباراتُ الفشلِ والقتلِ والانقطاعِ بثلاثِ طفرات؛ ودمجُ `#635`؛ و`DOC-33` و`RLS-SILENT-SKIP` إلى `D`؛ و`RISK-0054` يبقى `NO-GO` بإعادةِ تقييمِ ق1–ق5 — في طلبٍ مفتوح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27، «التوجيه التنفيذي التالي — إنهاء RLS-SILENT-SKIP وLIVE-78 وإعادة تقييم RISK-0054»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2647,6 +2766,7 @@
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً): `DOC-33` و`LIVE-75/RLS-SILENT-SKIP` من `B` إلى `D`. المصفوفة: D = 41، C = 32، F = 0، E = 2، A = 1، B = 0. **حدودُ ضمانِ `LIVE-78` المعلَنة (‏في صفِّه وفي `RECOVERY.md`، لا ديونٌ جديدة لأنّها كلفةُ التصميمِ التي يقبلُها المالكُ أو يرفضُها):** حجبُ القرّاء، وتقديرُ الأقفال (‏جلساتٌ أخرى قد تستنفدُ الباقي)، وتأخيرُ VACUUM، وقاعدةٌ فارغةٌ تبقى عندَ قتلٍ بعدَ `CREATE DATABASE`، و`COMMIT` مُضمَّنٌ غيرُ الكائناتِ الكبيرةِ يُكشَفُ بعدَ وقوعِه، و`psql` مطلوبٌ بإصدارٍ متوافق، وsuperuser خارجَ هذا كلِّه.
 - **الأثرُ على المساراتِ الأخرى:** `restore --force` على فرعِ التكاملِ يحجبُ قرّاءَ الهدفِ حتّى `COMMIT` بدلَ أن يُريَهم هدفاً ممحوّاً — استعمالُه في نافذةِ صيانة؛ ويتطلّبُ `psql` (‏موجودٌ في CI ضمنَ `postgresql-client-18`). رموزُ الخطأ تغيّرت (‏أُضيفت أربعةٌ وزالت اثنتان) — المستهلكُ يقرأُ الجدولَ في `RECOVERY.md`.
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `scripts/lib/psql-session.mjs` (‏جديد)، `tests/persistence/atomicity.test.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/decisions/RISK-0054-freshness-source-decision.md`، `config/db-connection-map.yaml`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (‏مولَّد).
+
 ### [2026-11-27] — WL-623 — **CI الطلبِ `#635` أحمرُ بمهلةِ الملفّ لا باختبارٍ راسب: `tests/fence/effects.test.mjs` جاوزَ 120000 ms باختباراتِ `RLS-SILENT-SKIP` — قُسِّمت الكتلةُ حرفيّاً على ملفّين بلا رفعِ المهلة**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27، «التوجيه التنفيذي التالي — إنهاء RLS-SILENT-SKIP وLIVE-78 وإعادة تقييم RISK-0054»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2662,6 +2782,7 @@
 - **الديون:** لا دخولَ ولا خروجَ ولا تغيّرَ صنف (‏76 صفّاً؛ `RLS-SILENT-SKIP` يبقى `B`). ملاحظةٌ مؤرَّخةٌ في صفِّه في §4.6. لم أُسجِّل دَيناً لهامشِ المهلةِ في ملفّاتٍ أخرى لأنّي لم أقِسه.
 - **الأثرُ على المساراتِ الأخرى:** مَن يبحثُ عن اختباراتِ `L75-*` و`LIVE-75/RLS-*` يجدُها في `tests/helpers/lease-expiry-suite.mjs`؛ المراجعُ المستقلُّ لـ0037 يراجعُها هناك.
 - **الملفات المتأثرة:** `tests/fence/effects.test.mjs`، `tests/helpers/lease-expiry-suite.mjs` (‏جديد)، `tests/fence/lease-expiry.test.mjs` (‏جديد)، `tests/fence/lease-expiry-silent-skip.test.mjs` (‏جديد)، `scripts/fence-lab.mjs`، `docs/THREAT_MODEL.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبارِ 280 → 282، `guard:doc-counts`)، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (‏مولَّد).
+
 ### [2026-11-27] — WL-622 — **`LIVE-75/RLS-SILENT-SKIP` مُصلَحٌ بالهجرة 0037: عبارةُ كتابةٍ أو قراءةٍ تبلغُ صفّاً بعدَ انقضاءِ الإيجارِ تسقطُ كلُّها بـ`XF009` (‏لا تطبيقَ جزئيٌّ صامت)، بطفرةٍ وضوابطَ وقياسِ كلفة — في طلبٍ مفتوح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27، «التوجيه التنفيذي التالي — إنهاء RLS-SILENT-SKIP وLIVE-78 وإعادة تقييم RISK-0054»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2680,6 +2801,7 @@
 - **الديون:** لا دخولَ ولا خروج (‏76 صفّاً): `LIVE-75/RLS-SILENT-SKIP` من `A` إلى `B` (‏إصلاحٌ في طلبٍ مفتوح). **حدودٌ مُعلَنةٌ لا تُغلِقُها 0037 (‏في صفِّ الدَّين):** صفٌّ فُحِصَ قبلَ الانقضاءِ وطُبِّقَ أثرُه بعدَه دونَ أن يُفحَصَ بعدَه صفّ (‏آخرُ صفٍّ يؤخّرُه زنادُ صفّ) والتزامٌ بعدَ الانقضاء — نافذةُ «فحصٌ ثمّ أثر» المُعلَنةُ في `L75-C1`/`L75-W1` (‏لا فحصَ عندَ `COMMIT`)؛ وتراجعُ الساعةِ إلى داخلِ النافذةِ يُقبَل. المصفوفة: D = 39، C = 32، F = 0، E = 2، A = 1، B = 2.
 - **الأثرُ على المساراتِ الأخرى:** عاملٌ يتجاوزُ إيجارَه في منتصفِ عبارةٍ يتلقّى الآنَ `XF009` بدلَ نجاحٍ جزئيّ أو نتيجةٍ مبتورة — فالمستدعي الذي يُعيدُ المحاولةَ عندَ `XF009` يتلقّى الحالةَ الكاملة؛ وصيغةُ `xf_read` القانونيّةُ تغيّرت، فأيُّ فحصٍ خارجيٍّ لنصِّها يجبُ أن يتبعَ `coverage_problems`.
 - **الملفات المتأثرة:** `migrations/0037_fence_rls_no_silent_skip.up.sql`، `migrations/0037_fence_rls_no_silent_skip.down.sql`، `tests/fence/effects.test.mjs`، `tests/fence/db-fence.test.mjs`، `tests/fence/db-fence-privileges.test.mjs`، `config/fence-effects.yaml`، `tests/persistence/migrator.test.mjs`، `tests/persistence/migration-reversibility.test.mjs`، `.github/workflows/ci.yml`، `docs/CURRENT_STATE.md`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs` (‏عدُّ الأصناف)، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (‏مولَّد؛ وتقريرُ الجاهزيّةِ أُعيدَ توليدُه بلا تغيير).
+
 ### [2026-11-27] — WL-621 — **دمجُ `#633` (‏`d652dca4`) و`push` التكاملِ أحمرُ بـPS8 قبلَ الاختبارات — دَينٌ جديد `DOC-33` مُصلَحٌ في الطلب؛ وإغلاقُ `LIVE-75/C1-RACE` بمعيارِه؛ و`DOC-32` و`RLS-INITPLAN` إلى `D`**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27، «أولوية التقدم»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2698,6 +2820,7 @@
 - **الديون:** خروجُ `LIVE-75/C1-RACE` (‏أُغلِق)، ودخولُ `DOC-33` (‏`B`)؛ `DOC-32` و`LIVE-75/RLS-INITPLAN` من `B` إلى `D`. المصفوفة 76 صفّاً: D = 39، C = 32، F = 0، E = 2، A = 2، B = 1.
 - **الأثرُ على المساراتِ الأخرى:** كلُّ طلبٍ إلى فرعِ التكاملِ يُقاسُ الآنَ على طبقتِه أيضاً، فقد يرسبُ طلبٌ كانَ يمرُّ — وهو ما كانَ سيرسبُ في `push`.
 - **الملفات المتأثرة:** `scripts/guard-project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/CURRENT_STATE.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (‏مولَّد؛ وتقريرُ الجاهزيّةِ أُعيدَ توليدُه بلا تغيّر).
+
 ### [2026-11-27] — WL-620 — **قرارُ المالك (‏«أولوية التقدم»): G1 ‏100,000؛ `DOC-32` بمحلِّلِ CommonMark فعلاً؛ اختبارُ `LIVE-75/RLS-INITPLAN` أُعيدَ تصميمُه بدليلٍ من داخلِ العبارة؛ وهجرةُ 0036 في `#633` — ومنها دَينٌ جديد `LIVE-75/RLS-SILENT-SKIP`**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27، «توجيه تنفيذي شامل للوكيل — أولوية التقدم وإنهاء حالة الدوران»: تفويضٌ بالدمجِ متى استوفى الطلبُ شروطَه، وG1 إلى 100,000، ونتائجُ مراجعةٍ خارجيّةٍ نقلَها المالك). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2715,6 +2838,7 @@
 - **الديون:** دخولٌ واحد: `LIVE-75/RLS-SILENT-SKIP` (‏`A`). `LIVE-75/RLS-INITPLAN` من `C` إلى `B`. `DOC-32` يبقى `B` بإصلاحٍ جديد. المصفوفة 76 صفّاً: D = 37، C = 32، F = 0، E = 2، A = 2، B = 3.
 - **الأثرُ على المساراتِ الأخرى:** G1 لم يعُد يحجبُ ملفّاً نافعاً؛ كلفةُ قراءةِ العاملِ ترتفعُ بقدرٍ مقيس (‏SELECT أوضحُها نسبيّاً)؛ `commonmark` تبعيّةُ تطويرٍ للأدواتِ وحدَها، لا تدخلُ مسارَ الإنتاج.
 - **الملفات المتأثرة:** `package.json`، `package-lock.json`، `scripts/lib/project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`، `scripts/guard-filecount.mjs`، `docs/roadmap/03-roadmap-to-100.md`، `tests/fence/effects.test.mjs`، `migrations/0036_fence_rls_per_row.up.sql`، `migrations/0036_fence_rls_per_row.down.sql`، `.github/workflows/ci.yml`، `config/fence-effects.yaml`، `tests/fence/db-fence-privileges.test.mjs`، `tests/fence/db-fence.test.mjs`، `tests/persistence/backup-restore.test.mjs`، `tests/persistence/migration-reversibility.test.mjs`، `tests/persistence/migrator.test.mjs`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-11-27] — WL-619 — **`DOC-32` أُعيدَ إصلاحُه (‏إصلاحُ `WL-618` ناقص)، وسببُ `LIVE-75/C1-RACE` مُثبَتٌ بمِسبارَي ساعةٍ واختبارٍ حتميّ، وإصلاحُ `LIVE-75/RLS-INITPLAN` (‏هجرة 0036) مصمَّمٌ ومُختبَرٌ محلّياً ومحجوبٌ بـG1 حتى قرارِ المالك**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏2026-11-27، «التكليفُ الهندسيُّ الشامل — مشروع XUUX»). مراجعةُ المنفِّذِ نفسِه لا تُحسَبُ مستقلّة.
@@ -2731,6 +2855,7 @@
 - **الديون:** لا دخولَ ولا خروج (‏75 صفّاً): `LIVE-75/C1-RACE` من `A` إلى `B`، `LIVE-75/RLS-INITPLAN` من `A` إلى `C`، و`DOC-32` يبقى `B` بإصلاحٍ جديد. المصفوفة: D = 37، C = 33، F = 0، E = 2، A = 1، B = 2.
 - **الأثرُ على المساراتِ الأخرى:** ضمانُ «لا كتابةَ بعدَ الانقضاء» في `LIVE-75` يبقى أضعفَ ممّا وُصِفَ للعباراتِ متعدّدةِ الصفوفِ حتى يُدفَعَ 0036؛ و`L75-C1` لم يعُد عدمَ ثباتٍ غامضاً في `pre-push`.
 - **الملفات المتأثرة:** `scripts/lib/project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`، `tests/fence/effects.test.mjs`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-11-27] — WL-618 — **حكمُ المراجعةِ المستقلّةِ على `#632` (‏`9b35f962`): فحصُ RLS ‏`InitPlan` مرّةً للعبارةِ لا «لكلِّ صفّ» — مقيس، ومنه دَينٌ جديدٌ `LIVE-75/RLS-INITPLAN` (‏صفٌّ بعدَ الانقضاءِ يُكتَب، أحمرُ `todo`)؛ وتصحيحُ `LIVE-75/C1-RACE` ومعيارِه؛ و`DOC-32` (‏قصُّ الملخّصِ يتركُ `**` مفتوحاً) مُصلَح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27: «اصلح ذلك وتاكد من التالي اذا كان صحيح اصلحه»)، بعدَ نقلِه نتيجةَ مراجعةٍ مستقلّةٍ لـ`#632` عندَ `9b35f962`، ومراجعةِ المنفِّذِ نفسِه (‏لا تُحسَبُ مستقلّة).
@@ -2749,6 +2874,7 @@
 - **الديون:** دخلَ `LIVE-75/RLS-INITPLAN` (‏`A`) و`DOC-32` (‏`B`)؛ وصُحِّحَ `LIVE-75/C1-RACE`.
 - **الأثرُ على المساراتِ الأخرى:** ضمانُ «لا كتابةَ بعدَ الانقضاء» في `LIVE-75` أضعفُ ممّا وُصِف للعباراتِ متعدّدةِ الصفوف؛ يدعمُ `RISK-0054 = NO-GO`.
 - **الملفات المتأثرة:** `tests/fence/effects.test.mjs`، `scripts/lib/project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-11-27] — WL-617 — **دمجُ `#631` بعدَ موافقةٍ مستقلّة (‏`036a037d`) وقياسُ الشجرةِ المدموجة: CI ناجحة، و`validate` المحلّيُّ رسبَ في `L75-C1` للمرّةِ الثانية — فسُجِّلَ دَيناً `LIVE-75/C1-RACE` (‏`A`) بفرضيّةِ سببٍ غيرِ مُثبَتة، بلا مسٍّ للاختبار**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-27: «تابع تمت المراجعه»)، بعدَ موافقةِ `xuuux-voox` على `#631` عندَ `cc910246`.
@@ -2764,6 +2890,7 @@
 - **الديون:** دخلَ `LIVE-75/C1-RACE` (‏`A`)؛ المصفوفةُ 73 صفّاً: D = 37، C = 32، F = 0، E = 2، A = 2، B = 0.
 - **الأثرُ على المساراتِ الأخرى:** بوّابةُ `pre-push` قد تتعثّرُ بـ`L75-C1` تحتَ الحمل؛ لا يُتجاوَزُ ذلك بـ`--no-verify` ولا بحذفِ الاختبار.
 - **الملفات المتأثرة:** `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-11-26] — WL-616 — **حكمُ المراجعةِ المستقلّةِ على `#630` (‏`afa91af2`) مُسجَّل، ودمجُه في التكاملِ بإذنِ المالك (‏`a1fe7b9b`) وCI عليه — وبه يخرجُ `LIVE-78/VERIFY-CLI-TOCTOU` و`LIVE-78/LEDGER-COMMIT-UNKNOWN`؛ `LIVE-78` مفتوح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-26): نقلَ المالكُ نتيجةَ المراجعةِ المستقلّةِ لـ`#630`، ثمّ أذنَ صراحةً بدمجِه في `wl-532-533-integration` وحدَه.
@@ -2779,6 +2906,7 @@
 - **الديون:** خرجَ `LIVE-78/VERIFY-CLI-TOCTOU` و`LIVE-78/LEDGER-COMMIT-UNKNOWN` (‏🟢)؛ المصفوفةُ 72 صفّاً: D = 37، C = 32، F = 0، E = 2، A = 1، B = 0. `LIVE-78` و`LIVE-78/CONTENT-INTEGRITY` و`LIVE-78/DIGEST-COVERAGE` مفتوحة.
 - **الأثرُ على المساراتِ الأخرى:** لا شيفرةَ جديدة؛ سلوكُ `verify` و`RESTORE_LEDGER_OUTCOME_UNKNOWN` صارَ على فرعِ التكاملِ منذُ `a1fe7b9b`.
 - **الملفات المتأثرة:** `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-11-26] — WL-615 — **حكمُ المراجعةِ المستقلّةِ على الشجرةِ المدموجة `913dc842` مُسجَّلٌ وبه يخرجُ `LIVE-78/ARCHIVE-TOCTOU` و`LIVE-78/VERIFY-ORDER`؛ وإصلاحُ دَينَي مراجعةِ `WL-614` في طلبٍ مفتوح — `LIVE-78/VERIFY-CLI-TOCTOU` (‏`verify` يفحصُ ما حسبَ بصمتَه) و`LIVE-78/LEDGER-COMMIT-UNKNOWN` (‏قيسَ انهياراً لا خطأً خامّاً، فصارَ رمزاً مسمّى)؛ `LIVE-78` مفتوح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-26)، بعدَ نقلِ المالكِ نتيجةَ المراجعةِ المستقلّةِ للشجرةِ `913dc842` في المحادثة.
@@ -2795,6 +2923,7 @@
 - **الديون:** خرجَ `LIVE-78/ARCHIVE-TOCTOU` و`LIVE-78/VERIFY-ORDER` (‏🟢 بحكمِ المراجعِ المستقلّ)؛ `LIVE-78/VERIFY-CLI-TOCTOU` و`LIVE-78/LEDGER-COMMIT-UNKNOWN` من `A` إلى `B` (‏المصفوفةُ 74 صفّاً: D = 37، C = 32، F = 0، E = 2، A = 1، B = 2). `LIVE-78` و`LIVE-78/CONTENT-INTEGRITY` و`LIVE-78/DIGEST-COVERAGE` مفتوحة، و`RISK-0054 = NO-GO`.
 - **الأثرُ على المساراتِ الأخرى:** `backup.mjs verify` يحتاجُ قرصاً مؤقّتاً بحجمِ الأرشيفِ ويكتبُه مرّة؛ رمزُ خطأٍ جديد `RESTORE_LEDGER_OUTCOME_UNKNOWN` (‏`docs/RECOVERY.md`)؛ مخرجُ النجاحِ لم يتغيّر؛ `tests/helpers/pg.mjs` يستدعي `verifyBackup` فيرثُ السلوكَ نفسَه.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `scripts/restore.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs` (‏تثبيتاتُ `R12` تتبعُ المصفوفة: 74 و`A = 1`، بلا تخفيفِ توقّع)، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-11-26] — WL-614 — **مراجعةٌ مستقلّةٌ لـ`WL-608`: سيناريو تزويرِ الأرشيفِ والبيانِ معاً مُعادٌ بالسطر، وعيبانِ جديدانِ في `scripts/restore.mjs` مُصلَحانِ في طلبٍ مفتوح — `LIVE-78/ARCHIVE-TOCTOU` (‏الأرشيفُ المُستعادُ غيرُ الذي تحقّقَ منه) و`LIVE-78/VERIFY-ORDER` (‏فشلُ التحقّقِ يتركُ دفترَ الهجراتِ مُركَّباً)؛ وحزمةُ قرارِ أصالةِ النسخِ للمالك؛ الديونُ مفتوحة**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-26، «التكليف التنفيذي الشامل — الوكيل الجديد لمشروع XUUX»).
@@ -2812,6 +2941,7 @@
 - **بعدَ المراجعةِ المستقلّةِ (‏2026-11-26، على رأسِ `#629` ‏`e8daafb9`):** حُكمُها: إصلاحُ الاستعادةِ سليمٌ ضمنَ حدودِ التهديدِ المعلنة، وأربعُ ملاحظاتٍ سُجِّلَت لا أُصلِحَت في هذا الطلب: (1) `backup.mjs verify` يقرأُ المسارَ مرّتَين — **قيسَ** (‏غلافٌ يستبدلُ الملفَّ بنفسِ inode قبلَ `--list` ⇒ `[BACKUP_OK]` خروج 0 ببصمةِ الأصلِ والملفُّ بعدَه للمهاجم) ⇒ دَينٌ `LIVE-78/VERIFY-CLI-TOCTOU` (‏`A`)؛ (2) نتيجةُ `COMMIT` تركيبِ الدفترِ المجهولةُ تُرمى خطأً خامّاً — تحليلُ شيفرةٍ غيرُ مقيس ⇒ دَينٌ `LIVE-78/LEDGER-COMMIT-UNKNOWN` (‏`A`)؛ (3) خيارُ WORM في حزمةِ القرارِ كانَ يصفُ ترتيبَ الإصداراتِ مخزنَ تسلسلٍ ضمنيّاً ويَعُدُّه مانعاً للإعادة — **خطأٌ منّي صُحِّح**: يلزمُه مرجعٌ تسلسليٌّ مستقلٌّ كغيرِه؛ (4) `SIGKILL`/انقطاعُ الطاقةِ يُبقيانِ `xuux-restore-*` بنسخةٍ كاملةٍ من الأرشيف — حدٌّ مُعلَنٌ وسياسةُ تنظيفٍ مقترَحةٌ في `docs/RECOVERY.md` §13 بلا تنفيذ. المصفوفةُ 76 صفّاً و`A = 3`. **المراجعةُ لا تُغلِقُ دَيناً**: الصفّانِ `B` يُغلَقانِ بعدَ الدمجِ وCI على الشجرةِ المدموجةِ ومراجعتِها.
 - **الأثرُ على المساراتِ الأخرى:** مسارُ الاستعادةِ يحتاجُ قرصاً إضافيّاً بحجمِ الأرشيفِ في `os.tmpdir()`؛ مخرجُ CLI ورموزُ الخطأِ لم تتغيّر؛ `docs/CURRENT_STATE.md` غيرُ متأثِّر (‏لقطةُ `main`).
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `scripts/restore.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `tests/tooling/guard-doc-counts.test.mjs` (‏تثبيتاتُ `R12` تتبعُ المصفوفة: 74 و`B = 2`، بلا تخفيفِ توقّع)، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md` (‏هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-11-24] — WL-608 — **`LIVE-78/DIGEST-COVERAGE` قياسٌ لكلِّ فئةٍ ونموذجُ أصالةٍ محلّيّ (‏اختباراتٌ فقط، البيانُ الإنتاجيُّ لم يتغيّر)؛ و`LIVE-75` قدرةُ العاملِ الفعليّةُ عبرَ انقضاءِ الإيجارِ وموتُ المُشرِفِ أثناءَ الإيقاف؛ و`fence-lifecycle` تحتَ 90 ث بنقلٍ حرفيّ؛ وتسرّبُ `xuux-ops1-*` عندَ الإشارات مُصلَح؛ الديونُ مفتوحة**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-24، «WL-608 — التوجيه التنفيذي المعدّل»).
@@ -2830,6 +2960,7 @@
 - **ما لم يتمَّ ولماذا:** تراجعُ الساعة (‏لا faketime ولا root)، والموتُ داخلَ تنظيفِ المُشرِف (‏اكتملَ الإيقافُ قبلَ القتل)، وإصداراتُ PG غيرُ 18، وSIGKILL لا يُلتقَطُ فيبقى الجذرُ المؤقّت. لا تغييرَ للبيانِ الإنتاجيّ ولا لإدارةِ المفاتيح، ولا تثبيتَ ولا مضيف.
 - **الديون:** `LIVE-78` و`LIVE-78/CONTENT-INTEGRITY` و`LIVE-78/DIGEST-COVERAGE` و`LIVE-75` و`LIVE-39` و`LIVE-39/PHYSICAL` مفتوحة، و`TH-SUP-05 = PARTIAL`، و`RISK-0054 = NO-GO`. لا دَينَ مُغلَقٌ ولا جديد.
 - **الملفات المتأثرة:** `tests/helpers/pg.mjs`، `tests/helpers/tmp-roots.mjs`، `tests/persistence/backup-restore.test.mjs`، `tests/fence/effects.test.mjs`، `tests/fence/halt-integrity.test.mjs`، `tests/fence/lease-reap-window.test.mjs`، `tests/tooling/guard-test-tmp-hygiene.test.mjs`، `docs/THREAT_MODEL.md`، `docs/RECOVERY.md`، `docs/BACKUP.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`.
+
 ### [2026-11-24] — WL-607 — **`LIVE-75` اختباراتُ المُشرِفِ في المستودع (‏SUP-11..SUP-16): موتُ المُشرِفِ في كلِّ مرحلةٍ حرجة، ونافذةُ SUP-06 معرَّفةٌ بحدِّها المقيسِ لا مُغلَقة، والتعافي، وفشلُ الحاصدِ والتنظيف، والسباقُ على القفل، والطابورُ التسلسليُّ بقياسٍ مستقلّ**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-24، `WL-606` البند 3): «اختبارات FenceSupervisor في المستودع… لا تثبيت ولا تشغيل على مضيف»، بلا تغييرٍ لدوالِّ السياجِ السياديِّ ولا بوابةٍ في القاعدةِ ولا إلزامٍ لـ`XUUX_DB_FENCE=required` في الإنتاج.
@@ -2852,6 +2983,7 @@
 - **الأثرُ على المساراتِ الأخرى:** نحوُ 29 ث إضافيّةٍ في `lease-reap-window` (‏49 ⇒ 78 ث)، و`fence-lifecycle` كما كان.
 - **الملفات المتأثرة:** `tests/fence/fence-lifecycle.test.mjs`، `tests/fence/lease-reap-window.test.mjs`، `tests/helpers/fence-harness.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-75` مفتوح، و`TH-SUP-05 = PARTIAL`، والبند (‏7) باقٍ. لا دَينَ مُغلَقٌ ولا جديد.
+
 ### [2026-11-24] — WL-606 — **`LIVE-78/CONTENT-INTEGRITY` في المسارِ الإنتاجيِّ بإذنِ المالكِ الصريح: بصمةُ محتوى تُحسَبُ داخلَ لقطةِ النسخِ وتُقارَنُ قبلَ إعلانِ النجاح، وعقدُ نتيجةٍ بثلاثِ حالاتٍ تميّزُها الآلة؛ وتجميدُ الاستعادةِ في معاملةٍ واحدة (‏`LIVE-78`: غيرُ معتمدةٍ للإنتاج)؛ ودَينٌ جديدٌ `LIVE-78/DIGEST-COVERAGE`**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-24، «WL-606 — قراراتُ المالكِ والتفويضُ التنفيذيُّ التالي»): «أمنحك إذناً صريحاً لتعديل scripts/restore.mjs والملفات المرتبطة به لإضافة التحقق من بصمة المحتوى… لا تستخدمه لتطبيق ذلك النموذج أو تغيير آلية الاستعادة الذرية».
@@ -2872,6 +3004,7 @@
 - **الأثرُ على المساراتِ الأخرى:** النسخُ والاستعادةُ أبطأ (‏مُعلَن)؛ وتمرينُ CI يستعيدُ نسخةً حديثةً فيُتحقَّق.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `scripts/restore.mjs`، `tests/helpers/pg.mjs`، `tests/persistence/atomicity.test.mjs`، `tests/persistence/data-preservation.test.mjs`، `tests/persistence/restart.test.mjs`، `tests/persistence/backup-restore.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs` (‏تثبيتُ R12: 71 ← 72؛ كانَ غائباً عن القائمةِ فكشفَه قياسُ الدفعِ بعدَ دمجِ `#619`)، `docs/RECOVERY.md`، `docs/BACKUP.md`، `docs/PERSISTENCE.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** LIVE-78/CONTENT-INTEGRITY منفَّذٌ ومفتوح؛ وجديدٌ LIVE-78/DIGEST-COVERAGE (‏`C`، مفتوح)؛ و`LIVE-78` مفتوحٌ والمعاملةُ الواحدةُ غيرُ معتمدة؛ و`LIVE-75` و`LIVE-39` وLIVE-39/PHYSICAL مفتوحة، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`. لا دَينَ مُغلَق.
+
 ### [2026-11-24] — WL-605 — **`LIVE-39/PHYSICAL` دَينٌ فرعيٌّ مستقلٌّ بتوجيهِ المالك: الفجوةُ بينَ محاكاةِ فقدِ الطاقةِ والعتادِ الحقيقيِّ مُسمّاةٌ بنودُها (‏صدقُ `FLUSH`/`FUA`، والذاكرةُ المؤقّتةُ المتطايرة، والقطاعُ الممزّق، والمتحكّمُ الحقيقيّ، وعمى `fsync` المجلّدِ على ext4، وext4 وحدَه، والقطعُ عندَ المراحلِ المسمّاةِ وحدَها) ومعيارُ إغلاقِها قطعٌ فعليٌّ متكرِّرٌ على جهازٍ مخصّصٍ بإذنٍ مستقلّ؛ لا قطعَ ولا جهاز؛ `LIVE-39` مفتوح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-24): «أنشئ دَيناً فرعيّاً LIVE-39/PHYSICAL… لا تنفّذ أيَّ اختبارِ قطعِ طاقةٍ فعليّ»، بلا اختيارِ جهازٍ ولا مسِّ Windows أو TPM أو BitLocker أو Windows Hello، وXFS مؤجَّل.
@@ -2887,6 +3020,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء.
 - **الملفات المتأثرة:** `docs/roadmap/06-debt-register.md`، `docs/decisions/LIVE-39-decision-package.md`، `tests/tooling/guard-doc-counts.test.mjs` (‏تثبيتُ R12: 70 ← 71؛ كانَ غائباً عن القائمةِ فكشفَه قياسُ الدفعِ بعدَ دمجِ `#619`)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** جديدٌ LIVE-39/PHYSICAL (‏`E`، مفتوح). `LIVE-39` و`LIVE-75` و`LIVE-78` مفتوحة، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`. لا دَينَ مُغلَق.
+
 ### [2026-11-24] — WL-604 — **`LIVE-75` المُشرِفُ المركّبُ في المستودع (‏مكتبةٌ وCLI واختبارات، غيرُ مثبَّتٍ ولا مُشغَّلٍ على أيِّ مضيف): `FenceSupervisor` يرتّبُ القفلَ الاستشاريَّ ثمّ كنسَ الإقلاعِ ثمّ RUNNING ثمّ الحاصدَ ثمّ إطلاقَ العمّالِ بـ`XUUX_DB_FENCE=required` ثمّ الختم؛ SUP-01..SUP-10 على PostgreSQL بعمليّاتٍ حقيقيّةٍ وجدَت أربعةَ عيوبٍ أُصلِحت؛ الطفراتُ 3/3؛ لا تغييرَ في دوالِّ السياجِ ولا إلزامَ إنتاجيّ؛ `LIVE-75` مفتوح و`TH-SUP-05 = PARTIAL`**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-24): «ابنِ المُشرِفَ في المستودع… لا يُثبَّتُ ولا يُشغَّلُ على أيِّ مضيف»، بلا تغييرٍ لدوالِّ السياجِ السياديِّ ولا بوابةٍ في القاعدةِ ولا إلزامٍ لـ`XUUX_DB_FENCE=required` في الإنتاج.
@@ -2914,6 +3048,7 @@
 - **الأثرُ على المساراتِ الأخرى:** إضافةٌ في `src/fence/db-fence.mjs` بلا تغييرِ سلوكٍ لما قبلَها؛ لا نداءَ لها من مسارِ الإنتاج.
 - **الملفات المتأثرة:** `src/fence/db-fence.mjs`، `scripts/fence-lab.mjs`، `tests/fence/fence-lifecycle.test.mjs`، `tests/fence/db-fence-privileges.test.mjs`، `tests/fence/effects.test.mjs`، `config/db-connection-map.yaml`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `config/work-log-ids.yaml` (‏إعلانُ تعديلِ `WL-603`)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دَينَ جديدٌ ولا مُغلَق. `LIVE-75` مفتوح، و`TH-SUP-05 = PARTIAL`، و`RISK-0054 = NO-GO`، و`LIVE-39` و`LIVE-78` مفتوحان.
+
 ### [2026-11-24] — WL-603 — **`LIVE-78` نموذجٌ أوّليٌّ وقياسٌ لا تغييرٌ إنتاجيّ: استعادةٌ في معاملةٍ واحدةٍ (‏`psql --single-transaction`، `ON_ERROR_STOP=1`) مع بصمةِ محتوى محسوبةٍ في لقطةِ `pg_dump` نفسِها؛ أحمرانِ (‏`todo`) ضدَّ الضمانِ المستهدفِ على المسارِ الإنتاجيّ، و10 اختباراتٍ للنموذج، و4/4 طفراتٍ مقتولة، وقياسُ الأقفالِ وWAL وطولِ المعاملةِ وVACUUM والقرّاءِ والانقطاعِ وحدِّ جدولِ الأقفال؛ دَينٌ فرعيٌّ `LIVE-78/CONTENT-INTEGRITY` (‏`C`)؛ `scripts/restore.mjs` لم يُمسّ و`LIVE-78` مفتوح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏2026-11-24، «التوجيه التنفيذي الشامل»): الاتّجاهُ (ج)+(هـ) معتمَد، والتفويضُ «مرحلةُ النموذجِ الأوّليِّ والقياسِ فقط… لا تعدّل مسار scripts/restore.mjs الإنتاجي».
@@ -2937,6 +3072,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء خارجَ `tests/`. الأحمرانِ `todo` لا يُسقِطانِ CI، ويُذكرانِ في عدِّ `todo`.
 - **الملفات المتأثرة:** `tests/helpers/pg.mjs`، `tests/persistence/atomicity.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs` (‏تثبيتُ R12؛ أُضيفَ بتعديلٍ مُعلَنٍ من `WL-604`)، `docs/RECOVERY.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** جديدٌ LIVE-78/CONTENT-INTEGRITY (‏`C`، مفتوح، صفُّه في سجلِّ الدَّين §4.6 و§8). `LIVE-78` مفتوح، و`LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`. لا دَينَ مُغلَق.
+
 ### [2026-11-23] — WL-601 — **مهلةُ `backup-restore.test.mjs` معزولةٌ بإذنِ المالك (‏الخيار «هـ»): بلغَ الملفُّ 119.1 ث من مهلةِ الملفِّ 120 ث في CI على `#617`؛ صارَ يُشغَّلُ وحدَه بمهلةِ ملفٍّ 240 ث وكلُّ اختبارٍ فيه بمهلةٍ 60 ث، وبقيّةُ الحزمةِ على 120 ث بلا تغيير، والحصرُ مقيسٌ باختبارات**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): «أُجيز تنفيذ الخيار (هـ) في PR مستقل»، بنطاقٍ محدَّد: 240 ث للملفّ، و60 ث للاختبارِ الفرديّ داخلَه، و120 ث لبقيّةِ الحزمة، وعزلُ التشغيل.
@@ -2966,6 +3102,7 @@
 - **الأثرُ على المساراتِ الأخرى:** ترتيبُ التشغيلِ صارَ: بقيّةُ الحزمة، ثمّ `backup-restore` أخيراً بدلَ موضعِه الأبجديّ.
 - **الملفات المتأثرة:** `package.json`، `tests/persistence/backup-restore.test.mjs`، `tests/tooling/ci-gates.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` و`LIVE-78` مفتوحة، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-600 — **نتيجةُ `COMMIT` المحوِ في `restore --force`: كانَ `wipeUnfencedTarget` يُعامِلُ كلَّ خطأٍ معاملةَ «تراجعٌ كامل، فالهدفُ كما كان» حتى بعدَ إرسالِ `COMMIT`؛ وانقطاعٌ بعدَ الالتزامِ وقبلَ التأكيدِ يتركُ الهدفَ ممحوّاً (‏مقيس). صارَ يُفرِّقُ الفشلَ القطعيَّ عن النتيجةِ المجهولة (‏`RESTORE_WIPE_OUTCOME_UNKNOWN`) ولا يدّعي سلامةَ الهدف**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): البند 3 من توجيهِ «معالجة نتائج المراجعة المستقلة لسلسلة WL-593 إلى WL-597».
@@ -3014,6 +3151,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا تغييرَ في مسارِ النجاحِ ولا في الرفوضِ القائمة؛ كلُّ اختباراتِ الملفِّ تمرّ.
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` و`LIVE-78` مفتوحة، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-599 — **دقّةُ `targetImage` في `backup-restore.test.mjs`: الصورةُ التي يُثبَتُ بها أنّ رفضَ `--force` لا يغيّرُ الهدفَ كانت لا ترى قيمَ المتسلسلاتِ ولا صلاحيّاتِ الجداولِ والقاعدةِ ولا العضويّاتِ ولا المحتوى خارجَ `state` و`fence`؛ صارت تقيسُها وتُسمّي ما لا تقيسُه، والتداخلُ C يُثبِتُ الحالةَ النهائيّةَ بدقّةٍ و`LIVE-78` مفتوح**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): البند 2 (‏P2) من توجيهِ «معالجة نتائج المراجعة المستقلة لسلسلة WL-593 إلى WL-597».
@@ -3047,6 +3185,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء. اختباراتٌ ووثيقةٌ فقط.
 - **الملفات المتأثرة:** `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/06-debt-register.md` (‏صفُّ `LIVE-78` في §4.6 يذكرُ `WL-599`، بلا تغييرِ حالةٍ ولا صنف)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` و`LIVE-78` مفتوحة، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-598 — **اتّساقُ دفترِ الهجراتِ مع لقطةِ النسخ: `stageMigrationLedger` ينسخُ `public.schema_migrations` إلى الجدولِ المرحليِّ ويلتزمُ **قبلَ** لقطةِ `REPEATABLE READ` التي يقرأُ منها البيانُ ويستعملُها `pg_dump`؛ هجرةٌ في الشبّاكِ كانت تُنتِجُ نسخةً تنجحُ في `create` ودفترُها عندَ N وبيانُها N+1 فتسقطُ استعادتُها — صارت تُرفَضُ بـ`BACKUP_LEDGER_SNAPSHOT_MISMATCH` بمقارنةِ المحتوى داخلَ اللقطةِ نفسِها، بلا ملفٍّ ولا بيان**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): توجيهٌ هندسيٌّ «معالجة نتائج المراجعة المستقلة لسلسلة WL-593 إلى WL-597» مع «اذا كان خطاء فتجاوزه وادمج» — **قِيسَ العيبُ فثبتَ، فلم يُتجاوَزْ ولم يُدمَجْ شيء**.
@@ -3063,6 +3202,7 @@
 - **الأثرُ على المساراتِ الأخرى:** نسخٌ بلا تغييرٍ في الدفترِ كما كان (‏كلُّ اختباراتِ الملفِّ تمرّ)؛ نسخٌ يتزامنُ مع هجرةٍ صارَ رفضاً بدلَ نسخةٍ لا تُستعاد.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/BACKUP.md`، `docs/RECOVERY.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` و`LIVE-78` مفتوحة، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-597 — **`restore --force` كانَ يمحو هدفاً مُسيَّجاً تحتَ HALTED وRECOVERY_REQUIRED ومُهاجَراً بلا إقلاع (‏`DROP SCHEMA fence CASCADE` يُزيلُ قوادحَ DDL الثلاثة)، ولا يرفضُه إلا `xf_ddl_start` تحتَ RUNNING؛ صارَ يرفضُ كلَّ هدفٍ مُسيَّجٍ بـ`RESTORE_TARGET_FENCED` وعلاماتِ السياجِ بلا مخطّطِه وتعذّرَ الفحصِ بـ`RESTORE_FENCE_CHECK_FAILED`، والفحصُ وحجزُ اسمِ `fence` والمحوُ معاملةٌ واحدة — ونافذةُ ما بعدَ الالتزامِ خطرٌ متبقٍّ مسجَّلٌ `LIVE-78`**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): «اعتمد الخيار 1، ونفّذ WL-597 … الاختباران لا ينبغي حذفهما أو إضعافهما؛ نعدّل شروط البداية لتختبر السلوك الجديد، ونبقي التأكيدات التي تثبت سلامة الاستعادة والرفض.» و«أسمح بالمضي في WL-597 باعتباره حماية من محو هدف مسيّج عند الفحص والحجز، وليس حلاً كاملاً لذرّية الاستعادة أو لجميع حالات TOCTOU.»
@@ -3079,6 +3219,7 @@
 - **الأثرُ على المساراتِ الأخرى:** `--force` فوقَ أيِّ قاعدةٍ مُهاجَرةٍ إلى 0024 أو بعدَها صارَ رفضاً بعدَ أن كانَ يُقبَلُ خارجَ RUNNING؛ المسارُ إلى هدفٍ نظيفٍ بلا تغيير.
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `tests/persistence/backup-restore.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/RECOVERY.md`، `docs/BACKUP.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** جديدٌ `LIVE-78` مفتوح (‏صنفُ `C`، المالك). لا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-596 — **زمنُ `backup-restore.test.mjs`: اختباراتُ `seededBackup` الواحدُ والعشرون كانَ كلٌّ منها يبني مصدراً مُهاجَراً مُمهَّداً وينسخُه بعمليّةٍ ابنة (‏≈ 1.6 ثانية للاستدعاء)؛ صارت تتشاركُ ملفَّ نسخةٍ ذهبيّاً واحداً للقراءةِ وحدَها، ولكلِّ اختبارٍ نسختُه المحلّيّةُ وقاعدتُه، والبصمةُ تُفحَصُ قبلَ كلِّ استعمالٍ وبعدَ آخرِ اختبار — الملفُّ من 77.3 إلى 44.9 ثانيةً محلّياً**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): «نفّذ الخيار (د) فقط — مشاركة ملف النسخة الذهبية … مسموح بإنشاء PR مستقل».
@@ -3096,6 +3237,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ الاختباراتُ الثلاثةُ والعشرونَ الأخرى في الملفِّ بلا تغيير.
 - **الملفات المتأثرة:** `tests/persistence/backup-restore.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-595 — **`N4`: `inspectDatabase` في `backup.mjs` كانَ يُرسلُ ثلاثةَ استعلاماتٍ بـ`Promise.all` على عميلِ اللقطةِ الواحد — يطلقُ `pg` تحذيرَ الإهمال، وفي `pg@9` يُزالُ الطابورُ الذي يحملُه؛ صارت متتابعةً بالترتيبِ نفسِه على السلكِ وفي اللقطةِ نفسِها، ويُثبتُ ذلك كاشفُ تداخلٍ في العمليّةِ الابنةِ لا في الإنتاج**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): «N4: مصرّح بالتنفيذ. ابدأ به في PR مستقل.»
@@ -3110,6 +3252,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ زمنُ النسخِ المقيسُ بلا فرقٍ يُذكر.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-594 — **تسمّمُ النسخ: جدولٌ مرحليٌّ آخرُ مُلتزَمٌ في `state` (‏متروكٌ من نسخٍ انقطع، أو لنسخٍ متزامنٍ لم يحذفْه بعد) كانَ يدخلُ حاويةَ `pg_dump --schema state` والعدّاداتُ تستثنيه — فتنجحُ `create` و`verify` وتسقطُ الاستعادةُ دائماً بـ`RESTORE_ROW_COUNT_MISMATCH`؛ صارَ يُستثنى بعينِه من اللقطةِ نفسِها ويُسمّى ولا يُحذَف**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): «التكليف التنفيذي الشامل — استلام قيادة مشروع XUUX وتحقيق تقدم هندسي ملموس».
@@ -3125,6 +3268,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ بلا جدولٍ غريبٍ وسائطُ `pg_dump` كما كانت (‏اختبارُ عقدِ الوسائطِ في `WL-591` يمرّ).
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-593 — **مراجعةُ `#609` على رأسِه `d6c40ab3`: ثلاثةُ مساراتِ فشلٍ في `createBackup` كانت تُبقي الجدولَ المرحليَّ في `state` المصدر — نسخُ الدفترِ غيرُ ذرّيّ (‏CREATE يُلتزَمُ وINSERT يسقط)، والاتصالُ يُستعارُ بعدَ الإنشاءِ وخارجَ نطاقِ التنظيف، وانقطاعُ الاتصالِ أثناءَ `pg_dump` يُسقِطُ العمليّةَ بحدثِ `error` غيرِ مُلتقَطٍ قبلَ `finally`؛ صارت الثلاثةُ مُصلَحةً ومحروسة، والناجيتانِ B2 وN12 صارتا مقتولتَين**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المالك (‏المحادثة، 2026-11-23): «التكليف التنفيذي الشامل — استلام قيادة مشروع XUUX وتحقيق تقدم هندسي ملموس».
@@ -3141,6 +3285,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ مسارُ النجاحِ بالوسائطِ نفسِها، والاختباراتُ في قواعدَ معزولةٍ تُحذَفُ بعدَها.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-23] — WL-592 — **ملاحظاتُ مراجعةِ `#608` غيرُ المانعة: رفضُ `pg_dump` يقعُ قبلَ إنشاءِ الجدولِ المرحليّ (‏الفحصُ قبلَ المسّ)، وتعذّرُ حذفِ الجدولِ المرحليِّ لم يَعُد يحجبُ `BACKUP_COMMAND_FAILED`، وفحصُ `durationMs` صارَ محروساً**
 
 - **المنفِّذ:** Perplexity Computer بإذنِ المالك (‏المحادثة، 2026-11-22): «ادمج وتابع» — بعدَ دمجِ `#608` (‏`0ad2b6fd`).
@@ -3155,6 +3300,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ مسارُ النجاحِ بلا تغيير، والاختباراتُ تُنشئُ قوادحَ الأحداثِ في قواعدَ معزولةٍ تُحذَفُ بعدَها.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-22] — WL-591 — **ثلاثةُ بنودٍ مفصولةٍ بإذنِ المالك: (١) رفضُ `pg_restore` لا يُنشئُ الهدفَ ولا يمسُّه، (٢) علامةُ «(أُنشئت)» في حالتِها وحدَها، (٣) طفراتُ `scripts/backup.mjs` — وفيها عيبٌ فعليّ: رفضُ `pg_dump` الأقدمِ كانَ يُبقي جدولاً مرحليّاً `__backup_schema_migrations_*` في `state` المصدر**
 
 - **المنفِّذ:** Perplexity Computer بإذنِ المالك (‏المحادثة، 2026-11-22): «أوافق على فتح PR جديد للعمل التالي، لكن افصل نطاقه بوضوح… إبقاء عدم ذرّية الاستعادة خطراً معلناً؛ لا تعتبر الاختبارات الجديدة علاجاً له. لا دمج دون إذن مستقل بعد مراجعة الرأس النهائي وCI.»
@@ -3171,6 +3317,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ مسارُ النجاحِ في النسخِ يُلغي المعاملةَ كما كان.
 - **الملفات المتأثرة:** `scripts/backup.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-22] — WL-590 — **`restore.mjs --force` كانَ يمحو مخطّطَ `state` ودفترَ الهجراتِ على الهدفِ ثمّ يفحصُ إصدارَ `pg_restore` فيرفضُه — فتضيعُ قاعدةُ الهدفِ بلا استعادة، والتعليقُ يقولُ «يُفحصُ قبلَ اللمس»؛ صارَ الفحصُ قبلَ الإنشاءِ والمحو، ونجاةُ 16 طفرةً من 17 في الأداةِ صارت 0 من 17**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-22): «التفويض الهندسي الشامل — استلام مشروع XUUX وقيادته إلى تقدم ملموس» — بندُ اختبارِ المسارات الحرجة بطفرات.
@@ -3185,6 +3332,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ الترتيبُ الجديدُ لا يُغيّرُ مسارَ النجاح، والاختباراتُ تحتاجُ `DATABASE_URL` كأخواتِها (‏تُتخطّى بلاها، وCI يُشغّلُها على PostgreSQL).
 - **الملفات المتأثرة:** `scripts/restore.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-22] — WL-589 — **اتّساقُ مصفوفةِ §8 مع Git: صفُّ `LIVE-75` قالَ «`WL-579` في `#596` غيرِ المدموج» و«`WL-577` … لم يُقيَّدْ في الصفّ» — والمقيسُ أنَّ `#594` (‏`fd9c687e`) و`#596` (‏`16abaa66`) مدموجانِ وسلفانِ لرأسِ التكاملِ `6ac0dea2`، والحاجزُ أخضر؛ قُيِّدَ الشطرانِ في صفِّ §4.6 وصُحِّحَت خليّةُ §8، وصارَ `R12/STALE-UNMERGED` يُسقِطُ هذا الصنف**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-22): «التفويض الهندسي الشامل — استلام مشروع XUUX… إصلاح تناقضات الوثائق والسجلات والعدادات المشتقة، مع المحافظة على التاريخ».
@@ -3201,6 +3349,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ القاعدةُ تمرُّ على كلِّ صفوفِ §8 الحاضرة.
 - **الملفات المتأثرة:** `scripts/guard-doc-counts.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-22] — WL-588 — **سياسةُ تزامنِ `ci.yml` (‏`group: ci-${{ github.ref }}`، `cancel-in-progress: true`) بلا حارس: تبديلُها إلى `false` أو تغييرُ المجموعةِ أو حذفُ الكتلةِ يمرُّ أخضرَ — صارَ لها اختبارٌ يقتلُ الطفراتِ الثلاث**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-21): «أبقِ concurrency.group: ci-${{ github.ref }} وcancel-in-progress: true كما هما… بعد تجهيز #603، لا تتوقف… اختر بنداً واحداً قابلاً للتنفيذ ومصرحاً به».
@@ -3215,6 +3364,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء.
 - **الملفات المتأثرة:** `tests/tooling/ci-gates.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا مُغلَق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-22] — WL-587 — **الدينُ `LIVE-77` (‏صنفُ `B` الوحيدُ في مصفوفةِ §8): معيارُ إغلاقِه تشغيلةُ `push` مقيسةٌ على فرعِ التكاملِ بعدَ دمجِ `#602` — قِيسَت على التشغيلةِ `44943287136` (‏`52371ac8`) فأُغلِق، وصارتِ المصفوفةُ 68 صفّاً و`B = 0`**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-21): «بعد أن يؤكد المالك الدمج، تحقّق فعلياً من تشغيل CI الناتج عن حدث push على wl-532-533-integration… لا تغلق LIVE-77 قبل تحقق هذه الشروط»، ثمّ «ادمج وابدء» (‏دمجُ `#602`) و«ادمج PR #603 بعد التحقق من الرأس 0ec46df0».
@@ -3231,6 +3381,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا طلبَ مفتوحٌ آخرُ على فرعِ التكاملِ يمسُّ §8.
 - **الملفات المتأثرة:** `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-77` مُغلَق. لا دينَ جديد. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`، و`TH-SUP-05 = PARTIAL`.
+
 ### [2026-11-21] — WL-586 — **الدينُ `LIVE-45` (‏صنفُ `F` الوحيدُ في مصفوفةِ §8): نصُّ صفِّه يقولُ إنَّ البنودَ (أ)–(هـ) مُستوفاةٌ والصفُّ بلا علامة — قِيسَ على رأسِ فرعِ التكاملِ `df176ce6` بقاعدةٍ حقيقيّةٍ وطفرةٍ لكلِّ بند، فنجتْ طفرةُ (هـ): نزعُ `--snapshot` من `pg_dump` يمرُّ اختبارَ `WL-398` 8 مرّاتٍ من 8؛ أُضيفَ اختبارٌ حتميٌّ يقتلُها، ثمّ أُغلِق.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-21): «الانتقال الفوري إلى العمل الهندسي التالي… أعلى بند تالٍ له هدف هندسي واضح، لا يتطلب قرار سيادة محجوزاً، ولا لمس مضيف أو بيئة إنتاجية». `LIVE-45` صنفُه `F` (‏«يُعادُ قياسُه على الرأسِ ثمّ يُعلَّمُ بدليلٍ في دفعةٍ مستقلّة») وقرارُ صلاحيتِه «منفذ»؛ و`DOC-26` (‏`A`) تابعٌ لحكمِ العُرفِ القديمِ للمالك فأُخِّر.
@@ -3248,6 +3399,7 @@
 - **الأثرُ على المساراتِ الأخرى:** `#602` (‏`WL-585`) أضافَ `LIVE-77` صفّاً `B` (‏70)، وحُدِّثَ هذا الفرعُ على فرعِ التكاملِ بعدَ دمجِه فحُلَّ عدُّ §8 إلى 69 بصفوفِه كلِّها وأصنافِها (‏`R12` أخضر)، وزالَ استثناءُ فجوةِ `WL-585` (‏`R4`).
 - **الملفات المتأثرة:** `tests/persistence/backup-restore.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-45` مُغلَق. لا دينَ جديد. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-585 — **`LIVE-77`: كوميتُ الدمجِ في فرعِ التكاملِ لم يكنْ يُفحَصُ آليّاً — `push` على `main` وحدَه، والتشغيلُ اليدويُّ يقيسُ على `main` فلا يرى فقدَ ما لم يبلغْه؛ صارَ `push` يشملُ `wl-532-533-integration` باسمٍ صريح**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «الانتقال مباشرة إلى أعلى خطر برمجي قابل للمعالجة بعد هذه الدفعة، وإنتاج PR مستقل له»، بمعيارِ قبولٍ مكتوبٍ أوّلاً واختبارٍ يفشلُ على السلوكِ القديم.
@@ -3268,6 +3420,7 @@
 - **الأثرُ على المساراتِ الأخرى:** كلُّ دمجٍ في فرعِ التكاملِ يُطلِقُ «فحص الجودة الكامل» (‏20–30 دقيقة). لا أسرارَ ولا خطواتٍ مشروطةً بالفرعِ في `ci.yml`، و`auto-measure-skip-baseline.yml` مقيَّدٌ بـ`main` فلا يتأثّر.
 - **الملفات المتأثرة:** `.github/workflows/ci.yml`، `tests/tooling/ci-gates.test.mjs`، `tests/tooling/guard-project-state.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-77` جديدٌ ومفتوح (‏الشطرُ المنفِّذيُّ مُكمَل). `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-584 — **الدينُ `DOC-24`: شقّاهُ قائمانِ على `fd9c687e` لكنَّ «مُدخلةٌ على الأساسِ» كانت تعني `main` وحدَه — طلبٌ إلى فرعِ التكاملِ يحذفُ `WL-577` كانَ يمرُّ «كلُّ مُدخلةٍ… باقٍ» (‏مقيس)؛ فصارَ بقاءُ التاريخِ يُقاسُ على القاعدةِ الحرفيّةِ أيضاً، وطفرتانِ ناجيتانِ صارَ لهما اختبار.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «ابدأ بتحليل وتنفيذ الديون المصنفة F، كل بند في PR مستقل… تحقق من انطباقه على رأس فرع التكامل الحالي قبل التنفيذ… أضف اختباراً أو حارساً مناسباً يمنع عودة المشكلة».
@@ -3284,6 +3437,7 @@
 - **الأثرُ على المساراتِ الأخرى:** كلُّ طلبٍ إلى فرعِ التكاملِ يحذفُ أو يُعيدُ كتابةَ مُدخلةٍ أو سطرِ لوحةٍ عليه يَرسب. الطلباتُ المفتوحةُ إليه لا تحذفُ شيئاً.
 - **الملفات المتأثرة:** `scripts/guard-project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`، `docs/roadmap/06-debt-register.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `DOC-24` يبقى مفتوحاً (‏الشطرُ المنفِّذيُّ مُكمَل). لا دينَ جديد. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-583 — **الدينُ `LIVE-63`: الإصلاحُ مُدمَجٌ منذُ `85787f13` والصفُّ بلا علامةِ إغلاق — قِيسَ معيارُ قبولِه على رأسِ فرعِ التكاملِ `fd9c687e` (‏الاختبارُ الحتميُّ ينجحُ ويقتلُ بصمةَ `WL-492`) فأُغلِق، وأُضيفَ `LIVE-63/3`: حذفُ تصريحِ السرقةِ المقيَّدُ برمزِ الاقتناءِ كانَ بلا اختبارٍ يقتلُ طفرتَه.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «ابدأ بتحليل وتنفيذ الديون المصنفة F، كل بند في PR مستقل… تحقق من انطباقه على رأس فرع التكامل الحالي قبل التنفيذ… الإغلاق يتطلب تحقق معيار القبول على فرع التكامل».
@@ -3300,6 +3454,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء. `LIVE-62` في دفعتِه المستقلّة.
 - **الملفات المتأثرة:** `tests/root-of-trust/state-manifest-journal-lock.test.mjs`، `docs/roadmap/06-debt-register.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-63` مُغلَق. لا دينَ جديد. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-582 — **الدينُ `LIVE-62`: الإصلاحُ مُدمَجٌ منذُ `85787f13` والصفُّ بلا علامةِ إغلاق — قِيسَ معيارُ قبولِه على رأسِ فرعِ التكاملِ `fd9c687e` (‏80/80 إجهاداً نظيفاً) فأُغلِق، وأُضيفَ `LIVE-62/5`: طبقةُ المطالبةِ الذرّيّةِ كانت بلا اختبارٍ يقتلُ طفرتَها.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «ابدأ بتحليل وتنفيذ الديون المصنفة F، كل بند في PR مستقل… تحقق من انطباقه على رأس فرع التكامل الحالي قبل التنفيذ… الإغلاق يتطلب تحقق معيار القبول على فرع التكامل».
@@ -3315,6 +3470,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء. `LIVE-63` (‏النمطُ الأعمق) في دفعتِه المستقلّة.
 - **الملفات المتأثرة:** `tests/root-of-trust/state-manifest-journal-lock.test.mjs`، `docs/roadmap/06-debt-register.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-62` مُغلَق. لا دينَ جديد. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-581 — **`DOC-23` لم يكنْ مُستوفىً كما يقولُ صفُّه: «علامةُ إغلاقٍ واحدةٌ يحرسُها حاجزٌ يرفضُ صفّاً مُغلَقاً في §3 بلا علامةٍ في §4» — والمقيسُ على `fd9c687e` أنَّ فكَّ علامةِ صفٍّ يقولُ §3 إنّه مُغلَقٌ (‏DOC-1 من مدى «DOC-1…DOC-18 — مُغلَقةٌ كلُّها») يمرُّ أخضرَ، و🟢 بلا شطبٍ يمرّ — فأُكمِلَ الحاجز: `R8/S3-UNMARKED` و`R8/GREEN-ONLY` و`R8/S3-ANCHOR`.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «ابدأ بتحليل وتنفيذ الديون المصنفة F، كل بند في PR مستقل… تحقق من انطباقه على رأس فرع التكامل الحالي قبل التنفيذ».
@@ -3331,6 +3487,7 @@
 - **الأثرُ على المساراتِ الأخرى:** كلُّ دفعةٍ تفكُّ علامةَ صفٍّ يذكرُه §3 مُغلَقاً تَرسب.
 - **الملفات المتأثرة:** `scripts/guard-doc-counts.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `DOC-23` يبقى مفتوحاً (‏الشطرُ المنفِّذيُّ مُكمَل). لا دينَ جديدٌ ولا إغلاق. `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-580 — **اتّساقُ جردِ الدَّين: صفُّ العقدِ في §2 من سجلِّ الدَّينِ قالَ «58 نتيجةً — 42 مغلقةٌ · 16 مفتوحةٌ» وترويسةُ §4.3 في الملفِّ نفسِه «61: 42 · 19»، والحاجزُ أخضر — حُسِمَ التعارضُ بمُفسِّرِ YAML (‏61 = 42 + 19، والعقدُ مصدرُ الحقيقة)، وصارَ `R11` في `guard:doc-counts` يُطابقُ كلَّ موضعِ عدٍّ حاضرٍ بالعقد، و`R12` يُلزِمُ مصفوفةً جديدةً (‏§8) بصفٍّ لكلِّ دَينٍ مفتوحٍ من الـ73 مصنَّفٍ A…F.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «توجيه هندسي شامل — نقل XUUX إلى مرحلة نضج متقدمة وإغلاق الديون» — الأولويّةُ P0 (‏الحالةُ والأدلّةُ والحوكمة).
@@ -3350,6 +3507,7 @@
 - **الأثرُ على المساراتِ الأخرى:** كلُّ دفعةٍ تُغلِقُ دَيناً أو تفتحُه عليها تحديثُ §8.
 - **الملفات المتأثرة:** `scripts/guard-doc-counts.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `tests/tooling/guard-project-state.test.mjs`، `docs/roadmap/06-debt-register.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديد. `DOC-23` و`DOC-24` مُغلَقانِ بقياسٍ على فرعِ التكامل (‏البند 6). `LIVE-39` و`LIVE-75` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-579 — **بوابةُ إقلاعِ المُشرِف (‏TH-SUP-05): كنسُ `WL-577` كانَ بدائيّةً اختياريّة — جذرٌ (‏`FenceRoot`) جديدٌ يُصدِرُ تحدّياً واعتماداً ويُصافِحُ قبلَ أيِّ كنسٍ والاعتمادُ الحيُّ للعاملِ السابقِ باقٍ ACTIVE (‏مقيس على `fd9c687e`) — صارَ `SupervisorBootGate` شرطاً سابقاً فعليّاً: لا تحدّيَ ولا اعتمادَ ولا مصافحةَ عبرَ `FenceRoot` إلّا بعدَ نجاحِ `start()` (‏كنسٌ بلا keep)، والإيقافُ والإقلاعُ الجديدُ يُبطِلانِ كلَّ ما كانَ جارياً.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «توجيه هندسي شامل — نقل XUUX إلى مرحلة نضج متقدمة وإغلاق الديون»، البند P1 (‏WL-579).
@@ -3377,6 +3535,7 @@
 - **الأثرُ على المساراتِ الأخرى:** كلُّ من ينشئُ `FenceRoot` ويُصدِرُ عليه أن يُنشئَ `SupervisorBootGate` وينتظرَ `start()` أوّلاً — الحزامُ والعمليّةُ الفرعيّةُ وسكربتُ المختبرِ عُدِّلت. أربعةُ رموزٍ جديدةٌ في `FENCE_ERRORS`.
 - **الملفات المتأثرة:** `src/fence/db-fence.mjs`، `tests/fence/db-fence.test.mjs`، `tests/helpers/fence-harness.mjs`، `tests/fence/sovereign-reaper-process.test.mjs`، `scripts/fence-lab.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `config/db-connection-map.yaml`، `docs/THREAT_MODEL.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق. `LIVE-75` (‏البند 7) و`LIVE-39` مفتوحان، وTH-SUP-05 PARTIAL، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-20] — WL-578 — **إثباتُ أصلِ مكوّناتِ `inBundle` من القفل: `sourceProblem` كانت تقبلُ أيَّ مدخلةٍ `inBundle: true` بلا `resolved` ولا `integrity` — بلا مصدرٍ ولا بصمةٍ ودونَ إثباتِ أنَّ حزمةً أمّاً جمَّعتها (‏مقيس على `fd9c687e`: مدخلةٌ يتيمةٌ `node_modules/p/node_modules/evil` معلَّمةً في القفلِ وSBOM تمرُّ بالحاجز، وحذفُ اسمٍ من `bundleDependencies` يمرّ) — صارَ `bundleProblems(packages)` يُعيدُ حسابَ `Node.getBundler()` في arborist ‏(npm 10.8.2) من بياناتِ القفلِ وحدَها ويرفضُ كلَّ اختلافٍ بينَ المحسوبِ والمعلَّم؛ G1 عندَ 3220.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-20): «P1 WL-578 — التحقق من أصل مكونات inBundle».
@@ -3392,6 +3551,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيءَ على قفلِ المستودعِ الحاليّ؛ تبعيّةٌ مستقبليّةٌ تُجمِّعُ حزماً تُفحَصُ تلقائيّاً.
 - **الملفات المتأثرة:** `scripts/generate-sbom.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق (‏عيبٌ مكتشَفٌ ومُصلَحٌ في الدورةِ نفسِها، مُلحَقٌ بسجلِّ `LIVE-76` المغلق). `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-19] — WL-577 — **كنسُ الاعتماداتِ اليتيمةِ عندَ إقلاعِ المُشرِف (‏TH-SUP-05): كانَ التهديدُ «مصمَّماً — غيرَ منفَّذ» — مُشرِفٌ انهارَ أو أُعيدَ تشغيلُه والعمّالُ أحياءٌ يتركُ اعتماداتٍ ACTIVE يبقى إيجارُها صالحاً حتى ينقضي (‏≤ `lease_window_s`) ولا بدائيّةَ في المستودعِ تُلغيها دفعةً عندَ الإقلاع — صارَ `FenceRoot.revokeOrphanCredentials()` يُلغي كلَّ اعتمادٍ ACTIVE ليس في `keep` ثمّ يُعيدُ الجردَ ويفشلُ مغلقاً (‏`FENCE_ORPHAN_SWEEP_INCOMPLETE`) إن ظهرَ يتيمٌ جديدٌ أو بقيت جلسةٌ لدورٍ ملغىً.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19): «قيادة المشروع… الاستمرار تلقائياً إلى الخطر التالي» — الخطرُ التالي بعدَ `WL-576` في مسارِ المُشرِف.
@@ -3406,6 +3566,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيءَ على مساراتِ القاعدةِ أو سلسلةِ التوريد؛ رمزُ خطأٍ جديدٌ في `FENCE_ERRORS`.
 - **الملفات المتأثرة:** `src/fence/db-fence.mjs`، `tests/fence/fence-lifecycle.test.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق. `LIVE-75` (‏البند 7: لا مُشرِفَ إنتاجيّ) و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-19] — WL-576 — **مطابقةُ مكوّناتِ SBOM لشجرةِ القفل: R2 في `guard:supply-chain` كانَ يقبلُ أيَّ `sbom.cdx.json` مربوطٍ بالقفلِ الحاليّ (‏`WL-575`) مهما كانت مكوّناتُه (‏مقيس على `81b53d75`: SBOM حقيقيٌّ من `npm sbom` أُضيفَ إليه مكوّنٌ غيرُ موجودٍ في القفل، أو غُيِّرَ إصدارُ حزمةٍ فيه، أو حُذِفَ منه مكوّنٌ متداخلٌ مطلوب، أو استُبدِلَت مكوّناتُه كلُّها بـ`{ name: 'pg' }` ⇒ خروج 0 في الحالاتِ الأربع) — صارت مكوّناتُه تُطابَقُ شجرةَ القفلِ في الاتّجاهين: بالمسارِ ثمّ بالهويّةِ كاملةً، لا بالاسمِ وحدَه.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19): «التوجيه التنفيذي — حسم PR #592 ثم تنفيذ WL-576».
@@ -3429,6 +3590,7 @@
 - **الأثرُ على المساراتِ الأخرى:** SBOM من شجرةٍ لا تطابقُ القفلَ (‏`node_modules` قديمةٌ أو فيها دخيل) يُسقِطُ `npm run validate` وخطّافَ الدفعِ حتّى `npm ci` ثمّ `npm run gen:sbom` (‏في CI يُولَّدُ بعدَ `npm ci` فلا أثر). صيغةُ `sbom.cdx.json` بلا تغيير.
 - **الملفات المتأثرة:** `scripts/generate-sbom.mjs`، `scripts/guard-supply-chain.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق (‏عيبٌ مكتشَفٌ ومُصلَحٌ في الدورةِ نفسِها، مُلحَقٌ بسجلِّ `LIVE-76` المغلق). `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-19] — WL-575 — **ربطُ SBOM بالقفل: R2 في `guard:supply-chain` كان يقبلُ أيَّ `sbom.cdx.json` بصيغةِ CycloneDX فيه مكوّنٌ واحد — لا ربطَ بـ`package-lock.json` الحاليّ (‏مقيس: SBOM فيه `pg` وحدَه لقفلٍ بلا حزمٍ يمرّ، وSBOM غيرُ مختومٍ من شجرةٍ سابقةٍ يمرّ) — صارَ يشترطُ خاصّيّةً واحدةً بالضبط `xuux:lockfileSha256` في `metadata.properties` تُطابِقُ SHA-256 لبايتاتِ القفلِ الحاليّ، و`gen:sbom` يُبطِلُ السابقَ قبلَ التوليدِ ويكتبُ ذرّيّاً ويفشلُ بلا SBOM إن تغيّرَ القفلُ أثناءَه.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19): «نعم ابدء» — الخطرُ التالي المقترَحُ بعدَ `WL-574`.
@@ -3449,6 +3611,7 @@
 - **الأثرُ على المساراتِ الأخرى:** SBOM مولَّدٌ قبلَ تعديلِ القفلِ يُسقِطُ `npm run validate` وخطّافَ الدفعِ حتّى يُعادَ `npm run gen:sbom` (‏في CI يُولَّدُ في الخطوةِ السابقةِ نفسِها). `sbom.cdx.json` يزيدُ عنصراً في `metadata.properties` ويبقى CycloneDX صالحاً.
 - **الملفات المتأثرة:** `scripts/generate-sbom.mjs`، `scripts/guard-supply-chain.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق (‏عيبٌ مكتشَفٌ ومُصلَحٌ في الدورةِ نفسِها، مُلحَقٌ بسجلِّ `LIVE-76` المغلق). `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-19] — WL-574 — **حداثةُ تقريرِ التدقيقِ وربطُه بالقفل: R3 في `guard:supply-chain` كان يقبلُ أيَّ `audit-report.json` صالحِ الشكلِ مهما قدُم أو لأيِّ قفل (‏مقيس: تقريرٌ بتاريخِ 2026-01-01 ⇒ خروج 0) رغمَ أنَّ ترويستَه وT37 تُعلِنانِ «أحدثَ من سبعةِ أيّام» — صارَ يشترطُ ختمَ `xuuxAudit` (‏وقتُ بدءٍ UTC صريح ≤ 7 أيّام، مستقبلٌ ≤ 5 دقائق، SHA-256 لبايتاتِ `package-lock.json` الخامِ مطابقٌ تماماً)، و`audit:check` يُبطِلُ التقريرَ السابقَ قبلَ التدقيقِ ويكتبُ ذرّيّاً للناجحِ وحدَه ويفشلُ بلا تقريرٍ إن تغيّرَ القفلُ أثناءَه.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19): «WL-574 — Enforce audit report freshness and lockfile binding».
@@ -3466,6 +3629,7 @@
 - **الأثرُ على المساراتِ الأخرى:** تقريرٌ أقدمُ من 7 أيّامٍ أو قبلَ تعديلِ القفلِ يُسقِطُ `npm run validate` وخطّافَ الدفعِ حتّى يُعادَ `npm run audit:check` (‏في CI يُولَّدُ في الخطوةِ السابقةِ نفسِها فلا أثر). صيغةُ `audit-report.json` تزيدُ حقلاً علويّاً.
 - **الملفات المتأثرة:** `scripts/audit-check.mjs`، `scripts/guard-supply-chain.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق (‏عيبٌ مكتشَفٌ ومُصلَحٌ في الدورةِ نفسِها، مُلحَقٌ بسجلِّ `LIVE-76` المغلق). `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-19] — WL-573 — **توحيدُ مصدرِ الحالةِ بعدَ `WL-570`…`WL-572` (‏توثيقٌ وحدَه): الوثائقُ «الحاليّةُ» كانت تصفُ `main` (‏`CURRENT_STATE` على `main@3b879274`، وREADME على `main@567315b8`، وجدولُ اللوحةِ على `main@d79cded2`) و`AGENTS.md` يُحيلُ إلى رأسِ `main` وحدَه، والعملُ كلُّه منذُ `WL-532` على فرعِ التكاملِ (‏118 كوميتاً أمامَ `main` عندَ `872c5426`) — فأُعلِنَ مصدرُ الحالةِ التشغيليّةِ في موضعٍ واحدٍ، وأُلحِقَت نتائجُ الفرعِ بلقطتِها، وعُلِّمَت اللقطاتُ الأخرى تاريخيّة.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19): «WL-573: توحيد الحالة والتوثيق».
@@ -3482,6 +3646,7 @@
 - **الأثرُ على المساراتِ الأخرى:** الوكيلُ التالي يقرأُ رأسَ فرعِ التكاملِ لا رأسَ `main` وحدَه.
 - **الملفات المتأثرة:** `docs/README.md`، `docs/CURRENT_STATE.md`، `README.md`، `PROJECT_STATUS.md`، `AGENTS.md`، `docs/roadmap/05-work-log.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق.
+
 ### [2026-11-19] — WL-572 — **فحصُ الثغراتِ مغلقُ الفشل: حينَ يتعذّرُ سجلُّ npm يُعيدُ `npm audit --json` تقريرَ خطأٍ (‏`{"message":"request to … ECONNREFUSED","error":{…}}`، خروج 1) كان `scripts/audit-check.mjs` يقرؤه «0 ثغرات» فيطبعُ ✅ ويخرجُ 0، ويقبلُه R3 في `guard:supply-chain` — صارَ كلُّ تقريرٍ غيرِ صالحٍ يُسقِطُ الفحصَ وR3، وكلُّ شدّةٍ غيرِ معروفةٍ تُعامَلُ حرجة.**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19)، البند 4: «اختر الخطر التالي تلقائياً».
@@ -3496,6 +3661,7 @@
 - **الأثرُ على المساراتِ الأخرى:** تعذّرُ سجلِّ npm في CI أو الخطّافِ يُسقِطُ الفحصَ صراحةً بدلَ أن يمرَّ صامتاً.
 - **الملفات المتأثرة:** `scripts/audit-check.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدٌ ولا إغلاق (‏عيبٌ مكتشَفٌ ومُصلَحٌ في الدورةِ نفسِها، مُلحَقٌ بسجلِّ `LIVE-76` المغلق). `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-19] — WL-571 — **حسمُ `LIVE-76`: تبليغُ GHSA-fc5q-39xc-vjpf (‏picomatch) سُحِبَ (‏`withdrawn_at` 2026-11-18T15:38:56Z) و`npm audit --json` على القفلِ الحاليِّ لا يُبلِّغُه (‏0 ثغرات) — إزالةُ الإعذارِ المؤقّتِ فوراً (‏`AUDIT_EXCEPTIONS` فارغة)، وإثباتُ أنَّ `audit:check` وR3 يُسقِطانِ كلَّ ثغرةٍ حرجةٍ أو عاليةٍ أخرى**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19)، البند 2: «إذا لم يعد GHSA-fc5q-39xc-vjpf يظهر: احذف الاستثناء المؤقت فوراً».
@@ -3510,6 +3676,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا إعذارَ قائمٌ في فحصِ الثغرات؛ أيُّ ثغرةٍ حرجةٍ أو عاليةٍ تُسقِطُ الدفعَ وCI.
 - **الملفات المتأثرة:** `scripts/audit-check.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-76` أُغلِقَ بالقياس (‏سحبُ التبليغِ وغيابُه من `npm audit`). لا دينَ جديد. `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-19] — WL-570 — **حارسُ العضويّةِ بينَ الأدوارِ السياديّةِ الثلاثة (‏الهجرة 0035، الخيار أ بقرارِ المالك): `check_fenced` يكشفُ كلَّ عضويّةٍ مباشرةٍ أو متعدّيةٍ في أيِّ اتّجاهٍ بينَ `xf_root` و`xf_sovereign` و`xf_owner`، بأيِّ خياراتٍ من ADMIN/INHERIT/SET (‏`sovereign_membership`، مغلقُ الفشل)، فيُرفَضُ RESUME (‏XF415) ويبقى الإيقافُ HALT_REQUESTED — كشفٌ عندَ بوّابتَي الاستئنافِ والإكمالِ لا منعٌ لـsuperuser**
 
 - **المنفِّذ:** Perplexity Computer بتوجيهِ المالك (‏المحادثة، 2026-11-19)، البند 1: «نفّذ الخيار (أ) فقط».
@@ -3526,6 +3693,7 @@
 - **الأثرُ على المساراتِ الأخرى:** مشغّلٌ يمنحُ عضويّةً بينَ الأدوارِ السياديّةِ لا يستطيعُ الاستئنافَ ولا إكمالَ الإيقافِ حتى يسحبَها.
 - **الملفات المتأثرة:** `migrations/0035_fence_sovereign_membership.up.sql`، `migrations/0035_fence_sovereign_membership.down.sql`، `.github/workflows/ci.yml`، `tests/fence/fence-lifecycle.test.mjs`، `tests/persistence/migrator.test.mjs`، `tests/core/r6-a-08-kernel-safe-mode-bypass.test.mjs`، `tests/core/kernel-safe-mode-actor.test.mjs` (‏محذوفٌ بعدَ الضمّ)، `tests/core/safe-mode-persistence.test.mjs` (‏محذوفٌ بعدَ الضمّ)، `docs/THREAT_MODEL.md`، `docs/roadmap/06-debt-register.md`، `docs/CURRENT_STATE.md`، `docs/ROOT_OF_TRUST.md`، `docs/decisions/WL-514-production-blockers.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق. `LIVE-75` (‏بند 1) يُحدَّثُ قياساً لا تغييرَ حالة. `LIVE-76` و`LIVE-39` مفتوحة، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-569 — **حتميّةُ اختبارَي قفلِ السجلِّ الدائم `R8-01/7` و`R8-01/8`: الممسكُ يحتفظُ بالقفلِ حتى تحريرٍ صريحٍ بدلَ مدّةٍ ثابتة (‏400 مللي ث كانت تنقضي تحتَ الحملِ فيفتحُ متسابقٌ متأخّرٌ السجلَّ بعدَ تحريرِه — فتحٌ متتابعٌ لا متزامن)، بلا تغييرٍ في الشفرة**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المتابعة (‏المحادثة، 2026-11-18)، البند 4: سقوطٌ مقيسٌ في التشغيلِ الكاملِ المحلّيِّ لفرعِ `WL-567` (‏`R8-01/8`: «جولةُ 12: [...,'OPEN','OPEN',...]»).
@@ -3540,6 +3708,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا تغييرَ في الشفرةِ أو الهجراتِ أو الأدوار.
 - **الملفات المتأثرة:** `tests/root-of-trust/persistent-log-path-identity.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق. `LIVE-76` و`LIVE-75` و`LIVE-39` مفتوحة، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-568 — **`ajv` تبعيّةُ تشغيلٍ مُصنَّفةٌ تطويريّة: 39 وحدةً في `src/` تستوردُها (‏ومعها fast-uri)، و`npm ci --omit=dev` يُسقِطُها فيسقطُ استيرادُ البوّابة (‏`ERR_MODULE_NOT_FOUND`) — نقلُها إلى `dependencies` بالإصدارِ نفسِه، وR6 في `guard:supply-chain` يمنعُ استيرادَ `src/` لحزمةٍ غيرِ مُعلَنةٍ تبعيّةَ تشغيل**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المتابعة (‏المحادثة، 2026-11-18)، البند 4: خطرٌ مُكتشَفٌ بالقياسِ في `WL-565` (‏«ما لم يتمّ» 1).
@@ -3554,6 +3723,7 @@
 - **الأثرُ على المساراتِ الأخرى:** التثبيتُ الإنتاجيُّ يحملُ مُدقِّقَ المخطّطاتِ الذي تستعملُه البوّابةُ والسياسات؛ `npm audit --omit=dev` صارَ يرى ajv وfast-uri. لا تغييرَ في الشفرة.
 - **الملفات المتأثرة:** `package.json`، `package-lock.json`، `scripts/guard-supply-chain.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق (‏مُكتشَفٌ في `WL-565` ومُصلَحٌ هنا). `LIVE-76` و`LIVE-75` و`LIVE-39` مفتوحة، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-567 — **مهلةُ الملفِّ في CI: `tests/fence/db-fence-privileges.test.mjs` بلغَ 120 ث في `npm test` على فرعِ التكاملِ بعدَ دمجِ `#582` (‏تشغيلة 44306823389) ففشلَ بالمهلةِ لا بخطأ — نقلُ كتلتَي WL-563 وWL-564 حرفيّاً إلى `tests/fence/fence-lifecycle.test.mjs`**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المتابعة (‏المحادثة، 2026-11-18)، البند 4: خطرٌ يحمرُّ به فرعُ التكاملِ نفسُه.
@@ -3568,6 +3738,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ الاختباراتُ نفسُها في ملفٍّ آخر.
 - **الملفات المتأثرة:** `tests/fence/db-fence-privileges.test.mjs`، `tests/fence/fence-lifecycle.test.mjs`، `docs/THREAT_MODEL.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق. `LIVE-76` و`LIVE-75` و`LIVE-39` مفتوحة، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-566 — **اختبارُ صحّةِ الحاصد غيرُ حتميّ: `at()` في جناحِ `WL-558` كانت تكتبُ `last_tick_at` و`last_ok_at` بنداءَين منفصلَين لـ`clock_timestamp()` فيفترقانِ بميكروثانية (‏مقيس: 116/2000) فيُرى «شذوذَ ساعةٍ» داخلَ العتبة — لحظةٌ واحدةٌ للعمودَين كما يكتبُهما `reaper_tick`**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المتابعة (‏المحادثة، 2026-11-18)، البند 4: خطرٌ مُكتشَفٌ بالقياسِ في CI ‏`#582` (‏تشغيلة 44298396346).
@@ -3582,6 +3753,7 @@
 - **الأثرُ على المساراتِ الأخرى:** بوّابةُ CI أكثرُ حتميّة؛ لا أثرَ وقتَ التشغيل.
 - **الملفات المتأثرة:** `tests/fence/db-fence-privileges.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق (‏مُكتشَفٌ ومُصلَحٌ في الدفعةِ نفسِها). `LIVE-75` و`LIVE-39` و`LIVE-76` مفتوحة، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-565 — **تبليغاتُ أدواتِ التطوير: fast-uri < 3.1.9 (‏أربعةُ تبليغات) وminimatch < 11.0.1 (‏GHSA-g3hv-75wg-m249) — ترقيةُ الحزمِ الأمِّ (‏eslint 10.15.0، typescript-eslint 8.73.0) وتحديثُ قفلٍ لـfast-uri ضمنَ مدى ajv، بلا override؛ وأرضيّةٌ R5 في `guard:supply-chain` تمنعُ رجوعَ المدى المصاب**
 
 - **المنفِّذ:** Perplexity Computer بتكليفِ المتابعة «بعدَ WL-563 وWL-564» (‏المحادثة، 2026-11-18)، البند 1.
@@ -3600,6 +3772,7 @@
 - **الأثرُ على المساراتِ الأخرى:** fast-uri المحمَّلُ وقتَ التشغيلِ صارَ مصحَّحاً؛ لا تغييرَ في سلوكِ ajv أو قواعدِ lint.
 - **الملفات المتأثرة:** `package.json`، `package-lock.json`، `scripts/guard-supply-chain.mjs`، `tests/tooling/guard-supply-chain.test.mjs`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثٌ مؤرَّخٌ في `LIVE-76`. `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-564 — **ACLُ السياجِ الباقي: عضوٌ مُعفىً في `xf_owner` (‏جذرٌ بعدَ `SET ROLE xf_owner`) كان يمنحُ `UPDATE`/`EXECUTE`/`CREATE` على كائناتِ `fence` فيبقى المنحُ بعدَ سحبِ العضويّة، وcheck_fenced لا يراه، والممنوحُ يكتبُ مباشرةً — الهجرة 0034 تكشفُ الانجرافَ وترفضُ الكاتبَ المباشرَ غيرَ المالك (‏XF108)، بلا تغييرٍ لامتيازاتِ أيِّ دور**
 
 - **المنفِّذ:** Perplexity Computer بأمرِ «الاستلامِ والقيادةِ الهندسيّةِ الشاملةِ لمشروعِ XUUX» (‏المحادثة، 2026-11-18)، الخطرُ المستقلُّ التالي المُقيَّدُ في «ما لم يتمَّ» من `WL-563` (‏البند 1).
@@ -3616,6 +3789,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء خارجَ السياج؛ الكتّابُ المشروعون كما كانوا.
 - **الملفات المتأثرة:** `migrations/0034_fence_acl_drift.up.sql`، `migrations/0034_fence_acl_drift.down.sql`، `tests/fence/db-fence-privileges.test.mjs`، `tests/persistence/migrator.test.mjs`، `.github/workflows/ci.yml`، `tests/notifications/email-crlf.test.mjs`، `tests/notifications/deleted-symbol-comments.test.mjs` (‏حُذِفَ بعدَ النقلِ الحرفيّ)، `tests/api/gateway.test.mjs`، `tests/api/refusal-catalog.test.mjs` (‏حُذِفَ بعدَ النقلِ الحرفيّ)، `docs/ROOT_OF_TRUST.md`، `docs/THREAT_MODEL.md` (‏`TH-OWN-02`)، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثٌ مؤرَّخٌ في `LIVE-75`. `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-563 — **عضويّةُ `xf_owner` الصاعدة: `GRANT xf_root TO xf_owner` (‏أو `xf_sovereign`، مباشرةً أو عبرَ وسيط، بأيِّ خيارات) كانت تُعفي كلَّ عضوٍ في `xf_owner` من XF105/XF107 ولا يراها check_fenced — الهجرة 0033 تكشفُها وتُبطِلُ الإعفاءَ عبرَ `xf_owner`، بلا تغييرٍ لامتيازاتِ أيِّ دور**
 
 - **المنفِّذ:** Perplexity Computer بأمرِ «الاستلامِ والقيادةِ الهندسيّةِ الشاملةِ لمشروعِ XUUX» (‏المحادثة، 2026-11-18)، المهمّةُ الإلزاميّةُ الأولى (‏عضويّةُ `xf_root`/`xf_sovereign` في `xf_owner` وأثرُها على استثناءِ الكاتبِ في 0031/0032).
@@ -3633,6 +3807,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء خارجَ السياج؛ الكتّابُ المشروعون كما كانوا (‏مُثبَتٌ بالإيقافِ وRESUME والعاملِ وrenew_lease).
 - **الملفات المتأثرة:** `migrations/0033_fence_owner_upward.up.sql`، `migrations/0033_fence_owner_upward.down.sql`، `tests/fence/db-fence-privileges.test.mjs`، `tests/persistence/migrator.test.mjs`، `.github/workflows/ci.yml`، `tests/root-of-trust/pkcs11-object-class-regression.test.mjs`، `tests/root-of-trust/pkcs11-f05-verify.test.mjs`، `tests/root-of-trust/pkcs11-oid-regression.test.mjs` (‏حُذِفَ بعدَ النقلِ الحرفيّ)، `tests/root-of-trust/pkcs11-keygen-selective-rotation.test.mjs` (‏حُذِفَ بعدَ النقلِ الحرفيّ)، `docs/ROOT_OF_TRUST.md`، `docs/THREAT_MODEL.md` (‏`TH-OWN-01`)، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثٌ مؤرَّخٌ في `LIVE-75`. `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-562 — **إصلاحُ أحمرِ التكاملِ بعدَ دمجِ #578: `migration-reversibility.test.mjs` بلغَ مهلةَ الملفِّ (‏120 ث) على عدّاءٍ بطيء فأُلغيَ جناحُ 0032 وبقيَ جذرانِ في `/tmp` — نُقِلَت أجنحةُ هجراتِ السياجِ 0028–0032 حرفيّاً إلى `migrator.test.mjs`**
 
 - **المنفِّذ:** Perplexity Computer بالتوجيهِ التنفيذيِّ «إنهاءُ WL-548» (‏المحادثة، 2026-11-18)، البند 4 («CI أخضرُ على التكاملِ بعدَ الدمج»).
@@ -3646,6 +3821,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء.
 - **الملفات المتأثرة:** `tests/persistence/migration-reversibility.test.mjs`، `tests/persistence/migrator.test.mjs`، `tests/fence/db-fence-privileges.test.mjs` (‏إحالةُ تعليق)، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق.
+
 ### [2026-11-18] — WL-561 — **الخطرُ التالي بعدَ 0031 (‏البند 7): كاتبُ جداولِ fence الأخرى يُقرَّرُ بـ`session_user` في الهجرة 0032 — عضوُ `xf_owner` وحدَه لا يكتبُ الإيجارَ ولا الاعتمادَ ولا القائمةَ ولا البيانَ ولا الأحداثَ ولا نبضَ الحاصد (‏XF107) — بلا تغييرٍ لامتيازاتِ `xf_owner`**
 
 - **المنفِّذ:** Perplexity Computer بالتوجيهِ التنفيذيِّ «إنهاءُ WL-548» (‏المحادثة، 2026-11-18)، البند 7.
@@ -3661,6 +3837,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء خارجَ السياج؛ الكتّابُ المشروعون كما كانوا (‏مُثبَتٌ بالعاملِ والجذرِ وRESUME والحاصد).
 - **الملفات المتأثرة:** `migrations/0032_fence_table_writer.up.sql`، `migrations/0032_fence_table_writer.down.sql`، `tests/fence/db-fence-privileges.test.mjs`، `tests/persistence/migration-reversibility.test.mjs`، `.github/workflows/ci.yml`، `tests/policy/engine.test.mjs`، `tests/policy/loader.test.mjs` (‏دمجٌ حرفيّ)، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثٌ مؤرَّخٌ في `LIVE-75`. `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-560 — **المتبقّي الأمنيُّ لـ`xf_owner` (‏البند 6): كاتبُ `fence.control` يُقرَّرُ بـ`session_user` في الهجرة 0031 — عضوُ `xf_owner` وحدَه لا يكتبُ الصفَّ ولا يُعيدُ ختمَه (‏XF105)، والعضوُ الجذريُّ أو السياديُّ لا يكتبُ RUNNING ولا غيرَ الحالةِ المقيِّدة (‏XF106) — بلا تغييرٍ لامتيازاتِ `xf_owner`**
 
 - **المنفِّذ:** Perplexity Computer بالتوجيهِ التنفيذيِّ «إنهاءُ WL-548» (‏المحادثة، 2026-11-18)، البند 6.
@@ -3676,6 +3853,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء خارجَ السياج؛ الكتّابُ المشروعون كما كانوا.
 - **الملفات المتأثرة:** `migrations/0031_fence_control_writer.up.sql`، `migrations/0031_fence_control_writer.down.sql`، `tests/fence/db-fence-privileges.test.mjs`، `tests/persistence/migration-reversibility.test.mjs`، `.github/workflows/ci.yml`، `tests/root-of-trust/p0-hardening.test.mjs`، `tests/root-of-trust/command-ledger.test.mjs` (‏دمجٌ حرفيّ)، `docs/THREAT_MODEL.md`، `docs/CURRENT_STATE.md` (‏إحالتا ملفَّين مدموجَين)، `docs/ROOT_OF_TRUST.md` (‏عدُّ ملفّاتِ الاختبار 288)، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثٌ مؤرَّخٌ في `LIVE-75`. `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-559 — **الخيار A على مستوى المستودعِ وحدَه: وحدةُ systemd للحاصدِ بدورِ `xf_reaper` مولَّدةٌ بـ`--print-unit` (‏peer بلا سرّ، `UMask=0077`، أقلُّ امتياز، إعادةٌ بتصنيفِ الأخطاءِ بلا حلقة)، ورقابةٌ خارجيّةٌ بـ`--health` — بلا تنصيبٍ ولا مضيف**
 
 - **المنفِّذ:** Perplexity Computer بالتوجيهِ التنفيذيِّ «إنهاءُ WL-548» (‏المحادثة، 2026-11-18)، البند 5.
@@ -3693,6 +3871,7 @@
 - **الأثرُ على المساراتِ الأخرى:** لا شيء خارجَ أداةِ الحاصد.
 - **الملفات المتأثرة:** `src/fence/db-fence.mjs`، `scripts/fence-sovereign-reaper.mjs`، `tests/fence/sovereign-reaper-process.test.mjs`، `config/environment.yaml` و`docs/ENVIRONMENT.md` (‏إعلانُ `XUUX_REAPER_DATABASE_URL` الذي صارَ مقروءاً في `src/`)، `config/db-connection-map.yaml` (‏موضعُ `--health` الثاني)، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثٌ مؤرَّخٌ في `LIVE-75`. `LIVE-75` و`LIVE-39` مفتوحان، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-18] — WL-558 — **سياجُ القاعدة: الحاصدُ بدورٍ خاصٍّ `xf_reaper` وبابٍ واحد (‏`fence.reaper_tick`) وصحّةٍ تُقرأُ من القاعدة (‏`fence.reaper_health`) — الهجرة `0030_fence_reaper`: عضويّةٌ متعدّيةٌ بلا حدِّ عمقٍ ثابت، ودورٌ لا يُعدَّلُ ولا يُسقَطُ إن لم تُنشئه، وعتبةُ قِدَمٍ صريحةٌ من السقفِ والمهلة، ونبضٌ مربوطٌ بـ(‏pid، backend_start) لا يُكتَبُ ناجحاً إن فشلَ الحصاد**
 
 - **المنفِّذ:** Perplexity Computer بالتوجيهِ التنفيذيِّ «إنهاءُ WL-548» (‏المحادثة، 2026-11-18)، البنود 3 و4.
@@ -3712,6 +3891,7 @@
 - **الدليل:** PG 18 محلّيّاً: `migration-reversibility` ‏WL-558 ‏14/14 (‏فوقَ 29 = الجديدةُ بايتيّاً، up→down = 29 حرفيّاً بالـACL والبيان، 9 حالاتِ عبثٍ مرفوضةٌ XF524 بلا أثر)؛ `db-fence-privileges` ‏WL-558 ‏9/9 (‏سلاسلُ 17 و18 و32 في الاتّجاهَين، ماسةٌ ومساراتٌ متعدّدة، 0LP01، نسختان، 53300، حدودُ 5500/6500 مث حولَ 6000، 55P03 بلا last_ok، 57014 بلا نبض، XF523، NOTIFY/LISTEN فعليّان)؛ `sovereign-reaper-process` ‏WL-558 ‏4/4 بعمليّةٍ حقيقيّة (‏سليمٌ بعدَ 31 مث، غيرُ سليمٍ بعدَ 15 مث من الانقطاع، سليمٌ بعدَ العودةِ بـconnects = 2، حصادٌ عبرَ الباب، SIGTERM ⇒ 0، لا سرَّ في السجل، خمسةُ إعداداتٍ خاطئةٍ ⇒ 2 بلا نبض). **مختبرٌ قابلٌ للإعادة** خارجَ المستودع (‏G1): `REPO=<المستودع> PGBIN=/usr/lib/postgresql/18/bin bash lab.sh` — عنقودٌ مؤقّتٌ بـinitdb وSCRAM، ست حالات: نظيفة (‏up ⇒ دورٌ بوسمِه، down ⇒ غيابٌ وبصمةُ الأدوارِ والمخطّطِ = 29 بايتيّاً، up ثانيةً مطابق)، سبعةُ أدوارٍ غريبة ⇒ XF524 والدورُ والمخطّطُ كما هما، تبنٍّ بين قاعدتَين وإبقاءٌ للنظير ثمّ إسقاطٌ في الأخيرة، XF526 لعضويّةٍ ولإعداد، دورٌ بلا وسمٍ يبقى، وجلسةٌ حيّةٌ في القاعدةِ وفي `postgres` تُنهى — 22/22.
 - **ما لم يتمَّ ولماذا:** (‏أ) **NOTIFY/LISTEN** لدورِ الحاصدِ في قاعدتِه باقيان (‏PG بلا امتيازٍ لهما؛ خطّافُ C قرارُ مالك). (‏ب) **`process_alive` لا تراه القاعدة:** الصحّةُ من داخلِها تُثبِتُ الوصلةَ والنبضَ لا العمليّة؛ الرقابةُ من خارجِ مضيفِ القاعدة (‏الخيار A) مطلوبةٌ لإنذارِ التوقّف. (‏ج) **المصادقة** خارجَ الهجرة: `VALID UNTIL '-infinity'` ⇒ لا كلمةَ مرور؛ peer أو شهادةٌ بـpg_hba في النشر، والاختبارُ يفتحُها لحظةَ الاتصالِ وحدَها. (‏د) عنقودٌ غيرُ محتوًى (‏CONNECT لـPUBLIC على postgres/template1) ⇒ `reaper_capability_problems` يُسمّيه والصحّةُ غيرُ سليمة — مغلقُ الفشل، والاحتواءُ على المشغِّل. (‏هـ) الوسمُ ليس مصادقة: مَن يملكُ CREATEROLE يستطيعُ تزويرَه، لكنّ القبولَ يشترطُ الخصائصَ وغيابَ العضويّاتِ والإعدادات.
 - **الأثرُ على المساراتِ الأخرى:** `xuux_migrator` غيرُ متأثِّر؛ تطبيقُ 0030 يتطلّبُ superuser (‏CREATE ROLE وتعطيلُ مُطلِقِ الأحداثِ داخلَ المعاملة)؛ قاعدةٌ ثانيةٌ في العنقودِ تتبنّى الدورَ نفسَه.
+
 ### [2026-11-18] — WL-557 — **حاجزُ G1: دمجُ ملفَّي اختبارٍ حرفيّاً (‏`law-system` ← `quarantine`، و`pg-tools` ← `delete-merged-branch`) لتوفيرِ ملفَّي هجرةِ الحاصدِ 0030 — 292 ← 290 ملفَّ اختبار، والمتعقَّبُ 3220 ← 3218؛ الأسماءُ والتأكيداتُ متطابقة**
 
 - **المنفِّذ:** Perplexity Computer بالتوجيهِ التنفيذيِّ «إنهاءُ WL-548» (‏المحادثة، 2026-11-18)، البند 3 (‏0030 تحتَ G1 ثابت).
@@ -3728,6 +3908,7 @@
 - **الدليل:** مجلّدُ الأدلّةِ wl556-g1 (‏اسمُه قبلَ إعادةِ الترقيم) خارجَ المستودع (‏TAP قبلُ وبعد ومخرجُ المُحقِّقِ لكلِّ دمج).
 - **ما لم يتمَّ ولماذا:** لا شيءَ ضمنَ هذا النطاق.
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ عددُ الاختبارات ثابت.
+
 ### [2026-11-18] — WL-556 — **حاجزُ الثغرات (‏M11.02): تبليغُ picomatch بلا إصدارٍ مُصلَحٍ أسقطَ الدفعَ وCI على فرعِ التكامل — إعذارٌ ضيّقٌ مؤقّتٌ بمعرّفِ التبليغ، للتطويريِّ وحدَه، حتى 2026-12-02 (‏`LIVE-76`)**
 
 - **المنفِّذ:** Perplexity Computer بالتوجيهِ التنفيذيِّ «إنهاءُ WL-548» (‏المحادثة، 2026-11-18)، البند 4 (‏CI أخضرُ قبلَ الدمج) — عائقٌ مكتشَفٌ يُصلَحُ في دفعةٍ مستقلّة.
@@ -3744,6 +3925,7 @@
 - **الـ commit:** كوميتُ هذه الدفعةِ على `wl-557-audit-advisories`، وطلبُ دمجٍ إلى فرعِ التكاملِ بعدَ CI على الرأس.
 - **ما لم يتمَّ ولماذا:** الثغراتُ المتوسّطةُ (‏minimatch، fast-uri، eslint) لا يُسقِطُها الحاجز، وترقيتُها دفعةُ تبعيّاتٍ مستقلّة؛ والإعذارُ ينقضي في 2026-12-02 فيسقطُ الحاجزُ من جديدٍ إن لم يصدر إصلاح (‏مقصود).
 - **الأثرُ على المساراتِ الأخرى:** يفتحُ الدفعَ وCI لكلِّ الدفعاتِ التالية (‏WL-557 فما بعد).
+
 ### [2026-11-17] — WL-555 — **سياجُ القاعدة في CI: ملفُّ `db-fence` بلغَ 114 ث محلّيّاً من مهلةِ الملفِّ 120 ث ففشلَ CI بالمهلةِ لا بخطأ (‏مرّتان، مقيس)؛ نُقلت كتلُ WL-541 وWL-544 وWL-551 حرفيّاً إلى `db-fence-privileges` — 54 ث و61 ث، و91 اختباراً بالأسماءِ نفسِها، و336 تأكيداً كما هي**
 
 - **المنفِّذ:** Perplexity Computer بقراراتِ المالك/المراجع «استكمالُ WL-548 بعدَ #565 و#566» (‏المحادثة، 2026-11-17)، واختيارِ الخطرِ التالي بعدَ دمجِ `#570`.
@@ -3761,6 +3943,7 @@
 - **الدليل:** PG 18.6 محلّيّاً: قبلُ 114 ث لملفٍّ واحد؛ بعدُ 54 ث (‏58 اختباراً) و61 ث (‏33). مجلّدُ الأدلّةِ wl554-dbfence خارجَ المستودع (‏TAP قبلُ وبعد، ومخرجُ التحقّق).
 - **ما لم يتمَّ ولماذا:** الملفّانِ يبلغانِ نحوَ نصفِ المهلة؛ دفعاتُ السياجِ القادمةُ تُضيفُ كتلَها إلى `db-fence-privileges` أو إلى ملفٍّ يُوفَّرُ بدمجٍ تحتَ G1 — لا إلى ملفٍّ قريبٍ من المهلة.
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ عددُ الاختبارات ثابت.
+
 ### [2026-11-17] — WL-554 — **حاجزُ G1: دمجُ `agent-registry` في `agent-quarantine-restart` حرفيّاً (‏292 ← 291 ملفَّ اختبار، والمتعقَّبُ 3220 ← 3219) لتوفيرِ ملفٍّ يُقسَمُ به ملفُّ سياجِ القاعدةِ الذي بلغَ 114 ث من مهلةِ 120 ث؛ أسماءُ الاختباراتِ (‏6) والتأكيداتُ (‏22) متطابقة**
 
 - **المنفِّذ:** Perplexity Computer بقراراتِ المالك/المراجع «استكمالُ WL-548 بعدَ #565 و#566» (‏المحادثة، 2026-11-17)، البندان 2 و4 (‏«مساحةُ G1»)، واختيارِ الخطرِ التالي بعدَ دمجِ `#570`.
@@ -3777,6 +3960,7 @@
 - **الدليل:** مجلّدُ الأدلّةِ wl554-g1 خارجَ المستودع: TAP قبلُ وبعد (‏6/6)، ومخرجُ المُحقِّق، وتكافؤُ الاستيراد.
 - **ما لم يتمَّ ولماذا:** التقسيمُ نفسُه دفعةٌ تالية (‏WL-555) بطلبِ دمجٍ منفصل — خطرٌ آخر.
 - **الأثرُ على المساراتِ الأخرى:** لا شيء؛ عددُ الاختبارات ثابت.
+
 ### [2026-11-17] — WL-553 — **حاصدُ السياديّ: الفشلُ يُعادُ بتراجعٍ أُسّيٍّ بتذبذبٍ بينَ أرضيّةِ `retryMs` (‏≥ 10 مث، #565) وسقفٍ مُعلَنٍ ≤ `ceilingMs`، والأخطاءُ مصنّفةٌ بجدول (‏دائمٌ/مؤقّتٌ/مجهول) — خطأٌ دائمٌ متكرّرٌ يُخرِجُ بـ78 فلا يُعيدُه المُشرِفُ بلا نهاية**
 
 - **المنفِّذ:** Perplexity Computer بقراراتِ المالك/المراجع «استكمالُ WL-548 بعدَ #565 و#566» (‏المحادثة، 2026-11-17)، البند 5.
@@ -3795,6 +3979,7 @@
 - **الدليل:** PG 18.6 محلّيّاً: `sovereign-reaper-process` ‏29/29 (‏21 بلا قاعدة + 8 بقاعدة)؛ 28P01 وكذلك 3D000 ⇒ خروجٌ 78 بعدَ 3 أخطاءٍ بتأخيرٍ 50→~90→~150 مث وتشغيلٌ واحدٌ تحتَ المُشرِف؛ منفذٌ مغلقٌ ⇒ حيٌّ بعدَ 3 ث بـ12 خطأً مؤقّتاً وتأخيرٍ من 50 حتى ≤ 400 مث (‏مثلاً 50، 99، 181، 226، 318…)؛ اختبارُ الانقطاعِ القائم: الحصادُ بعدَ العودةِ بـ728 مث. الطفرات 11/11 قُتِلت. G1: 3220 ≤ 3220 (‏لا ملفَّ جديد).
 - **ما لم يتمَّ ولماذا:** (‏أ) **زمنُ التعافي بعدَ عودةِ القاعدة صارَ ≤ `maxRetryMs`** (‏5 ث بالافتراض) بدلَ `retryMs` — تبديلٌ مقصودٌ بينَ حِملِ القاعدةِ وسرعةِ التعافي، ولا ينامُ الحاصدُ فوقَ سقفِه في أيِّ حال. (‏ب) الجدولُ ثابتٌ في الكود؛ رمزٌ دائمٌ عابرٌ (‏42501 أثناءَ هجرةٍ تُعيدُ المنح) يُحتمَلُ حتى `--permanent-limit` محاولةً متتالية (‏نحوَ 15 ث بالافتراض) ثمّ 78 — المُشرِفُ لا يُعيد والتدخّلُ يدويّ. (‏ج) الوحدةُ (‏`UMask=0077`، `RestartPreventExitStatus=2 78`) في المختبرِ وحدَه: `systemd-analyze verify` نجحَ و`security --offline` ‏0.4 SAFE — **التحقّقُ لا يُثبتُ نشراً**، ولا تنصيب.
 - **الأثرُ على المساراتِ الأخرى:** مُستهلكو سطورِ JSON يرونَ حقولاً إضافيّةً في `error` وسطرَ `fatal` بـ`permanent`؛ و`onError` يتلقّى وسيطاً ثانياً `{ retryInMs، consecutiveErrors }`.
+
 ### [2026-11-17] — WL-552 — **سياجُ القاعدة: جلسةٌ حيّةٌ لاعتمادٍ ملغى كانت تخرجُ من نظرِ الحاصد — النداءُ الثاني يُعلِنُ `ok=true` وهي حيّة (‏مقيس)؛ صارت `lingering` بـ(‏pid، backend_start) وتُبقي `ok=false` حتى تموت، وإشارةُ الإنهاءِ تتحقّقُ من الزوجِ قبيلَها فرقمُ عمليّةٍ أُعيدَ استعمالُه لا يُمَسّ (‏الهجرة `0029_fence_revoked_session`)**
 
 - **المنفِّذ:** Perplexity Computer بقراراتِ المالك/المراجع «استكمالُ WL-548 بعدَ #565 و#566» (‏المحادثة، 2026-11-17)، البند 3.
@@ -3813,6 +3998,7 @@
 - **الدليل:** PG 18.6 محلّيّاً: `lease-reap-window` ‏20/20؛ `migration-reversibility` ‏45/45 (‏رجوعُ 0029 = كتالوجُ 0028 بايتاً ببايت، و`_reap_lapsed` = تعريفُ قاعدةٍ وقفت عندَ 0027 وبصمتُها في البيان)؛ `verify:migrations` ‏29/29 (‏0029: `d2216ab7…` → `017ba874…` → `d2216ab7…`). G1: 3220 ≤ 3220.
 - **ما لم يتمَّ ولماذا:** (‏أ) **الجلسةُ الباقيةُ تُصنَعُ بـSIGSTOP على عمليّةِ الخادم** — ممكنٌ محلّيّاً (‏الخادمُ بمستخدمِ الاختبار)، وفي CI الخادمُ في حاويةٍ فتُعلَنُ خمسةُ اختباراتٍ NOT RUN بسببِها (‏تخطٍّ مُسبَّبٌ لا صامت)، ولا SIGSTOP إلا لعمليّةٍ سطرُ أوامرِها `postgres: <الدور> <القاعدة> ` (‏رقمٌ من فضاءِ أسماءِ الحاوية لا يُصيبُ عمليّةً أجنبيّة)؛ اختبارُ `_signal_session` يعملُ في كلِّ مكان. (‏ب) **إعادةُ استعمالِ رقمِ العمليّة** مختبَرةٌ بزوجٍ مزيّف (‏بدءٌ آخرُ بالرقمِ نفسِه)، لا بإعادةِ استعمالٍ حقيقيّةٍ من النواة (‏تتطلّبُ التحكّمَ بـpid_max — root). وبينَ التحقّقِ والإشارةِ لحظةٌ لا تُغلَق (‏لا إنهاءَ ذرّيٌّ بالزوجِ في PostgreSQL) — متبقٍّ معلَن. (‏ج) G1 بلغَ الحدّ (‏3220): أيُّ ملفٍّ جديدٍ يحتاجُ دمجاً آمناً أوّلاً.
 - **الأثرُ على المساراتِ الأخرى:** مُنادي `reap_lapsed()` يرى `lingering` جديداً، و`ok=false` ما دامت جلسةُ اعتمادٍ ملغى حيّة (‏`startLapseReaper` يُعيدُ بعدَ `retryMs` كما مع `unresolved`).
+
 ### [2026-11-17] — WL-551 — **سياجُ القاعدة: العضويّةُ غيرُ الفائقةِ في `xf_owner` — مباشرةً أو متعدّيةً عبرَ أدوارٍ وسيطة (‏NOLOGIN أيضاً)، بأيِّ تركيبةٍ من ADMIN/INHERIT/SET — كانت لا تُرى في `fence.check_fenced()` فلا تمنعُ RESUME (‏مقيس على 0027)؛ صارت مشكلةَ `owner_membership` بالمسارِ والخصائص (‏الهجرة `0028_fence_owner_membership`)، والجردُ مغلقُ الفشل، وRESUME ‏XF415 حتى الإزالة**
 
 - **المنفِّذ:** Perplexity Computer بقراراتِ المالك/المراجع «استكمالُ WL-548 بعدَ #565 و#566» (‏المحادثة، 2026-11-17)، البند 1.
@@ -3832,6 +4018,7 @@
 - **الدليل:** PG 18.6 محلّيّاً: `db-fence` ‏91 (‏90 نجاح، 1 تخطٍّ قائمٌ مسبقاً لـlibfaketime)؛ `migration-reversibility` ‏42/42 (‏رجوعُ 0028 يُعيدُ كتالوجَ 0027 بايتاً ببايت وبصماتِ البيان)؛ `lease-reap-window` ‏14/14؛ `verify:migrations` ‏28/28 (‏0028: `67cb7d08…` → `d2216ab7…` → `67cb7d08…`). G1: المتعقَّبُ 3218 ≤ 3220.
 - **ما لم يتمَّ ولماذا:** (‏أ) منعُ الاستيلاءِ بـ`_reseal` (‏تغييرُ نموذجِ `xf_owner` ممنوع). (‏ب) الكشفُ لحظيٌّ عندَ `check_fenced` لا مستمرّ: عضويّةٌ تُمنَحُ وقتَ RUNNING لا تُرى حتى الفحصِ التالي. (‏ج) REVOKED للجلسةِ الحيّة (‏`0029`) دفعةٌ منفصلة.
 - **الأثرُ على المساراتِ الأخرى:** أيُّ بيئةٍ فيها دورٌ عاديٌّ يصلُ إلى `xf_owner` يُرفَضُ فيها RESUME ويبقى HALT في `HALT_REQUESTED` حتى السحب.
+
 ### [2026-11-17] — WL-550 — **حاجزُ G1: توفيرُ ملفَّينِ لزوجِ هجرةٍ ثانٍ بدمجِ ثلاثةِ ملفّاتِ اختبارٍ في أقربِ ملفٍّ إليها حرفيّاً — 295 ← 292 ملفَّ اختبار، والمتعقَّبُ 3219 ← 3216 (‏الحدُّ 3220 ثابت)؛ لا اختبارَ ولا تأكيدَ حُذِف، والأجسامُ حرفيّةٌ بتحقّقٍ آليٍّ وقياسِ TAP قبلُ وبعد**
 
 - **المنفِّذ:** Perplexity Computer بقراراتِ المالك/المراجع «استكمالُ WL-548 بعدَ #565 و#566» (‏المحادثة، 2026-11-17)، البند 2 (‏دمجُ quota معتمَد، وملفّانِ آخرانِ بشرطِ الحرفيّة).
@@ -3850,6 +4037,7 @@
 - **الدليل:** `guard-filecount` ‏3216/3220؛ الاختباراتُ المستهدفةُ أعلاه؛ والتحقّقُ الكاملُ في خطّافِ الدفعِ وCI.
 - **ما لم يتمَّ ولماذا:** هجرتا `0028`/`0029` في دفعتَينِ منفصلتَين (‏قرارُ المالك). يبقى هامشُ 4 ملفّات: زوجانِ من up/down.
 - **الأثرُ على المساراتِ الأخرى:** مَن يُشغِّلُ الملفّاتِ الثلاثةَ المحذوفةَ بالاسم يجدُ اختباراتِها في الملفّاتِ الهدف.
+
 ### [2026-11-17] — WL-549 — **حاصدُ الإيجار: لا «بلا مهلة» — `--query-timeout-ms 0` كان مقبولاً، وفي `pg` يُعطِّلُ مهلتَي الاتصالِ والنداء، فقاعدةٌ تقبلُ الاتصالَ ولا تُجيبُ تُعلِّقُ الحاصدَ صامتاً (‏مقيس: حدثُ `started` وحدَه في 4 ث، بلا `error` ولا إعادة)؛ أرضيّةُ 1 ورفضٌ قبلَ أيِّ اتصال (‏`LIVE-75`، قياسٌ لا تغييرُ حالة)**
 
 - **المنفِّذ:** Perplexity Computer بتفويضِ المالك «التفويضُ الهندسيُّ الشامل — استلامُ وقيادةُ مشروعِ XUUX» (‏المحادثة، 2026-11-17)؛ ما لم يتمَّ (‏ب) في WL-548.
@@ -3868,6 +4056,7 @@
 - **الدليل:** بعدَ الإصلاح: الملفّان `sovereign-reaper-process` و`lease-reap-window` 27/27 (‏PG 18.6 محلّيّاً، SCRAM)؛ الخادمُ الصامتُ بالأمرِ نفسِه ⇒ `fatal` وخروجٌ 2.
 - **ما لم يتمَّ ولماذا:** مهلةٌ عليا (‏مثلاً ≤ `ceilingMs`) لم تُفرَض — قيمةٌ كبيرةٌ تُبطئُ اكتشافَ التعليقِ ولا تُخفيه، والتبديلُ قرارُ تشغيل.
 - **الأثرُ على المساراتِ الأخرى:** مُشغِّلٌ يمرّرُ `--query-timeout-ms 0` يتلقّى خروجاً 2 بدلَ تعليقٍ صامت.
+
 ### [2026-11-17] — WL-548 — **حاصدُ الإيجار: لا حلقةَ ساخنةً بأيِّ إعداد — `startLapseReaper` كان يقبلُ `retryMs = 0` و`minDelayMs = 0` فيُنادي القاعدةَ بلا تباعد (‏مقيس: 918 نداءً/ث، والعمليّةُ 1010 محاولةِ اتصالٍ في 1.5 ث)؛ أرضيّةُ `minDelayMs ≥ 1` و`retryMs ≥ 10` ورفضٌ قبلَ أيِّ اتصال (‏`LIVE-75`، قياسٌ لا تغييرُ حالة)**
 
 - **المنفِّذ:** Perplexity Computer بتفويضِ المالك «التفويضُ الهندسيُّ الشامل — استلامُ وقيادةُ مشروعِ XUUX» (‏المحادثة، 2026-11-17)، البند (‏و) من أولويّاتِ WL-548.
@@ -3886,6 +4075,7 @@
 - **الدليل:** بعدَ الإصلاح: الملفّان المستهدفان 27/27 (‏PG 18.6 محلّيّاً، SCRAM)؛ العمليّةُ بالأمرِ نفسِه ⇒ `fatal` وخروجٌ 2 بلا أيِّ محاولةِ اتصال؛ lint وformat وtypecheck نظيفة؛ وCI على رأسِ الطلب.
 - **ما لم يتمَّ ولماذا:** (‏أ) **التراجعُ الأسّيُّ مع التذبذب، وتصنيفُ الأخطاءِ الدائمةِ (‏28P01/42501/3D000 …) بمخرجِ 78** — لم يُنفَّذا: يرفعانِ أدنى إعادةٍ فوقَ ما تستعملُه اختباراتٌ قائمة (‏10–40 مث) ويُغيّرانِ زمنَ التعافي بعدَ عودةِ القاعدة (‏اختبارُ الانقطاعِ ينتظرُ الحصادَ خلالَ 2 ث)، فهما تبديلٌ بينَ حِملِ القاعدةِ وسرعةِ التعافي يُعرَضُ قراراً لا يُفرَض. (‏ب) `--query-timeout-ms 0` ما زالَ مقبولاً ويعني في `pg` «بلا مهلة» — قاعدةٌ معلّقةٌ تُجمِّدُ الحاصد؛ عيبٌ مستقلٌّ (‏تعليقٌ لا حلقة) لدفعةٍ لاحقة. (‏ج) `ceilingMs < 10` صارَ مرفوضاً ضمناً (‏`retryMs` لا يتجاوزُ السقف) — لا مستعملَ له في المستودع.
 - **الأثرُ على المساراتِ الأخرى:** أيُّ مُنادٍ لـ`startLapseReaper`/`runSovereignReaper` بـ`retryMs < 10` أو `minDelayMs < 1` يتلقّى `TypeError`، والعمليّةُ تخرجُ 2.
+
 ### [2026-11-16] — WL-547 — **استقرارُ G2: تجمّدُ `tests/sim/g2-gate.test.mjs` سببُه قفلٌ ذاتيٌّ في Node 20 — `export({ format: 'jwk' })` على مفتاحٍ أعادَه `generateKeyPairSync` بلا ترميزٍ يأخذُ قفلَ مهمّةِ التوليد، وجمعُ القمامةِ داخلَه يُنهي المهمّةَ فيطلبُ مُفكِّكُها القفلَ نفسَه؛ العلاجُ توليدٌ بترميزِ DER ثمّ استيرادٌ (‏`detachKeyPair`)، وكاشفٌ ثابتٌ يمنعُ عودةَ النمط — إصلاحُ اختبارٍ لا تغييرُ سلوك**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتوجيهِ المالك «WL-547 — تشخيصُ ومعالجةُ عدمِ استقرارِ اختبارِ G2 gate» (‏المحادثة، 2026-11-16).
@@ -3908,6 +4098,7 @@
 - **الدليل:** **بعدَ الإصلاح بالمسارِ الحقيقيِّ نفسِه** (‏ثلاثةُ عمّال × 150، المهلةُ والالتقاطُ كما قبل): **450/450 نجاحاً، صفرُ تعليق** (‏قبلُ: 3/450). `tests/sim/g2-gate.test.mjs` = 22/22، `tests/tooling/scan-private-keys.test.mjs` = 11/11. lint وformat وtypecheck نظيفة. الأدلّةُ الخامُ (‏مكدّساتُ gdb ولقطاتُ /proc) محلّيّةٌ في بيئةِ التنفيذ ولا أسرارَ فيها.
 - **ما لم يتمَّ ولماذا:** (‏أ) العيبُ في Node نفسِه (‏v20.20.2) لا في المشروع؛ لم يُبلَّغ عنه ولم يُفحَص إصدارٌ أحدث — ترقيةُ Node في CI خارجُ هذه الدفعة. (‏ب) الكودُ الإنتاجيّ: `src/` و`scripts/` لا يجمعانِ النمطَ (‏الكاشفُ يُثبتُ ذلك الآن ويحرسُه)، فلا تغييرَ فيهما. (‏ج) تجاوزُ مهلةٍ واحدٌ بلا مكدّسٍ في المقارنةِ الأولى غيرُ مُفسَّر (‏البند 4). (‏د) 450 تشغيلاً بلا تعليقٍ بمعدّلِ 1/150 قبلاً تعني احتمالاً نحوَ 5% أن يمرَّ عيبٌ قائمٌ بالصدفة — الحجّةُ الأساسيّةُ هي الآليّةُ المُثبَتةُ وانتفاءُ شرطِها، والعددُ تأكيد. (‏هـ) حاصدُ الإيجارِ خدمةً دائمة: لم يُنفَّذ (‏قرارُ مالك).
 - **الأثرُ على المساراتِ الأخرى:** أيُّ اختبارٍ أو كودٍ جديدٍ يجمعُ توليداً بلا ترميزٍ مع JWK أو `asymmetricKeyDetails` في ملفٍّ واحدٍ يُفشِلُ `tests/sim/g2-gate.test.mjs` باسمِ الملفِّ والسطر.
+
 ### [2026-11-16] — WL-546 — **سياجُ القاعدة: حاصدُ الإيجارِ في عمليّةِ السياديّ — `scripts/fence-sovereign-reaper.mjs` عمليّةٌ مستقلّةٌ عن الجذرِ وحافظِ الإيجار بوصلةِ `xf_sovereign` وبلا مفتاحِ توقيع (‏`runSovereignReaper`)، واستثناءُ النداءاتِ الراجعةِ لم يعُد يُسقِطُ جدولةَ `startLapseReaper`؛ مُثبَتٌ بعمليّتَين حقيقيّتَين وقتلِ الجذرِ بـSIGKILL — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتوجيهِ المالك «WL-546 — تشغيلُ حاصدِ الإيجارِ في عمليّةِ السياديّ وإثباتُ استقلالِه عن الجذر» (‏المحادثة، 2026-11-16).
@@ -3928,6 +4119,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ) `tests/fence/sovereign-reaper-process.test.mjs` = 13/13 (‏نحوُ 51 ث): النداءاتُ الراجعةُ 4/4 (‏onReap يرمي، onError يرمي مع فشلٍ دائم، onCallbackError يرمي، stop ينتظرُ الجاري)؛ `runSovereignReaper` باتّصالٍ مزيّف 3/3 (‏فشلُ اتصالٍ وإعادةٌ بإيقاع، فشلُ نداءٍ وإعادةُ اتصال، دورٌ آخرُ مرفوض)؛ عمليّتان حقيقيّتان 6/6 (‏البند 4). وبلا انحدار: `tests/fence/lease-reap-window.test.mjs` 14/14، و`tests/fence/db-fence.test.mjs` 84 نجاحاً وتخطٍّ واحدٌ بيئيٌّ قائمٌ (‏الهجوم 24: يحتاجُ عنقودَ libfaketime — NOT RUN لا نجاح).
 - **ما لم يتمَّ ولماذا:** (‏أ) **موضعُ عمليّةِ السياديّ ودورةُ حياتِها قرارُ مالك:** أيُّ مضيف، وأيُّ مستخدمِ نظام، وأيُّ مُشرِفٍ يُعيدُها بعدَ موتِها، وكيفَ تُوثَّقُ وصلتُها (‏peer أو كلمةُ مرورٍ أو شهادة) — لم يُختَرْ شيءٌ ولم يُنصَّب. ما دامت لا تعمل، يبقى الحدُّ المُعلَنُ في WL-545: لا حصادَ بلا نداء. (‏ب) النافذةُ ليست صفراً (‏البند 5)، وأمرُ NOTIFY نفسُه داخلَها متبقٍّ (‏خطّافُ C قرارُ مالك، لم يُنفَّذ). (‏ج) موتُ عمليّةِ الحاصدِ نفسِها يُعيدُ الحدَّ إلى «بلا حدٍّ» حتى تُعاد — المراقبةُ والإعادةُ جزءٌ من قرارِ (‏أ). (‏د) لا تغييرَ في سلطةِ إكمالِ HALT.
 - **الأثرُ على المساراتِ الأخرى:** `startLapseReaper` يُرجِعُ `stats()` إضافةً إلى ما كان، ويقبلُ `onCallbackError`؛ والسلوكُ عندَ استثناءِ النداءاتِ تغيّرَ من التوقّفِ الصامتِ إلى المضيّ. `FenceSovereign` يقبلُ مفتاحاً `null`.
+
 ### [2026-11-16] — WL-545 — **سياجُ القاعدة: تضييقُ نافذةِ انقضاءِ الإيجارِ وحصادِ الجلسة — `fence.reap_lapsed()` تُرجِعُ موعدَ الانقضاءِ التالي بساعةِ القاعدة (‏`0027_fence_reap_deadline`)، و`startLapseReaper` حاصدٌ مستقلٌّ يُنادى عندَ الموعد، فموتُ الجذرِ أو توقّفُ حافظِ الإيجارِ لم يعُد يُبقي الجلسةَ المنقضيةَ حيّةً بلا حدّ — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتوجيهِ المالك «ابدأ WL-545: تضييقُ نافذةِ انقضاءِ الإيجارِ وحصادِ الجلسة» (‏المحادثة، 2026-11-16).
@@ -3946,6 +4138,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ) `tests/fence/lease-reap-window.test.mjs` — كتلةُ `startLapseReaper` بحاصدٍ مزيّف = 7/7 (‏الخيارات، التوقيت، السقف، لا حلقةَ ساخنة، الفشل، unresolved، stop)؛ وكتلةُ النافذةِ بقاعدةٍ وساعةٍ حقيقيّتَين (‏نافذةٌ 5 ث) = 7/7: العيبُ قائمٌ بلا حاصدٍ مستقلّ؛ موتُ الجذرِ والحاصدُ بوصلةِ السياديّ (‏بدأَ قبلَ الإقلاع، سقفُه 60 ث) يُنهي الجلسةَ و`revoked_at − expires_at` بينَ 0 و750 ms وNOTIFY مرفوض؛ الحارسُ المحلّيُّ يوقفُ الحافظَ والحاصدُ يُنهي الجلسةَ بالحدِّ نفسِه؛ حافظٌ مشروعٌ وحاصدٌ أطولَ من نافذتَين — لا حصادَ لإيجارٍ صالحٍ والكتابةُ تعمل؛ `no_lease` يُلتقَطُ بالسقف؛ `next_due_ms` أقربُ الموعدَين، والنافذةُ بلا اعتمادٍ نشِط، والعاملُ مرفوض؛ وأربعُ طفراتِ SQL تُكشَفُ كلُّها (‏max بدلَ min، ثوانٍ لا مللي ثوانٍ، بلا قيدِ ACTIVE، بلا حدِّ النافذة) تُطبَّقُ بالمُهاجِرِ تحتَ HALTED ثمّ يُعادُ النصُّ الحقيقيّ. فرعُ `CASE … THEN 0` دفاعيٌّ لسباقٍ ولا طفرةَ له تُدّعى. وفي `tests/fence/db-fence.test.mjs`: اختبارُ WL-542 للحاصد كان يقارنُ النتيجةَ كاملةً فكسرَه المفتاحُ الإضافيّ — صارَ يقارنُ المفاتيحَ القديمةَ كما هي ويشترطُ `next_due_ms` صحيحاً بينَ 0 والنافذة؛ واختبارُ رفضِ RUNNING يشملُ نصَّي 0027. `tests/persistence/migration-reversibility.test.mjs` = 34/34: الانعكاسُ الفرديُّ للهجراتِ الـ27؛ حزمةُ WL-544 مُثبَّتةٌ على 0026؛ وكتلةُ WL-545: على 0026 لا مفتاح، الترقيةُ تُطبِّقُ [27]، قاعدةٌ من الصفرِ = كتالوجُ الترقية، الرجوعُ يُعيدُ كتالوجَ 0026 بايتاً ببايت وإعادةُ التقديمِ تطابق. نتائجُ التشغيلِ الكاملِ في وصفِ طلبِ الدمج.
 - **ما لم يتمَّ ولماذا:** (‏أ) النافذةُ ليست صفراً: تأخّرُ المؤقِّت + زمنُ النداء، وبعدَ تقصيرِ النافذةِ بـ`lease_set` يحدُّ النومَ القائمَ `ceilingMs`؛ وما دامت عمليّةُ الحاصدِ حيّة. (‏ب) الحاصدُ يجبُ أن يعملَ في عمليّةٍ غيرِ الجذر (‏السياديُّ مقترَح، فموتُ الجذرِ لا يُوقفُه)؛ **توصيلُه في تشغيلٍ إنتاجيٍّ لم يتمّ** ولا نشر. (‏ج) لا مُجدوِلَ داخلَ القاعدة (‏pg_cron أو عاملُ خلفيّة) — امتدادٌ وتغييرُ نشر، قرارُ مالك لم يُطلَب هنا. (‏د) أمرُ NOTIFY نفسُه داخلَ النافذةِ الباقية متبقٍّ؛ وقرارا المالكِ المعلّقان باقيان: خطّافُ C (‏NOTIFY/ALTER ROLE الذاتيّ) وسلطةُ إكمالِ HALT — لم يُنفَّذْ منهما شيء.
 - **الأثرُ على المساراتِ الأخرى:** الهجراتُ صارت 27. أيُّ مُستهلكٍ لـ`reapLapsed()` يقارنُ النتيجةَ كاملةً يرى المفتاحَ الإضافيّ `next_due_ms`.
+
 ### [2026-11-15] — WL-544 — **سياجُ القاعدة: سطحُ القراءةِ عبرَ PUBLIC والأدوارِ الوسيطةِ والامتيازاتِ الافتراضيّةِ والتسلسلات — قراءةُ العاملِ مصنّفةٌ في `state` وحدَه ولعلاقةٍ غيرِ مشتقّةٍ من fence (‏`0026_fence_read_surface`)، وأيُّ انحرافٍ يُكشَفُ في `check_fenced()` ويمنعُ RESUME — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتوجيهِ المالك «توجيهُ متابعةِ المشروع — تصحيحُ WL-542 ثمّ تنفيذُ WL-543» (‏المحادثة، 2026-11-15)، المرحلةُ الثانية: تدقيقُ امتيازاتِ PUBLIC والتسلسلات. **الترقيم:** التوجيهُ سمّاها WL-543، لكنّ تصحيحَ الهجرةِ أخذَ WL-543 (‏`guard-work-log-ids` يفرضُ التتابع)، فهذه WL-544.
@@ -3967,6 +4160,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ) `tests/fence/db-fence.test.mjs` — كتلةُ WL-544 = 15/15: خطُّ الأساس؛ التسلسلات؛ تسعةُ هجماتٍ (‏كلٌّ: مرفوضٌ قبلَ المنح، ناجحٌ بدورِ العاملِ بعدَه، مكشوفٌ بنوعِه في check_fenced وغيرُ مصنّفٍ في المدقّق، والعكسُ نظيف)؛ منعُ المصدر؛ دورٌ ليس العاملُ عضواً فيه لا يُعَدُّ قدرةً ويُكشَفُ لحظةَ الوراثة؛ قراءةٌ غيرُ مصنّفةٍ تمنعُ RESUME (‏XF415) ثمّ بعدَ العكسِ RUNNING، وxf_auditor وxuux_migrator بـcheck_fenced سليم، وعاملٌ مُقلِعٌ يقرأُ state ويُرفَضُ على fence؛ وطفراتُ `classifyCapability`. واختبارُ WL-543 «رجوعُ 0025 مرفوضٌ تحتَ RUNNING» كان يُثبِّتُ آخرَ نسخةٍ على 25 فكسرته 0026 — صارَ ≥ 25 ويشملُ نصَّي 0026 في الطبقةِ الثانية (‏D-13). `tests/persistence/migration-reversibility.test.mjs` — كتلةُ WL-544 = 9/9: قبلَ 0026 لا شيءَ مكشوف؛ الترقيةُ تُطبِّقُ [26] فيُكشَفُ كلُّ هجومٍ بلا إيجابيٍّ كاذب؛ قاعدةٌ من الصفرِ = كتالوجُ الترقية؛ الرجوعُ يُعيدُ كتالوجَ 0025 وإعادةُ التقديمِ تطابق؛ وخمسُ طفراتٍ SQL تُكشَفُ كلُّها (‏طفرةُ `SET ROLE` أُسقِطت لأنّها مكافئة، موثَّقٌ في الاختبار). نتائجُ التشغيلِ الكاملِ في وصفِ طلبِ الدمج.
 - **ما لم يتمَّ ولماذا:** (‏أ) SELECT على `pg_catalog`/`information_schema` مستثنى من الجردِ منذ 0024 (‏قراءةُ البياناتِ الوصفيّةِ لكلِّ دور؛ سحبُها يكسرُ العملاء) — بقيّةٌ معلنةٌ لم تُغيَّر هنا، وما يكشفُه الكتالوجُ عن fence (‏أسماءُ الكائناتِ وتعريفاتُها) غيرُ مقيسٍ في هذه الدفعة. (‏ب) EXECUTE لـPUBLIC على الدوالِّ الثلاث المعدودةِ في البند 1 لم يُغيَّر — مصنّفٌ سابقاً ومقيس. (‏ج) قراراتُ المالكِ المعلّقة باقية: خطّافُ C (‏NOTIFY/ALTER ROLE الذاتيّ) وسلطةُ إكمالِ HALT — لم يُنفَّذْ منها شيء.
 - **الأثرُ على المساراتِ الأخرى:** الهجراتُ صارت 26. أيُّ قراءةٍ جديدةٍ يحتاجُها العاملُ خارجَ `state` تتطلّبُ تصنيفاً صريحاً في `config/fence-effects.yaml` وتعديلَ `capability_problems()` بهجرة — وإلا مُنِعَ RESUME (‏فشلٌ مغلقٌ مقصود).
+
 ### [2026-11-15] — WL-543 — **سياجُ القاعدة: توافقُ الهجرات — إعادةُ `0024` إلى بصمتِها في WL-541 ونقلُ إضافاتِ WL-542 إلى هجرةٍ تكميليّة `0025_fence_lease_reaper` بتقديمٍ ورجوعٍ مختبَرَين، وتصحيحُ `_lease_lapse_reason` إلى VOLATILE — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتوجيهِ المالك «توجيهُ متابعةِ المشروع — تصحيحُ WL-542 ثمّ تنفيذُ WL-543» (‏المحادثة، 2026-11-15). **الترقيم:** حاجزُ `guard-work-log-ids` يفرضُ معرِّفاتٍ متتاليةً بثلاثةِ أرقام، فالتصحيحُ = WL-543، وتدقيقُ PUBLIC والتسلسلاتِ الذي سمّاه التوجيهُ WL-543 يُنفَّذُ بالمعرِّفِ التالي WL-544.
@@ -3988,6 +4182,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ) `tests/persistence/migration-reversibility.test.mjs` = 21/21: الانعكاسُ الفرديُّ لكلِّ الهجراتِ الـ25 (‏بالدوالِّ والمُطلِقات)؛ 0024 على القرصِ ببصمةِ WL-541؛ **مسارُ الترقية**: قاعدةٌ على 0024 القديمة (‏بصمتُها المسجّلةُ `9738e640…`) تتقدّمُ إلى 0025 بلا اختلافِ بصمة؛ **المسارُ الجديد**: قاعدةٌ من الصفرِ تنتهي إلى كتالوجِ الدوالِّ والبيانِ والمُطلِقاتِ نفسِه بايتاً ببايت؛ رجوعُ 0025 يُعيدُ كتالوجَ 0024 بعينِه وضماناتُ WL-541 قائمة (‏pg_notify وpg_logical_emit_message بلا PUBLIC، لا CREATE لـPUBLIC على public، المُطلِقاتُ الثلاثةُ ENABLE ALWAYS)؛ إعادةُ التقديمِ تُنتجُ الكتالوجَ نفسَه؛ عبثٌ سابقٌ بدالّةٍ تُرفَضُ معه 0025 بلا أثر؛ وطفراتٌ سبعٌ تُكشَفُ كلُّها (‏بايتٌ في 0024 ⇒ MISMATCH؛ بلا سحبِ PUBLIC؛ STABLE؛ منحُ `reap_lapsed` لـxf_auditor؛ إنشاءٌ بلا `xf_owner`؛ بلا إعادةِ تسجيلِ البيان؛ `renew_lease` بنصِّ WL-541). و`tests/fence/db-fence.test.mjs`: 0025 مرفوضةٌ تحتَ RUNNING بطبقتَين (‏المُهاجِرُ بـXF201، ونصُّ الهجرةِ نفسُه بحارسِ D-13) بلا أثر. **`npm test` كاملاً على الرأسِ النهائيّ** (‏`DATABASE_URL` محلّيّ، `--test-concurrency=1`): 3484 اختباراً، 3281 نجاحاً، **0 فشل**، 203 متخطّاة — كلُّها بيئيّة لا تمسُّ الهجراتِ ولا السياج (‏172 swtpm، 9 pwsh، 5 TLS حقيقيّ، 7 HSM، 3 RLIMIT، 2 قناة، وواحدٌ لكلٍّ من SMTP وPyNaCl وlibfaketime ومتغيّراتٍ خارجيّة)؛ تخطٍّ لا نجاح. في تشغيلٍ كاملٍ سابقٍ فشلت خمسة: `worker-registry` (‏رجوعٌ بخطوتَين ثابتتَين كسرته 0025 — صُحِّح بعددِ الدفتر)، وأربعةٌ في `security-docs`/`tmp-hygiene` سببُها حالةُ شجرةٍ غيرُ مُودَعةٍ أثناءَ التشغيل لا عيبٌ، وزالت في الإعادة. وقبلَه فشل اختباران صُحِّحا (‏ملاحظةُ check_fenced، ونوعُ `"char"`).
 - **ما لم يتمَّ ولماذا:** (‏أ) لا قاعدةَ خارجَ هذه البيئةِ فُحِصت — لا وصولَ إلى مضيفِ المالكِ أو المختبرِ (‏محظور)؛ فإن وُجدت قاعدةٌ طبّقت نسخةً من 0024 بين WL-536 وWL-540 فبصمتُها تختلفُ عن WL-541 كذلك، وعلاجُها قرارُ تشغيلٍ لا يُتّخذُ هنا. (‏ب) القاعدةُ اليتيمةُ `state_test_wl541_27250375` لم تُسقَط (‏لا حذفَ بلا حاجة؛ تُعلَن). (‏ج) عيوبُ WL-542 المقيسةُ (‏النافذةُ بينَ الانقضاءِ والحصاد، وأمرُ NOTIFY نفسُه) باقيةٌ كما أُعلنت.
 - **الأثرُ على المساراتِ الأخرى:** الهجراتُ صارت 25 (‏`npm run verify:migrations`). كلُّ هجرةٍ لاحقةٍ تمسُّ مخطّطَ fence تتبعُ نمطَ 0025: superuser، غيرُ RUNNING، `SET LOCAL ROLE xf_owner`، تعطيلُ المُطلِقِ داخلَ المعاملة، سحبٌ صريحٌ من PUBLIC، والبيانُ قبلَ التغييرِ وبعدَه.
+
 ### [2026-11-15] — WL-542 — **سياجُ القاعدة: انقضاءُ الإيجارِ نهائيٌّ وحاصدٌ يُنهي جلسةَ الإيجارِ المنقضي بلا جذر — `renew_lease` لم يعُد يُحيي، و`fence.reap_lapsed()` للجذرِ أو السياديّ يناديه `halt_request` و`issue_credential` وحافظُ الإيجار — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتفويضِ المالك «XUUX — تفويضُ القيادةِ الهندسيّةِ المستقلّة» (‏المحادثة، 2026-11-15)، الأولويّةُ الأولى: فجوةُ NOTIFY بعدَ الختمِ وانقضاءِ الإيجارِ والإلغاءِ والإيقاف.
@@ -4008,6 +4203,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ، آلةٌ افتراضيّة) `tests/fence/` = 130: **127 نجاح، 0 فشل، 3 متخطّاة** كما في الأساس (‏E6 cgroup NOT RUN، libsodium غيرُ مثبَّت، الهجوم 24 بلا libfaketime) — ثمّ الهجوم 24 شُغِّلَ على عنقودٍ تحتَ libfaketime: `tests/fence/db-fence.test.mjs` = 69/69 نجاح، 0 متخطّاة (‏منها الهجوم 24 بالبندِ المُحدَّث). ستّةُ اختباراتٍ جديدةٌ في «WL-541: الأثرُ المتبقّي لـNOTIFY» بمرسِلٍ ومستمعٍ فعليّين: (‏1) العيب — لا إحياء، والسياديُّ 42501 على الإلغاءِ والإنهاء، والمدقّقُ والعاملُ لا يحصدان؛ (‏2) الحاصد — السياديُّ وحدَه يُنهي جلسةَ `expired`، والإشعارُ الملتزَمُ قبلَه يصلُ مستمعاً متّصلاً ولا شيءَ بعدَه، والصالحُ لا يُمَسّ، والحدثُ مسجَّل، و`no_lease` يحصدُه `issue_credential`، و`clock_regressed`، ولا دخولَ بعدَه؛ (‏3) `halt_request` من السياديِّ يحصدُ فوراً، والصالحُ يُرفَضُ تجديدُه (‏XF502) فينقضي فيُحصَد، ثمّ الإيقافُ يكتملُ وRESUME ينجح؛ (‏4) السباقُ بوصلتين — تجديدٌ ممسوكٌ ثمّ ملتزَمٌ لا يُحصَد، وحصادٌ ممسوكٌ ثمّ ملتزَمٌ يجعلُ التجديدَ XF007؛ (‏5) حافظُ الإيجارِ يحصدُ عندَ الرفض؛ (‏6) ضغطُ الطابورِ الآمنُ في CI (‏`pg_notification_queue_usage()` > 0 مع مستمعٍ متوقّف، والحصادُ يوقفُ الإضافة، والملتزَمُ يُسلَّمُ كاملاً). وخمسةُ اختباراتٍ قائمةٍ حُدِّثَت **تشديداً لا إضعافاً** (‏كانت تُثبِتُ الإحياءَ إيجاباً): «الإيجار: انقضاؤه…» يُثبِتُ الآنَ XF009 للتجديدِ والكتابة؛ WL-536 وWL-537 نقلا الإيجابيَّ إلى ما قبلَ الانقضاء؛ WL-538 (‏5) والهجوم 24 (‏3) يُثبِتانِ رفضَ التجديدِ ثمّ يُعيدانِ الإيجارَ بـsuperuser لعزلِ ما يقيسانه. **قبلَ الإصلاح:** الاختباراتُ الجديدةُ تفشلُ (‏`reap_lapsed` غائبةٌ والتجديدُ يُحيي). **طفراتٌ على نسخٍ معزولة (‏تشغيلُ «WL-541» كاملاً لكلٍّ؛ الأساسُ 11/11):** إعادةُ الإحياء ⇒ 2 تفشل؛ حذفُ الإنهاءِ من الإلغاء ⇒ 6؛ حذفُ الحصادِ من `halt_request` ⇒ 4؛ من `issue_credential` ⇒ 1؛ من حافظِ الإيجار ⇒ 1؛ حذفُ FOR UPDATE من الحاصد ⇒ 1 (‏السباق)؛ ومن `renew_lease` ⇒ 1 (‏السباق) — كلُّها قُتِلَت. **ناجيتان مُعلَنتان:** إعادةُ قراءةِ الصفِّ بعدَ القفلِ كانت زائدةً (‏FOR UPDATE في READ COMMITTED يُعيدُ أحدثَ نسخة) فحُذِفَت من الشيفرة؛ وإسقاطُ `unresolved` لا يُرى ما دامَ الإنهاءُ ينجح — فشلُ الإنهاءِ نفسِه لا يُستحضَرُ في CI (‏مرصودٌ فقط بطفرةِ «حذفُ الإنهاء» التي تُظهِرُ `alive_after`=1).
 - **ما لم يتمَّ ولماذا:** (‏أ) **النافذةُ بينَ الانقضاءِ والحصاد** باقية — الحصادُ عندَ نداءِ الجذرِ أو السياديِّ أو المصافحةِ أو الإيقافِ أو رفضِ التجديد، لا بلحظةِ الانقضاء (‏لا مُجدوِلَ داخلَ القاعدة)، وفيها تُرسِلُ الجلسةُ NOTIFY. (‏ب) ما التزمَ قبلَ الحصادِ يصلُ مستمعاً متّصلاً (‏طبيعةُ الطابور). (‏ج) الجلسةُ المختومةُ بإيجارٍ صالحٍ تُرسِل — منعُه الخطّافُ (‏قرارُ المالك). (‏د) امتلاءُ الطابورِ المشترك (‏54000 عنقوديّاً) مقيسٌ في المختبرِ المعزولِ وحدَه، وليس في CI؛ وملءُ القرصِ بالإعدادِ الافتراضيِّ لم يُختبَر. (‏هـ) **السياديُّ وحدَه لا يُكمِلُ الإيقاف** (‏`halt_lock`/`halt_revoke_and_terminate`/`halt_complete` للجذر): الحاصدُ يُنهي المنقضيَ، والصالحُ مرفوضُ الكتابةِ حتى ينقضيَ فيُحصَد — لا إيقافَ مكتمل؛ خطرٌ مستقلٌّ لدفعةٍ تالية. (‏و) المراجعةُ المستقلّةُ لم تُجرَ.
 - **الأثرُ على المساراتِ الأخرى:** عاملٌ انقضى إيجارُه لا يتعافى بالتجديد — يُحصَدُ ويُقلِعُ من جديدٍ (‏مصافحة)، كما بعدَ الإيقاف (‏خروجٌ 75). `halt_request` و`issue_credential` صارا يُنهيانِ جلساتٍ منقضية. لا تغييرَ في واجهاتِ العاملِ ولا في صلاحياتِه.
+
 ### [2026-11-15] — WL-541 — **سياجُ القاعدة: الأثرُ المتبقّي لـNOTIFY — قدرةٌ مقيسةٌ بمرسِلٍ ومستمعٍ فعليَّين، وسحبُ `pg_notify` من PUBLIC، وسطحُ المستمعينَ في `fence.notify_surface()`، وإعادةُ المنحِ أو CONNECT لـPUBLIC تمنعُ HALT/RESUME — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بطلبِ المالك «WL-541 — NOTIFY residual» (‏المحادثة، 2026-11-15).
@@ -4028,6 +4224,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ، آلةٌ افتراضيّة) خمسةُ اختباراتٍ جديدةٌ في `tests/fence/db-fence.test.mjs` (‏«WL-541: الأثرُ المتبقّي لـNOTIFY»)، كلُّها باتّصالٍ فعليٍّ بينَ مرسِلٍ ومستمع: (‏1) القدرة — الأمرُ يصلُ والدالّةُ 42501 وROLLBACK لا يُرسِل ولا عبورَ بينَ القواعد وحدودُ الحمولة؛ (‏2) LISTEN — عضوٌ يرثُ xf_auditor وعاملٌ آخرُ وsuperuser يستقبلون، وNOINHERIT وبلا منحٍ يُرفَضان، والسطحُ يطابقُ ذلك؛ (‏3) دورةُ الحياة — الختمُ والإيجارُ والإلغاءُ والإيقافُ والاستئناف؛ (‏4) الطفرات — إعادةُ pg_notify لـPUBLIC وللعاملِ مباشرةً وعبرَ دورٍ يرثُه، وCONNECT لـPUBLIC — كلٌّ مكشوفٌ ويمنعُ الإيقافَ وRESUME، وبعدَ السحبِ يكتمل؛ (‏5) لا كسرَ ولا إخفاء — superuser يملكُ pg_notify، والمنحُ الصريحُ لدورٍ تشغيليٍّ يظهرُ غيرَ مصنّفٍ ولا يمنع، والإقلاعُ والجذرُ والسياديُّ تعمل. **قبلَ الإصلاح** (‏الاختباراتُ نفسُها على `ced3c094`): الخمسةُ فشلت — pg_notify قُبِلَت، وnotify_surface غيرُ موجودة، وإعادةُ المنحِ لـPUBLIC لم تُكشَف. **بعدَه:** WL-541 وWL-539 معاً 26/26. **طفراتُ التنفيذ (‏كلُّها قُتِلَت):** حذفُ السحب ⇒ لا يصلُ الحزامُ إلى HALTED أصلاً (‏worker_notify_function)؛ حذفُ فحصِ الدالّة ⇒ اختباران يفشلان؛ حذفُ فحصِ PUBLIC ⇒ اختباران؛ إعادةُ `pg_notify: E3` إلى RESIDUAL ⇒ اختباران؛ حذفُ السطحِ من المتبقّي ⇒ اختباران. اختبارا WL-539 اللذانِ افترضا pg_notify متاحةً حُدِّثا: صنفُ RESIDUAL في الجردِ صارَ فارغاً، وpg_notify للعاملِ 42501. المجموعةُ الكاملةُ والبواباتُ: في وصفِ طلبِ الدمجِ وCI.
 - **ما لم يتمَّ ولماذا:** (‏أ) أمرُ NOTIFY نفسُه لا يُسحَبُ في PG — يبقى للجلسةِ الحيّةِ (‏مختومةً أو بإيجارٍ منقض) حتى الإلغاءِ أو الإيقاف، ومنعُه قرارُ المالك (‏البند 6). (‏ب) المستمعُ الفعليُّ لا يُرى، والسطحُ يُحصي القادرين؛ ومنحُ CONNECT صريحٌ لدورٍ إضافيٍّ يُعلَنُ ولا يمنع. (‏ج) قواعدُ pg_hba خارجَ الكتالوج فلا يقيسُها السطح. (‏د) ملءُ الطابورِ (‏max_notify_queue_pages) تحتَ حملٍ مع مستمعٍ متأخّرٍ لم يُختبَر (‏T7). (‏هـ) GRANT على دالّةٍ تحتَ RUNNING يرفضُه مُطلِقُ DDL (‏XF201)، أمّا GRANT على القاعدةِ فلا تراه المُطلِقات — يُكشَفُ عندَ الانتقالِ لا لحظيّاً (‏كما WL-540).
 - **الأثرُ على المساراتِ الأخرى:** أيُّ أداةٍ تستدعي `pg_notify` بدورٍ غيرِ فائقٍ في القاعدةِ المسيَّجةِ تُرفَض (‏لا شيءَ في المستودعِ يفعلُ ذلك)؛ وأيُّ نشرٍ يمنحُ CONNECT لـPUBLIC عليها يُسقِطُ الإيقافَ وRESUME. لا تغييرَ في الواجهات.
+
 ### [2026-11-14] — WL-540 — **سياجُ القاعدة: احتواءُ الوصولِ عبرَ القواعد (‏Cross-Database Reach) — هويّةُ العاملِ لا تدخلُ قاعدةً أخرى في العنقودِ ولا تُنشئُ فيها TEMP، وأيُّ إعادةِ منحٍ تُكشَفُ في check_fenced فلا يكتملُ الإيقافُ ولا يُستأنَف — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بطلبِ المالك «WL-540 — احتواء الوصول عبر قواعد البيانات» (‏المحادثة، 2026-11-14).
@@ -4048,6 +4245,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ، آلةٌ افتراضيّة؛ لا فقدُ طاقة) `tests/fence/` = 119 اختباراً: 117 نجاح، 0 فشل، 2 متخطّاة (‏كان 107/104/0/3؛ و118/115/0/3 قبلَ تعديلاتِ المراجعة؛ نقصَ المتخطّى واحداً لأنّ مطابقةَ libsodium صارت تُشغَّلُ بعدَ تثبيتِ PyNaCl في الآلة)؛ منها 12 لـWL-540 (‏الثاني عشر اختبارُ الإجراء، البند 7-ج): (‏1) حصرٌ بعدَ الاحتواء — لا CONNECT/TEMPORARY/CREATE لـPUBLIC ولا لـ`xuux_worker` ولا للهويّةِ على أيِّ قاعدةٍ أخرى، وفي القاعدةِ الحاليّةِ CONNECT وحدَه؛ (‏2) هجومٌ بعدَه — الدخولُ إلى كلِّ قاعدةٍ أخرى يُرفَضُ 42501، وTEMP في القاعدةِ المسيَّجةِ مرفوض؛ (‏3) إعادةُ إنتاجِ الهجوم بمنحِ PUBLIC على postgres: الدخولُ وTEMP ينجحان، فيُكشَفُ (‏postgres:CONNECT، postgres:TEMPORARY)، ولا يكتملُ الإيقاف، ويُرفَضُ RESUME، والاحتواءُ يعالجُه، ثمّ هويّةٌ جديدةٌ تُرفَضُ 42501؛ (‏4) الاحتواءُ مرفوضٌ للجذرِ والسياديِّ والهويّة (‏42501)؛ (‏5–10) ستُّ طفراتٍ تحتَ HALTED كلٌّ يكشفُه المدقّقُ وcheck_fenced ويرفضُ RESUME (‏XF415) ثمّ يُعالَج: CONNECT لـPUBLIC على postgres، TEMPORARY وحدَه على template1، منحٌ مباشرٌ لـ`xuux_worker`، منحٌ موروثٌ عبرَ دورٍ وسيط (‏unresolved ويبقى مكشوفاً)، قاعدةٌ جديدة، فتحُ template0؛ (‏11) لا كسر: superuser يدخلُ postgres، ودورٌ غيرُ عاملٍ مُنِحَ صراحةً يدخلُ بلا إنذارٍ كاذب، والجذرُ والسياديُّ يعيدانِ الاتّصال، وRESUME وإقلاعٌ جديدٌ ينجحان. `npm run verify:migrations` = 24/24 تُقدَّمُ وتُتراجَع. eslint وtsc نظيفان. G1 = 3220/3220 (‏صفرُ ملفٍّ جديد). المختبرُ المعزول (‏`scripts/fence-lab.mjs`) يُسجَّلُ رقمُه في طلبِ الدمج.
 - **ما لم يتمَّ ولماذا:** (‏أ) **حدٌّ معلن — الكشفُ عند الانتقالِ لا لحظيّ:** GRANT على قاعدةٍ (‏كائنٌ مشتركٌ في العنقود) لا تراه مُطلِقاتُ DDL، فيمرُّ تحتَ RUNNING بـsuperuser؛ يُكشَفُ في check_fenced عند الإيقافِ والاستئناف، والجلسةُ المفتوحةُ إلى قاعدةٍ أخرى قبلَ السحبِ لا تُقطَعُ بالسحب (‏الإيقافُ يُنهي جلساتِ الهويّاتِ عنقودياً). (‏ب) PostgreSQL لا يعرفُ منعاً لدورٍ من صلاحيةِ PUBLIC إلا pg_hba: السحبُ من PUBLIC يشملُ كلَّ دورٍ غيرِ فائقٍ على تلك القواعد — مَن يحتاجُها (‏مثلاً مُشغِّلُ `scripts/restore.mjs` غيرُ الفائقِ على postgres) يُمنَحُ CONNECT صراحةً، ولا يعدُّه الفحصُ انحرافاً (‏مختبَر). (‏ج) pg_hba يقصرُ العاملَ على قاعدتِه دفاعاً ثانياً في النشر — مُطبَّقٌ في المختبرِ لمقبسِ peer لا مُتحقَّقٌ إنتاجيّاً. (‏د) لا تشغيلَ إنتاجيٌّ ولا CI على commit الدمج (‏السيرُ لا يعملُ على فرعِ التكامل).
 - **الأثرُ على المساراتِ الأخرى:** أيُّ نشرٍ أو أداةٍ تُنشئُ قاعدةً في عنقودِ السياجِ أو تُعيدُ منحَ PUBLIC تُسقِطُ الإيقافَ وRESUME حتى يُستدعى الاحتواءُ بـsuperuser. لا تغييرَ في الواجهات.
+
 ### [2026-11-14] — WL-539 — **سياجُ القاعدة: جردٌ آليٌّ لقدراتِ العاملِ الدائمة (‏`fence.worker_capabilities()`) ومدقّقٌ مستمرٌّ يُفشِلُ الاختباراتِ وRESUME عندَ أيِّ قدرةٍ غيرِ مصنّفة — مع طفراتٍ تُثبتُ الكشف — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بـ«XUUX — MASTER ENGINEERING SUCCESSION & EXECUTION MANDATE — WL-539 وما بعدها» (‏المحادثة، 2026-11-14).
@@ -4067,6 +4265,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ، آلةٌ افتراضيّة) `tests/fence/` = 107 اختباراً: 104 نجاح، 0 فشل، 3 متخطّاةٌ كما في الأساس (‏كان 86/83/0/3)؛ منها 21 لـWL-539: قاعدةٌ سليمةٌ بصفرِ قدرةٍ غيرِ مصنّفة **وجردٍ غيرِ تافه** (‏أكثرُ من 300 قدرة، وكلُّ صنفٍ غيرُ فارغ، والهويّةُ الحيّةُ مجرودة — ضدَّ النجاحِ الزائفِ من قاعدةٍ فارغة)؛ 50 مِسبارَ INTERNAL_CHECK كلٌّ مرفوضٌ برمزِه المعلن؛ 14 طفرةً (‏EXECUTE على دالّةِ كتالوج، SECURITY DEFINER في public، عضويّةُ `pg_read_all_data`، ملكيّة، صلاحياتٌ افتراضية، SET على معامل، منحُ عمودٍ على جدولِ التحكّم fence.control، مشهدٌ قابلٌ للكتابةِ فوقَ جدولِ التحكّم fence.control، CREATE وTEMPORARY على القاعدة، USAGE على تسلسل، كائنٌ كبير، مساحةُ جداول، CREATEDB) كلٌّ يكشفُه المدقّقُ و(‏ما له نوعٌ) check_fenced ثمّ يعودُ نظيفاً بعدَ العكس؛ إيجابيٌّ كاذبٌ مستبعد (‏منحُ قراءةٍ ودالّةُ مستدعٍ)؛ وطفرةٌ تمنعُ RESUME (‏XF415) ثمّ يُستأنَفُ بعدَ عكسِها. `npm run verify:migrations` 24/24؛ `fence:audit` على قاعدةٍ مُسيَّجة: خروجٌ 0 نظيفاً و1 بعدَ طفرة، وخرجٌ متطابقٌ في تشغيلين.
 - **ما لم يتمَّ ولماذا (‏حدودُ المدقّق، §4.5):** (‏أ) يرى **الكتالوجاتِ** لا السلوك: ما تفعلُه دالّةٌ داخليّاً (‏C/internal) لا يُستنتَجُ من صلاحيتِها — لذا كلُّ INTERNAL_CHECK مِسبارٌ ديناميكيّ، وكلُّ دالّةٍ متطايرةٍ جديدةٍ في إصدارِ PG قادمٍ تظهرُ غيرَ مصنّفةٍ حتى تُصنَّفَ بدليل؛ (‏ب) **SQL ديناميكيّ** داخلَ دالّةِ مستدعٍ يعملُ بصلاحياتِ العاملِ نفسِه فلا يضيفُ قدرة، لكنّ دالّةَ SECURITY DEFINER أو بلغةٍ غيرِ موثوقةٍ خارجَ الكتالوجِ مشكلةٌ بذاتِها؛ (‏ج) **الامتداداتُ وC** لا تُفحَصُ داخليّاً — امتدادٌ جديدٌ يظهرُ بدوالِّه وكائناتِه في المحاور، لا بسلوكِه؛ (‏د) قواعدُ العنقودِ الأخرى تُرى منحاً (‏CONNECT/TEMP عبرَ PUBLIC — CAP-CROSS-DB متبقٍّ) لا محتوًى، والحاجزُ pg_hba (‏قرارُ مشغّل)؛ (‏هـ) NOTIFY وALTER ROLE الذاتيُّ والـxid **لا يمنعُها** امتيازٌ في PG — منعُها من أصلِها يحتاجُ خطّافاً في الخادم، و**لم يُنفَّذ امتدادُ C** (‏§5 من التفويض)؛ (‏و) superuser وxf_root خارجَ السياجِ بالتعريف؛ (‏ز) المراجعةُ المستقلّةُ لم تُجرَ — لا يعتمدُها منفّذُها.
 - **الأثرُ على المساراتِ الأخرى:** أيُّ هجرةٍ أو أداةٍ تمنحُ العاملَ أو هويّتَه أو PUBLIC قدرةً جديدةً غيرَ مصنّفة (‏أو تُغيّرُ صلاحياتِ الكتالوج) تُسقِطُ RESUME (‏XF415) واختبارَ WL-539 حتى تُصنَّفَ بدليلٍ في `config/fence-effects.yaml`. لا تغييرَ في الواجهات.
+
 ### [2026-11-14] — WL-538 — **سياجُ القاعدة: العاملُ كان يُغيّرُ كلمةَ مرورِ دورِه وإعداداتِه الدائمةَ بنفسِه (‏`ALTER ROLE <نفسه>`) بعدَ الختمِ وانقضاءِ الإيجار — كتابتانِ دائمتانِ لا تمرّانِ بالزناد، ودخولٌ بكلمةِ مرورٍ وضعَها لنفسِه، وRESUME فوقَ دورٍ معبوثٍ به — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بـ«XUUX — MASTER EXECUTIVE HANDOFF» (‏المحادثة، 2026-11-14): الأولويّةُ الأولى `WL-538`.
@@ -4084,6 +4283,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ، آلةٌ افتراضيّة؛ **لا فقدُ طاقة**) (‏أ) **قبلَ الإصلاح:** البنودُ (‏أ)–(‏هـ) أعلاه، وأعادَها المراجعُ المستقلُّ بتشغيلِ الاختبارِ على الهجرةِ الأصليّة (‏قبولُ دخولِ السارق، ثمّ قبولُ الكتابةِ بعدَ التجديد)؛ ونبّهَ إلى أنّ الاسترجاعَ كان يسقطُ بـ42501 عندَ دورِ عاملٍ لا يُديرُه السياج فأُصلِح، والاختبارُ صارَ يسترجعُ فوقَ دورٍ كهذا (‏بإزالةِ المعالِجِ سقطَ بـ42501، ومعه HALTED والأثرُ ظاهرٌ في check_fenced)؛ (‏ب) **بعدَه:** اختبارُ «WL-538» يُثبتُ: الإصدارُ بـ-infinity، دخولُ السارقِ مرفوضٌ (‏28P01)، العاملُ لا يملكُ VALID UNTIL (‏42501)، الختمُ يمحو ما سبقَه، الإعداداتُ بعدَ الختمِ تُرفَضُ كتابتُها (‏XF013) وقراءتُها، الإلغاءُ يمحوها، وتحتَ HALTED أثرٌ على دورِ عاملٍ يُظهِرُه check_fenced ويمنعُ RESUME (‏XF415) ثمّ يُستأنَفُ بعدَ إزالتِه؛ (‏ج) `tests/fence/` كلُّها: 83 نجاحاً، 0 سقوط، 3 تخطٍّ (‏libfaketime وPyNaCl وcgroup — غيرُ مضبوطةٍ محلّيّاً)؛ (‏د) `npm run verify:migrations`: ‏24/24 تتقدّمُ وتتراجعُ فتعودُ القاعدة.
 - **ما لم يتمَّ ولماذا:** (‏أ) **حدٌّ معلن — الأثرُ مُبطَلٌ لا الكتابة:** بإيجارٍ منقضٍ يبقى العاملُ قادراً على كتابةٍ دائمةٍ حتى الانتقالِ التالي (‏ختم، إلغاء، إيقاف، استرجاع): إعداداتٌ في `pg_db_role_setting` بمحتوًى يختارُه (‏قاسَ المراجعُ 5017 بايتاً) يقرؤُها كلُّ دور، وبصمةُ كلمةِ مرورٍ تُخزَّنُ حرفيّاً بمحتوًى يختارُه (‏قناةٌ لا يقرؤُها إلا superuser). لا تُدخِلُ أحداً، ولا كتابةَ ولا قراءةَ في الجداولِ ما بقيت الإعدادات (‏XF013)، وتُمحى عندَ الانتقال، والدورُ الملغى يُسقَطُ عندَ اكتمالِ الإيقاف. منعُ الأمرِ من أصلِه يحتاجُ خطّافَ ProcessUtility بلغةِ C (‏قرارُ معمار). وإنهاءُ جلسةٍ تجاوزَ مهلتَه (‏5 ثوانٍ) قد يتركُها تُعيدُ الأثرَ بعدَ المحو — الإعداداتُ يُظهِرُها check_fenced، وكلمةُ المرورِ لا تُدخِلُ أحداً. (‏ب) مختبرُ السياجِ (‏peer/libfaketime) لم يُشغَّلْ في هذه الدفعة. (‏ج) لا فقدُ طاقة (‏25) — تفويضٌ صريحٌ لازم.
 - **الأثرُ على المساراتِ الأخرى:** أيُّ أداةٍ تمنحُ دورَ عاملٍ كلمةَ مرورٍ صالحةً أو إعداداتٍ دائمةً تُسقِطُ كتابتَه (‏XF013) وRESUME (‏XF415). لا تغييرَ في الواجهات.
+
 ### [2026-11-13] — WL-537 — **سياجُ القاعدة: سحبُ `pg_logical_emit_message` من PUBLIC — رسالةُ WAL كانت كتابةً خارجَ الزنادِ بإيجارٍ منقضٍ وتصلُ مستهلكي الفكِّ المنطقيّ (‏أثرٌ خارجيٌّ بعدَ انقضاءِ الإيجار) — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بـ«توجيهٌ تنفيذيٌّ مباشر — استئنافُ العملِ بعدَ WL-534» (‏المحادثة، 2026-11-13): المسارُ (‏ج)، الأولويّةُ الأولى «الآثارُ الخارجيّةُ بعدَ الإيقاف».
@@ -4101,6 +4301,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ، آلةٌ افتراضيّة؛ **لا فقدُ طاقة**) (‏أ) **قبلَ الإصلاح:** الاختبارُ الجديدُ سقطَ بالامتياز (‏EXECUTE للعاملِ على النسختين)، وبنسخةٍ مؤقّتةٍ تُسقِطُ فحصَ الامتيازِ سقطَ بـ«لم يُرفَض النداء» — أي أنّ رسالةً لا معامليّةً قُبِلَت بإيجارٍ منقضٍ؛ والنسخةُ المؤقّتةُ لم تُحفَظ. (‏ب) **بعدَه:** db-fence على عنقودٍ عاديٍّ 23/0 (‏+1 مُتخطّى)، وتحتَ libfaketime 24/24. وconnection-map ‏12/0، وed25519 ‏8/0، وfence-lifecycle ‏20/0، وhalt-integrity ‏15/0، وeffects ‏5/0، وworker-registry ‏6/0، و`verify:migrations` ‏24/24. سلبيٌّ: النسختانِ تُرفَضانِ 42501 بإيجارٍ منقضٍ. إيجابيٌّ: الكتابةُ المشروعةُ بعدَ التجديدِ تمرّ. انحدار: إعادةُ EXECUTE لـPUBLIC تُظهِرُ worker_wal_message_write ويُرفَضُ RESUME ‏XF415. (‏ج) **المختبرُ الكامل** على `933fc371` (‏قبلَ إعادةِ الأساس) بشجرةٍ نظيفة (‏tree_sha256 ‏`3933961e…`) مع libfaketime وcgroup مفوَّض، ثلاثُ تكرارات: الفحوص 27 PASS / 0 FAIL، والهجمات 21 PASS / 4 PARTIAL (‏16، 23، 24، 25) / 0 NOT RUN، والهجوم 15 PASS بأدلّتِه الثلاثة. بصمةُ التقرير `b9855eaf…` (‏report_sha256 الداخليّ `b4edb034…`)، ولا يُرفَعُ إلى المستودع (‏G1). وبعدَ التشغيلِ عادَ core_pattern وsuid_dumpable كما كانا.
 - **ما لم يتمَّ ولماذا:** (‏أ) NOTIFY يبقى بقيّةً (‏E3): سحبُ pg_notify لا يسدُّ الأمرَ NOTIFY. (‏ب) السحبُ من PUBLIC يشملُ كلَّ أدوارِ القاعدةِ غيرِ الفائقة — لا مستعملَ في المشروع (‏مبحوثٌ في المستودع)، ومن يحتاجُها يُمنَحُها صراحةً. (‏ج) لم يُمَسَّ `#545` ولا main ولا `RISK-0054` ولا حالةُ `LIVE-75`. (‏د) دورةُ `R7` تنتظرُ main (‏`WL-535`).
 - **الأثرُ على المساراتِ الأخرى:** أيُّ هجرةٍ أو إعدادٍ يُعيدُ الدالّةَ للعاملِ يُسقِطُ RESUME. لا تغييرَ في الواجهات.
+
 ### [2026-11-13] — WL-536 — **سياجُ القاعدة: سدُّ `nextval`/`setval` للعاملِ ورفضُ ساعةِ قاعدةٍ تراجعت قبلَ آخرِ تجديد (‏الهجوم 24 مُشغَّلاً لأوّلِ مرّة)، وتفريغُ انهيارٍ حقيقيٍّ مقيسٌ لـTH-UID-05 — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بـ«توجيهٌ تنفيذيٌّ مباشر — استئنافُ العملِ بعدَ WL-534» (‏المحادثة، 2026-11-13): المساران (‏ب) حالاتُ المختبرِ 24 وفجوةُ UID-05، و(‏ج) أعلى P0/P1 مُثبَتٍ قابلٍ للإصلاح.
@@ -4118,6 +4319,7 @@
 - **الدليل:** (‏PostgreSQL 18.6 محلّيّ، Node 20، نواة 6.1 — آلةٌ افتراضيّة؛ **لا فقدُ طاقة**) (‏أ) **قبلَ الإصلاح:** اختبارُ التسلسلاتِ الجديدُ سقطَ بالامتيازِ ثمّ بقبولِ nextval تحتَ إيجارٍ منقضٍ، واختبارُ الهجوم 24 سقطَ بقبولِ كتابةٍ بعدَ إرجاعِ الساعة. (‏ب) **بعدَه:** db-fence تحتَ libfaketime 23/23 في أربعِ تشغيلات؛ وعلى عنقودٍ عاديٍّ db-fence ‏22/0 (‏1 مُتخطّى — الهجوم 24 بلا libfaketime) وconnection-map ‏12/0 وed25519 ‏7/0 وeffects ‏5/0 وfence-lifecycle ‏20/0 وhalt-integrity ‏15/0 وworker-registry ‏6/0، و`verify:migrations` ‏24/24 قابلةٌ للعكس. سلبيٌّ: nextval/setval تُرفَضان 42501 والتسلسلُ لا يتغيّر، والإرجاعُ 3600 ثانية ⇒ XF012 والتجديدُ مرفوض؛ إيجابيٌّ: إدراجٌ بهويّةٍ مولَّدةٍ يمرّ، والساعةُ الحقيقيّةُ ⇒ XF009 ثمّ يعودُ التجديد؛ انحدار: الإدراجُ تحتَ GRANT USAGE يُظهِرُ worker_sequence_write ويرفضُ RESUME ‏XF415. (‏ج) **المختبرُ الكامل** على الرأسِ `4d0b72e2` بشجرةٍ نظيفة (‏tree_sha256 ‏`0711c53b…`)، libfaketime وcgroup مفوَّض، ثلاثُ تكرارات: الفحوص 27 PASS / 0 FAIL، والهجمات 21 PASS / 4 PARTIAL (‏16، 23، 24، 25) / 0 NOT RUN — كان 24 NOT RUN في `WL-532`؛ بصمةُ التقرير `ad858912…` (‏report_sha256 الداخليّ `a5e03437…`)، ولا يُرفَعُ إلى المستودعِ (‏G1). وبعدَ التشغيلِ core_pattern عادَ `|/bin/false` وsuid_dumpable عادَ 0. وتشغيلةٌ بلا cgroup مفوَّضٍ تُعطي 18 PARTIAL (‏E6 NOT RUN) — بيئةٌ لا انحدار. (‏د) **CI على الرأسِ الأوّلِ `4d9b0079` سقطَ** (‏`43367160529`، اختبارٌ واحد): اختبارُ التسلسلاتِ كان يأخذُ اسمَ التسلسلِ بـregclass::text، فيُسقِطُ المخطّطَ حينَ يكونُ state في search_path الإدارة (‏مستخدمُ CI اسمُه state فيُطابقُ "$user")، ثمّ يُنادي العاملُ اسماً غيرَ مؤهَّلٍ فيأتي 42P01 لا 42501. أُعيدَ إنتاجُه محلّيّاً بمستخدمٍ اسمُه state (‏21/1)، وصارَ الاسمُ مؤهَّلاً بالمخطّطِ فمرَّ (‏22/0 بالمستخدمَين) — عيبٌ في الاختبارِ لا تخفيفُ توقّع.
 - **ما لم يتمَّ ولماذا:** (‏أ) تراجعُ الساعةِ دونَ (‏الآن − آخرُ تجديد) يمدُّ الإيجارَ بما لا يزيدُ على نافذةٍ واحدة — مقيسٌ ومعلَنٌ لا مُصلَح (‏يحتاجُ مصدرَ زمنٍ رتيباً خارجَ القاعدة). (‏ب) لا فقدُ طاقةٍ (‏25) — تفويضٌ صريحٌ لازم. (‏ج) **ملاحظةٌ لم تُصلَح:** فحصُ التفويضِ cgroupDelegated في `src/fence/` يقبلُ مجلّداً مملوكاً للمستخدمِ دونَ أن يتحقّقَ أنّ العمليّةَ داخلَ شجرتِه، فينتهي النقلُ إلى فشلٍ صاخبٍ في الاختبار — مغلقٌ لا خطِر. (‏د) لم يُمَسَّ `#545` ولا main ولا `RISK-0054` ولا حالةُ `LIVE-75` ولا نتائجُ المجلسِ أو المراجعةِ المستقلّة. (‏هـ) يمسُّ `src/`/`tests/` ⇒ دورةُ `R7` تنتظرُ main (‏`WL-535`).
 - **الأثرُ على المساراتِ الأخرى:** أيُّ هجرةٍ لاحقةٍ تمنحُ العاملَ امتيازَ تسلسلٍ تُسقِطُ RESUME؛ والعاملُ يُغلِقُ عندَ تراجعِ ساعةِ القاعدةِ قبلَ آخرِ تجديد. لا تغييرَ في الواجهات؛ رمزٌ جديدٌ XF012.
+
 ### [2026-11-13] — WL-535 — **`LIVE-39`/`D3` بعدَ `WL-534`: تدقيقٌ آليٌّ للحاجزِ على كلِّ كاتبٍ إنتاجيٍّ (‏كلُّ تغييرٍ في البصمةِ يُزامَنُ قبلَ S4) وقياسُ كلفةِ المزامنةِ بخطِّ أساسٍ قابلٍ للتكرار**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بـ«توجيهٌ تنفيذيٌّ مباشر — استئنافُ العملِ بعدَ WL-534» (‏المحادثة، 2026-11-13): المسارُ (‏أ) — استكمالُ `WL-534`/`LIVE-39` دونَ قطعِ طاقة.
@@ -4135,6 +4337,7 @@
 - **إعادةُ القياس:** `git worktree add <dir> 021870e7` ثمّ نسخُ ملفِّ الاختبارِ إليه والبناءُ، ثمّ في كلٍّ منهما: `XUUX_BENCH_BARRIER=1 XUUX_BENCH_N=300 node --test --test-reporter=tap --test-name-pattern=bench tests/root-of-trust/wl-326-commit-barrier.test.mjs` (‏سطورُ `BENCH` في المُخرَج).
 - **ما لم يتمَّ ولماذا:** (‏أ) لا فقدُ طاقةٍ ولا (‏ع٢) — تفويضٌ صريحٌ لازم. (‏ب) دورةُ `R7` مانعُها `I3` أعلاه. (‏ج) **ملاحظةٌ لم تُصلَح:** CommandLedger.abort المتزامن (‏غيرُ الموقَّع) يحذفُ الحجزَ بلا إعلانِ كتابة، بخلافِ abortSigned؛ والمسارُ الإنتاجيُّ موقَّعٌ يرفضُ المتزامنَ (‏SIGNED_LEDGER_REQUIRES_ASYNC) فلا يقعُ تحتَ الحاجزِ إنتاجيّاً، وإصلاحُه يمسُّ مساراً محميّاً. (‏د) حملُ الدفترِ كلِّه في كلِّ أمرٍ (‏p50 ~50ms عندَ ~300 سطر) كلفةٌ أداءٍ لا دوام — خارجَ هذه الدفعة.
 - **الأثرُ على المساراتِ الأخرى:** كلُّ كاتبٍ جديدٍ في نطاقِ البصمةِ لا يُعلِنُ كتابتَه يُسقِطُه التدقيقُ أو اختبارُ التغطية.
+
 ### [2026-11-13] — WL-534 — **`LIVE-39`/`D3`: حاجزُ الالتزامِ يُزامِنُ كلَّ مسارٍ لُمِسَ ومجلّداتِه قبلَ أن يُشهَدَ عليه، ومخزنُ المنحِ يكتبُ كتابةً دائمة — إصلاحُ إقرارٍ يسبقُ الدوام**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتكليفِ «XUUX — تكليفُ استلامِ القيادةِ الهندسيّةِ والتنفيذِ الفعليّ» (‏المحادثة، 2026-11-13): استلامٌ وقرارٌ وتنفيذٌ في فرعِ التكاملِ `wl-532-533-integration` لا في main، وبلا مساسٍ بـ`#545` وفرعِه.
@@ -4152,6 +4355,7 @@
 - **الدليل:** (‏اختبارٌ آليٌّ + سلبيٌّ + طفرة، بحاقنِ `LIVE-65` نفسِه — تتبُّعُ المقابضِ في `node:fs`؛ **لا فقدُ طاقة**) خمسةُ اختباراتٍ جديدةٌ في `tests/root-of-trust/wl-326-commit-barrier.test.mjs` (‏مجموعةُ «WL-534/LIVE-39»): (‏أ) إيجابيّ: ملفُّ المنحِ ثمّ مجلّدُه يُزامَنانِ بعدَ S3 وقبلَ S4، ومؤقّتُ المخزنِ يُزامَنُ قبلَهما، ولا مؤقّتَ متروك؛ (‏ب) مجلّداتٌ متداخلةٌ جديدةٌ تُزامَنُ حتّى الجذرِ الأعمقُ أوّلاً لكاتبٍ لا يُزامِنُ شيئاً؛ (‏ج، د) سلبيّان: `EIO` في مزامنةِ الملفِّ أو المجلّدِ داخلَ `#syncTouched` ⇒ لا S4 ولا ACK، والحاجزُ مُسيَّج، و`staged` باقٍ، والإقلاعُ التالي `B2` يُعيدُ اللقطةَ السابقة؛ (‏هـ) المخزنُ خارجَ الحاجز: المؤقّتُ والمجلّدُ ومجلّداتُ الإنشاءِ تُزامَن، وفشلُ مزامنةِ المؤقّتِ لا يُبدِّلُ الملف. **الطفرات:** تعطيلُ `#syncTouched` ⇒ 4 من 5 تسقط؛ المخزنُ القديمُ ⇒ 2 من 5 تسقط؛ وعلى الإصلاحِ 5/5. ومصفوفةُ `WL-363` (‏C0..C10) ومجموعتا المنحِ تمرُّ؛ والمجموعةُ الكاملةُ `npm test` محلّيّاً. **CI ليس دليلَ أمان.**
 - **ما لم يتمَّ ولماذا:** (‏أ) **لا قياسَ بفقدِ طاقةٍ** لهذا العيبِ بعينِه: على `ext4` المجلّةُ تُخفيه (‏`WL-503`)، فحزامُ `dm-log-writes` لا يُميّزُه؛ وقياسُه على نظامٍ آخرَ هو (‏ع٢) — توسيعٌ للقياسِ لم يُنفَّذ، واستنتاجُ نطاقِ الأنظمةِ قرارُ المالك. (‏ب) كلفةٌ: مزامنةٌ إضافيّةٌ لكلِّ ملفٍّ لُمِسَ ولمجلّداتِه في كلِّ معاملة (‏كاتبٌ يُزامِنُ أصلاً يُزامَنُ مرّتين) — لم تُقَسْ أداءً، والتجميعُ غيرُ منفَّذ. (‏ج) لم يُمَسَّ `RISK-0054` ولا `SUPPORTED_FRESHNESS_BACKENDS` ولا `LIVE-75` ولا نتائجُ المجلسِ أو المراجعةِ المستقلّة، ولا main ولا `#545`. (‏د) يمسُّ `src/`/`tests/` ⇒ دورةُ `R7` (‏دَينُ OPS-1/R7-COST).
 - **الأثرُ على المساراتِ الأخرى:** كلُّ كاتبٍ داخلَ الحاجزِ صارَ دوامُه مضموناً بالحاجزِ لا بانضباطِه؛ لا تغييرَ في الواجهاتِ ولا في رموزِ الأخطاء.
+
 ### [2026-11-12] — WL-533 — **عزلُ العاملِ عن نفسِ UID (‏علاجُ فجوةِ LAB-UID-05): مُقلِعٌ يسبقُ تحميلَ التطبيق، ومفتاحٌ عبرَ واصفٍ بعقدٍ مفحوص، ومُطلِقٌ ببيئةِ سماح، وعزلٌ إلزاميٌّ يفشلُ مغلقاً — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بأمرِ «استئنافُ العمل» وتعليقِ المالكِ على `#545`، ثمّ «توجيهُ مراجعةِ WL-533 — إصلاحُ الموانعِ قبلَ طلبِ الاعتماد» (‏2026-11-12)، ثمّ «ابدأْ بكلِّ شيء… لا مشكلةَ لديَّ في زيادةِ عددِ الملفّات» (‏المحادثة، 2026-11-12) للبنودِ الثلاثةِ المعروضة: تقطُّعُ LAB-SUITE-db-fence، وسلامةُ الشيفرةِ التي تعملُ بـroot، وعقدُ systemd. **ملاحظةُ حوكمة:** التعليقُ على `#545` نُشِرَ من حسابِ `soaav-svg` — هويّةِ المنفِّذِ لا حسابِ المالكِ المستقلِّ `xuuux-voox` — فيُقيَّدُ توجيهاً مرويّاً لا اعتماداً مستقلّاً. وطلبَ تحديثَ سجلِّ قراراتِ `#545`، والأمرانِ اللاحقانِ يقولانِ «لا تعدّل PR #545» — **فلم يُمَسَّ `#545`** ويُعرَضُ التعارضُ على المالك.
@@ -4181,6 +4385,7 @@
 - **قرارُ الدمج (‏نُفِّذَ في فرعِ التكامل — يحلُّ محلَّ البندِ السابقِ ويُبقيه تاريخاً):** بإذنِ المالكِ اختيرَ الخيارُ (‏ج): فرعُ التكاملِ `wl-532-533-integration` من `3879519b` (‏رأسِ #545)، ودُمِجَ فيه رأسُ #546 (‏`3075587a`) عبرَ PR #549 بكوميتِ الدمج `93d600c5` (‏شجرتُه = شجرةُ `3075587a`)، بعدَ نجاحِ CI على الرأس. **لا دمجَ في main، و#545 لم يُعدَّلْ (‏`3879519b`)، و#546 يبقى مسودّةً مفتوحة.** إصلاحُ البند 14 يُدمَجُ في فرعِ التكاملِ بالطريقِ نفسِه (‏PR مساعدٌ بعدَ CI).
 - **ما لم يتمَّ ولماذا:** (‏أ) **`LIVE-75` لم يُمَسّ** و`UID-05` غيرُ مغلقٍ إنتاجيّاً — العزلُ إلزاميٌّ حينَ يُعلَنُ فقط، ولا مُشرِفَ إنتاجيَّ يُعلِنُه، وroot يقرأُ المفتاحَ دائماً. (‏ب) **لا إثباتَ لهويّةِ العمليّة ولا حمايةَ من root/CAP_SYS_PTRACE**؛ `session_user` وUID ليسا هويّةَ عمليّة. (‏ج) سلامةُ الشيفرةِ التي تعملُ بـroot تُفحَصُ الآن (‏البند 8) لكنّ المكتباتِ المشترَكةَ وnode_modules والنواةَ غيرُ مفحوصة، وفحصُ المُقلِعِ كاشفٌ لا حاجز، وnode المضيفِ ‏0777 لم يُصلَح (‏تغييرُ المضيفِ خارجَ التفويض)؛ وNODE_OPTIONS عبرَ إطلاقٍ يتجاوزُ المُطلِقَ يعملُ بـroot (‏مكشوفٌ لا ممنوع). (‏د) لا مُشرِفَ إنتاجيٌّ ولا عمّالَ مُسيَّجين للمجدولِ والاحتفاظِ وserve-state (‏D-SUP-1، D-ROS-1). (‏هـ) لا تشغيلَ لأدواتِ Windows ولا مساسَ بـTPM أو BitLocker أو Windows Hello، ولا خدمةَ ولا إعدادَ على خادمِ الصديقِ أو Cloudflare. (‏و) لا مفتاحَ غيرَ قابلٍ للتصدير (‏`hardwareBacked=false`). (‏ز) لا قياسَ مستقلَّ لدليلِ الآثار، ولا NOTIFY/ساعةً/فقدَ طاقة. ولا مساسَ بـ`RISK-0054` ولا `LIVE-67`/`LIVE-74`/`LIVE-40`/`LIVE-72` ولا `SUPPORTED_FRESHNESS_BACKENDS` ولا `R3-A-01`، ولا دمجَ ولا نشرَ ولا ترحيلَ إنتاجيّ. **نجاحُ CI وتقريرُ المختبرِ ليسا موافقةً أمنيّة.**
 - **الأثرُ على المساراتِ الأخرى:** بلا متغيّراتِ العزلِ لا يتغيّرُ سلوكُ العامل؛ ومعها يرفضُ الإقلاعَ ما لم يكتملْ العزل. الطلبُ مكدَّسٌ على `#545` ويُعادُ استهدافُه إلى main بعدَ دمجِه.
+
 ### [2026-11-12] — WL-532 — **سياجُ القاعدةِ (‏Database Fence) من التصميمِ إلى التنفيذ: هويّةٌ من `session_user`، وآلةُ حالاتٍ HALT/RESUME داخلَ PostgreSQL، وربطُ العاملِ والجذرِ بها — تنفيذٌ مختبَرٌ لا إنتاج**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بالتكليفِ التنفيذيِّ السياديِّ «تحويلُ WL-541 من التصميمِ إلى التنفيذِ الفعليِّ». **تنبيهُ أمانة:** لم توجدْ في المستودعِ (‏`main@a5af34f5`) ولا في فروعِه حزمةُ تصميمٍ باسمِ `WL-541` (‏الفرعُ `pr/541` طلبُ دمجٍ آخرُ لا علاقةَ له)، فنُفِّذَ العملُ من نصِّ التكليفِ نفسِه (‏الهجماتُ §11، والمختبرُ §12، والقراراتُ H-01..D-14 §13). ورقمُ هذه المُدخلةِ `WL-532` لأنّ `WL-529`…`WL-531` محجوزةٌ لطلباتٍ مفتوحةٍ (‏`#542` `#543` `#544`) — مُعلَنةٌ في `config/work-log-ids.yaml`.
@@ -4208,6 +4413,7 @@
 - **الدليل:** تقريرُ المختبرِ `docs/external-review/evidence/WL-532-fence-lab-report.json` مولَّدٌ على **`535a4d41` بشجرةٍ نظيفة** (‏`git_dirty=false`، ‏`tree_sha256 = f66e31b9f3e1366ed1e67cbdf952a5a78b1d264194e04d4bbee9df51365088e0` على 913 ملفّاً تنفيذيّاً، ‏`report_sha256 = f12daf498fa4655326c92a4b7072d46d41e693ce50dbd3c1ffadff1673d53a79`)، على PostgreSQL 18.6 بعنقودٍ جديدٍ من initdb و10 تكراراتٍ للإيقافِ الحيّ: فحوصٌ 24 PASS / 0 FAIL / 0 NOT RUN؛ هجماتٌ 21 PASS و3 PARTIAL (‏16 NOTIFY، و23 جذرٌ وقاعدةٌ قديمانِ متّسقان، و25 انهيارٌ داخلَ RESUME بلا فقدِ طاقةٍ حقيقيّ) و1 NOT RUN (‏24 ساعةُ القاعدة)؛ اختباراتٌ 73 PASS / 0 FAIL / 0 تخطٍّ في ستّةِ ملفّات (‏db-fence 21، lifecycle 19، halt-integrity 15، ed25519 8 بـlibsodium إلزاميّاً وضبابِ 2000، effects 6 بـcgroup مفوَّض، connection-map 4)، كلٌّ مطابقٌ لـ`# tests` في ملخّصِ TAP. والسجلّاتُ الخامّةُ في `docs/external-review/evidence/WL-532-fence-lab-final-logs.txt` بأقسامٍ بصمةُ كلٍّ منها تطابقُ `logs[]` في التقرير. **والرأسُ النهائيُّ يختلفُ عن المختبَرِ بوثائقَ وأدلّةٍ فقط:** `node scripts/fence-lab.mjs --verify-report` على الرأسِ النهائيِّ يُعيدُ حسابَ بصمةِ الشجرةِ ويطابقُها. **CI ليس دليلَ أمان:** حصادُه بكلماتِ مرور، وربطُ peer والختمُ بمستخدمي نظامٍ حقيقيّين مُثبَتانِ في المختبرِ وحدَه.
 - **ما لم يتمَّ ولماذا:** مقيَّدٌ ديناً `LIVE-75` (‏§4.6): superuser/root خارجَ السياج؛ نافذةُ NOTIFY؛ ساعةُ القاعدة؛ انتحالُ نفسِ UID؛ تراجعٌ متّسقٌ للجذرِ والقاعدةِ مرتبطٌ بـ`RISK-0054` (‏**NO-GO باقٍ، لم يُمَسّ**، ولا `SUPPORTED_FRESHNESS_BACKENDS`)؛ لا فقدَ طاقةٍ حقيقيّاً؛ serve-state والمجدولُ غيرُ مُسيَّجَين؛ COPY FROM مرفوضٌ تحتَ RLS؛ العاملُ المُسيَّجُ يحتاجُ إقلاعاً جديداً بعدَ HALT؛ لا HSM/TPM (‏`hardwareBacked=false`)؛ السياجُ اختياريّ. لا دمجَ ولا نشرَ ولا ترحيلَ على قاعدةٍ إنتاجيّة، ولا مساسَ بالحمايةِ أو الأسرارِ أو أحكامِ المجلسِ أو تقييماتِ المخاطر.
 - **الأثرُ على المساراتِ الأخرى:** القراءةُ الصارمةُ D-14 تُغلِقُ على فجوةِ العهدِ المحروقِ (‏`LIVE-67`) فترفضُ إقلاعَ العاملِ المُسيَّج — مغلقٌ آمنٌ مقصود، لا إصلاحٌ لـ`LIVE-67`. ولا تغييرَ لسلوكِ المسارِ الافتراضيِّ بلا `XUUX_DB_FENCE`.
+
 ### [2026-11-10] — WL-531 — **خطّةُ اختبارِ فقدِ الطاقةِ الحقيقيِّ لـ`LIVE-39` على جهازٍ مختبريٍّ معزول — مكتوبةٌ قبلَ القياسِ بلا أيِّ قطع**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتكليفِ المالكِ `LIVE-40` (‏2026-11-10)، القرارُ 6.
@@ -4223,6 +4429,7 @@
 - **ما لم يُنجَزْ ولماذا:** لا قطعَ ولا لمسَ لجهاز، ولا كتابةَ للعاملِ أو مُرسِلِ الإقرار. ذلك كلُّه بعدَ موافقةِ المالكِ الصريحةِ المستقلّةِ وتوفيرِه العتاد، وفي دفعةٍ مستقلّة. وعددُ التكراراتِ (‏200) مقترحٌ يُقِرُّه المالك.
 - **الأثرُ على المساراتِ الأخرى:** لا تغييرَ سلوك؛ ونتيجةُ الخطّةِ إن نُفِّذت مختبريّةٌ لا إنتاجيّة.
 - **المسودةُ المعروضة:** PR ‏`#544`، والـ commit: `42a5e587`.
+
 ### [2026-11-10] — WL-530 — **حزمةُ قرارِ `LIVE-67`…`LIVE-74` بندًا بندًا مربوطةً بقراراتِ المالكِ الثمانية، ورقعةُ `LIVE-72` المقترحةُ مقيسةً غيرَ مدموجة — توثيقٌ وقياسٌ لا تغييرَ كودٍ إنتاجيّ**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتكليفِ المالكِ `LIVE-40` (‏2026-11-10)، الأولويّةُ الثانية.
@@ -4239,6 +4446,7 @@
 - **ما لم يُنجَزْ ولماذا:** لا تطبيقَ للرقعةِ ولا للقراءةِ المغلقةِ قبلَ قرارِ المالكِ (‏ق1…ق5). ولا نقلَ لقياسِ `LIVE-71`/`LIVE-73` إلى المستودعِ قبلَ ق5. ولا مساسَ بـ`LIVE-39` ولا `R3-A-01` ولا `RISK-0054 = NO-GO`.
 - **الأثرُ على المساراتِ الأخرى:** لا تغييرَ سلوك. والوثائقُ داخلَ نطاقِ بصمةِ خطِّ الأساسِ إن شملَها ⇒ دورةُ قياسٍ/نشرٍ آليّةٌ بعدَ الدمج.
 - **المسودةُ المعروضة:** PR ‏`#543`، والـ commit: `09a776ef`.
+
 ### [2026-11-10] — WL-529 — **تحديثُ لقطةِ `CURRENT_STATE` من الرأسِ الحيِّ `a5af34f5` وتصنيفُ تخطّي القياسِ الآليِّ بعدَ `#541` من شروطِ سيرِ العملِ — توثيقٌ بقياسٍ لا كود**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتكليفِ المالكِ `LIVE-40` (‏2026-11-10: «استئنافُ التنفيذِ من الرأسِ الحيِّ بعدَ WL-528 ودمجِ #541»).
@@ -4257,6 +4465,7 @@
 - **ما لم يُنجَزْ ولماذا:** §3 و§5 من `CURRENT_STATE` لم يُعَدْ تدقيقُهما سطراً سطراً (‏قيدٌ قائمٌ معلَنٌ في رأسِها). وتنظيفُ الفروعِ البعيدةِ دفعةٌ لاحقةٌ بعدَ تحقُّقٍ لكلِّ فرعٍ. ولا مساسَ بـ`R3-A-01` ولا `EXT-1` و`EXT-2` و`EXT-3` و`EXT-6` ولا `LIVE-67`…`LIVE-74` ولا `LIVE-39` ولا `RISK-0054 = NO-GO` ولا ملفّاتِ الحوكمةِ الملكيّةِ ولا عقدِ المراجعةِ الخارجيّةِ ولا الحمايةِ.
 - **الأثرُ على المساراتِ الأخرى:** توثيقٌ صرفٌ؛ وإن كانت الملفّاتُ داخلَ نطاقِ بصمةِ خطِّ الأساسِ فدمجُها يُطلِقُ دورةَ قياسٍ/نشرٍ آليّةً — مقصودةٌ ومعلنةٌ.
 - **المسودةُ المعروضة:** PR ‏`#542`، والـ commit: `5eebb9af`.
+
 ### [2026-11-10] — WL-528 — **توصيلُ التعليقاتِ المتقادِمةِ في سيرِ النشرِ وتصحيحُ خطأٍ مطبعيٍّ — نظافةٌ توثيقيّةٌ بلا تغييرِ سلوك**
 
 - **المنفِّذ:** Perplexity Computer (‏وكيلُ المالكِ التنفيذيِّ بهويّةِ `soaav-svg`) بتكليفِ المالكِ التنفيذيِّ الواسعِ 2026-11-10 (‏«تنفيذٌ متواصلٌ» — الدفعةُ الثانيةُ في الجلسةِ نفسِها).
@@ -4272,6 +4481,7 @@
 - **ما لم يُنجَزْ ولماذا:** تنظيفُ الفروعِ البعيدةِ غيرِ المدمجةِ — دفعةٌ لاحقةٌ بعدَ تحقُّقٍ لكلِّ فرعٍ على حدةٍ (أدلّةٌ فريدةٌ قد تحملُها فروعٌ غيرُ مُدمَجةٍ). ولا مساسَ بغيرِ الملفاتِ المسمّاةِ أعلاهُ ولا بأيِّ حكمِ مراجعةٍ خارجيّةٍ ولا بملفاتِ الحوكمةِ الملكيّةِ.
 - **الأثرُ على المساراتِ الأخرى:** لا تغييرَ سلوكٍ — لكنَّ الملفّاتِ داخلَ نطاقِ بصمةِ خطِّ الأساسِ، فدمجُها يُطلِقُ دورةَ قياسٍ/نشرٍ آليّةً أُخرى — مقصودةٌ ومعلنةٌ.
 - **المسودةُ المعروضةُ:** `#540`، والـ commit: `2e4fef7d`.
+
 ### [2026-11-10] — WL-527 — **إغلاقُ `OPS-1/MAIN-DRIFT-WINDOW` بأولِ دورةٍ كاملةٍ بمعيارِ المالكِ الجديدِ (الدورةُ بعدَ `#537`) — توثيقُ إغلاقٍ بقياسٍ لا كود**
 
 - **المنفِّذ:** Perplexity Computer (وكيلُ المالكِ التنفيذيُّ الجديدُ، بهويّةِ `soaav-svg`) بتكليفِ المالكِ التنفيذيِّ الواسعِ 2026-11-10 الذي يُجيزُ إغلاقَ الديونِ المنفِّذيّةِ المستوفيةِ معيارَها بالأدلّةِ، ويُحرّمُ عدَّ موافقةِ المنفِّذِ لنفسِهِ مراجعةً مستقلّةً.
@@ -4290,6 +4500,7 @@
 - **ما لم يُنجَزْ ولماذا:** لا مساسَ بـ`EXT-1` ولا `EXT-6` ولا `R3-A-01` ولا `LIVE-67`…`LIVE-74` ولا `LIVE-39` ولا `RISK-0054` ولا قراراتِ `WL-520` ولا ملفّاتِ الحوكمةِ الملكيّةِ الثلاثةِ (‏royal-decision وroyal-authority وexternal-review) ولا حمايةِ الفروعِ ولا Rulesets. وتنظيفُ الفروعِ البعيدةِ غيرِ المدمجةِ وتوصيلُ التعليقِ المتقادِمِ في سيرِ publish-skip-baseline (‏سطرا 291–292: وصفُ عقدِ pkcs11js بأنَّهُ «غيرُ محسومٍ» بعدَ إغلاقِ المالكِ لهُ في `WL-526`) — دفعةٌ لاحقةٌ إن شاءَ المالكُ ضمنَ التفويضِ.
 - **الأثرُ على المساراتِ الأخرى:** الدفعةُ توثيقٌ صرفٌ لكنَّها تُغيِّرُ ملفَّاتٍ داخلَ نطاقِ بصمةِ خطِّ الأساسِ، فدمجُها يُطلِقُ دورةَ قياسٍ/نشرٍ آليّةً أُخرى — مقصودةٌ ومعلنةٌ، وتُقاسُ بالمعيارِ الجديدِ نفسِهِ (لمسةُ مراجعةٍ مستقلّةٍ واحدةٍ).
 - **المسودةُ المعروضة:** PR ‏`#539`، والـ commit: `f2e86f67`.
+
 ### [2026-11-09] — WL-526 — **إقرارُ المالكِ إغلاقَ OPS-1/M6، وتعديلُ معيارِ OPS-1/MAIN-DRIFT-WINDOW بقرارِهِ، وإزالةُ مراجعةِ بيئةِ النشرِ بتفويضِهِ الصريحِ — توثيقُ قراراتٍ لا كود**
 
 - **المنفِّذ:** Perplexity Computer (وكيلُ المالكِ التنفيذيُّ) بقراراتِ المالكِ الصريحةِ 2026-11-09: إقرارُ إغلاقِ صفِّ OPS-1/M6، واعتمادُ «الخيارِ (أ)» من دراسةِ MAIN-DRIFT-WINDOW التي أُلِّفَت بأمرِهِ، وتفويضٌ صريحٌ ثالثٌ منفصلٌ بطلبٍ موثَّقٍ في المحادثةِ لإزالةِ مراجعةِ بيئةِ النشر.
@@ -4306,6 +4517,7 @@
 - **ما لم يُنجَزْ ولماذا:** OPS-1/MAIN-DRIFT-WINDOW **لم يُغلَق** — معيارُهُ الجديدُ يُقاسُ على أوّلِ دورةٍ بعدَ هذه الدفعةِ (دورةٌ بلا موافقةِ بيئةٍ ولمسةِ مراجعةٍ مستقلّةٍ واحدة). ولا مساسَ بـEXT-1 ولا LIVE-67…LIVE-74 ولا LIVE-39 ولا RISK-0054 ولا قراراتِ WL-520 ولا حمايةِ الفروعِ ولا Rulesets ولا ملفاتِ الحوكمةِ الملكيّةِ ولا أحكامِ المراجعةِ الخارجيةِ.
 - **الأثرُ على المساراتِ الأخرى:** هذه الدفعةُ داخلَ نطاقِ بصمةِ خطِّ الأساسِ فدمجُها يُطلِقُ دورةَ قياسٍ/نشرٍ آليّةً — مقصودةٌ ومعلنة، وهي أوّلُ دورةٍ تُقاسُ بالمعيارِ الجديدِ (بلا موافقةِ بيئةٍ، ولمسةُ مراجعةٍ واحدةٍ متوقَّعة).
 - **المسودةُ المعروضةُ:** PR ‏`#537`، والـ commit: `6c29dbe7`.
+
 ### [2026-11-08] — WL-525 — **التحقُّقُ بعدَ دمجِ `WL-524` (M6): اكتمالُ دورةِ خطِّ الأساسِ حتى main خضراء، وملاحظةُ حوكمةٍ على هويةِ اعتمادِ طلبِ البوت — لا إغلاقَ لصفٍّ، وتوثيقٌ صرف**
 
 - **المنفِّذ:** Perplexity Computer (وكيلُ المالكِ التنفيذيُّ) باستكمالِ الخطوةِ الخامسةِ من توجيهِ المالكِ لتنفيذِ OPS-1/M6 (‏2026-11-07) بأمرِ المتابعةِ 2026-11-08.
@@ -4320,6 +4532,7 @@
 - **ما لم يُنجَزْ ولماذا:** صفُّ OPS-1/M6 **لم يُغلَق** — ينتظرُ إقرارَ المالكِ (عرضُ الإقرارِ في `WL-524`). وOPS-1/MAIN-DRIFT-WINDOW **باقٍ مفتوحًا بمعيارِهِ**: الدورةُ تضمَّنَتْ لمساتٍ بشريّةً (اعتمادُ بيئةٍ + اعتمادُ `#534` + دمجُهُ) فليستْ «أولَ تشغيلٍ أخضرَ بلا تدخُّلٍ يدويٍّ». ولا مساسَ بـEXT-1 ولا LIVE-67…LIVE-74 ولا LIVE-39 ولا RISK-0054 ولا قراراتِ WL-520.
 - **الأثرُ على المساراتِ الأخرى:** هذه الدفعةُ توثيقٌ صرفٌ لكنّها تُغيِّرُ ملفَّاتٍ داخلَ نطاقِ بصمةِ خطِّ الأساسِ (‏السجلُ والديونُ)، فدمجُها يُطلِقُ دورةَ قياسٍ/نشرٍ آليّةً أخرى — مقصودةٌ ومعلنة.
 - **المسودةُ المعروضةُ:** PR ‏`#535`، والـ commit: `6529e0eb`.
+
 ### [2026-11-07] — WL-524 — **تنظيفُ بقايا OPS-1/M6: حذفُ مسارِ بناءِ pkcs11js الميّتِ من ci.yml بإثباتٍ مسبقٍ، وتصحيحُ التعليقِ المتقادِمِ في مسارِ القياس، وحارسٌ عدائيٌّ يمنعُ العودة — والدَّينُ مفتوحٌ حتى إقرارِ المالكِ بالإغلاق**
 
 - **المنفِّذ:** Perplexity Computer (وكيلُ المالكِ التنفيذيُّ) بأمرِ المالكِ الصريحِ 2026-11-07 («أوافق على بدء تنفيذ OPS-1/M6» بتوجيهاتِهِ الخمس: إثباتٌ قبلَ الحذف، ثمَّ تنفيذٌ محدودٌ، ثمَّ فحصٌ مانعٌ، ثمَّ PR مستقلٌّ ومراجعةٌ مستقلة، ثمَّ تحديثُ الذاكرةِ بلا إغلاقٍ تلقائيٍّ).
@@ -4335,6 +4548,7 @@
 - **ما لم يُنجَزْ ولماذا:** صفُّ OPS-1/M6 **لم يُغلَق** — نصُّ صفِّهِ: يبقى مفتوحًا حتى تُنظَّفَ البقايا المسمّاةُ **ويقرَّ المالكُ الإغلاق**؛ وقد نُظِّفَتِ البقايا وهذهِ المُدخلةُ تعرضُ الإقرارَ عليه، ولا يُعَدُّ هذا إغلاقًا لـOPS-1 ولا لEXT-1 (‏أمرُ المالكِ الخامس) ولا مساسَ بـLIVE-67…LIVE-74 ولا LIVE-39 ولا RISK-0054 ولا قراراتِ WL-520. ونصٌّ متقادِمٌ آخرُ رُصِدَ ولم يُمسَّ التزامًا بالنطاقِ المحدودِ: سطرٌ في قالبِ جسدِ طلبِ الدمجِ الآليِّ في publish-skip-baseline.yml ما زالَ يصفُ عقدَ pkcs11js بأنّهُ «غيرُ محسومٍ» — معروضٌ على المالكِ لدفعةٍ لاحقةٍ إن شاء.
 - **الأثرُ على المساراتِ الأخرى:** ملفّا سيرِ العملِ المعدَّلانِ داخلَ نطاقِ بصمةِ خطِّ الأساسِ، فدمجُ هذا الطلبِ يُطلِقُ دورةَ قياسٍ/نشرٍ آليّةً جديدةً (فشلُ R5-A-06 المقصودُ ثمَّ قياسٌ فنشرٌ يحتاجُ اعتمادَ بيئةٍ منَ المالكِ ثمَّ طلبُ تدكيرٍ آليٌّ) — مقصودةٌ ومعلنة.
 - **المسودةُ المعروضةُ:** PR ‏`#533`، والـ commit: `fbae5c7b`.
+
 ### [2026-11-07] — WL-523 — **تثبيتُ CI: تشخيصُ `R5-A-06` وإعادةُ دورةِ خطِّ الأساسِ إلى اكتمالِها ورفعُ مهلةِ فحصِ الجودةِ إلى 45 دقيقةً**
 
 - **المنفِّذ:** Perplexity Computer (وكيلُ المالكِ التنفيذيُّ) بقرارِ المالكِ الاستلاميِّ 2026-11-07.
@@ -4349,6 +4563,7 @@
 - **ما لم يُنجَزْ ولماذا:** الدَّينُ MAIN-DRIFT-WINDOW **باقٍ مفتوحًا بمعيارِهِ**: إعادةُ التشغيلِ كانتْ تدخُّلًا يدويًّا (الإغلاقُ يُقاسُ بأوّلِ تشغيلٍ أخضرَ بلا تدخُّلٍ)، والاعتمادُ والدمجُ لمستا مالكٍ — وهو نصُّ البندِ نفسِهِ لا قيدٌ جديد. و`EXT-1` (‏فرضُ `strict` في حمايةِ الفرعِ) قرارُ مالكٍ لا يَمسُّه المنفِّذُ. وبقايا شطرِ OPS-1/M6 في `.github/workflows/ci.yml` (‏مسارُ pkcs11js الميّتُ ~77–89) تنظيفٌ في PR منفصلٍ كما يَقيدُ صفُّهُ.
 - **الأثرُ على المساراتِ الأخرى:** دمجُ هذا الطلبِ يُغيِّرُ `.github/workflows/ci.yml` وهو داخلَ نطاقِ بصمةِ خطِّ الأساسِ، فتُطلَقُ دورةُ قياسٍ/نشرٍ آليّةٌ جديدةً — مقصودةً ومعلنةً — والمهلةُ الجديدةُ تمنعُ تعطُّلَها بالإلغاءِ الذي علَّقَ سابقتَها.
 - **المسودةُ المعروضةُ:** `#531`، والـ commit: `df38cd4a`.
+
 ### [2026-11-04] — WL-522 — **`LIVE-74` (‏N7) في المختبر: توصيفٌ دائمٌ للحرمانِ من الإيقافِ على الجذرِ الإنتاجيّ، وقراءةٌ مغلقةٌ مختبريّةٌ مقيسة — لا تعديلَ للمصدر، والدَّينُ مفتوح**
 
 - **المنفّذ:** Perplexity Computer، بأمرِ المالك «ابدأ باختبار LIVE-74 في المختبر فقط واجمعه في PR واحد»، على `main@c15fe39421748178b95988bf6bdb19fe011de47c` (‏دمجُ `#528`؛ CI `41907917625` ناجح، لا طلباتٍ مفتوحة).
@@ -4359,6 +4574,7 @@
 - **قرارٌ معروضٌ على المالك:** هل تُدخَلُ القراءةُ المغلقةُ (‏أو ما يعادلُها) في مسارِ `assertOperational` الإنتاجيّ — أم تُوثَّقُ نافذةُ الحرمانِ قبولًا (‏معيارُ الإغلاقِ البديل)؟
 - **الملفات المتأثرة:** `tests/root-of-trust/wl-326-commit-barrier.test.mjs`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثٌ مؤرَّخٌ في `LIVE-74` بموضعِ الدليلِ داخلَ المستودع. `LIVE-74` مفتوحٌ بمعيارِه ومالكِه، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-04] — WL-521 — **إغلاقُ دورةِ المرحلةِ الأولى توثيقًا، وإدخالُ أدلّةِ `LIVE-67`/`68`/`69`/`70`/`72` إلى المستودعِ اختباراتِ توصيفٍ دائمةً على `HaltSwitch` الإنتاجيّ — لا تعديلَ للمصدر، والديونُ مفتوحة**
 
 - **المنفّذ:** Perplexity Computer، على `main@98e29897a25289815e239dd396f5c5fc0e15be4f` (‏دمجُ `#525`، 16:46Z؛ لا طلباتٍ مفتوحة).
@@ -4370,6 +4586,7 @@
 - **خطرٌ قائم:** حزمتا `wl520-evidence.tar.gz` (‏sha256 `3c4ac033beed7c58fce08dee1f71c66263c731051697cc8a876bc12fffec96f1`) و`live67-evidence.tar.gz` خارجَ المستودعِ ولا تُستعادانِ من كلِّ بيئةِ تنفيذ؛ هذه الدفعةُ تُدخِلُ جزءًا من أدلّتِهما اختباراتٍ، والباقي (‏`D0`/`WR`/`N7`/A10) لا يزالُ خارجَه.
 - **الملفات المتأثرة:** `tests/root-of-trust/halt-switch.test.mjs`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا إغلاق؛ تحديثاتٌ مؤرَّخةٌ في `LIVE-67` و`LIVE-68` و`LIVE-69` و`LIVE-70` و`LIVE-72` بموضعِ الدليلِ داخلَ المستودع. `LIVE-67`…`LIVE-74` و`LIVE-39` مفتوحةٌ بمعاييرِها ومالكيها، و`RISK-0054 = NO-GO`.
+
 ### [2026-11-04] — WL-520 — **`LIVE-67`: ربطُ `W` (حجزٌ `R` ثمّ نشرٌ `P`) بحاجزِ الالتزامِ الحقيقيِّ مقيسًا — `INTEGRATION BLOCKED`؛ لا إصلاحَ إنتاجيًّا، و`LIVE-67` مفتوح**
 
 - **المنفّذ:** Perplexity Computer، بدأ على `main@cde17c87c337bef776eb8209f94cd05a4eaeb528` ثمّ تغيّرَ `main` أثناءَ العملِ إلى `c3553c82a987cec542ef49f72402adf66d19ad42` (‏دمجُ `#523`/`WL-519`، 12:14Z — لم يدمجْه المنفّذ). `halt-switch.mts` لم يتغيّرْ منذُ `44940e50`. حالةٌ حيّةٌ مقروءة: `#524` (‏`github-actions`، خطُّ الأساس) مفتوحٌ لم يُلمَس؛ التشغيلةُ `41810817640` تُظهرُ اعتمادًا من الحسابِ `soaav-svg` — **لم يعتمدْها المنفّذُ** (‏أوامرُ قراءةٍ فقط)، والاعتمادُ للمالكِ أو `xuuux-voox` بحسبِ `docs/decisions/WL-510-publish-environment-permissions.md`، فيُرفَعُ للمالكِ للتحقّق. CI على `main@c3553c82` (‏`41827535648`) كان قيدَ التشغيلِ فلا يُعَدُّ أخضر.
@@ -4380,6 +4597,7 @@
 - **ما لم يُنفَّذ ولماذا:** لا تعديلَ لـ`src/` ولا لعقدِ الحاجزِ أو صيغةِ العهدِ أو التوقيعِ أو التحقّق، ولا تنفيذَ إنتاجيًّا لـ`R`/`P` أو للقراءةِ المغلقة؛ لا مساسَ بـ`config/royal-*` أو `RISK-0054` أو الحوكمةِ أو حمايةِ الفرع؛ لا اعتمادَ لتشغيلةٍ ولا لمسَ لـ`#524`؛ لا قطعَ طاقةٍ ولا TPM/HSM — مواصفةُ اختبارِ فقدِ الطاقةِ مكتوبةٌ في الحزمة (‏`LIVE-39`). لم يُقَسِ الإقلاعُ `B2` زمنًا منفصلًا. ولا يُعَدُّ نجاحُ CI جاهزيّة.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا دينَ جديدًا ولا تكرار؛ تحديثاتٌ مؤرَّخةٌ في `LIVE-67` و`LIVE-71` و`LIVE-72` و`LIVE-73` و`LIVE-74` بنتائجِ الجذرِ الحقيقيّ. `LIVE-67`…`LIVE-74` و`LIVE-39` مفتوحةٌ بمعاييرِها ومالكيها.
+
 ### [2026-11-04] — WL-519 — **`LIVE-67`: حزمةُ تصميمٍ — سلامةُ تسلسلِ العهدِ، كشفُ محوِ التاريخِ، واتّساقُ سجلِّ الإيقاف؛ لا إصلاحَ إنتاجيًّا، و`LIVE-67` مفتوح**
 
 - **المنفّذ:** Perplexity Computer، على `main@cde17c87c337bef776eb8209f94cd05a4eaeb528` (‏دمجُ `#522`؛ لا طلباتٍ مفتوحة). `halt-switch.mts` لم يتغيّرْ منذُ `44940e50`، والنسخةُ `D0` المولَّدةُ مطابقةٌ لـ`WL-518` بايتًا.
@@ -4390,6 +4608,7 @@
 - **ما لم يُنفَّذ ولماذا:** لا تعديلَ لـ`src/root-of-trust/halt-switch.mts` ولا لصيغةِ العهدِ أو التوقيعِ أو دلالةِ الأمرِ الملكيّ، ولا تنفيذَ إنتاجيًّا للحجزِ قبلَ التوقيع، ولا تغييرَ لقبولِ التحقّقِ أو التاريخ، ولا اعتمادَ لـ`D3`/`D3T`/`D3RT`؛ لا مساسَ بـ`config/royal-decision.yaml` أو `config/royal-authority.yaml` أو أحكامِ المراجعةِ الخارجيّةِ أو حمايةِ الفرعِ أو `RISK-0054`؛ لا قطعَ طاقةٍ ولا TPM؛ لا رفعَ لحدِّ G1. ولا يُعَدُّ نجاحُ الاختباراتِ أو CI جاهزيّةً إنتاجيّة.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** سُجِّلَت `LIVE-68` (‏N1) و`LIVE-69` (‏N2) و`LIVE-70` (‏N3) و`LIVE-71` (‏N4، مرتبطٌ بـ`LIVE-34`) و`LIVE-72` (‏N5) و`LIVE-73` (‏N6) و`LIVE-74` (‏N7 جديد) — لا تكرارَ لها في السجلّ، ومرتبطةٌ بـ`LIVE-67`. `LIVE-67` مفتوحٌ بمعيارِه ومالكِه.
+
 ### [2026-11-04] — WL-518 — **`LIVE-67`: تحقيقٌ حاسمٌ وحزمةُ قرارٍ للمالكِ — الاقتراحُ المسجَّلُ يُضعِفُ منعَ إعادةِ التشغيلِ فيُوصى برفضِه؛ لا إصلاحَ إنتاجيًّا ولا تغييرَ لصيغةِ العهد**
 
 - **المنفّذ:** Perplexity Computer، على `main@452d31c48f7d5d703eb3f50f71cc5c0d1eb8a116` (مُتحقَّقٌ حيًّا: دمجُ `#521`، CI `41743434891` ناجح؛ لا طلباتٍ مفتوحة).
@@ -4400,6 +4619,7 @@
 - **ما لم يُنفَّذ ولماذا:** لا إصلاحَ لـ`LIVE-67` في الإنتاجِ ولا تغييرَ لصيغةِ العهدِ (بلا موافقةِ المالكِ الصريحة)؛ لا مساسَ بالسلطةِ الملكيّةِ أو التوقيعاتِ أو العتبةِ أو هويّةِ المالك أو `config/royal-decision.yaml` أو `config/royal-authority.yaml` أو أحكامِ `config/external-review.yaml`؛ `RISK-0054 = NO-GO` باقٍ و`SUPPORTED_FRESHNESS_BACKENDS` فارغة؛ `LIVE-39` مفتوحٌ بلا ع2 ولا ع3 ولا قطعِ طاقة؛ لا تشغيلَ على جهازِ المالكِ أو TPM/HSM. ولا تُعلَنُ جاهزيّةٌ إنتاجيّةٌ بنجاحِ الاختبارات.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد: ذِكرُ G1 في هذه المُدخلةِ صار إسنادًا سياقيًّا).
 - **الديون:** `LIVE-67` مفتوحٌ (قرارُ المالك)، وصفُّه محدَّثٌ بنتيجةِ القياس.
+
 ### [2026-11-03] — WL-517 — **إغلاقُ `LIVE-66` بمعيارِهِ كاملًا بعدَ دمجِ `#518` ودورةِ خطِّ الأساسِ — توثيقٌ بلا كود**
 
 - **المنفّذ:** Perplexity Computer، على `main@81e8bdb65d31ba86523326f6d0922ba9cca7f5ac` (رأسٌ نهائيٌّ أخضر: CI `41706469609` ناجحٌ).
@@ -4407,6 +4627,7 @@
 - **ما لم يتم ولماذا:** لم يُفتَحْ إصلاحُ `LIVE-67` (قرارُ صيغةِ عهدِ التوجيهِ — سطحٌ دستوريٌّ ينتظرُ المالكَ، حزمةُ القرارِ في صفِّه)؛ لا مساسَ لشيءٍ آخرَ في هذه الدفعةِ (توثيقٌ صرف).
 - **الملفات المتأثرة:** `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md` (مولَّد). وتقريرُ الجاهزيّةِ أُعيدَ توليدُه فلم يتغيّرْ نصُّه (لا بندَ جاهزيةٍ جديدَ ولا تأجيلَ — إغلاقُ `LIVE-66` لا يُغيّرُ الجاهزيّةَ المعلنة)، فلا أثرَ له في الفرقِ.
 - **الديون:** `LIVE-65` مُغلَقٌ (‏`WL-516`)؛ `LIVE-66` مُغلَقٌ (هذه الدفعةُ)؛ `LIVE-67` مفتوحٌ (قرارُ المالكِ).
+
 ### [2026-11-03] — WL-516 — **`WL-516` (‏«استعادةُ السيطرةِ على الحالةِ»): تدقيقُ `LIVE-65` بعدَ الدمجِ وإغلاقُهُ بمعيارِه، وإصلاحُ `LIVE-66` في مفتاحِ الإيقافِ بالمصدرِ الموحّدِ، وكشفُ دَينٍ جديدٍ (`LIVE-67`) في دلالاتِ استرجاعِ مفتاحِ الإيقافِ**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ المالكِ `WL-516`، وفيهِ إذنٌ صريحٌ لفحصِ وإصلاحِ `LIVE-66` داخلَ المسارِ المحميِّ)، على `main@04e79a598612551c1d4aa8971c438dc25c92f8ef` (‏مطابقٌ لـ`origin/main`؛ CI ناجحٌ عليه: `41622638187` — 3180 اختبارًا، 2992 نجاحًا، 0 فشلًا، 188 متخطًّى). صفرُ طلباتٍ مفتوحة.
@@ -4421,6 +4642,7 @@
 - **الملفات المتأثرة:** `src/root-of-trust/halt-switch.mts`، `tests/root-of-trust/halt-switch.test.mjs`، `tests/sim/tpm-ceremony-guard.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-65` مُغلَقٌ (بمعيارِهِ كاملًا)؛ `LIVE-66` مُصلَحٌ بالكودِ (بلا علامةِ إغلاقٍ حتى الدمجِ وCI أخضرَ على `main` بعدَه)؛ `LIVE-67` جديدٌ (مفتوحٌ، قرارُ المالكِ).
 - **ما لم يتم ولماذا:** لم يُفتَحْ إصلاحُ `LIVE-67` (سطحٌ دستوريٌّ — حزمةُ قرارٍ للمالكِ)؛ لم يُمَسَّ `RISK-0054` ولا نتائجُ المراجعةِ الخارجيةِ ولا `LIVE-39` (خارجَ نطاقِ هذه الدفعةِ، لا يُدَّعى ما لم يُقَسْ)؛ ولا يُعَدُّ هذا دليلاً على الجاهزيّةِ الإنتاجيّةِ.
+
 ### [2026-11-03] — WL-515 — **`LIVE-65`: مزامنةُ المجلّدِ تفشلُ مغلقةً في مواضعِها الثلاثة (‏مصدرٌ واحدٌ بلا قائمةِ استثناء) — حقنُ عطلٍ لكلِّ موضعٍ وطفراتٌ تُسقِطُ الابتلاع**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ المالكِ «التكليف التنفيذي — LIVE-65»، وهو إذنُ المسارِ المحميِّ الذي اشترطَه صفُّ `LIVE-65`)، على `main@0f042ec994b3a4af325ba391f316528cfa7d657f` (مطابقٌ لـ`origin/main`؛ `#514` دمجَه `xuuux-voox`). صفرُ طلباتٍ مفتوحة.
@@ -4434,6 +4656,7 @@
 - **الأثر على المسارات الأخرى:** `src/` و`tests/` في النطاق ⇐ الدمجُ يُطلقُ دورةَ القياسِ المعلنة، ثمّ تنتظرُ بوّابةُ النشرِ اعتمادَ المالك.
 - **الملفات المتأثرة:** `src/root-of-trust/commit-barrier.mts`، `src/root-of-trust/state-manifest.mts`، `src/root-of-trust/command-ledger.mts`، `tests/root-of-trust/wl-326-commit-barrier.test.mjs`، `tests/sim/tpm-ceremony-guard.test.mjs`، `docs/CURRENT_STATE.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** `LIVE-65` مُصلَحٌ بالكود (‏بلا علامةِ إغلاقٍ بعد)؛ صفٌّ جديدٌ `LIVE-66` (مفتوح).
+
 ### [2026-11-03] — WL-514 — **حسمُ موانعِ الجاهزيّةِ القابلةِ للحسمِ هندسيًّا: تصليبُ قناةِ W-B ومُقيِّمِ Windows 11 بعيوبٍ مقيسة، وحارسُ القائمةِ الفارغة، وكشفُ فجوةِ دوامٍ غيرِ مسجَّلة (`LIVE-65`)، وحزمُ قرارِ المالك — بلا تفعيلٍ ولا إغلاق**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ المالكِ `WL-514`)، على `main@46dafa0b9a1754237127d5573fde7ca7dbc53301` (مطابقٌ لـ`origin/main`؛ CI ناجحٌ عليه: `41514566282` — 3180 اختبارًا، 2992 نجاحًا، 0 فشلًا، 188 متخطًّى). صفرُ طلباتٍ مفتوحة. الحمايةُ مقيسةٌ بلا تغيير: `enforce_admins=true`، اعتمادٌ واحد، فحصُ «الجودة الكامل» إلزاميٌّ (`strict=false`)، صفرُ Rulesets.
@@ -4450,6 +4673,7 @@
 - **الأثر على المسارات الأخرى:** `sim/` و`tests/` في النطاق ⇐ الدمجُ يُطلقُ دورةَ القياسِ المعلنة (`R7` لتغيّرِ `sim/` و`tests/`)، ثمّ تنتظرُ بوّابةُ النشرِ اعتمادَ المالك (القرار 10).
 - **الملفات المتأثرة:** `sim/tpm-host/wb_helper_protocol.mjs`، `sim/tpm-host/check_win11_qualification.mjs`، `sim/tpm-host/decode_inventory.mjs`، `sim/tpm-host/README.md`، `tests/sim/wb-helper-protocol.test.mjs`، `tests/sim/fixtures/wb_fake_helper.mjs`، `tests/sim/win11-qualification.test.mjs`، `tests/sim/tpm-host-decode.test.mjs`، `tests/production/subprocess.test.mjs`، `docs/adr/0007-annex-g-wb-helper-protocol.md`، `docs/decisions/WL-514-production-blockers.md` (وثيقةٌ واحدةٌ بثمانيةِ أجزاء: البوابةُ G1 عندَ 3199 من 3200 ملفًّا، ورفعُ الحدِّ قرارُ المالك)، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** صفٌّ جديدٌ LIVE-65 (مفتوح)؛ تصحيحٌ مؤرَّخٌ لـOPS-1/M6 (مفتوح)؛ لا إغلاقات.
+
 ### [2026-11-02] — WL-513 — **سجلُّ دمجِ `#508`/`#509`/`#511` ومصدرُ كلِّ اعتمادٍ + تصحيحٌ مؤرَّخٌ لمدخلتَي `WL-511`/`WL-512` — توثيقٌ بلا كودٍ**
 
 - **المنفّذ:** Perplexity Computer، على `main@dce26a20` (مطابقٌ لـ`origin/main`؛ CI ناجحٌ عليه: التشغيلةُ `41495547071`). مدخلةٌ توثيقيّةٌ وحدَها: لا ملفَّ تنفيذيٌّ ولا اختبارٌ ولا حوكمةٌ.
@@ -4469,6 +4693,7 @@
 - **الأثر على المسارات الأخرى:** `docs/HANDOFF.md` داخلَ نطاقِ البصمةِ ⇐ الدمجُ يُطلقُ دورةَ قياسٍ (`OPS-1/R7-COST`).
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد)، `docs/READINESS_REPORT.md` (مولَّد).
 - **الديون:** لا صفوفَ جديدةَ ولا إغلاقات.
+
 ### [2026-11-02] — WL-512 — **نقلُ `pkcs11js` إلى `dependencies` مُختبرًا (عقدٌ مُوثَّقٌ لا دمجَ فيه — الدمجُ قرارُ المالكِ رقمِ 9)**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ المالكِ `WL-511`)، على `main@3f046537` (مطابقٌ لـ`origin/main`؛ CI ناجحٌ عليه: التشغيلةُ `41446197714`). هذه المدخلةُ على فرعٍ مستقلٍّ عن مدخلةِ `WL-511` (قياسُ عقدِ W-B) — **لا تداخلَ بينَ الدفعتينِ في `package.json`**.
@@ -4480,6 +4705,7 @@
 - **الأثر على المسارات الأخرى:** `package.json` + وثائقٌ ⇐ الدمجُ يُطلقُ دورةَ قياسِ خطِّ الأساسِ المعلنةَ (تعبئةُ `package-lock.json` وتجديدُ علامةِ التشغيلِ).
 - **الملفات المتأثرة:** `package.json`، `package-lock.json`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّد).
 - **الديون:** لا صفوفَ جديدةَ ولا إغلاقاتٍ — OPS-1/M6 كما هو؛ الـPR يستعدُّ لقرارِ المالكِ رقمِ 9 ولا يستبدلُه.
+
 ### [2026-11-02] — WL-511 — **قياسُ عقدِ قناةِ مساعدِ W-B على المحاكاةِ + محاولةُ إطلاقِ جولةِ المجلسِ (تعذّرُ الاستقلالِ موثَّقًا) + إعادةُ قياسِ جدولِ الفروعِ الـ12 — بلا تفعيلٍ ولا أحكامٍ**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ المالكِ `WL-511`: «قيادةُ XUUX من الحالةِ الحيّةِ إلى الجاهزيّةِ الإنتاجيّةِ والسياديّة»)، على `main@3f046537` (مطابقٌ لـ`origin/main`؛ CI ناجحٌ عليه: التشغيلةُ `41446197714`). **كلُّ عملِ هذهِ المدخلةِ بلا لمسٍ لجهازِ المالكِ وبلا تفعيلٍ وبلا أحكامِ مجلسٍ وبلا مساسٍ للحوكمةِ.**
@@ -4492,6 +4718,7 @@
 - **الأثر على المساراتِ الأخرى:** `sim/tpm-host/` و`tests/sim/` و`docs/adr/` و`docs/ROOT_OF_TRUST.md` و`docs/HANDOFF.md` داخلَ نطاقِ البصمةِ ⇐ الدمجُ يُطلقُ دورةَ قياسِ خطِّ الأساسِ المعلنةَ (جودةُ الطُّرُداتِ الشرطيّة)؛ لا كودَ إنتاجٍ ولا عقدَ إقلاعٍ ولا مصدرَ حداثةٍ في نطاقِ هذهِ المدخلةِ.
 - **الملفات المتأثرة:** `sim/tpm-host/wb_helper_protocol.mjs`، `tests/sim/wb-helper-protocol.test.mjs`، `tests/sim/fixtures/wb_fake_helper.mjs`، `sim/tpm-host/README.md`، `docs/adr/0007-annex-g-wb-helper-protocol.md`، `docs/external-review/delegation/2026-11-02-retest-round-launch-attempt-evidence.md`، `docs/ROOT_OF_TRUST.md`، `docs/HANDOFF.md`، `PROJECT_STATUS.md`.
 - **الديون:** لا صفوفَ جديدةَ ولا إغلاقاتٍ؛ دينُ «عقدُ قناةِ مساعدِ W-B بلا قياسٍ» سُدَّ بلا رقمٍ (لم يكن له معرّفٌ — كانَ فراغًا في تصميمِ الملحقِ و §4.1)؛ وفحصُ قابليّةِ نقلِ `pkcs11js` إلى `dependencies` مؤجَّلٌ إلى مدخلةٍ تاليةٍ.
+
 ### [2026-11-02] — WL-510 — **Windows 11 منصّةَ التأهيلِ الأولى (‏الملحق و + أدواتُ فحصٍ قرائيّةٌ مختبَرةٌ في CI وحدَه) + حزمةُ جولةِ المجلس + حزمةُ قراراتِ المالك + تصحيحاتٌ مؤرَّخةٌ لـ`WL-509` — بلا تفعيلٍ ولا مساسٍ بالعتاد**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ المالكِ المسمّى «`WL-509`» — والمعرّفُ في المستودعِ `WL-510` لأنّ `WL-509` مستعمَلٌ)، على `main@25fda2a7` (مطابقٌ لـ`origin/main`؛ CI ناجح `tests 3157`/`2969`/`0`/`188`؛ لا طلباتِ دمجٍ مفتوحة؛ الحمايةُ كما هي و`0` Rulesets).
@@ -4506,6 +4733,7 @@
 - **الحوكمة:** لا مساسَ لـ`config/royal-decision.yaml` ولا `config/royal-authority.yaml` ولا `config/external-review.yaml` ولا الحمايةِ ولا البيئات.
 - **الأثر على المسارات الأخرى:** `sim/` و`tests/` و`docs/decisions/` و`docs/HANDOFF.md` داخلَ نطاقِ البصمة ⇐ الدمجُ يُطلقُ دورةَ قياسٍ (`OPS-1/R7-COST`).
 - **الملفات المتأثرة:** `sim/tpm-host/win11_qualification_readonly.ps1`، `sim/tpm-host/wsl_interop_probe.sh`، `sim/tpm-host/check_win11_qualification.mjs`، `sim/tpm-host/README.md`، `tests/sim/win11-qualification.test.mjs`، `tests/docs/wl-510-council-retest-package.test.mjs`، `docs/adr/0007-annex-f-windows11-tbs-qualification.md`، `docs/decisions/RISK-0054-freshness-source-decision.md`، `docs/decisions/WL-509-production-readiness-decisions.md`، `docs/decisions/WL-510-owner-decisions.md`، `docs/decisions/WL-510-council-retest-package.md`، `docs/decisions/LIVE-39-r1-scope-recommendation.md`، `docs/decisions/WL-510-publish-environment-permissions.md`، `docs/roadmap/05-work-log.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبارِ 293⇐295)، `PROJECT_STATUS.md`، و`docs/HANDOFF.md` (مولَّد).
+
 ### [2026-11-02] — WL-509 — **استكشافُ الحالةِ الحيّةِ وحزمتا قرارٍ (‏`RISK-0054` والجاهزيّةُ الإنتاجيّة) + حارسُ الشدّةِ `R10` وسدُّ بقعةِ 🔴 في `R8` + تصحيحٌ مؤرَّخٌ لنسبةِ اعتمادِ النشر**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ `WL-508` من المالك: «الانتقالُ من الاستقرارِ الهندسيِّ إلى حسمِ قراراتِ الجاهزيّةِ الإنتاجيّة»)، على `main@e4353b2e` (مطابقٌ لـ`origin/main`؛ CI `41364867513` ناجح؛ لا طلباتِ دمجٍ مفتوحة).
@@ -4517,6 +4745,7 @@
 - **الحوكمة:** لا مساسَ لـ`config/royal-decision.yaml` ولا `config/royal-authority.yaml` ولا `config/external-review.yaml` ولا الحمايةِ ولا البيئات.
 - **الأثر على المسارات الأخرى:** `scripts/` و`tests/` و`docs/decisions/` و`docs/CURRENT_STATE.md` و`docs/HANDOFF.md` داخلَ نطاقِ البصمة ⇐ الدمجُ يُطلقُ دورةَ قياسٍ (`OPS-1/R7-COST`).
 - **الملفات المتأثرة:** `scripts/guard-doc-counts.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/decisions/RISK-0054-freshness-source-decision.md`، `docs/decisions/WL-509-production-readiness-decisions.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، و`docs/HANDOFF.md` (مولَّد).
+
 ### [2026-11-02] — WL-508 — **إغلاقُ `LIVE-64` بأدلّةِ العدّاءِ الحقيقيِّ المتتاليةِ + إغلاقُ دورةِ الانزياحِ (‏`#500` ⇐ `#501` ⇐ `3b879274`) — توثيقٌ لا كود**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ `WL-507`، الدفعةُ الثانيةُ)، على `main@3b879274` (مطابقٌ لـ`origin/main`).
@@ -4530,6 +4759,7 @@
 - **الحوكمة:** لا مساسَ لحمايةِ الفروعِ ولا لإعداداتِ البيئةِ ولا لملفّاتِ القرارِ الملكيّ؛ ومراجعةُ `#500` واعتمادُ بيئةِ النشرِ ومراجعةُ `#501` ودمجُهُ كلُّها منَ المالكِ `xuuux-voox` — لا اعتمادَ ذاتيًّا ولا اصطناعَ استقلاليّةٍ.
 - **الأثر على المسارات الأخرى:** هذهِ الدفعةُ وثائقيّةٌ صِرفةٌ (لا مساسَ بـ`tests/` ولا بـ`src/`) فلا تُطلِقُ دورةَ قياسٍ جديدةً.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، و`docs/HANDOFF.md` (مولَّدٌ — وتقريرُ الجاهزيّةِ المولَّدُ لم يتغيّرْ إذ لا تذكرُ المدخلةُ بواباتِ التغطيةِ).
+
 ### [2026-11-01] — WL-507 — **`LIVE-64`: علاجُ التقطّعِ في `L3` — تحقّقٌ مستقرٌّ محدودُ المهلةِ لإنهاءِ المحاولاتِ، وإعادةُ إنتاجٍ حتميّةٍ لفشلِ `41213586471/م2`، لا إغلاقَ بعد**
 
 - **المنفّذ:** Perplexity Computer (تكليفُ `WL-507`)، على `main@ca1a4c4d` (مطابقٌ لـ`origin/main`؛ CI أخضرُ `41327538698`؛ دورةُ `#498`⇐`#499` مغلقةٌ: انزياحُ `R7` على `db22135e` عولِجَ بالقياسِ `41322586765` والنشرِ `41323363080`).
@@ -4542,6 +4772,7 @@
 - **الحوكمة:** لا مساسَ لحمايةِ الفروعِ ولا لإعداداتِ البيئةِ ولا لعقدِ المراجعةِ (19/61 مفتوحةً) ولا لملفّاتِ القرارِ الملكيّ؛ والمراجعةُ المستقلّةُ لطالبَةِ الدمجِ (المالكُ `xuuux-voox`) — لا اعتمادَ ذاتيًّا.
 - **الأثر على المسارات الأخرى:** `tests/helpers/` و`tests/sim/` داخلَ نطاقِ البصمةِ ⇐ الدمجُ يُطلقُ دورةَ قياسٍ (`OPS-1/R7-COST`) عبرَ المسارِ الآليِّ المفتوحِ.
 - **الملفات المتأثرة:** `tests/helpers/ceremony-swtpm.mjs`، `tests/sim/tpm-ceremony-wl416.test.mjs`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، و`docs/HANDOFF.md` (مولَّدٌ — مدخلةُ هذه الدفعةِ لا تذكرُ `G0`/`G1` فلم يتبدّلْ تقريرُ الجاهزيّةِ المولَّدُ).
+
 ### [2026-11-01] — WL-506 — **توثيقُ إغلاقِ دورةِ `2f1d9e6b` (‏`#497` ⇐ `dd790ba8`) وفشلٍ متقطِّعٍ في `L3` (‏swtpm) وتدخُّلٍ يدويٍّ واحدٍ بقرارِ المالك — لا إغلاقَ دَين**
 
 - **المنفّذ:** Perplexity Computer — استكمالُ `WL-505` بأمرِ المالك («ابدأ»)، على `main@dd790ba8`.
@@ -4554,6 +4785,7 @@
 - **الحوكمة:** لا مساسَ لحمايةِ الفروعِ (‏`enforce_admins=true`، اعتمادٌ واحد، لا دفعَ قسريّ) ولا لإعداداتِ بيئةِ النشرِ ولا لعقدِ المراجعةِ الخارجيّة (‏19/61 مفتوحة)؛ `RISK-0054 = NO-GO` باقٍ.
 - **الأثر على المسارات الأخرى:** سجلُّ الأعمالِ والدَّينُ واللوحةُ خارجَ نطاقِ البصمة، لكنّ `docs/HANDOFF.md` المولَّدَ داخلَه ⇐ الدمجُ يُطلقُ دورةَ قياسٍ (‏`OPS-1/R7-COST`).
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md`، و`PROJECT_STATUS.md`، و`docs/roadmap/06-debt-register.md` (‏صفٌّ جديدٌ `LIVE-64`)، و`docs/HANDOFF.md` و`docs/READINESS_REPORT.md` (‏مولَّدان).
+
 ### [2026-10-31] — WL-505 — **إغلاقُ دورةِ النشرِ على `aa115e40` (‏`#495`)، و`LIVE-39` ع١ (‏بتفويضِ المالكِ لـع١ وحدَه): علاماتُ قياسٍ بعدَ كلِّ مزامنةِ مجلّدٍ ومِحكُّ دوامِ الاسمِ في نظامِ الملفّاتِ نفسِه — مقيسٌ على عدّاءٍ حقيقيٍّ، سيناريو اختياريٌّ خارجَ الفحصِ المطلوب**
 
 - **المنفّذ:** Perplexity Computer — التكليفُ `WL-505` («تثبيتُ main، إغلاقُ دورةِ النشر، وتنفيذُ علاجِ LIVE-39 (ع1)»)، بدءاً من `main@aa115e40`.
@@ -4566,6 +4798,7 @@
 - **الحوكمة:** لا مساسَ لملفّاتِ القرارِ الملكيِّ وعقدِ المراجعةِ الخارجيّةِ (‏19/61 مفتوحة) وحمايةِ الفروعِ وإعداداتِ بيئةِ النشر؛ `RISK-0054 = NO-GO` باقٍ؛ واعتمادُ البيئةِ للدورةِ التاليةِ بتفويضِ المالكِ الصريحِ في هذا التكليف.
 - **الأثر على المسارات الأخرى:** `scripts/` و`tests/` و`docs/` داخلَ نطاقِ البصمةِ ⇐ الدمجُ يُطلقُ دورةَ قياسٍ (‏`OPS-1/R7-COST`).
 - **الملفات المتأثرة:** `scripts/lib/live-39-dirsync-marks.c` (جديد)، و`scripts/lib/live-39-dirsync-check.mjs` (جديد)، و`scripts/live-39-dirsync-marks.sh` (جديد)، و`scripts/lib/live-39-judge.sh` (دالّةٌ مضافةٌ بلا مساسٍ بما قبلها)، و`tests/helpers/wl-498-stage-cut-child.mjs` (أسطرُ نوافذِ المراحلِ عندَ طلبِها وحدَه)، و`tests/tooling/live-39-dirsync.test.mjs` (جديد)، و`docs/decisions/LIVE-39-r1-dirsync-evidence.md` (جديد: الخطّةُ والدليل)، و`docs/ROOT_OF_TRUST.md` (عدُّ ملفّاتِ الاختبار)، و`PROJECT_STATUS.md`، و`docs/roadmap/06-debt-register.md` (إحالةٌ في صفِّ `LIVE-39` بلا تغييرِ حالة).
+
 ### [2026-10-31] — WL-504 — **تنفيذُ الموافقاتِ السابقةِ وتثبيتُ الحالةِ الحيّة: دمجُ `#492` ثمّ `#493` بالترتيبِ المتّفقِ عليه بعدَ اعتمادِ المالكِ على الرأسَين المفحوصَين، وترحيلُ لقطةِ CURRENT_STATE إلى آخرِ رأسٍ أخضرَ — لا كودَ ولا تغييرَ حالةِ دَين**
 
 - **المنفّذ:** Perplexity Computer — تكليفُ «تنفيذُ الموافقاتِ السابقةِ وتثبيتُ الحالةِ الحيّة»، على `main@78723ab5` قبلَ الدمجِ.
@@ -4577,6 +4810,7 @@
 - **ما لم يتم ولماذا:** (1) **علاجا عمى الطفرةِ (ع1 مؤشّراتٌ بعدَ كلِّ مزامنةِ مجلّدٍ معَ محكٍّ لدوامِ الاسم، وع2 نظامُ ملفّاتٍ بلا مجلّة) لم يُنفَّذا** — لا موافقةَ مسجَّلةً عليهما من المالك، والتكليفُ يشترطُها؛ وقراراتُ §6 من وثيقةِ التحليلِ الأربعةُ معلّقةٌ عندَه. (2) **نشرُ أثرِ القياسِ على `5a3de71d` لم يُعتمَدْ** — يتطلّبُ موافقةَ بيئةِ النشرِ، والموافقةُ السابقةُ كانت لتشغيلةٍ بعينِها لا تمتدُّ إلى غيرِها؛ فيبقى فحصُ الجودةِ على `main` أحمرَ بقاعدةِ R7 وحدَها حتّى يُعتمَدَ ويُدمَجَ طلبُه. (3) لم تبدأ دفعةُ ديونٍ جديدة.
 - **الحوكمة:** لا مساسَ لملفّاتِ القرارِ الملكيِّ والسلطةِ الملكيّةِ وعقدِ المراجعةِ الخارجيّةِ (`19` مفتوحةً / `61`) وتأجيلاتِ الجاهزيّة؛ `RISK-0054 = NO-GO` باقٍ؛ لا مصدرَ حداثةٍ إنتاجيٌّ فُعِّل؛ لا نشرَ إنتاجيٌّ. **مسألةُ حوكمةٍ مرفوعةٌ للمالك:** المراجعُ المطلوبُ الوحيدُ لبيئةِ `publish-skip-baseline` هوَ حسابُ المنفِّذِ نفسُه (`soaav-svg`) و`prevent_self_review=false` — فكلُّ موافقةٍ على النشرِ موافقةٌ ذاتيّةٌ تقنيًّا وإن سبقَها إذنٌ نصّيٌّ؛ والعلاجُ (مراجعٌ مستقلٌّ و`prevent_self_review=true`) تغييرٌ في إعداداتِ بيئةِ النشرِ لا يُنفَّذُ إلا بقرارِ المالك.
 - **الأثر على المسارات الأخرى:** `docs/CURRENT_STATE.md` و`docs/HANDOFF.md` داخلَ نطاقِ البصمةِ ⇐ دمجُ هذه الدفعةِ يُطلقُ دورةَ قياسٍ أخرى (دَينُ تكلفةِ R7 المعلَن)؛ ويُفضَّلُ دمجُها بعدَ طلبِ نشرِ القياسِ الجاري أو جمعُهما في دورةٍ واحدة.
+
 ### [2026-10-31] — WL-503 — **تثبيتُ الحالةِ بعدَ `WL-502`: دورةُ قياسِ خطِّ أساسِ التخطّي على `78723ab5` تقدّمتْ إلى طلبِ النشرِ `#492` (أخضرُ على رأسِه، ينتظرُ موافقةَ المالكِ)، وتحليلٌ مقيسٌ لسببِ عمى طفرةِ `fsync` المجلّدِ في `LIVE-39` معَ تصميمِ علاجٍ — لا إغلاقَ ولا تغييرَ حالةِ دَين**
 
 - **المنفّذ:** Perplexity Computer — استلامٌ تنفيذيٌّ على `main@78723ab5`.
@@ -4588,6 +4822,7 @@
 - **ما لم يتم ولماذا:** لقطةُ CURRENT_STATE **لم تُحدَّثْ** — لقطتُه مربوطةٌ برأسٍ أخضرَ، والرأسُ الأخضرُ التالي ينتظرُ دمجَ `#492`؛ ولم يُقَسْ أيُّ علاجٍ على عدّاءٍ (بيئةُ المنفِّذِ بلا device-mapper)؛ ولم يُنفَّذْ قطعُ طاقةٍ حقيقيّ.
 - **الحوكمة:** لا مساسَ لملفّاتِ القرارِ الملكيِّ والسلطةِ الملكيّةِ وعقدِ المراجعةِ الخارجيّةِ (‏`19` مفتوحةً / `61`) وتأجيلاتِ الجاهزيّة؛ `RISK-0054 = NO-GO` باقٍ؛ لا مصدرَ حداثةٍ إنتاجيٌّ فُعِّل؛ لا نشرَ إنتاجيٌّ ولا تغييرَ لإعداداتِ البيئة. **ملاحظةٌ للمالك:** المراجعُ المطلوبُ لبيئةِ `publish-skip-baseline` هوَ حسابُ المنفِّذِ نفسُه (`soaav-svg`، `prevent_self_review=false`).
 - **الأثر على المسارات الأخرى:** `docs/HANDOFF.md` ووثيقةُ التحليلِ داخلَ نطاقِ بصمةِ خطِّ الأساسِ ⇐ دمجُ هذه الدفعةِ يُطلقُ دورةَ قياسٍ أخرى (سلوكٌ معلَنٌ، دَينُ OPS-1/R7-COST)؛ ويُفضَّلُ دمجُ `#492` أوّلاً.
+
 ### [2026-10-31] — WL-502 — **`LIVE-39`: اختبارُ طفرةِ `fsync` المجلّدِ (حزمةُ القرارِ §5.3) — سيناريو `staged-mutdir` يحذفُ fsync المجلداتِ وحدَهُ من مسارِ الكتابةِ ويُطالِبُ القياسَ برؤيةِ الغيابِ، بأسنانِ حكمٍ مختبَرةٍ بلا نواةٍ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — التكليفُ التنفيذيُّ الشاملُ، على `main@64639e09`.
@@ -4601,6 +4836,7 @@
 - **ما لم يتم ولماذا:** (1) **علاجُ العمى المقيسِ لم يُنفَّذْ** — القياسُ نُفِّذَ ووثَّقَ عمىً على `ext4`، والعلاجُ (نظامُ ملفّاتٍ أو خيارٌ لا يُخفي الغيابَ، أو قطعٌ عندَ كلِّ مُدخلٍ بينَ إعادةِ التسميةِ و`fsync` الملفِّ اللاحقِ) تغييرٌ في منصةِ القياسِ وتصميمِهِ — قرارٌ للجهةِ المخوَّلةِ لا للمنفِّذِ. (2) **فقدُ طاقةٍ فعليٌّ على عتادٍ مخصّصٍ معزولٍ لم يُنفَّذْ** — محظورٌ إلا بموافقةٍ صريحةٍ منَ المالكِ. (3) **group commit لم يُنفَّذْ** — لا دليلَ حاجّةِ أداءٍ، والمادةُ: لا تنفيذَ للممكنِ بل للمطلوبِ. (4) **الإغلاقُ ليسَ للمنفِّذِ.**
 - **الحوكمة:** `RISK-0054 = NO-GO` باقٍ؛ لا مساسَ لسجلِّ المراجعةِ الخارجيّةِ ولا للقرارِ الملكيِّ ولا لحمايةِ الفروعِ؛ ليسَ هذا فقدَ طاقةٍ فعليًّا ولا برهانَ TPM/HSM ولا جاهزيّةَ إنتاجٍ.
 - **الأثر على المسارات الأخرى:** لا ملفَّ اختبارٍ جديدًا فعدّادُ ملفاتِ الاختبارِ باقٍ؛ وملفاتُ السكربتاتِ والاختباراتِ داخلَ نطاقِ بصمةِ القياسِ فالدمجُ يُطلقُ دورةَ قياسٍ (سلوكٌ معلَنٌ)؛ و`docs/decisions/LIVE-39-decision-package.md` وثيقةُ قرارٍ لا تعدُّ اختبارًا ولا كودًا فلا تُغيّرُ العدّاداتِ.
+
 ### [2026-10-31] — WL-501 — **دفعةُ توثيقِ ما بعدَ الدمجِ: حزمةُ قرارِ `LIVE-39` (`WL-500`) مُدمَجةٌ ودورةُ قياسِ خطِّ أساسِ التخطّي مكتملةٌ على الشجرةِ المدموجةِ — تحديثُ الوثائقِ إلى الحالةِ الحيّةِ، لا حكمَ ولا تغييرَ حالةِ دَينٍ**
 
 - **المنفّذ:** Perplexity Computer — الاستلامُ التنفيذيُّ الشاملُ الجديد، على `main@64639e09`.
@@ -4612,6 +4848,7 @@
 - **ما لم يتم ولماذا:** لا شيءَ من شقِّ المنفِّذِ؛ `LIVE-39` مفتوحٌ بحكمِهِ (حزمةُ القرارِ تنتظرُ صاحبَ القرارِ)، و`RISK-0054 = NO-GO` باقٍ، و`SUPPORTED_FRESHNESS_BACKENDS` فارغةٌ.
 - **الحوكمة:** لا مساسَ لأعدادِ النتائجِ ولا لحقولِ القرارِ الملكيِّ ولا لحمايةِ الفروعِ؛ لا يُدَّعى فقدُ طاقةٍ فعليٌّ ولا جاهزيّةُ إنتاجٍ.
 - **الأثر على المسارات الأخرى:** `docs/HANDOFF.md` داخلَ نطاقِ بصمةِ خطِّ الأساسِ (درسُ `WL-495`) — فدمجُ هذه الدفعةِ يُطلقُ دورةَ قياسٍ أخرى (سلوكٌ معلَنٌ).
+
 ### [2026-10-30] — WL-500 — **`LIVE-39`: حزمةُ قرارٍ للجهةِ المخوَّلةِ بالإغلاقِ — أدلّةٌ مُعادٌ التحقّقُ منها وخياران، لا إغلاقٌ ولا تغييرُ حالةٍ**
 
 - **المنفّذ:** Perplexity Computer — تكليفُ إعدادِ حزمةِ القرارِ النهائيِّ لـ`LIVE-39`، على `main@27946c82`.
@@ -4623,6 +4860,7 @@
 - **ما لم يتم ولماذا:** اختبارُ طفرةِ `fsync` المجلّدِ لم يُنفَّذْ (‏صندوقُ التنفيذِ بلا `device-mapper`، وهو بندٌ في الخيارِ ب لا شرطٌ للحزمةِ)؛ ولا قياسَ على عتادٍ حقيقيٍّ (‏ممنوعٌ بلا إذنٍ مستقلٍّ)؛ ولا هدفَ أداءٍ موثَّقٌ؛ وعبارةُ «`WL-499`: مُدمَجٌ (`dff71837`)» في صفِّ `LIVE-39` بقيتْ كما هي وأُلحِقَ بها تصويبٌ في جملةِ `WL-500`.
 - **الحوكمة:** `RISK-0054 = NO-GO` باقٍ؛ لا مساسَ لسجلِّ المراجعةِ الخارجيّةِ (‏`19` مفتوحةً/`42` مغلقةً) ولا للقرارِ الملكيِّ (‏الحقولُ الخمسةُ `null`) ولا لحمايةِ الفروعِ؛ `LIVE-39` باقٍ مفتوحًا؛ لم يوافقْ مجلسٌ ولا مالكٌ.
 - **الأثر على المسارات الأخرى:** وثيقةٌ جديدةٌ في `docs/` بلا اختبارٍ ولا كودٍ؛ قد تقعُ داخلَ بصمةِ نطاقِ خطِّ أساسِ التخطّي فتُطلِقُ دورةَ قياسٍ بعدَ الدمجِ (‏سلوكٌ مصمَّمٌ).
+
 ### [2026-10-30] — WL-499 — **`LIVE-39`: تقويةُ حزامِ قياسِ `WL-498` بعدَ مراجعةِ إغلاقِهِ — غيابُ لقطةِ المرجعِ سقوطٌ لا ملاحظةٌ، ودوالُّ الحكمِ مفصولةٌ ومختبَرةٌ بلا نواةٍ، وتصحيحُ ما تقادَمَ من التوثيقِ — بلا مساسٍ بحالةِ الدَّينِ**
 
 - **المنفّذ:** Perplexity Computer — تكليفُ مراجعةِ إغلاقِ `WL-498` وسلامةِ أدلّتِهِ، على `main@68395f59`.
@@ -4634,6 +4872,7 @@
 - **ما لم يتم ولماذا:** حدودُ `WL-498` كلُّها باقيةٌ (‏لا فقدُ طاقةٍ على عتادٍ مخصّصٍ، ولا قطعَ عندَ كلِّ مُدخلٍ، و`ext4` وحدَها، و`fsync` المجلّدِ غيرُ مقيسٍ منفصلاً، والتجميعُ غيرُ منفَّذٍ ولا مقيسةٌ حاجتُهُ). وحذفُ الفرعِ القديمِ بإذنِ المالكِ لا بقرارِ المنفِّذِ. وتوصيةُ الإغلاقِ قُدِّمَت للمالكِ خارجَ المستودعِ — لا تُكتَبُ في سجلٍّ حاكمٍ.
 - **الحوكمة:** `RISK-0054 = NO-GO` باقٍ؛ لا مساسَ لسجلِّ المراجعةِ الخارجيّةِ ولا للقرارِ الملكيِّ ولا لحمايةِ الفروعِ؛ `LIVE-39` باقٍ مفتوحاً.
 - **الأثر على المسارات الأخرى:** ملفُّ اختبارٍ جديدٌ يغيّرُ أعدادَ الاختباراتِ — فالدمجُ يُطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي المصمَّمةَ (سلوكٌ معلَنٌ).
+
 ### [2026-10-30] — WL-498 — **`LIVE-39`: قطعُ الطاقةِ عندَ كلِّ مرحلةٍ من حاجزِ الالتزامِ (S2·S3·S4·S5·ACK) لا عندَ `ACK` وحدَها، وفحصُ `e2fsck` مستقلٌّ، وحقنُ أخطاءِ الكتابةِ بـ`dm-flakey`، وشاهدٌ سلبيٌّ يرى الفقدَ — خطوةٌ دائمةٌ في CI**
 
 - **المنفّذ:** Perplexity Computer — تكليفُ `LIVE-39` التنفيذيُّ الشاملُ، على `main@5f0f3a32`.
@@ -4647,6 +4886,7 @@
 - **ما لم يتم ولماذا:** (1) **فقدُ طاقةٍ فعليٌّ على عتادٍ مخصّصٍ لم يُنفَّذْ:** لا جهازَ مخصّصاً معزولاً متاحاً، والقياسُ على أقراصِ المالكِ أو نظامِهِ محظورٌ بلا إذنٍ مستقلٍّ — فهذا إعادةُ سجلِّ نواةٍ حقيقيٍّ على جهازِ حلقةٍ في عدّاءٍ مستضافٍ، يفترضُ أنّ الجهازَ يحترمُ `FLUSH`/`FUA` (‏لا يقيسُ ذاكرةَ قرصٍ تكذبُ ولا الكتابةَ الممزّقةَ داخلَ القطاعِ). (2) القطعُ عندَ المراحلِ المسمّاةِ لا عندَ كلِّ مُدخلٍ في السجلِّ — حالُ المرجعِ الخارجيِّ بينَ المراحلِ غيرُ ملتقَطةٍ. (3) `ext4` وحدَها (‏`data=ordered`)؛ ولا قياسَ لـ`fsync` المجلّدِ منفصلاً — `fsync` الملفِّ على `ext4` يُثبِّتُ معاملةَ المجلّةِ كلَّها فقد يُخفي غيابَهُ. (4) التجميعُ (group commit) باقٍ — لا دليلَ حاجةِ أداءٍ. (5) شطبُ الدَّينِ: ليسَ للمنفِّذِ.
 - **الحوكمة:** `RISK-0054 = NO-GO` باقٍ؛ لا مساسَ لسجلِّ المراجعةِ الخارجيّةِ ولا للقرارِ الملكيِّ ولا لحمايةِ الفروعِ؛ ليسَ هذا فقدَ طاقةٍ فعليًّا ولا برهانَ TPM/HSM ولا جاهزيّةَ إنتاجٍ.
 - **الأثر على المسارات الأخرى:** ملفُّ مسارِ العملِ والسكربتُ والعونُ داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي على الأرجحِ — فالدمجُ قد يُطلقُ دورةَ القياسِ المصمَّمةَ (سلوكٌ معلَنٌ).
+
 ### [2026-10-30] — WL-497 — **دفعةُ توثيقِ ما بعدَ الدمجِ: إصلاحا `LIVE-53`/`LIVE-54` مُدمَجانِ في `main@78419227` عبرَ `#480`، ودورةُ قياسِ خطِّ أساسِ التخطّي اكتملتْ على الشجرةِ المدموجةِ وانتهتْ بفحصِ جودةٍ أخضرَ — تحديثُ صفَّي الدينِ إلى المُدمَجِ المقيسِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — التكليفُ التنفيذيُّ الشاملُ، متابعةً لدورةِ القياسِ والنشرِ بعدَ دمجِ `#480`.
@@ -4658,6 +4898,7 @@
 - **ما لم يتم ولماذا:** شطبُ الدينينِ — حكمُ الإغلاقِ ليسَ للمنفِّذِ: `LIVE-53` للمجلسِ (المادةُ 11) و`LIVE-54` للحوكمةِ المالكةِ.
 - **الحوكمة:** لا مساسَ لأعدادِ النتائجِ (تُحقِّقَتْ حيًّا: `19` مفتوحةً / `42` مغلقةً) ولا لحقولِ القرارِ الملكيِّ ولا لقائمةِ `SUPPORTED_FRESHNESS_BACKENDS` ولا لحمايةِ الفروعِ.
 - **الأثر على المسارات الأخرى:** `docs/HANDOFF.md` **داخلَ نطاقِ بصمةِ خطِّ الأساسِ** (درسُ `WL-495`) — فدمجُ هذه الدفعةِ يُطلقُ دورةَ قياسٍ أخرى (سلوكٌ معلَنٌ).
+
 ### [2026-10-30] — WL-496 — **الدينانِ `LIVE-53`/`LIVE-54`: قيدُ CR/LF على مسارِ البريدِ — القناةُ ترفضُ وجهةً تحملُ سطرًا محقونًا رفضًا مغلقًا مسمّى قبلَ البوابةِ، و`maskEmail` تُعقِّمُ محارفَ التحكّمِ قبلَ الإخفاءِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — التكليفُ التنفيذيُّ الشاملُ الجديد، على `main@82b94c4`.
@@ -4670,6 +4911,7 @@
 - **ما لم يتم ولماذا:** **شطبُ الدينينِ في السجلِّ** — معيارُ الإغلاقِ يتجاوزُ شقَّ المنفِّذِ: `LIVE-53` إغلاقُهُ للمجلسِ (المادةُ 11 — هذا إثباتُ إنفاذٍ لا إثباتُ إغلاقٍ)، و`LIVE-54` إغلاقُهُ للحوكمةِ المالكةِ بعدَ الدمجِ والقياسِ. صفّا السجلِّ حُدِّثا إلى «شقُّ المنفِّذِ منفَّذٌ ومقيسٌ» بلا شطبٍ.
 - **الحوكمة:** اختيارُ مسلكِ الإصلاحِ (لا مسلكُ «قبولِ الحدِّ» البديلُ المذكورُ في معيارَي الدينينِ) جرى بموجبِ التكليفِ التنفيذيِّ القائمِ («أغلقِ الديونَ القابلةَ للإغلاقِ» و«إصلاحُ أيِّ خللٍ أمنيٍّ») — قرارٌ موثَّقٌ هنا قابلٌ للنقضِ منَ المالكِ؛ ولا مساسَ لأعدادِ النتائجِ ولا لحقولِ القرارِ الملكيِّ ولا لقائمةِ `SUPPORTED_FRESHNESS_BACKENDS` ولا لحمايةِ الفروعِ.
 - **الأثر على المسارات الأخرى:** `src/` و`tests/` داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي — فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمةَ (R7 على `main` بعدَ الدمجِ يُطلقُ القياسَ الآليَّ كما في `WL-494`/`WL-495`).
+
 ### [2026-10-29] — WL-495 — **تصحيحُ ادّعاءٍ في `WL-494`: `docs/HANDOFF.md` داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي فدمجُ دفعةِ التوثيقِ أطلقَ دورةَ القياسِ المصمَّمةَ — تصحيحٌ معلَنٌ لا إسكاتٌ للمدموجِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — تكليفُ الاستردادِ الشاملِ، متابعةً للدورةِ الثانيةِ بعدَ دمجِ `#476`.
@@ -4681,6 +4923,7 @@
 - **ما لم يتم ولماذا:** لا شيءَ من شقِّ المنفّذِ — تصحيحُ ادعاءٍ وحدَهُ.
 - **الحوكمة:** لا مساسَ لأعدادِ النتائجِ ولا لحقولِ القرارِ الملكيِّ ولا لقائمةِ `SUPPORTED_FRESHNESS_BACKENDS` ولا لحمايةِ الفروعِ.
 - **الأثر على المسارات الأخرى:** `docs/HANDOFF.md` **داخلَ نطاقِ البصمةِ** — فدمجُ هذه الدفعةِ يُطلقُ دورةَ قياسٍ أخرى (سلوكٌ معلَنٌ هذه المرةَ لا ادعاءٌ خلافَه).
+
 ### [2026-10-29] — WL-494 — **دفعةُ توثيقِ ما بعدَ الدمجِ: إصلاحا `WL-492`/`WL-493` مُدمَجانِ في `main@85787f13` عبرَ `#474`، ودورةُ قياسِ خطِّ أساسِ التخطّي اكتملتْ على الشجرةِ المدموجةِ وانتهتْ بفحصِ جودةٍ أخضرَ — تحديثُ صفَّي `LIVE-62`/`LIVE-63` من «بانتظارِ المراجعةِ والدمجِ» إلى المُدمَجِ المقيسِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — تكليفُ الاستردادِ الشاملِ، متابعةً لما بعدَ دمجِ `#474` (دورةُ القياسِ والنشرِ ثمّ ترحيلُ حالةِ الوثائقِ).
@@ -4692,6 +4935,7 @@
 - **ما لم يتم ولماذا:** لا شيءَ من شقِّ المنفّذِ في هذه الدفعةِ — وما بقيَ مسؤوليةَ المالكِ والمجلسِ (إطلاقُ جولتَي `R8`/`R9` وتقريرُ القرارِ الملكيِّ واعتمادُ backend حداثةٍ) موثَّقٌ في تقريرِ التسليمِ لا هنا.
 - **الحوكمة:** لا مساسَ لأعدادِ النتائجِ ولا لحالاتِ المجلسِ ولا لحقولِ القرارِ الملكيِّ ولا لقائمةِ `SUPPORTED_FRESHNESS_BACKENDS` — تحقُّقٌ حيٌّ بعدَ الدورةِ كلِّها: `19` مفتوحةً / `42` مغلقةً، وحقولُ القرارِ الملكيِّ فارغةً كما هي.
 - **الأثر على المسارات الأخرى:** الملفاتُ الأربعةُ **خارجَ نطاقِ بصمةِ خطِّ أساسِ التخطّي** (مستثناةٌ نصًّا في إعلانِ النطاقِ) — فدمجُ هذه الدفعةِ **لا يُطلقُ دورةَ قياسٍ جديدةً** ولا يمسُّ الأثرَ المنشورَ.
+
 ### [2026-10-29] — WL-493 — **الدينُ `LIVE-63`: النسخةُ الشقيقةُ الحيّةُ في العمليّةِ نفسِها تنتزعُ قفلَ أختِها المعلّقةِ في الختمِ انتزاعًا حتميًّا فيكتبُ الختمُ بلا قفلِهِ — قفلُ الشقيقةِ قفلٌ حيٌّ لا يُنتزَعُ، وحيازةُ القفلِ يُعادُ فحصُها بعدَ نقطةِ التعليقِ وقبلَ كتابةِ البيانِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — تكليفُ الاستردادِ الشاملِ الثاني، مراجعةً لطلبِ الدمجِ `#474` على `main@d8c10a3` قبلَ الدمجِ.
@@ -4703,6 +4947,7 @@
 - **ما لم يتم ولماذا:** النافذةُ المتبقّيةُ (بينَ حارسِ الكتابةِ وكتابةِ المزامنةِ نفسِها أجزاءُ ملّي ثانيةٍ **عبرَ العملياتِ** — استباقُ نواةٍ داخلَ كتلةٍ متزامنةٍ + تلاقٍ ثلاثيٌّ) لا يُغلقُها POSIXُ بلا `flock` (غيرِ معروضٍ في Node 20، ولا مكتبةَ أقفالٍ في الاعتمادياتِ — إضافتُها قرارُ نطاقٍ للمالكِ لا للمنفذِ): **بقيّةٌ معلنةٌ لا ادّعاءَ بإغلاقِها**، وشبكةُ الكشفِ (سلسلةُ التجزئةِ + الختمُ + `ROLLBACK_DETECTED`) تُفقِدُ أيَّ كتابةٍ متزاحمةٍ فشلًا مغلقًا عندَ القراءةِ لا إسكاتًا — وهوَ ما يقيسُهُ إجهادُ السباقِ في ملفِّ اختبارِ القفلِ نفسِهِ (بصمةُ `WL-492` المدموجةِ قريبًا). وأما تصريحُ السرقةِ فقَدْ **حُصِّنَ** (لا يُحذَفُ منَ المسارِ المشتركِ إلا ما يحملُ رمزَنا؛ والمُطالَبُ الحيُّ يُعادُ) لا أُغلقَ حرفيًّا — وتآكلُهُ لا يمسُّ ضمانةَ الكاتبِ الواحدِ (مطالبةُ القفلِ `rename` ذرّيّةٌ: سارقٌ واحدٌ فقط). والقفلُ بلا رمزٍ (صيغةٌ قديمةٌ) يبقى منتزَعًا عمدًا: بعدَ الدمجِ لا يكتبُ الكتّابُ الجددُ إلا بقفلٍ برمزٍ، ولا يظهرُ قفلٌ بلا رمزٍ على pid عملِنا إلا بإعادةِ استخدامِ pid لعمليةٍ ماتت (مالكٌ ميتٌ — الانتزاعُ صحيحٌ).
 - **الحوكمة:** استثناءُ بصمةِ الحارسِ المسمّى المؤرَّخُ (`WL-493`) سُجِّلَ **بإذنِ المالكِ الصريحِ بالفرقِ بعينِهِ** — رُفِعَ الطلبُ إليهِ بالفرقِ وبصمتَيهِ (`ca11b2f3…` و`c8358e1c…`) فوافقَ صراحةً («نعم، أذِن بالفرق كما هو»، 2026-10-29 15:57 +03) — لا اجتهادَ منَ المنفذِ ولا تعميمًا لإذنِ تكليفٍ عامٍّ.
 - **الأثر على المسارات الأخرى:** `src/` و`tests/` داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي — فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمةَ (كما في `WL-492`).
+
 ### [2026-10-29] — WL-492 — **الدينُ `LIVE-62`: نافذةُ «افحصْ ثمَّ احذفْ» في انتزاعِ قفلِ دفترِ الرفعِ تسلبُ قفلًا حيًّا فيكتبُ اثنانِ — ثلاثُ طبقاتٍ (تحريرٌ بمطالبةٍ فريدةٍ، سرقةٌ بمطالبةٍ ذرّيّةٍ بتحقّقِ محتوى، حارسُ ملكيةٍ قبلَ كلِّ كتابةٍ) في الملفينِ معًا**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — تكليفُ الاستردادِ الشاملِ (متابعةٌ بعدَ «ابدأ»)، على `main@d8c10a3`.
@@ -4714,6 +4959,7 @@
 - **الدليل:** قبلَ الإصلاحِ: إجهادُ LIVE-62/4 على الشجرةِ المنقولةِ من `WL-491` فشلَ مرارًا (حالةٌ عالقةٌ `ROLLBACK_DETECTED` + انهيارُ `ENOENT` في القارئِ)، وتدقيقُ القفلِ أثبتَ اقتناءً متزامنًا لعمليتينِ بالاسمِ، وتتبُّعُ قراراتِ السرقةِ أظهرَ `STL o=null` ثمَّ حذفَ قفلٍ اقتناهُ منافسٌ بعدهُ بأجزاءٍ من الملّي ثانيةِ. بعدَه: **80 تشغيلةَ إجهادٍ متتاليةً** كلُّها نجحتْ (وفي نظامِ `WL-491` كانَ المعيارُ 25)، و`node --test tests/root-of-trust/` ⇒ `588`/`0` (7 تخطيًّا بيئيًّا كما قبلَ التغييرِ)، و`npm run build` و`typecheck` و`lint` نظيفةٌ. **ملاحظةُ حوكمةٍ:** استشارةُ المستشارِ في مراجعةِ هذا التصميمِ أعادَتْ خطأً (لا إرشادَ) مرتينِ — عُولِجَ القرارُ بحكمِ المنفّذِ الموثَّقِ أعلاهِ بالدليلِ المقيسِ.
 - **ما لم يتم ولماذا:** لا شيءَ من شقِّ المنفّذِ؛ النوافذُ المتبقّيةُ نظريًّا (بينَ الحارسِ والكتابةِ أجزاءٌ من الملّي ثانيةِ) تُغلِقُها الطبقاتُ الثلاثُ تفشيلًا مغلقًا لا إسكاتًا.
 - **الأثر على المسارات الأخرى:** `src/` و`tests/` داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي — فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمةَ.
+
 ### [2026-10-29] — WL-491 — **سباقانِ في قفلِ الكاتبِ الواحدِ للسجلِّ الدائمِ يسمحانِ بكاتبينِ معًا (نافذةُ القفلِ الفارغِ + انتزاعٌ بلا إعادةِ فحصٍ) — إنشاءٌ ذرّيُّ المحتوى وتصريحُ سرقةٍ حصريٌّ يعيدُ الفحصَ داخلَهُ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — تكليفُ الاستردادِ الشاملِ، على `main@5211b0a9`.
@@ -4725,6 +4971,7 @@
 - **الدليل:** قبلَ الإصلاحِ: فشلُ اختبارِ R8-01/7 في CI (‏`40814498943`: كاتبانِ) + فشلُ إجهادِ R8-01/8 محليًّا على إصلاحٍ جزئيٍّ (الجولةُ 13). بعدَه: 25 تشغيلةَ إجهادٍ متتاليةً (‏150 جولةَ سباقٍ) كلُّها نجحت، و`node --test tests/root-of-trust/persistent-log-path-identity.test.mjs` ⇒ `8`/`0` (منها اختبارُ R8-01/8)، و`node --test tests/root-of-trust/` ⇒ `590`/`0` (7 تخطيًّا بيئيًّا كما قبلَ التغييرِ)، واختباراتُ الانتزاعِ المتعمَّدُ (قفلُ عمليةٍ ميتةٍ يُنتزعُ ويُعلَنُ) باقيةٌ تمرُّ.
 - **ما لم يتم ولماذا:** النمطُ نفسُهُ موجودٌ في قفلِ دفترِ الرفعِ (state-manifest.mts ‏`#acquireJournalLock`: نافذةُ فارغٍ + حذفٌ غيرُ مشروطٍ) — سُجِّلَ دينًا جديدًا `LIVE-46` في سجلِّ الديونِ بإثباتٍ وموقعٍ ووصفةِ إصلاحٍ، ولم يُصلَحْ في هذا الطلبِ حفاظًا على تركيزِهِ وقابليةِ مراجعتِهِ.
 - **الأثر على المسارات الأخرى:** `src/` و`tests/` داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي — فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمةَ (وطلبُ القياسِ `#471` القائمُ على `5211b0a9` سيُستبدلُ بدورةٍ جديدةٍ على الشجرةِ المصلَّحةِ).
+
 ### [2026-10-28] — WL-490 — **مولّدُ فقرةِ الأرقامِ في `sync-plan-commits` أسقطَ سببًا يشاركُ مفتاحَ بندٍ فنُشرتْ فقرةٌ لا تسوي أسطرَ الأثرِ (344 مقابلَ 347) في دورةِ نشرِ قياسِ `39346878` — جمعُ كلِّ الأسبابِ المطابقةِ وإقفالُ حسابِ الفقرةِ المولَّدةِ نفسِها**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — تكليفُ الاستردادِ الشاملِ، على `main@c24dd33`.
@@ -4736,6 +4983,7 @@
 - **الدليل:** قبلَ الإصلاحِ الاختبارانِ الجديدانِ فاشلانِ (`2` فشلًا في ملفِّ `ops-1-adversarial`); بعدَه: `node --test tests/external-review/ops-1-adversarial.test.mjs` ⇒ `80`/`0` (منها `م١١` و`م١٢`)، وإعادةُ توليدِ الفقرتينِ على الأثرِ الحيِّ تُنتجُ فقرةً يسوّي مجموعُها `149+198=347=skipLines`، وإعادةُ التشغيلِ لا فرقَ.
 - **ما لم يتم ولماذا:** لا شيءَ من شقِّ المنفّذِ — أيُّ فجوةٍ نثريةٍ قادمةٍ من هذا النوعِ يُكتَشَفُ الآن بالإقفالِ الجديدِ لا بالصمتِ.
 - **الأثر على المسارات الأخرى:** `scripts/` و`tests/` و`docs/external-review/` داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي — فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمةَ كالمعتادِ، وسيرُ النشرِ الآليُّ بعدَ أيِّ قياسٍ قادمٍ يمرُّ بالإصلاحِ فيُمنَعُ تكرارُ الحادثةِ.
+
 ### [2026-10-28] — WL-489 — **عنوانا اختبارَين من `WL-486` حملا توجيهَ التخطّي فلوّثا عدَّ القياس — أسقطَ `S9/ACCOUNTING` نشرَ قياسِ `main@a8b05eea`؛ إعادةُ تسميةٍ وفحصٌ يمنعُ تكرارَه**
 
 - **المنفّذ:** Perplexity Computer (Claude Opus 5.5) — تكليفُ الاستردادِ بعدَ تقريرِ 2026-10-28، على `main@a8b05eea`.
@@ -4747,6 +4995,7 @@
 - **الدليل:** قبلَ الإصلاح فحصُ العناوين `0` ناجحاً و`1` فاشلاً (العنوانان بالاسم)؛ بعدَه `node --test tests/external-review/skip-baseline.test.mjs` ⇒ `19`/`0` وأسطرُ التخطّي في مخرجِه `0`، و`node --test tests/external-review/` ⇒ `168`/`0`.
 - **ما لم يتم ولماذا:** (1) جعلُ أداةِ القياسِ تتجاهلُ `\#` المُهرَّبَ — تغييرُ دلالةٍ يمسُّ الأثرَ وحاجزَيه، فتُركَ للمالك. (2) تحديدُ الاختبارِ الذي أخفقَ في `40713854086` — الأثرُ غيرُ قابلٍ للتنزيلِ من هذه البيئة.
 - **الأثر على المسارات الأخرى:** ملفُّ اختبارٍ داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي، فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمة.
+
 ### [2026-10-28] — WL-488 — **المقترحُ `R8-01` (عضوٌ واحدٌ، جولةٌ غيرُ مكتملة): هويّةُ السجلِّ الدائمِ تُحسَبُ على المسارِ القانونيِّ لا على نصِّ المسار — الرابطُ الرمزيُّ لم يعُدْ يفتحُ كاتباً ثانياً — إصلاحٌ تقنيٌّ، والمقترحُ ليس نتيجةً معتمدةً ولم يُضَفْ إلى العقد**
 
 - **المنفّذ:** Perplexity Computer (Claude Opus 5.5) — تكليفُ الاستردادِ بعدَ تقريرِ 2026-10-28، على `main@2ea0b8c7`.
@@ -4759,6 +5008,7 @@
 - **الدليل:** قبلَ الإصلاح `1` ناجحٌ و`6` فاشلة؛ بعدَه `node --test tests/root-of-trust/ tests/authn/` ⇒ `601` ناجحاً و`0` فاشلاً و`7` متخطّاة؛ وtsc وeslint وprettier نظيفة.
 - **ما لم يتم ولماذا:** (1) **الروابطُ الصلبة** لا تُكشَف: كشفُها يحتاجُ قفلاً بهويّةِ الملفِّ (`dev`/`ino`) يغيّرُ عقدَ لاحقةِ القفلِ — حدٌّ معلَنٌ لا مُصلَح. (2) **تبديلُ الرابطِ بعدَ الفتح** خارجَ النموذج: الهويّةُ تُثبَّتُ عندَ التركيب. (3) **تسجيلُ `R8-01` نتيجةً** — لا يكونُ إلا بجولةٍ صالحة.
 - **الأثر على المسارات الأخرى:** ملفّاتُ المصدرِ والاختباراتِ داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي، فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمة.
+
 ### [2026-10-28] — WL-487 — **تشخيصُ رفضِ إطلاقِ أعضاءِ الجولتَين `M11.05-R8` و`M11.06-R9` بمجسّاتٍ مقيسة: الرفضُ يشملُ كلَّ نموذجٍ غيرَ نموذجِ المنفّذ، والبيئةُ تصرّحُ بأنَّ الجلسةَ «free session» — الجولتانِ تبقيانِ غيرَ مكتملتَين، ولا عضوَ أُعيدَ تحتَ هويّةٍ أخرى**
 
 - **المنفّذ:** Perplexity Computer (Claude Opus 5.5) — تكليفُ الاستردادِ بعدَ تقريرِ 2026-10-28.
@@ -4770,6 +5020,7 @@
 - **الدليل:** نصوصُ الرفضِ الحرفيّةُ لكلِّ مجسٍّ في الوثيقة؛ وردّا المجسَّين اللذَين انطلقا.
 - **ما لم يتم ولماذا:** (1) **إطلاقُ العضوِ الثاني لـR8 وأعضاءِ R9** — محجوبٌ بقيدِ الجلسة؛ يحتاجُ المالكَ (رفعُ القيدِ أو تشغيلُهم خارجَ البيئة أو قرارُ تعيينٍ جديد). (2) **لم يُشغَّلْ أيُّ عضوٍ تحتَ هويّةِ `claude_opus_5_5`** — منعاً لاستقلالٍ مصطنَع.
 - **الأثر على المسارات الأخرى:** وثائقُ فقط؛ لا مساسَ لكودٍ ولا للعقد.
+
 ### [2026-10-28] — WL-486 — **المقترحُ `R8-03` (عضوٌ واحدٌ، جولةٌ غيرُ مكتملة): حاجزُ خطِّ أساسِ التخطّي يتحقّقُ من اكتمالِ تفصيلِ الأسبابِ (`R1/BREAKDOWN`) — لا من كونِ كلِّ رقمٍ مقيساً فحسب — لا مساسَ لنصِّ الخطّةِ ولا للعقد**
 
 - **المنفّذ:** Perplexity Computer (Claude Opus 5.5) — تكليفُ الاستردادِ بعدَ تقريرِ 2026-10-28، على `main@2ea0b8c7`.
@@ -4781,6 +5032,7 @@
 - **الدليل:** قبلَ الإصلاح `14` ناجحةً و`3` فاشلة؛ بعدَه `node --test tests/external-review/` ⇒ `165` ناجحاً و`0` فاشلاً.
 - **ما لم يتم ولماذا:** (1) **تصحيحُ نصِّ فقرةِ الخطّة** (344 مقابلَ 342، والسببُ الساقط): الفقرةُ موضوعُ النتيجةِ المفتوحةِ `R5-A-06` وأرقامُها ستتغيّرُ بإعادةِ القياسِ بعدَ الدمج — يُصحَّحُ معَ دورةِ القياسِ ويُعرَضُ على المجلس، والحاجزُ يحرسُ الأثرَ لا النثر. (2) **تبعيّةُ المضيف:** أسبابُ التخطّي تختلفُ بالمضيفِ (`pwsh` والمساحاتُ والعزل)، والبصمةُ بصمةُ الشجرةِ لا المضيف؛ وتسجيلُ وصفِ المضيفِ في الأثرِ يغيّرُ عقدَه (`contractVersion`) — حدٌّ معلَن. (3) **تسجيلُ `R8-03` نتيجةً** — لا يكونُ إلا بجولةٍ صالحة.
 - **الأثر على المسارات الأخرى:** ملفّا الحاجزِ والاختبارِ داخلَ نطاقِ البصمة، فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمة.
+
 ### [2026-10-28] — WL-485 — **المقترحُ `R8-02` (عضوٌ واحدٌ، جولةٌ غيرُ مكتملة): حاجزُ اتّساقِ الجولاتِ يفحصُ الاتّجاهَ المعاكسَ — كلُّ عضويةٍ مسجَّلةٍ في العقدِ لها تقريرٌ خامٌّ على القرصِ أو استثناءٌ موثَّقٌ غيرُ متقادمٍ — لا مساسَ لعضويةِ العقدِ ولا لأعدادِ النتائج**
 
 - **المنفّذ:** Perplexity Computer (Claude Opus 5.5) — تكليفُ الاستردادِ بعدَ تقريرِ 2026-10-28، على `main@2ea0b8c7`.
@@ -4792,6 +5044,7 @@
 - **الدليل:** `node --test tests/external-review/contract-rounds-consistency.test.mjs` ⇒ `4` ناجحةً و`0` فاشلة؛ وبسجلٍّ فارغٍ ⇒ يسقطُ بالعضوياتِ الأربع؛ وبإضافةِ استثناءٍ متقادمٍ ووهميٍّ ⇒ يسقطُ بهما.
 - **ما لم يتم ولماذا:** (1) **استردادُ تقريرَي الجولةِ 6** — يحتاجُ المالكَ (`WL-430`). (2) **تصحيحُ العضويةِ في العقد** — ليس للمنفّذ. (3) **تسجيلُ `R8-02` نتيجةً** — لا يكونُ إلا بجولةٍ صالحة.
 - **الأثر على المسارات الأخرى:** ملفُّ الاختبارِ داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي، فالدمجُ يستلزمُ دورةَ إعادةِ القياسِ المصمَّمة.
+
 ### [2026-10-28] — WL-484 — **`R6-A-05` (شطرُ المقترحاتِ الدستوريّة): `AmendmentPath` يستعيدُ الطروحَ والأوامرَ المستهلَكةَ من السجلِّ المتسلسلِ بعدَ إعادةِ التشغيل ويُطابقُها مع سلسلةِ الدستورِ الموقَّعة — إصلاحٌ تقنيٌّ، والنتيجةُ تبقى `open` حكمُها للمجلس**
 
 - **المنفّذ:** Perplexity Computer (Claude Opus 5.5) — تكليفُ الاستردادِ بعدَ تقريرِ 2026-10-28، على `main@2ea0b8c7`.
@@ -4803,6 +5056,7 @@
 - **الدليل:** `node --test tests/constitution/` ⇒ `30` ناجحاً و`0` فاشلاً (منها `15` جديدةً: الحالاتُ الأربعُ لـ`R6-A-05` بعمليّاتٍ منفصلة — مُراجَعٌ متوافقٌ ينجو ويُبرَم، أمرٌ مستهلَكٌ يُرفَضُ `CONSTITUTION_COMMAND_REPLAYED`، تعارضٌ ينجو فلا يُحيا، غيرُ مُراجَعٍ يبقى محتاجاً للمراجعة — والتكرارُ الحتميُّ بلا كتابة، والفسادُ على القرص (`CORRUPT_EVENT_LOG`) وبسلسلةٍ سليمة، والتعارضاتُ الثلاثة، والرجوعُ في الاتجاهين، ونافذةُ الانقطاعِ ورفضُها لغيرِ المُراجَع، والحدثُ القديم، والسجلُّ المختوم). و`tsc --noEmit` و`eslint` نظيفان، و`guard:events` و`guard:constitution` ⇒ `0`.
 - **ما لم يتم ولماذا:** (1) **إغلاقُ `R6-A-05`** — للمجلسِ لا للمنفّذ. (2) **تركيبُ `AmendmentPath` على السجلِّ المختوم:** الإلحاقُ المتزامنُ عليهِ مرفوضٌ أصلاً (`SEALED_LOG_REQUIRES_ASYNC_APPEND`) فصارَ الرفضُ صريحاً عندَ التركيبِ بدلَ أوّلِ إلحاق؛ ومسارٌ لامتزامنٌ تصميمٌ مستقلّ. والمسارُ **غيرُ مُركَّبٍ في وحداتِ الإقلاعِ الإنتاجيِّ أصلاً**. (3) تراجعُ السجلِّ إلى ما قبلَ طرحٍ لم يُبرَمْ لا يُكشَفُ بلا مرساةٍ خارجيّة (`EXT-6`) — والاتجاهُ آمن.
 - **الأثر على المسارات الأخرى:** لا مساسَ لمسارِ الإنتاجِ ولا للعقدِ ولا للقرارِ الملكيِّ. ملفّاتُ `tests/` و`src/` داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي، فدمجُ هذا الطلبِ يُحرِّكُ البصمةَ ويستلزمُ دورةَ إعادةِ القياسِ المصمَّمة (`MAIN-DRIFT-WINDOW`).
+
 ### [2026-10-28] — WL-483 — **تصحيحُ ما أفلتَ من تحديثِ لقطةِ `WL-481` وتدقيقُ صياغةِ توثيقِ محاولةِ الجولتَينِ: سطرا ترويسةِ جدولِ §7 وصفُّ المستودعِ وصفُّ الفروعِ البعيدةِ بقيت على وسمِ `WL-474` (محارفُ اتجاهٍ خفيّةٌ أفشلتِ الاستبدالَ) — لا مساسَ لكودٍ ولا للعقدِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) — دفعةُ تصحيحٍ صادقةٌ فوقَ `WL-482` في الفرعِ المتراكبِ نفسِه. **لا دمجَ بلا مراجعةٍ وCI أخضر.**
@@ -4814,6 +5068,7 @@
 - **الدليل:** `grep -n "WL-474" docs/CURRENT_STATE.md` يعيدُ الآنَ خمسَ إشاراتٍ تاريخيّةٍ سليمةً فقط (لقطاتٌ سابقةٌ ومرساةُ «بعدَ لقطةِ WL-474» في صفِّ الطلباتِ)، وكلُّ صفوفِ §7 موسومةٌ بـ`WL-481`. وحواجزُ الحزمةِ: `npm run guard:project-state` ⇒ `0`، و`npm run readiness:report` و`npm run handoff:report` بالأوامرِ الرسميةِ، و`npm test` (بـ`--test-concurrency=1`) على رأسِ الفرعِ.
 - **ما لم يتم ولماذا:** لا شيءَ من نطاقِ هذهِ الدفعةِ متعذرًا؛ وحدودُ الجولتَينِ والعقدِ كما في `WL-482` (قرارُ الإغلاقِ والقيدِ للمالكِ والمجلسِ).
 - **الأثر على المسارات الأخرى:** لا مساسَ لكودٍ ولا سلوكٍ؛ تصحيحُ توثيقٍ خالصٌ.
+
 ### [2026-10-28] — WL-482 — **محاولةُ إطلاقِ جولتَي `M11.05-R8` و`M11.06-R9` وفقَ أمرِ المالكِ: توثيقٌ صادقٌ لجولتَينِ لم تكتملَا وحفظُ تقريرِ العضوِ الوحيدِ الذي عملَ (نسخةٌ حرفيّةٌ مبصومةٌ) — لا نقلَ لأحكامٍ إلى العقدِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتنفيذِ أمرِ الاستلامِ التنفيذيِّ السياديِّ (2026-10-28) — أولويّةُ الثانيةِ من أمرِهِ: إطلاقُ الجولتَينِ المؤجَّلتَينِ بقرارِ `WL-480`. الفرعُ فوقَ دفعةِ `WL-481` (فرعُها مفتوحٌ للمراجعةِ). **لا دمجَ بلا مراجعةٍ وCI أخضر.**
@@ -4825,6 +5080,7 @@
 - **الدليل:** بصمةُ `sha256` للتقريرِ المحفوظِ تطابقُ الأصلَ (أُعيدَ قياسُها بعدَ النسخِ)، ووثيقةُ الأدلةِ تُعيدُ تشغيلَ كلِّ ادّعاءٍ (بصمةُ الملفِّ، سلوكُ الرفضِ الحرفيُّ، حدُّ الجولتَينِ)، وحواجزُ الحزمةِ: `npm run guard:project-state` ⇒ `0`، و`npm run handoff:report` و`npm run readiness:report` بالأوامرِ الرسميةِ، و`npm test` (بـ`--test-concurrency=1`) على رأسِ الفرعِ.
 - **ما لم يتم ولماذا:** (1) الجولتانِ لم تكتملَا — بيئةُ التنفيذِ رفضتْ إطلاقَ أربعةٍ من الأعضاءِ المسمّينَ الخمسةِ (رفضٌ موثَّقٌ حرفيًّا في وثيقةِ الأدلةِ دونَ افتراضِ سببٍ) فلا جولةً معتمدةً ولا أحكامًا منقولةً؛ (2) لم يُقيَّدْ أيٌّ منَ النتائجِ الجديدةِ الثلاثِ المقترحةِ في التقريرِ الخامِّ (القيدُ قرارٌ للمالكِ — سابقةُ `WL-386` موجودةٌ لكنَّها كانت من جولةٍ معتمدةٍ)؛ (3) العضوُ نفسُهُ لم يتحققْ من دليلِ CI (لا شبكةَ عنده) ولم يقسْ عتادَ TPM/HSM/DB — حدودهُ مصرَّحةٌ في متنِ تقريرِهِ.
 - **الأثر على المسارات الأخرى:** لا مساسَ لكودٍ ولا سلوكٍ؛ دفعةُ توثيقٍ وأدلةٍ لا تُزحزحُ النطاقَ ولا تلمسُ حوكمةً مفتوحةً.
+
 ### [2026-10-28] — WL-481 — **سدُّ فجوةِ الحالةِ الموثَّقةِ بعدَ دفعاتِ WL-475–WL-480: تحديثُ لقطةِ `CURRENT_STATE.md` وREADME من `main@fd55beb7` إلى `main@567315b8` بأعدادٍ مقيسةٍ من سجلِّ CI الحيِّ ومن واجهاتِ GitHub — دفعةُ توثيقٍ لا مساسَ لكودٍ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتنفيذِ أمرِ الاستلامِ التنفيذيِّ السياديِّ (2026-10-28) — أولُ دفعاتِ هذهِ الجلسةِ بعدَ فحصٍ حيٍّ أثبتَ فجوةَ الاستلامِ: افتتاحيّةُ `docs/CURRENT_STATE.md` كانت مثبّتةً على `main@fd55beb7` (لقطةُ `WL-474`) بينما آخرُ تسليمٍ `WL-480` والرأسُ الحيُّ `567315b8` (دمجُ `#458`). الفرعُ من main (`567315b8`). **لا دمجَ بلا مراجعةٍ وCI أخضر.**
@@ -4836,6 +5092,7 @@
 - **الدليل:** كلُّ عددٍ في اللقطةِ مقروءٌ من سجلِّ تشغيلتِهِ أو من واجهةِ GitHub (روابطُها في الوثيقةِ نفسِها)، وقابلٌ لإعادةِ التشغيلِ بأوامرَ واحدةٍ: `gh run view 40648895056 --json headSha,attempt,conclusion`، و`gh api repos/ovvvog/xuux/branches/main/protection`، و`git ls-remote --heads origin`، وقسيمةُ العقدِ مقروءةٌ بمُفسِّرِ YAML من ملفِّهِ في المستودعِ، و`git log 23d07212..567315b8 -- src/root-of-trust/ src/production/ scripts/production-entry.mjs .github/workflows/` (آخرُ مساسٍ `WL-472`). وحواجزُ الحزمةِ: `npm run guard:project-state` ⇒ `0`، و`npm run handoff:report` و`npm run readiness:report` مولَّدانِ بالأوامرِ الرسميةِ، و`npm test` (بـ`--test-concurrency=1`) على رأسِ الفرعِ.
 - **ما لم يتم ولماذا:** (1) لم يُعَدْ تدقيقُ §3 و§5 سطراً سطراً — القيدُ مُعلَنٌ في الترويسةِ وما دخلَ نطاقَهُما شيءٌ بعدَ لقطةِ تدقيقِهما (مقيسٌ بأمرِ `git log` أعلاه)؛ (2) لم يُقَسْ عتادٌ حقيقيٌّ ولا إقلاعٌ إنتاجيٌّ ولا جولةُ مجلسٍ — حدودُ المانعِ كما في §9 (مصدرُ الحداثةِ `R3-A-01`/`EXT-6` وقرارُ الإطلاقِ للمالكِ)؛ (3) دمجُ هذهِ الدفعةِ سيُطلقُ دورةَ قياسٍ أخرى (`README.md` و`docs/CURRENT_STATE.md` و`docs/HANDOFF.md` داخلَ نطاقِ بصمةِ القياسِ) — سلوكٌ معلَنٌ لا وعدٌ بخضرةٍ دائمةٍ.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودٍ ولا سلوكٍ؛ دفعةُ توثيقٍ خالصةٌ لا تُزحزحُ النطاقَ؛ ولا مساسَ لحوكمةٍ مفتوحةٍ ولا لحمايةِ فروعٍ ولا للقرارِ الملكيّ.
+
 ### [2026-10-28] — WL-480 — **إغلاقُ دورةِ استردادِ خطِّ أساسِ التخطّي بعدَ دمجِ WL-479 وتأجيلُ جولتَي المجلسِ (M11.05 ج8 · M11.06 ج9) بقرارِ المالكِ: حاجزُ بيئةِ الجلسةِ — توثيقُ حاجزٍ صادقٌ لا حكمَ ولا إغلاقَ ولا مساسَ للعقدِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتنفيذِ أمرِ الاستلامِ التنفيذيِّ — الدفعةُ التاليةُ لدمجِ `WL-479` (طلبُ `#454`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4847,6 +5104,7 @@
 - **الدليل:** أوامرُ قياسٍ قابلةٌ لإعادةِ التشغيلِ: `gh run view 40547147578` و`40572237177` و`40578976184` ⇒ خلاصةُ إخفاقِ كلٍّ منها بنصِّ حكمِ الحاجزِ نفسِهِ؛ و`gh run view 40582946580` ⇒ خلاصةُ النجاحِ على `main` بعدَ دمجِ `#456`؛ و`gh pr view 455 --json mergedBy` ⇒ `xuuux-voox`، و`gh pr view 456 --json mergedBy,mergedAt` ⇒ `soaav-svg` في `2026-10-27T20:59:49Z`؛ والشُّجَراتُ الخمسُ: `git worktree list` يعرضُها كلَّها على `52ec9424`؛ ورفضُ تشغيلِ الوكلاءِ مقروءٌ في سجلِّ الجلسةِ؛ وقرارُ المالكِ بالتأجيلِ مسجَّلٌ في محادثةِ الاستلامِ بتاريخِ 2026-10-28.
 - **ما لم يتم ولماذا:** (1) **الجولتانِ لم تنطلقا** — حاجزُ بيئةِ الجلسةِ (رسائلُ النظامِ تشيرُ إلى قيدِ خطةِ الحسابِ) وقرارُ المالكِ بالتأجيلِ؛ (2) لا حكمَ صدرَ ولا تقريرَ خامًّا كُتبَ ولا تثبيتًا بالبصمةِ وقعَ — لا جولةً واقعةٍ فلا شيءَ يُنقَلُ إلى العقدِ؛ (3) لم تُقَسِ الجولتانِ أيَّ نتيجةٍ منَ النتائجِ الاثنتَي عشرةَ المفتوحةِ (الستُّ في كلِّ خطوةٍ) — حالتُها في العقدِ كما هي؛ (4) لم تتوفرْ للعضوِ الخمسةِ بيئاتٌ معزولةٌ فعليّةٌ — أشجارُ عملٍ في بيئةٍ مشتركةٍ فقط، ولا يُدَّعى أنَّ ذلكَ عزلُ الأعضاءِ المطلوبُ في حزمةِ الإطلاقِ؛ (5) **ودمجُ هذهِ الدفعةِ نفسِها سيُطلقُ دورةَ قياسٍ أخرى** — `docs/HANDOFF.md` داخلَ نطاقِ بصمةِ القياسِ (ليسَ في قائمةِ استثناءاتِ عقدِ النطاقِ) فتغيّرُهُ يُبدّلُ البصمةَ فيسقطُ الحاجزُ على `main` سقوطًا مصمَّمًا ويُطلقُ استردادًا آليًّا جديدًا — **سلوكٌ معلَنٌ لا وعدٌ بخضرةٍ دائمةٍ**.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودِ الإنتاجِ ولا سلوكِهُ؛ دفعةُ توثيقِ حاجزٍ وقرارِ تأجيلٍ. الجولتانِ القادمتانِ تحتاجانِ جلسةً ذاتَ قدرةِ وكلاءٍ (أو ترقيةَ خطةِ الحسابِ) — وهذا مُسجَّلٌ في التسليمِ ليقرأَهُ المالكُ عندَ ترتيبِ الجلسةِ اللاحقةِ، ولا مساسَ لحمايةِ فروعٍ ولا لحوكمةٍ مفتوحةٍ.
+
 ### [2026-10-27] — WL-479 — **تجهيزُ جولتَي إعادةِ الاختبارِ القادمتَينِ (M11.05 ج8 · M11.06 ج9) وتصحيحُ افتتاحيةِ حزمةِ المراجعةِ المتقادمةِ — خططٌ داخلُ الكوميتِ المُراجَعِ (علاجُ R6-A-10) وتصحيحٌ توثيقيٌّ لا مساسَ لكودِ الإنتاجِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتنفيذِ أمرِ الاستلامِ التنفيذيِّ (2026-10-27) — دفعةُ تجهيزِ الجولةِ القادمةِ بعدَ دمجِ إصلاحِ `WL-478` (طلبُ `#453`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4858,6 +5116,7 @@
 - **الدليل:** الخطّتانِ والحزمةُ على القرصِ داخلَ هذهِ الدفعةِ (شرطُ `R6-A-10`: `git ls-tree -r HEAD --name-only` يجدُها في الكوميتِ المُراجَعِ)؛ وأعدادُ الجولاتِ والنتائجِ المقيسةُ منَ العقدِ بأمرٍ قابلٍ لإعادةِ التشغيلِ (محلّلُ YAML في الاختبارِ)؛ واختبارُ الحزمةِ 15/15 ناجحٌ.
 - **ما لم يتم ولماذا:** (1) **لم يُطلَقِ المجلسُ بعدُ** — الإطلاقُ بعدَ دمجِ هذهِ الدفعةِ وتثبيتِ رأسِ `main` الجديدِ وبصمتِهِ (خطوةٌ تاليةٌ لا تحتاجُ إذنًا مستقلًّا — المادةُ 11 §11.1)؛ (2) لم يُنقَل أيُّ حكمٍ إلى العقدِ — لا جولةً وقعتْ بعدُ؛ (3) `R5-A-06` و`R6-A-05` و`R6-A-09` عُرِضتْ في الخططِ كما هيَ (خلافُ جولةٍ أو قرارُ مالكٍ معلَّقٌ) — فلا يُدّعى لها إصلاحٌ.
 - **الأثر على المسارات الأخرى:** دفعةُ توثيقٍ واختبارِ توثيقٍ لا كودَ إنتاجٍ فيها؛ الجولتانِ القادمتانِ ستجدانِ الخططَ داخلَ الكوميتِ المُراجَعِ فلا يتكرّرُ عيبُ `R6-A-10`؛ ولا مساسَ بحمايةِ فروعٍ ولا بحوكمةٍ مفتوحةٍ.
+
 ### [2026-10-27] — WL-478 — **إصلاحُ شقِّ المنفّذِ من نتيجتَي `R6-A-07` و`R6-A-08` المفتوحتَينِ من جولتَي المجلسِ 7 و8 لـ`M11.06`: المحرّكُ يؤجّلُ الفعلَ السياديَّ ولا يُجيزُهُ والنواةُ تُغلقُ مسارَي الالتفافِ على الوضعِ الآمنِ — بمسبارَينِ مُعادَينِ على الرأسِ الحيِّ واستثناءِ مالكٍ مسمّى مؤرّخٍ لحارسِ WL-429 (كودٌ واختباراتٌ)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتنفيذِ أمرِ الاستلامِ التنفيذيِّ (2026-10-27) — جولةُ المرحلةِ صفرِ (مصفوفةُ الـ19 نتيجةً المفتوحةِ) ثمّ إصلاحُ آخرِ نتيجتَينِ تنفيذيتَينِ متبقّيتَينِ قبلَ جولةِ المجلسِ القادمةِ. الفرعُ من رأسِ `main` الحيِّ (`031a27e3`)، لا طلباتٍ مفتوحةً تحته. **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4869,6 +5128,7 @@
 - **الدليل:** مسباراتٌ نصّيةٌ قابلةٌ لإعادةِ التشغيلِ: (أ) استدعاءُ المحرّكِ بفعلٍ سياديٍّ وملخصٍ مختلقٍ ⇒ قبلَ الإصلاحِ `POLICY_ALLOW` وبعدَهُ `SOVEREIGN_COMMAND_VERIFICATION_REQUIRED`؛ (ب) بناءُ نواةٍ إنتاجيةٍ ومناداةُ دخولِ الوضعِ الآمنِ مباشرةً و`stop` بـ`env: {}` في عمليةٍ إنتاجيةٍ ⇒ قبلَ الإصلاحِ دخولٌ وبعدَهُ رفضٌ (`KERNEL_SAFE_MODE_REQUIRES_ROYAL_COMMAND`) و`production` لا يُكتبُ من الخارجِ (رميُ `TypeError`). والتحققُ الكاملُ الموثّقُ للحزمةِ: `3072` اختبارًا · `2729` ناجحًا · إخفاقٌ واحدٌ قبلَ إذنِ الاستثناءِ (حارسُ `WL-429` نفسُهُ — عمدًا: الملفاتُ الثلاثةُ محميةٌ) و`0` إخفاقٍ بعده · `342` متخطّى (قيودُ قواعدِ البياناتِ وswtpم المعلنةُ — لا تُوصفُ نجاحًا). واختبارُ الحارسِ نفسُهُ `4/4` بعدَ الاستثناءِ.
 - **ما لم يتم ولماذا:** (1) لم تُغلقِ النتيجتانِ في العقدِ ولم يُبدَّل مركزُهما — حكمُ الإغلاقِ للمجلسِ وحدَه (المادةُ 11)؛ (2) لم تُطلَقِ الجولةُ القادمةُ (الخطةُ والإطلاقُ بعدَ دمجِ هذهِ الدفعةِ — دفعةٌ لاحقةٌ)؛ (3) لم يُقَسْ شيءٌ على TPM حقيقيٍّ ولا يُدَّعى — هذا إصلاحُ سياسةٍ ونواةٍ مقيسٌ بالاختباراتِ والمسباراتِ لا دليلُ عتادٍ؛ (4) التحقّقُ الكاملُ الأولُ احتاجَ `fetch:reviewed-commits` محليًّا (قراءةُ كوميتاتِ المراجعةِ من مراجعِ الطلباتِ — بيئةُ التنفيذِ لا عيبُ الكودِ) وقد سُجّلَ ذلكَ في السجلِّ لا في الطلبِ.
 - **الأثر على المسارات الأخرى:** الملفاتُ الثلاثةُ المستثناةُ داخلَ إغلاقِ تبعياتِ الإقلاعِ ونطاقِ بصمةِ `R7` فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي الآليةَ كالمعتادِ، والاستثناءُ مربوطٌ بالبصماتِ لا بالمساراتِ فأيُّ تعديلٍ لاحقٍ يُعيدُ الحمايةَ. وسلوكُ الإنتاجِ لا يتغيّرُ إلا في المساراتِ المعيبةِ الثلاثةِ نفسِها (إذنٌ سياديٌّ لا يُنالُ بفحصِ الصورةِ، ووضعٌ آمنٌ لا يُدخَلُ من خارجِ النواةِ).
+
 ### [2026-10-27] — WL-477 — **تصحيحُ تعليلاتِ تأجيلِ `M11.04`–`M11.06` لتطابقَ الواقعَ المقيسَ: المجلسُ انطلقَ وعملَ (جولاتٌ ونتائجٌ على القرصِ) — والمانعُ اكتمالُ دورةِ الإغلاقِ لا غيابُ الإطلاقِ (تصحيحٌ توثيقيٌّ وصيانةُ اختبارَينِ — لا مساسَ لكودِ الإنتاجِ)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «صحّحْ تضاربًا توثيقيًّا» (2026-10-27) — بعدَ إغلاقِ دورةِ قياسِ خطِّ أساسِ التخطّي الآليّةِ (طلبُ `#450` المدموجُ). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4880,6 +5140,7 @@
 - **الدليل:** أمرٌ قابلٌ لإعادةِ التشغيلِ: عدُّ عقدِ المراجعةِ بمُفسِّرِ YAML من السجلِّ نفسِهِ ⇒ 61 نتيجةً · 42 مغلقةً · 19 مفتوحةً (8 عاليةٍ) موزَّعةً 31/12/18 على الخطواتِ الثلاثِ. وعدّادُ الجاهزيّةِ المحسوبُ (`npm run guard:progress` — المادةُ 8) لم يتغيّرْ: `100`/`105` خطواتٍ والنسبةُ المحسوبةُ `96.36%` (المعتمدةُ ≈`96%`) — الخطواتُ الثلاثُ في المتبقّي كما كانت.
 - **ما لم يتم ولماذا:** (1) لم تُغلقِ الخطواتُ الثلاثُ — إغلاقُ كلِّ نتيجةٍ عاليةٍ ينتظرُ إصلاحًا موثَّقًا وحكمَ إعادةِ اختبارٍ من المجلسِ وحدَه (المادةُ 11)؛ (2) لم تُمسَّ نتائجُ العقدِ ولا ملفاتُهُ ولا أدلتُهُ — التصحيحُ توثيقيٌّ للتعليلِ معَ صيانةِ اختبارَينِ لا مساسَ فيهما لكودِ الإنتاجِ؛ (3) لم يُدَّعَ اكتمالُ الأدلةِ الخامّةِ: تقريرا الجولةِ السادسةِ لـ`M11.05` ومجسّاتُها ما زالا غيرَ متاحَينِ فبقيتْ `CO55-M11.05-R3-01` رسميًّا مفتوحةً (`WL-430`) — فالتصحيحُ سجّلَ هذا الحدَّ كما هو.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودِ الإنتاجِ ولا في السلوكِ؛ دفعةُ توثيقِ سجلِّ تأجيلاتٍ معَ صيانةِ اختبارَينِ. والفرعُ منشأٌ من رأسِ main الحيِّ (`b826e2d3`) فلا تراكبَ فوقَ فروعٍ مفتوحةٍ، و`config/readiness-deferrals.yaml` داخلَ نطاقِ بصمةِ القياسِ فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي الآليّةَ كالمعاد.
+
 ### [2026-10-27] — WL-476 — **تصحيحُ سجلِ تأجيلِ `M0.06` ليطابقَ الواقعَ المقيسَ: الحمايةُ قائمةٌ على مستودعٍ عامٍّ (لا قيدَ خطةٍ) وتبديلُ الرمزِ مسجّلٌ للمالكِ — ومحاولةُ الدفعِ المباشرِ لم تُنفَّذ (توثيقٌ لا كودَ)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «تابعَ المشروعَ وافحصهُ وتأكدْ من اكتمالِهِ» (2026-10-27) — ثالث دورةٍ في الجلسةِ، متراكبةٌ فوقَ فرعَي WL-474/WL-475 المفتوحَينِ (طلبا الدمجِ `#445`/`#446`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4891,6 +5152,7 @@
 - **الدليل:** أمرانِ قابلانِ لإعادةِ التشغيلِ: `gh api repos/ovvvog/xuux --jq '{visibility, private}'` ⇒ عامٌّ، و`gh api repos/ovvvog/xuux/branches/main/protection` ⇒ المراجعةُ `1` و`enforce_admins: true` وفحصٌ ملزمٌ ومنعُ الدفعِ القسريِّ والحذفِ — قياسٌ ثالثٌ مستقلٌّ بعدَ قياسَي `WL-341` و`WL-474`. وعدّادُ الجاهزيّةِ المحسوبُ (`npm run guard:progress` — المادةُ 8) لم يتغيّرْ: `100`/`105` خطواتٍ والنسبةُ المحسوبةُ `96.36%` (المعتمدةُ ≈`96%`) — `M0.06` لم تُغلقْ فهي في المتبقّي كما كانت.
 - **ما لم يتم ولماذا:** (1) لم يُغلقْ `M0.06` ولم يُبدَّلْ رمزُهُ في اللوحةِ — تسجيلُ الإغلاقِ للمالكِ (`EXT-1`/`DOC-19`)؛ (2) لم يُقَسْ رفضُ الدفعِ المباشرِ بمحاولةٍ فعليةٍ — يحتاجُ إذنَ المالكِ الصريحَ (مساسٌ بمسارٍ محميٍّ)، وإعداداتُ الحمايةِ المطلوبةُ قائمةٌ مقيسةً والرفضُ الفعليُّ غيرُ مقيسٍ؛ (3) لم تُمسَّ مُدخلاتُ التأجيلِ الأخرى (`M11.04`/`05`/`06` و`M11.09` و`G11`) — لم تُراجَعْ مُدخلاتُها في هذهِ الدورةِ فبقيتْ بتواريخِ مراجعتِها الأصليّةِ.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودٍ ولا سلوكٍ؛ دفعةُ توثيقِ سجلِّ تأجيلاتٍ وحدَها. والفرعُ متراكبٌ فوقَ الفرعَينِ المفتوحَينِ (`#445`/`#446`) فأيُّ دمجٍ يعيدُ التوليفَ كما في المراتِ السابقةِ، و`docs/HANDOFF.md` و`config/readiness-deferrals.yaml` داخلانِ في نطاقِ بصمةِ القياسِ (غيرُ مستثنيَينِ في عقدِ OPS-1) فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي الآليّةَ كالمعتاد.
+
 ### [2026-10-26] — WL-475 — **G2: مصفوفةُ قبولٍ كاملةٌ للبنودِ (1)–(9) في ملحقِ هـ لـADR 0007 — مبنيةٌ من الاختباراتِ الحيّةِ وسجلِّ CI لا من تقاريرَ، مع تصحيحِ حاشيةِ تغطيةٍ متقادمةٍ بقيتْ على حالةِ ما قبلَ WL-465 (توثيقٌ لا كودَ)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «أمرُ الاستلامِ السياديِّ والتنفيذِ المستمرِّ» (2026-10-26) — ثاني دورةٍ في الجلسةِ، مستقلةٌ عن طلبِ `WL-474` المفتوحِ (الفرعُ متراكبٌ فوقَ فرعِهِ). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4903,6 +5165,7 @@
 - **ما لم يتم ولماذا:** (1) لم يُقَسْ شيءٌ على TPM حقيقيٍّ — العتادُ خارجَ CI بقرارٍ معلَنٍ (R3-A-01/EXT-6) ويتطلّبُ جهازًا مخصّصًا وقرارَ المالكِ (D2/E3/G4)؛ (2) لم يُغيَّر كودٌ ولا اختبارٌ — هذهِ دفعةُ توثيقِ أدلةٍ لا تنفيذٍ، وشهودُ البنودِ من دفعاتِ WL-458–WL-465 نفسِها: سبعةٌ كاملةُ الشهودِ عبرَ البوّابةِ على المحاكي الحيّ، والبندُ (2) جزئيٌّ (حالتانِ عبرَ البوّابةِ وبقيةُ الحالاتِ وحداتٍ في طبقةِ التجميعِ)، والبندُ (6) شهودُ الاتجاهَينِ على المحاكي الحيّ ووحدتُهُ المحدّدةُ على النموذجِ المحليّ؛ (3) لم تُمسَّ حالتُ بوابةِ G2 في خارطةِ الطريقِ ولا نتائجُ المراجعةِ — تصنيفُ «يحتاجُ عتادًا حقيقيّاً» للمسارِ العتاديّ يبقى كما هو.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودٍ ولا سلوكٍ؛ والفرعُ متراكبٌ فوقَ طلبِ WL-474 المفتوحِ فحواهُما مستقلّانِ (توثيقُ لقطةٍ / توثيقُ مصفوفةِ قبولٍ) ولا يمنعُ أحدُهما الآخرَ؛ ووثيقةُ التصميمِ المُعدَّلةُ داخلَ نطاقِ بصمةِ القياسِ فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي الآليّةَ كالمعتاد.
 - **تصحيحٌ لغويٌّ بعدَ مراجعةٍ مستقلةٍ داخلَ الجلسةِ (قبلَ الدمجِ):** أُزيلَ عدُّ أسطرِ المطابقةِ من وصفِ العملِ (`162` سطرًا) — عدُّ أسطرٍ لا يُعدُّ اختباراتٍ، والمطابقةُ الصحيحةُ: كلُّ اختباراتِ G2 العشرةِ عبرَ البوّابةِ على المحاكيِ الحيّ ناجحةٌ؛ ودُقِّقَ سطرُ اللوحةِ في PROJECT_STATUS فلم يبقَ «كلُّ البنودِ مستوفاةٌ» بل تصنيفُ الشهودِ (سبعةٌ كاملةٌ، والبندُ (2) جزئيٌّ، والبندُ (6) وحدتُهُ المحدّدةُ على النموذجِ المحليّ) — تطابقًا مع تصنيفِ المصفوفةِ نفسِها.
+
 ### [2026-10-26] — WL-474 — **سدُّ فجوةِ الحالةِ الموثَّقةِ بعدَ دفعةِ `WL-470`–`WL-473`: تحديثُ لقطةِ `CURRENT_STATE.md` وREADME من `main@a2894c9a` إلى `main@fd55beb7` بأرقامٍ مقيسةٍ من سجلِّ CI الحيِّ ومن واجهاتِ GitHub**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «أمرُ الاستلامِ السياديِّ والتنفيذِ المستمرِّ» (2026-10-26) — استلامٌ مستقلٌّ أُعيدَ فيهِ تثبيتُ الحالةِ من GitHub الحيِّ قبلَ أيِّ تعديلٍ (رأسُ `main` وقتَهُ `fd55beb7` = دمجُ `#443`، والفحصُ المطلوبُ «فحص الجودة الكامل» ناجحٌ عليهِ، وحمايةُ `main` مُعادُ قياسِها ولم تتغيّر، ولا طلباتَ مفتوحةً). الفرعُ من main (`fd55beb7`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4915,6 +5178,7 @@
 - **ما لم يتم ولماذا:** لم يُعَدْ تدقيقُ §3 و§5 سطرًا سطرًا (كما كانَ قبلَها) — لقطتُهُما `main@23d07212` والقيدُ مُعلَنٌ في الترويسةِ، وما دخلَ دليلَ جذرِ الثقةِ بعدَها موثَّقٌ في مُدخلاتِهِ (ولا تغييرَ فيه بعدَ `WL-473`)؛ ولم يُقَسْ العتادُ الحقيقيُّ ولا الإقلاعُ الإنتاجيُّ (حدودُ المانعِ كما في §9: مصدرُ الحداثةِ `R3-A-01`/`EXT-6` وقرارُ الإطلاقِ للمالكِ).
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودٍ ولا في سلوكٍ؛ و`README.md` و`docs/CURRENT_STATE.md` داخلَ نطاقِ بصمةِ القياسِ فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي الآليّةَ على الرأسِ الجديدِ ضمنَ نافذةِ انزياحِ main المعلنةِ (OPS-1) — كما في دمجِ `WL-470`.
 - **تصحيحٌ بعدَ مراجعةٍ مستقلةٍ داخلَ الجلسةِ (قبلَ الدمجِ):** فُصلَ إغلاقُ `LIVE-55` (حكمُهُ للمجلسِ) عن إغلاقاتِ `LIVE-61`/`LIVE-47`/`LIVE-33` في README و§7 و§9؛ وصُحّحَ وصفُ فحصِ الانزياحِ (تشغيلةٌ مستقلةٌ `40302044077` لا «التشغيلةُ نفسُها»)؛ وحُدِّثَ سطرُ `LIVE-23` في §9 وعدّادُ العقدِ المفتوحِ (19 لا 16)؛ وقِيستْ إعداداتُ المستودعِ فعليًا (عامٌّ · `delete_branch_on_merge: true` · بيئةُ `publish-skip-baseline`) وتحقَّقَتْ مطابقةُ تشغيلةِ القياسِ بقراءةِ سجلِّها.
+
 ### [2026-10-26] — WL-473 — **إغلاقُ `LIVE-33` بمعيارِهِ الكاملِ: إعادةُ قياسِ `npx eslint .` على الرأسِ الحيِّ `main@647a93a2` (‏`0 errors · 0 warnings`) و`29/29` سلوكيًّا كما في قياسِ `WL-323` — والمراجعةُ المُنتظَرةُ في المعيارِ تكتملُ باعتمادِ المالكِ لهذا الطلبِ**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «التكليفِ السياديِّ التنفيذيِّ الجديد» (2026-10-26) — بعدَ إتمامِ دمجِ `WL-470`/`WL-471`/`WL-472` (‏`#438`/`#439`/`#440`) ومراجعةِ سلّمِ الديونِ التنفيذيةِ المتبقيةِ. الفرعُ من main (`647a93a2`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4926,6 +5190,7 @@
 - **الدليل:** أمرانِ قابلانِ لإعادةِ التشغيلِ على أيِّ رأسٍ: `npx eslint .` ‏⇒ لا مُخرَجَ (والتأكيدُ بـ`--format json` ‏⇒ `total messages: 0`)، و`node --test --test-concurrency=1 tests/root-of-trust/freshness-socket.test.mjs tests/api/gateway.test.mjs tests/production/halt-switch-integration.test.mjs` ‏⇒ `29/29`. وكلاهُما مقيسٌ على `647a93a2` في هذهِ الجلسةِ ومطابقٌ لقياسِ `WL-323`.
 - **ما لم يتم ولماذا:** لم يُعدْ تعديلُ العددِ الموروثِ في مقدمةِ §4.6 («خمسةٌ وثلاثونَ بندًا...») — القيدُ هناك صريحٌ: «رقمٌ موروثٌ لم يُعَدْ حسابُه فلا يُعَدَّلْ»؛ وإغلاقُ هذا الدَّينِ لا يُغيّرُ شيئًا في الكودِ (لا مصدرَ ولا اختبارَ تغيَّرَ — دفعةُ إقفالِ سجلٍ خالصةٌ).
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودٍ ولا سلوكٍ؛ وملفاتُ الذاكرةِ الأربعُ داخلَ نطاقِ بصمةِ القياسِ فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي الآليّةَ على الرأسِ الجديدِ ضمنَ نافذةِ انزياحِ main المعلنةِ (OPS-1) — كما في دمجِ `WL-470`.
+
 ### [2026-10-26] — WL-472 — **إغلاقُ `LIVE-47` بالشقّ الثاني من معيارِهِ: تثبيتُ `python3` شرطًا بيئيّاً مُعلَنًا في CI — خطوةُ تحقّقٍ مقدّمٍ تقيسُ القناةَ نفسِها (pidfd) وتُسمّي غيابَها باسمِه**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «التكليفِ السياديِّ التنفيذيِّ الجديد» — ثالث دَينٍ قابلٍ للإغلاقِ بقرارِ المنفّذِ من §4.6 بعدَ WL-470 (`LIVE-61`، #438) وWL-471 (`LIVE-55`، #439). الفرعُ من main (`a561252c`) مستقلّاً عن طلبَي WL-470/WL-471 (فجوتُهما كانتا مُعلَنتَينِ في ملفِّ الترقيمِ على هذا الفرعِ قبلَ دمجِهما). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.** المراجعةُ المساعدةُ غيرُ متاحةٍ في هذهِ الجلسةِ (بأمرِ المالكِ) — فالعملُ بلا مراجعةٍ مساعدةٍ ومُعلَنٌ كذلكَ هنا.
@@ -4937,6 +5202,7 @@
 - **الدليل:** الخطوةُ منصوصةٌ في `.github/workflows/ci.yml` (الاسمُ يشيرُ إلى `LIVE-47` صراحةً)، ومُقيسةٌ محليّاً على كاملِ مسارِها في هذهِ الجلسةِ (استخراجُ YAML ← تنفيذُ shell ← مُخرجٌ «ok» ورمزُ 0)، ومطابقةُ مقدرتِها لمقدرةِ المساعدِ حرفيّةٌ (نفسُ خريطةِ الاستدعاءاتِ ونفسُ مسارَي الفتحِ والإرسالِ). والدليلُ الأقوى عندَ تشغيلِ CI على هذا الفرعِ: نجاحُ الخطوةِ في بيئةِ GitHub Actions الحقيقيّةِ.
 - **ما لم يتم ولماذا:** لم يُنفَّذِ الشقُّ الأولُ من معيارِ الإغلاقِ (قناةٌ أصليةٌ في Node نفسِها — pidfd) لأنَّ Node.js لا يتيحُها بعدُ (وهذا سببُ وجودِ القناةِ المساعدةِ أصلًا) — وقد سُجّلَ في صفِّ الدَّينِ أنَّ إتاحتَها مستقبلًا تُنشئُ دينًا جديدًا (حذفُ القناةِ) لا إعادةَ فتحٍ. ولم يُقسْ على بيئةٍ بلا python3 فعليّةٍ (إلغاءُ تثبيتِ python3 في الحاضنةِ) — الخطوةُ مكتوبةٌ لتُسمّيَ ذلكَ الغيابَ باسمِهِ، وقياسُها محليّاً كانَ على بيئةٍ متوفّرةٍ فيهِ القناةُ.
 - **الأثر على المسارات الأخرى:** `.github/workflows/ci.yml` داخلُ نطاقِ بصمةِ R7 — فدمجُ هذا الطلبِ يُطلقُ دورةَ قياسٍ (فشلُ R7 المتوقّعُ على main ← طلبُ بوتٍ ← موافقةُ بيئةٍ ← مراجعةٌ ← دمجٌ ← تحقّقٌ) كما في كلِّ دمجٍ يمسُّ ملفاتٍ داخلَ النطاقِ. والشرطُ البيئيُّ الجديدُ لا يُغيّرُ متطلّباتِ بيئةِ التطويرِ المحليّةِ (الحاضنةُ تملكُ python3) — إنّما يُعلنُ شرطًا كانَ ضمنيّاً ويُقيسُهُ في CI.
+
 ### [2026-10-26] — WL-471 — **تنفيذُ شقِّ المنفِّذِ من `LIVE-55`: اختبارُ رجوعِ N1 يفشلُ على النسخةِ المفصولةِ `2dcaaeeb` وينجحُ على المُصلَحةِ — بانقلابٍ مقيسٍ برمزَي خروجٍ (الإغلاقُ الرسميُّ ينتظرُ المجلس)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ الصريحِ «إغلاقُ `LIVE-55`» (2026-10-26). الفرعُ من main (`a561252c`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4948,6 +5214,7 @@
 - **الدليل:** على النسخةِ المفصولةِ (`2dcaaeeb`): node خرجَ برمزِ **1** وسقطَ الاختبارُ بالاسمِ برسالةِ «0 !== 1» (اتصالُ النقلِ لم يقعْ على المأذونِ)؛ وعلى المُصلَحةِ: رمزُ **0** و9/9. وحدُّ الاختبارِ معلَنٌ: هذا اختبارُ إنفاذٍ لا إثباتُ إغلاقٍ — صلاحيّةُ الإغلاقِ للمجلسِ لا للمنفِّذِ. **المراجعةُ المساعدةُ:** تعذّرتْ محاولتانِ أوليانِ (استنفادٌ مؤقتٌ في مجموعةِ النماذجِ) ثمّ تمّتْ مراجعةٌ ثالثةٌ ناجحةٌ **كشفتْ نقصَ التصميمِ الأولِ (تطابقٌ مَبنيٌّ لا مكتشَفٌ) وأمرتْ بالفحصِ الحاسمِ وإعادةِ البناءِ** — وهي مراجعةٌ مساعدةٌ للتنفيذِ لا دليلَ «مراجعةٍ مستقلةٍ»؛ الاستقلالُ يُثبتهُ المجلسُ ومزوِّدوهُ.
 - **ما لم يتم ولماذا:** (1) لم يُعدَّلْ المصدرُ ولا سلوكُ القناةِ — الدَّينُ حدُّ اختبارٍ لا عيبَ شيفرةٍ. (2) لم يُطلَقْ مجلسٌ — حكمُ الإغلاقِ للمجلسِ (المادةُ 11). (3) `WL-470` كانَ معلقًا بمراجعةِ المالكِ عندَ تفريعِ هذا العملِ ثمّ **دُمِجَ طلبُهُ `#438` في `main@a410eda1`** فدُمِجَ main في هذا الفرعِ معَ حفظِ الجانبينِ (مُدخلتا `WL-470`/`WL-471` معًا وسطرا الحالةِ كلاهما) وحُذِفَ استثناءُ فجوةِ `WL-470` بموجبِ `R4`. (4) **إعلانُ فجوةِ `WL-470` بسندٍ حوكميٍّ صريحٍ:** المادةُ 3 خطوةُ 2 من AGENTS.md (دليلُ الدورةِ الإلزاميةِ) تنصُّ حرفيًا «والفجوةُ في الترقيمِ تُعلَنُ في ملفِّ استثناءاتِ الترقيمِ» — وهو الإجراءُ الموثَّقُ نفسُهُ الذي اتّبعتهُ سابقةُ `WL-438`؛ ويُحذَفُ الاستثناءُ عندَ دمجِ الطلبِ الحاملِ للمُدخلةِ (R4).
 - **الأثر على المسارات الأخرى:** لا تغييرَ في سلوكٍ — ملفُّ اختبارٍ واحدٌ لملفٍّ قائمٍ؛ لكنّ الاختبارَ وHANDOFF وملفا إعلانِ الفجوةِ داخلَ نطاقِ البصمةِ فانزياحُ النطاقِ (حاجزُ R7 وعقدُ OPS-1) متوقَّعٌ بعدَ الدمجِ وتُطلقُ دورةُ القياسِ الآليةُ مسارَها المعتادَ.
+
 ### [2026-10-25] — WL-470 — **إغلاقُ `LIVE-61`: أربعةُ مواضعَ حاضرةِ الصياغةِ تحملُ عدّاداتِ عقدِ المراجعةِ القديمةَ «23/16 من 58» — صُحِّحَت بالقياسِ من العقدِ نفسِه بمُفسِّرِ YAML (‏61 · 42 · 19)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «التكليفِ السياديِّ التنفيذيِّ الجديد» — دفعةُ التحقّقِ النهائيِّ بعدَ دمجِ `WL-467`–`WL-469` ودوراتِ قياسِها (`#435`/`#436`/`#437`). الفرعُ من main الأخضرِ النهائيِّ (`a561252c` = دمجُ `#437`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4973,6 +5240,7 @@
 - **الدليل:** كلُّ عددٍ في اللقطةِ الجديدةِ مقروءٌ من سجلِّ تشغيلتِهِ أو من واجهةِ GitHub (روابطُها في الوثيقةِ نفسِها)، والتطابقُ بينَ أثرِ `#431` وأسطرِ تشغيلةِ القياسِ مقيسٌ في هذهِ الجلسةِ؛ وحدُّ اللقطةِ معلَنٌ: **تحقُّقٌ من الرأسِ `0776441` لا عدّادٌ حيٌّ** — فإذا دُمِجَ بعدَها `WL-467`/`WL-468` صارَ الرأسُ أحدثَ، ويُسجَّلُ ذلكَ في تقريرِ الجلسةِ لا بإعادةِ كتابةِ هذهِ اللقطةِ (لا تحتوي الوثيقةُ كوميتَ الدمجِ الذي ينشئُها).
 - **ما لم يتم ولماذا:** لم يُعَدْ تدقيقُ §3 و§5 سطرًا سطرًا (كما كانَ قبلَها) — لقطتُهما `main@23d07212` والقيدُ مُعلَنٌ في الترويسةِ؛ ولم يُقسَ العتادُ الحقيقيُّ ولا الإقلاعُ الإنتاجيُّ (حدودُ المانعِ كما في §9: مصدرُ الحداثةِ `R3-A-01`/`EXT-6` وقرارُ الإطلاقِ للمالكِ).
 - **الأثر على المسارات الأخرى:** لا تغييرَ في كودٍ ولا في سلوكٍ — دفعةُ توثيقٍ خالصةٌ لا تُزحزحُ بصمةَ النطاقِ (لا مساسَ بملفاتِ التنفيذِ أو الاختبارِ) فلا تُطلقُ دورةَ قياسٍ؛ وقرّاءُ المستودعِ لن يقرؤوا بعدَ اليومِ لقطةً تُناقضُ الواقعَ بستةَ عشرَ يومًا.
+
 ### [2026-10-25] — WL-468 — **تنفيذُ شقِّ المنفِّذِ من `LIVE-56`: ربطُ عدّادِ الاتصالاتِ بالوجهةِ المأذونةِ وتعميمُ الرصدِ على كلِّ الوجهاتِ — وشاهدُ فراغِ التأكيدِ القديمِ مقيسٌ قبلَ الإصلاحِ (الإغلاقُ الرسميُّ ينتظرُ المجلس)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «التكليفِ السياديِّ التنفيذيِّ الجديد» — ثاني دَينٍ قابلٍ للإغلاقِ بقرارِ المنفِّذِ من §4.6 بعدَ WL-467. الفرعُ من main (`0776441`) مستقلًّا عن طلبِ WL-467 (لا ملفًّا مشتركًا). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4984,6 +5252,7 @@
 - **الدليل:** قياسٌ محليٌّ: حزمةُ الملفِ 8/8 ناجحةً (كانت 6 — شاهدا الأسنانِ الجديدانِ ضمنَها)، وفراغُ التأكيدِ القديمِ مقيسٌ بالسكربتِ الأحاديِّ قبلَ الإصلاحِ (اتصالٌ بالوجهةِ المصرَّحِ بها: العدّادُ 0 والواقعُ 1)، و`typecheck` و`lint` و`format:check` نظيفةٌ؛ والتحققُ الكاملُ يُقاسُ بخطّافِ الدفعِ قبلَ الرفعِ وبـCI على الطلبِ (روابطُهُ في تقريرِ الجلسةِ — قاعدةُ المستودعِ).
 - **ما لم يتم ولماذا:** الإغلاقُ الرسميُّ للدَّينِ في السجلِّ — مالكُ الحكمِ المجلسُ (المادةُ 11): هذا تنفيذُ شقِّ المنفِّذِ بالمعيارِ، فصُفُّ الدَّينِ وُثِّقَ فيهِ الإنجازُ وبقيَ مفتوحًا ريثما يجتمعُ المجلسُ. ولا مساسَ بقراراتِ الحوكمةِ المفتوحةِ ولا بحمايةِ الفروعِ ولا بالمراجعةِ الخارجيةِ.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في سلوكِ الإنتاجِ — الاختبارُ وحدَهُ صُلِّحَ (طبقةُ دليلٍ لا طبقةَ تنفيذٍ)؛ وأسنُ التأكيداتِ في حزمةِ R5-B-04 اكتملت فصارَ «صفرُ اتصالاتٍ» قياسًا يمتحنُ، لا تصريحًا يمرُّ.
+
 ### [2026-10-25] — WL-467 — **إغلاقُ `LIVE-57` بمعيارِهِ: تصحيحُ تعليقَينِ يُعلِّقانِ عملًا حاضرًا على مصنعِ نقلِ SMTP المحذوفِ، وفحصُ انحدارٍ يمنعُ عودتَها (شاهدُ الانقلابِ مقيسٌ قبلَ التنفيذِ)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ «التكليفِ السياديِّ التنفيذيِّ الجديد» — استلامٌ حيٌّ أوّلًا (رأسُ main عندَ الاستلامِ `0776441` = دمجُ #431، ولا طلبَ دمجٍ مفتوحًا)، ثمّ أعلى دَينٍ قابلٍ للإغلاقِ بقرارِ المنفِّذِ وحدَهُ من سجلِّ الدَّينِ (§4.6). الفرعُ من main (`0776441`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -4995,6 +5264,7 @@
 - **الدليل:** قياسٌ محليٌّ موثَّقٌ: الفحصُ الجديدُ ساقطٌ على ما قبلَ التصحيحِ (موضعانِ بعينِهما) وناجحٌ بعده (1/1)؛ واختبارُ r5-b-04-email-egress ‏6/6 بعدَ التغييرِ؛ واختبارُ external-delivery يتخطّى (2 متخطيًّا — متغيّراتُ البيئةِ غائبةٌ، «الاختبارُ الخارجيُّ يتخطّى لا يفشل» كما هو مُعلَنٌ فيه)؛ و`npm run build` نظيفٌ؛ وحواجزُ `guard:doc-counts` و`guard:status-freshness` و`guard:project-state` و`guard:skip-baseline` كلُّها خضراءُ محليًّا؛ وCI الكاملُ على الرأسِ يُوثَّقُ في تقريرِ الجلسةِ بعدَ الدفعِ (روابطُهُ هناك — قاعدةُ المستودعِ).
 - **ما لم يتم ولماذا:** (1) لا إغلاقَ لغيرِ هذا الدَّينِ في هذهِ الدفعةِ — LIVE-56 وLIVE-55 (منفِّذٌ ثمّ مجلسٌ) مرشّحانِ تاليانِ إنِ اتّسعَتِ الجلسةُ، وLIVE-53/LIVE-54 وLIVE-48–LIVE-52 محجوبةٌ بقرارِ المالكِ، وشقُّ MAIN-DRIFT-WINDOW الباقي للمالكِ (اعتمادُ بيئةٍ واعتمادُ مراجعةٍ)، وR3-A-01 وEXT-6 وCO55-M11.05-R3-01 وE11 كما هي. (2) تحديثُ لقطةِ الحالةِ الموثَّقةِ (لوحةُ CURRENT_STATE وREADME ما زالا يشيرانِ إلى main@0fbd5ef3 بتاريخِ 2026-10-09) مؤجَّلٌ إلى دفعةٍ لاحقةٍ على رأسٍ مستقرٍّ بعدَ دمجِ هذهِ — لأنّ الدمجَ ينقلُ main ويُطلقُ دورةَ إعادةِ قياسِ خطِّ الأساسِ، فاللقطةُ تُكتبُ مرةً واحدةً على الرأسِ النهائيِّ لا على رأسٍ يعلمُ المستقبِلَ أنّهُ سيتقادمُ فورًا.
 - **الأثر على المسارات الأخرى:** لا تغييرَ سلوكَ ولا مساسَ ببوابةِ الخروجِ ولا بوحداتِ الإنتاجِ — التعليقُ وحدَهُ صُحِّحَ؛ والشجرةُ تنمو بملفِّ اختبارٍ جديدٍ (285) فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي الآليةَ على الرأسِ الجديدِ كالمعتادِ (سابقةُ `WL-424`/#380 و`WL-466`)؛ ودقّةُ الوحدةِ تكتملُ فلا يُستدلُّ بتعليقٍ على آليّةٍ محذوفةٍ.
+
 ### [2026-10-25] — WL-466 — **إغلاقُ تسريبِ stderr من اختبارِ سكربتِ CI إلى تيارِ TAP: سببُ تخطٍّ وهميٌّ أسقطَ حاجزَ نشرِ خطِّ أساسِ التخطّي بعدَ دمجِ WL-465 (تصحيحٌ بمدخلةٍ جديدةٍ على سابقةِ WL-459)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ — دورةُ ما بعدَ الدمجِ لـWL-465. الفرعُ من main الأخضرِ بالدمجِ (`08451594`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -5006,6 +5276,7 @@
 - **الدليل:** تشغيلةُ النشرِ 40161913576 سقطت بـS8 قبلَ الإصلاحِ (رابطُها في تقريرِ الجلسةِ)؛ وبعدَهُ: `node --test --test-reporter=tap` على الملفِ بلا أيِّ أثرٍ لـ«stub-skip» في التيارِ الخارجيِّ، والاختباراتُ 3/3 ناجحةً، و`typecheck` نظيفٌ، وحارسُ الحالةِ أخضرُ.
 - **ما لم يتم ولماذا:** استئنافُ دورةِ القياسِ/النشرِ بعدَ دمجِ هذا التصحيحِ — إذ لا يُعادُ القياسُ إلا على رأسٍ يحويهِ، وكلُّ خطوةٍ منها (اعتمادُ بيئةِ النشرِ ثمَّ اعتمادُ ودمجُ الطلبِ الآليِّ) بإذنِ المالكِ الصريحِ كما السابقُ.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في منطقِ السكربتِ المحميِّ ولا في اختباراتِهِ الثلاثةِ — غيّرَ هذا الإصلاحُ مكانَ وصولِ خرجِها فقط؛ ودورةُ خطِّ الأساسِ ستستأنفُ على رأسٍ يحملُ تيارَ TAP نظيفًا من وهمِ الأسبابِ.
+
 ### [2026-10-25] — WL-465 — **G2: قياسُ شروطِ الرفضِ المتبقّيةِ (3) و(4) و(6)–(9) على المحاكي الحيِّ عبرَ حقنِ أعطالٍ في النقلِ، وإصلاحُ عدّادِ `CreatePrimary` الصامتِ في شاهدِ الانقلابِ، وسدُّ فجوةِ أثرِ TAP المتقادمِ في سكربتِ CI بإذنِ مالكٍ مسمّى (محاكاةٌ لا عتاد)**
 
 - **المنفّذ:** Perplexity Computer (GLM-5.3) بتكليفِ المالكِ — أولويّةُ الجلسةِ: بنودُ القبولِ المتبقّيةُ على المحاكي الحيِّ وأثرُ TAP، وإغلاقُ `#427` المُستبدَلِ. الفرعُ من main الأخضرِ (`b5dc61a1`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ وCI أخضر.**
@@ -5017,6 +5288,7 @@
 - **الدليل:** تشغيلةٌ محليّةٌ على swtpm حيٍّ: `tests/sim/g2-gate-swtpm.test.mjs` ‏10/10، و`tests/tooling/tpm-sim-ci-tap.test.mjs` ‏3/3، ومجموعةُ `tests/sim/` كاملةً 353 اختبارًا/247 ناجحًا/0 فاشلًا/106 متخطّاةً، و`typecheck` نظيفٌ، وحارسُ المراسمِ أخضرُ؛ واختبارُ الـTAP الحاسمُ سقطَ بالقياسِ بلا إصلاحٍ قبلَ أن يُنفَّذ (الأعدادُ الكاملةُ للاختباراتِ في تقريرِ الجلسةِ).
 - **ما لم يتم ولماذا:** (1) **G2 ليست مكتملةً ولا يُدَّعى ذلك** — EXT-6 (مرجعُ الحداثةِ خارجَ القرصِ) وجولةُ المجلسِ وقرارُ التشغيلِ الإنتاجيِّ خارجُ يدِ المنفِّذِ، ولا قياسَ على عتادٍ. (2) E11 (الشاهدُ الرتيبُ في الملحقِ هـ) تصميمٌ لم يراجعْه المجلسُ — لا تنفيذَ. (3) الفحصُ الكاملُ وCI على الطلبِ يُوثَّقانِ في تقريرِ الجلسةِ بعدَ الدفعِ (روابطُ CI هناك لا هنا).
 - **الأثر على المسارات الأخرى:** لا تغييرَ في بوابةِ G2 نفسِها ولا في مساراتِ الإنتاجِ وجذرِ الثقةِ؛ دليلُ CI صارَ محصَّنًا ضدَّ رفعِ أثرِ تشغيلةٍ سابقةٍ بوصفِهِ دليلَ التشغيلةِ الحاليّةِ؛ وحارسُ المراسمِ صارَ يحكمُ على الملفاتِ المحميةِ بأحدثِ إذنٍ مسمّى لكلِّ مسارٍ (سلوكٌ عامٌّ للإذنِ المسنودِ لا استثناءٌ خاصٌّ بهذهِ الدفعةِ).
+
 ### [2026-10-24] — WL-464 — **تصحيحٌ توثيقيٌّ لعبارةٍ في سطرِ لوحةِ WL-462 المدموجِ: «الحالاتُ 2–4 عبرَ البوّابةِ» غيرُ دقيقةٍ — الحالةُ (4) مُثبتةٌ في طبقةِ تجميعِ T5 لا عبرَ البوّابةِ (مُدخلةُ WL-462 نفسُها دقيقةٌ؛ التصحيحُ للسطرِ وحده)**
 
 - **المنفّذ:** Perplexity Computer (‏GLM-5.3) بتكليفِ المالكِ «التكليفُ التنفيذيُّ السياديُّ الشاملُ» — مراجعةٌ مستقّلةٌ (نموذجُ المُراجِع) كشفتِ العبارةَ فصُحِّحَت بمُدخلةٍ جديدةٍ (سابقةُ WL-459) لا بتعديلِ مُدخلةٍ مدموجةٍ (المادة 6).
@@ -5028,6 +5300,7 @@
 - **الدليل:** نصُّ السطرِ المدموجِ نفسُهُ (يُقرأُ في التاريخِ كما هو — لم يُمحَ)، ونصُّ مُدخلةِ WL-462 المدموجةِ (تدقيقُ الحالةِ (4) فيها)، وسابقةُ WL-459 (التصحيحُ بمُدخلةٍ جديدةٍ).
 - **ما لم يتم ولماذا:** (1) لا إعادةَ كتابةٍ للسطرِ التاريخيِّ ولا للمُدخلاتِ المدموجةِ — التصحيحُ هنا. (2) الطلبُ ينتظرُ المراجعةَ الاعتياديّةَ. (3) لا مساسَ بأيِّ قرارِ حوكمةٍ مفتوحٍ ولا بحمايةٍ.
 - **الأثر على المسارات الأخرى:** لا أثرَ على الكودِ؛ دقةُ اللوحةِ تكتملُ فلا يُستدلُّ بسطرِ WL-462 على تغطيةٍ أوسعَ منَ الدليلِ.
+
 ### [2026-10-24] — WL-463 — **توثيقُ ما بعدَ دمجِ #423 (WL-462) بالطريقةِ الرسميّةِ: الدمجُ وقعَ، وCI على main فشلَ أوّلًا بالحاجزِ المصمَّمِ (R7/SCOPE-DRIFT) فاكتملَت دورتُهُ المساريّةُ حتى الأخضرِ، وقرارانِ حوكمةٍ نُفّذا بإذنِ المستخدمِ الصريحِ في الجلسةِ (لا كودَ ولا اختبارَ يتغيّر)**
 
 - **المنفّذ:** Perplexity Computer (‏GLM-5.3) بتكليفِ المالكِ «التكليفُ التنفيذيُّ السياديُّ الشاملُ» — تنفيذُ فقرةِ «بعدَ الدمجِ» منَ التكليفِ نصًّا: تحقّقُ الدمجِ، وCI على main، وإعادةُ فحصِ الطلباتِ التابعةِ، والتوثيقُ هنا. توثيقٌ وحدَهُ لا كودَ ولا اختبارَ ولا حارسَ يتغيّرُ.
@@ -5039,6 +5312,7 @@
 - **الدليل:** الأدلةُ الحيّةُ من GitHub: ‏`gh pr view 423` (‏MERGED، mergeCommit=`5215d1a3`)؛ وتشغيلاتُ main (فشلُ الحاجزِ ثمّ الأخضرُ)؛ و`gh pr view 424` (‏MERGED، mergeCommit=`0c14c50b`)؛ وتوزيعُ البيئةِ `7298120464`؛ وقراءةُ حمايةِ الفرعِ حيًّا. روابطُها في تقريرِ الجلسةِ لا هنا (قاعدةُ المستودعِ: دليلُ CI يُوثَّقُ برابطِ تشغيلتِهِ في تقريرِ الجلسةِ).
 - **ما لم يتم ولماذا:** (1) هذا الطلبُ توثيقيٌّ وينتظرُ موافقةَ المراجعةِ الاعتياديّةَ — لا اعتمادَ ذاتيًا منَ المنفّذِ (المنفّذُ ليسَ المراجعَ). (2) قراراتُ الحوكمةِ المفتوحةُ (R3-A-01 وEXT-6 وCO55-M11.05-R3-01 وE11 وجولاتُ المجلسِ) لم تُمسَّ ولم تُغلَق؛ و`SUPPORTED_FRESHNESS_BACKENDS` فارغةٌ كما هي؛ وملفُّ نتائجِ المجلسِ لم يُقرَب. (3) الأثرانِ الحاكمانِ (اعتمادُ بيئةِ النشرِ واعتمادُ #424) نُفّذا بحسابِ الوكيلِ بإذنِ المستخدمِ الصريحِ المعلنِ في الجلسةِ — وهما موثّقانِ هنا لأنهما واقعا حوكمةٍ لا كودٍ، ولا يُفهمانِ كسابقةٍ تُخوّلُ الاعتمادَ الذاتيَّ بلا إذنٍ لاحقًا.
 - **الأثر على المسارات الأخرى:** لا أثرَ على الكودِ ولا على الاختباراتِ؛ وذاكرةُ المشروعِ تكتملُ بحقائقِ الدمجِ ودورتِهِ فيمتدُّ الوكيلُ التالي منَ الأدلةِ لا منَ الاستدلالِ.
+
 ### [2026-10-24] — WL-462 — **G2: تسديدُ بنودِ القبولِ (1) و(2) و(5) على المحاكي — مسارُ T4 بالمقبضِ المستمرِّ، وحالاتُ قالبِ EK/الـnonceِ الأربعُ، وانجرافُ البايتِ لكلِّ فهرسٍ — مع إصلاحِ عيبينِ في بناءِ `EvictControl` مُثبَتَينِ بالقياسِ (محاكاةٌ لا عتاد)**
 
 - **المنفّذ:** Perplexity Computer بتكليفِ المالكِ «التكليفِ التنفيذيِّ السياديِّ الشاملِ للوكيلِ الجديد» (لقطةُ حالةٍ حيّةٍ أوّلًا، والتحقّقُ من WL-461 ثمّ استكمالُ سلسلةِ G2-3). الفرعُ من main الأخضرِ (`44861114`). **لا دمجَ بلا إذنِ المالكِ ومراجعةٍ مستقلةٍ وCI أخضر.**
@@ -5050,6 +5324,7 @@
 - **الدليل:** محليًّا على swtpm حيّ (0.10.1 على loopback بإعداداتِ خطوةِ المحاكيِ في CI نفسِها): `node --test tests/sim/g2-gate-swtpm.test.mjs` ⇒ 5/5 (مسارُ WL-458/460 القائمُ + الحالةُ 2/3 + الحالةُ 4 + مسارُ T4)؛ و`node --test tests/sim/g2-gate.test.mjs tests/sim/g2-ek-template.test.mjs` ⇒ 31/31 (منها 11 للوحدةِ الجديدةِ وحلقةُ الانجرافِ على الستّةِ)؛ وحزمةُ `tests/sim/` كاملةً معَ swtpm وtpm2-tools ⇒ 348 اختبارًا: 242 ناجحًا و0 فاشلًا و106 متخطّاةً (pwsh غيرُ متاحٍ محليًّا — النمطُ المعروفُ). والحزمةُ الكاملةُ `npm test` ببيئةِ وظيفةِ CI الرئيسيّةِ (بلا بيئةِ المحاكي) ⇒ 3048 اختبارًا: 0 فاشلًا و337 متخطّاةً (اختباراتُ المحاكيِّ وpwsh — يوفّرُها CI في خطوتَيهِ المنفصلتَينِ). **ولا يُعَدُّ أيُّ نجاحٍ محليٍّ دليلًا على CI — دليلُ CI تشغيلةُ هذا الطلبِ على GitHub (تُوثَّقُ برابطِها في تقريرِ الجلسةِ لا هنا).**
 - **ما لم يتم ولماذا:** (1) **دليلُ محاكاةٍ لا عتاد:** لا يُثبتُ جاهزيةَ TPM حقيقيّ (ADR 0007 §9)، و`SUPPORTED_FRESHNESS_BACKENDS` فارغةٌ كما هي، ولا أمرَ على TPM حقيقيّ ولا كتابةً عليه. (2) **انجرافُ البايتِ لكلِّ فهرسٍ على النموذجِ المحليِّ (FakeTpm) وحدَه:** لا وسيطَ عبثٍ متاحًا بينَ البوّابةِ وswtpm الحيّ لتزييفِ C1 — حدٌّ معلنٌ لا عذرٌ. (3) **حافةُ TAP القديمةُ (غيرُ متغيّرة):** السكربتُ لا يُفرِغُ `tap_dir` قبلَ التشغيلِ — غيرُ مُتاحٍ في CI (مجلدُ عدّاءٍ جديدٌ لكلِّ وظيفةٍ وتنفيذٌ واحدٌ لكلِّ وظيفةٍ). (4) قراراتُ الحوكمةِ المفتوحةُ (R3-A-01 وEXT-6 وCO55-M11.05-R3-01 وE11 وجولاتُ المجلس) لم تُمسّ ولم تُغلق، ولا مساسَ بحمايةِ الفروعِ ولا بملفِّ إعداداتِ المراجعةِ الخارجيةِ ولا بحارسٍ ولا ملفِّ إصدار.
 - **الأثر على المسارات الأخرى:** تُسدَّدُ بنودُ (1) و(2) و(5) من مصفوفةِ قبولِ G2 المعلنةَ في وثيقةِ التصميمِ (بقيتُها كما هي)؛ والشجرةُ تنمو بملفِّ اختبارٍ جديدٍ (282 ⇒ 283) فالدمجُ ينطلقُ دورةَ قياسِ خطِّ أساسِ التخطّي على الرأسِ الجديدِ كالمعتاد؛ وخطوةُ المحاكيِ في CI تُشغّلُ الاختباراتِ الجديدةَ إلزاميًّا.
+
 ### [2026-10-24] — WL-461 — **إصلاحُ فجوةِ قابليةِ التحققِ في خطوةِ محاكي TPM: أثرُ TAP يُحفظُ بعدَ الفخِّ ويُرفعُ أثرًا دائمًا وتفاصيلُهُ تُطبعُ في سجلِّ الخطوةِ نجاحًا وفشلًا (لا كودَ إنتاجٍ ولا مساسًا بحمايةٍ)**
 
 - **المنفّذ:** Perplexity Computer بتكليفِ المالكِ «XUUX — إكمالُ استقرارِ main ثمّ الانتقالِ مباشرةً إلى الفجوةِ الهندسيّةِ التاليّةِ»، والخطوةُ التاليّةُ الأعلى قيمةً المقرّةُ في إغلاقِ WL-460 (توصيةُ المراجعةِ المستقلةِ). الفرعُ من main الأخضرِ (`0fe5fe31`). **لا دمجَ بلا استيفاءِ شروطِ التكليفِ كلّها.**
@@ -5061,6 +5336,7 @@
 - **الدليل:** محليًّا بمحاكاةِ بيئةِ العدّاءِ (`RUNNER_TEMP` معلومٌ): السكربتُ خرجَ وبقيَ ملفُّ TAP في مكانهِ (109KB) ومجلدُ الحالةِ نُظّفَ ولا عمليةُ swtpm بقيتْ، والحزمةُ كاملةً `tests/sim/` ⇒ 334: 0 فاشلًا (228 ناجحًا و106 متخطيًّا — تخطياتُ بيئةٍ محليةٍ معروفةٌ يوفرُها عدّاءُ CI)، وحارسُ النطاقِ (WL-412/429) يقبلُ الاستثناءَ الجديدَ ويُبقي سائرَ الملفاتِ المحميةِ كما هي. **ولا يُعَدُّ أيُّ نجاحٍ محليٍّ دليلًا على CI — دليلُ CI تشغيلةُ هذا الطلبِ على GitHub (تُوثَّقُ برابطِها في تقريرِ الجلسةِ لا هنا).**
 - **ما لم يتم ولماذا:** (1) لا تتغيرُ تغطيةُ الاختباراتِ نفسُها — هذهِ خطوةُ قابليةِ تحققٍ لا إضافةَ مسارٍ: الأثرُ يُحفظُ ويُقرأُ، والقياسُ كما هو. (2) الاستثناءُ مربوطٌ بالبصمةِ لا بالمسارِ: أيُّ تعديلٍ لاحقٍ على السكربتِ يعيدُهُ إلى الحمايةِ كاملةً. (3) مسارُ الفخِّ في السكربتِ لم يُمسَّ (قتلُ المحاكي وتنظيفُ الحالةِ) — البقاءُ للملفِ الجديدِ وحدهُ. (4) لا مساسَ بحمايةِ الفروعِ ولا بالمراجعةِ الخارجيةِ ولا بحارسٍ آخر، ولا كتابةً إلى TPM حقيقيٍّ.
 - **الأثر على المسارات الأخرى:** أثرُ كلِّ تشغيلةِ محاكاةٍ يصبحُ قابلًا للتحققِ بالاسمِ (المنفذُ والمتخطي وسببُهُ) بدلَ الاستدلالِ بالأعدادِ وحدها؛ وعددُ ملفّاتِ الاختبارِ لا يتغيّرُ؛ وملفاتُ هذهِ الدفعةِ داخلَ نطاقِ قياسِ خطِّ الأساسِ (`scripts/` و`.github/` و`tests/` غيرُ مستثناةٍ في العقدِ) فالدمجُ ينطلقُ دورةَ القياسِ الآليةَ على الرأسِ الجديدِ كالمعتادِ (إعادةُ قياسٍ نادرةٌ عندَ تعديلِ سيرِ عملٍ — معلومةٌ في عقدِ النطاقِ نفسِهِ).
+
 ### [2026-10-23] — WL-460 — **G2-3: مسارُ NV الكاملُ (T1/T6/T2/T3/C1-NV) على swtpm حيّ — الفهارسُ تُنشأ وتُكتبُ وتُقرأُ وتُنَطَّفُ داخلَ المحاكي، وبناةُ عصٍّ تجريبيٍّ لرُقعِ الاختبارِ خارجَ البوّابةِ (محاكاةٌ لا عتاد)**
 
 - **المنفّذ:** Perplexity Computer بتكليفِ المالكِ «XUUX — إكمالُ استقرارِ main ثمّ الانتقالُ مباشرةً إلى الفجوةِ الهندسيّةِ التاليّةِ». الفرعُ من main الأخضرِ (`8aee2b94`). **لا دمجَ بلا استيفاءِ شروطِ التكليفِ كلّها.**
@@ -5072,6 +5348,7 @@
 - **الدليل:** فشلُ CI الأولُ للطلبِ كشفَ فرقَ نسخةِ swtpm بينَ المحليِّ وعدّاءِ CI: العدّاءُ 0.7.3 (مع libtpms 0.9.3) والمحليُّ 0.10.1 — فأُعيدَ إنتاجُهُ محليًا (بحزمةِ Launchpad الخاصّةِ بعدّاءِ CI) وصُحِّحَ بمساعِدِ إعادةِ إصدارٍ محدودٍ في رقعةِ الاختبارِ خارجَ البوّابةِ (الرمزُ 0x922 = TPM_RC_RETRY يظهرُ عابرًا عندَ أولِ كتابةِ NV بعدَ التعريفِ أحيانًًا؛ وإعادةُ الإصدارِ آمنةٌ لأنَّ الأمرَ لم يُنفَذْ). ثمَّ أُعيدَ القياسُ كاملًا على النسختينِ كلتيهما فكانَ أخضرَ: محليًا على swtpm حيّ (0.10.1 على loopback بإعداداتِ خطوةِ المحاكي في CI نفسِها): `node --test tests/sim/g2-gate-swtpm.test.mjs` ⇒ 2/2 (المسارُ الكاملُ + مسارُ WL-458)؛ و`node --test tests/sim/g2-gate.test.mjs` (النادلُ الوهميُّ) ⇒ 20/20؛ وحزمةُ `tests/sim/` كاملةً معَ swtpm وtpm2-tools ⇒ 334 اختبارًا: 228 ناجحًا و0 فاشلًا و106 متخطًّياً (النمطُ المعروفُ في CI). ومًثلُ ذلكَ على 0.7.3 محليًا (محاكاةُ نسخةِ عدّاءِ CI): 2/2 للملفِّ و334 للحزمةِ كاملةً: 0 فاشلًا؛ وFakeTpm 20/20. **ولا يُعَدُّ أيُّ نجاحٍ محليٍّ دليلًا على CI — دليلُ CI تشغيلةُ هذا الطلبِ على GitHub (تُوثَّقُ برابطها في تقريرِ الجلسةِ لا هنا).
 - **ما لم يتم ولماذا:** (1) **دليلُ محاكاةٍ لا عتاد:** لا يُثبتُ جاهزيةَ TPM حقيقيّ (ADR 0007 §9)، و`SUPPORTED_FRESHNESS_BACKENDS` فارغةٌ كما هي، ولا أمرَ على TPM حقيقيّ ولا كتابةً عليه. (2) **تلاعبُ NV وتعدّدُ صفحاتِ P0 يبقيانِ للنادلِ الوهميِّ وحده:** حالاتُ فشلٍ منطقيّةٍ صرفٌ لا مسارَ عتادٍ لها. (3) قراراتُ الحوكمةِ المفتوحةُ (R3-A-01 وEXT-6 وCO55-M11.05-R3-01 وE11 وجولاتُ المجلس) لم تُمسّ ولم تُغلق، ولا مساسَ بحمايةِ الفروعِ ولا بالمراجعةِ الخارجيةِ ولا بحارسٍ، ولا يُمسُّ أثرُ خطِّ أساسِ التخطّي في هذا الطلبِ (قياسُ الفروعِ على شجرةِ origin/main — إشعارُ تقادمٍ لا انتهاك).
 - **الأثر على المسارات الأخرى:** يُغلقُ فجوةَ تغطيةِ T2/T3/C1-NV على المحاكي المعلنةَ في WL-458؛ وخطوةُ المحاكيِ في CI تُشغّلُ الاختبارَ إلزاميًّا؛ وعددُ ملفّاتِ الاختبارِ لا يتغيّرُ (لا ملفًّا جديدًا — اختبارٌ داخلَ ملفٍّ قائمٍ) فلا يتغيّرُ عدُّ جذرِ الثقةِ؛ والدمجُ يمسُّ ملفّاتِ نطاقِ القياسِ فتنطلقُ دورةُ القياسِ الآليّةُ على الرأسِ الجديدِ بعدَهُ كالمعتادِ.
+
 ### [2026-10-23] — WL-459 — **تصحيحٌ توثيقيٌّ لمدخلةِ WL-458: عبارةُ «أُعيدَ القياسُ على رأسِ هذا الفرعِ» لم تقعْ — الأثرُ لم يُمسَّ في الطلبِ تعمّدًا، وإعادةُ القياسِ دورةٌ آليةٌ على main بعدَ الدمجِ (لا كودَ ولا اختبارَ يتغيّر)**
 
 - **المنفّذ:** Perplexity Computer بتكليفِ المالكِ الشاملِ «XUUX». تصحيحٌ توثيقيٌّ وحدَهُ لمدخلةٍ سابقةٍ في الشجرةِ نفسِها (سابقةُ تصويباتِ WL-447): عبارةٌ في خاتمةِ «الأثر على المسارات الأخرى» لمدخلةِ WL-458 ادّعتْ إعادةَ قياسِ خطِّ أساسِ التخطّي على رأسِ الفرعِ، والذي لم يقعْ — مراجعةٌ مستقلّةٌ كشفتْهُ فصُحِّحَ في الحزمةِ نفسِها.
@@ -5083,6 +5360,7 @@
 - **الدليل:** نصُّ حارسِ خطِّ الأساسِ في المستودعِ (الشجرةُ المُحاكَمةُ رأسُ origin/main متى كانَ الجذرُ فرعًا يحتوي رأسَ main)؛ وتشغيلةُ الحارسِ على فرعِ #416 قبلَ الدفعِ أظهرتِ التقادمَ إشعارًا (BASE-STALE) لا انتهاكًا؛ ولا وجودَ لأيِّ تغييرٍ على أثرِ خطِّ الأساسِ في كوميتاتِ #416 (`0218df0a`). **ولا يُعَدُّ أيُّ قياسٍ محليٍّ دليلًا على CI.**
 - **ما لم يتم ولماذا:** لا إعادةَ قياسٍ يدويّةٍ هنا — الدورةُ الآليةُ على main هي الطريقُ المعلنُ (تشغيلةُ القياسِ 39962692051 ناجحةٌ على شجرةِ `a1bf271f`، وتشغيلةُ النشرِ 39963713980 تنتظرُ موافقةَ البيئةِ — بوابةُ مالكٍ مقصودة). وقراراتُ الحوكمةِ المفتوحةُ لم تُمسّ.
 - **الأثر على المسارات الأخرى:** توثيقٌ صرفٌ لا يغيّرُ سلوكًا؛ ودمجُهُ يحرّكُ بصمةَ النطاقِ (`docs/HANDOFF.md` داخلَ النطاقِ) فتُعادُ دورةُ القياسِ الآليةُ على الرأسِ الجديدِ كما في كلِّ دمجٍ يمسُّ النطاقَ.
+
 ### [2026-10-23] — WL-458 — **G2-3: آلةُ حالاتِ بوابةِ الحداثةِ على المحاكي (bootstrap→salted→confirmed) — أولُ مسارٍ مملّحٍ كاملٍ على swtpm حيّ، بإثباتِ ثلاثةِ أخطاءِ صيغةٍ سلكيّةٍ وإصلاحِ جذرِ cpHash بأسماءِ المقابضِ (محاكاةٌ لا عتاد)**
 
 - **المنفّذ:** Perplexity Computer بتكليفِ المالكِ الشاملِ «XUUX — تفويضُ القيادةِ الهندسيّةِ والتنفيذِ المتكاملِ» (فحصُ GitHub الحيّ أوّلًا، وتنفيذٌ من البدايةِ إلى النهايةِ). الفرعُ `wl-458-g2-3-gate` من `main@5c5a6895` (رأسُ دمجِ #413). **لا دمجَ بلا استيفاءِ شروطِ التكليفِ كلّها.**
@@ -5094,6 +5372,7 @@
 - **الدليل:** محليًّا على swtpm حيّ (0.10.1 على loopback بإعداداتِ خطوةِ المحاكيِ في CI نفسِها): `node --test tests/sim/g2-gate.test.mjs` ⇒ 20/20؛ و`node --test tests/sim/g2-gate-swtpm.test.mjs` ⇒ 1/1 (المسارُ الكاملُ bootstrap→confirmed بتحقّقِ HMAC في الاتّجاهَينِ)؛ وحزمةُ `tests/sim/` كاملةً معَ swtpm وtpm2-tools ⇒ 333 اختبارًا: 227 ناجحًا و0 فاشلًا و106 متخطّاةً (pwsh غيرُ متاحٍ محليًّا — متخطّاةٍ في CI حيثُ pwsh مثبّتٌ). **ولا يُعَدُّ أيُّ نجاحٍ محلّيٍّ دليلًا على CI** — دليلُ CI تشغيلةُ هذا الطلبِ على GitHub (تُوثّقُ برابطِها في تقريرِ الجلسةِ لا هنا).
 - **ما لم يتم ولماذا:** (1) **T2/T3/C1-NV غيرُ مغطاةٍ على swtpm:** المحاكيُ النظيفُ لا يحملُ فهارسَ NV، والكتابةُ على NV في المحاكيِ مسموحةٌ لكنّ اختبارَ البوّابةِ يقيسُ المسارَ بلا فهارسَ أصلاً — فتغطيةُ T2/T3/C1-NV منَ النادلِ الوهميِّ (FakeTpm) وحدَهُ لا تُثبتُ جاهزيةَ عتادٍ ولا حتى سلوكَ swtpm في NV (حدٌّ مُعلَنٌ لا عذرٌ). (2) **لا يُثبتُ هذا جاهزيةَ TPM حقيقيّ:** دليلُ محاكاةٍ لا عتاد (ADR 0007 §9)، و`SUPPORTED_FRESHNESS_BACKENDS` فارغةٌ كما هي، ولا أمرَ على TPM حقيقيّ ولا TBS ولا مسارَ عتاد. (3) قراراتُ الحوكمةِ المفتوحةُ (R3-A-01 وEXT-6 وCO55-M11.05-R3-01 وE11 وجولاتُ المجلس) لم تُمسّ ولم تُغلق. (4) لا مساسَ بحمايةِ الفروعِ ولا بملفِّ إعداداتِ المراجعةِ الخارجيةِ ولا بحارسٍ ولا ملفِّ إصدار.
 - **الأثر على المسارات الأخرى:** يُغلقُ الحزمةَ G2-3 ويُغطي تكاملَ G2-4 (مسارَ البوّابةِ) على المحاكي؛ وخطوةُ المحاكيِ في CI تُشغّلُ الاختبارَينِ إلزاميًّا. والشجرةُ تنمو بملفّي اختبارٍ ⇒ أُعيدَ قياسُ خطِّ أساسِ التخطّي على رأسِ هذا الفرع (OPS-1: قياسٌ على شجرةٍ تحتوي رأسَ main، بأمرٍ لا يُكتَبُ بيدٍ).
+
 ### [2026-10-23] — WL-457 — **توثيقُ تأكيدِ المالكِ أنّ دمجَ #404 إلى main كان متوقعًا — والقياسُ الكاملُ لحالةِ الحمايةِ قبله وبعده (توثيقٌ لا تغييرَ كودٍ ولا اختبارٍ)**
 
 - **المنفّذ:** Perplexity Computer بتكليفِ المالكِ «وثّق أن دمج #404 كان متوقعًا وأكمل التقرير». **توثيقٌ فقط:** لا كودَ ولا اختبارَ ولا حارسَ تغيّر في هذه المُدخلة.
@@ -5105,6 +5384,7 @@
 - **الدليل:** [`gh pr view 404`](https://github.com/ovvvog/xuux/pull/404): state=MERGED، mergedBy=`xuuux-voox`، mergeCommit=`4cbe76f9`؛ والمراجعاتُ: موافقةٌ على `3e6db139` بتاريخِ 2026-10-23T00:32:14Z؛ وواجهةُ حمايةِ main كما قُرِئَتْ (فحوصٌ وموافقةٌ واحدةٌ وحلُّ الخيوطِ وإدارةُ المشرفين)؛ وCI الرأسِ `3e6db139` ناجحةٌ ([التشغيلة 39876021744](https://github.com/ovvvog/xuux/actions/runs/39876021744))؛ وCI الدفعِ على main بعدَ الدمجِ تُوثّقُ نتيجتُها في تقريرِ الجلسةِ (لا تُعَدُّ ناجحةً قبلَ اكتمالها). ولا يُعَدُّ أيُّ قياسٍ محليٍّ دليلًا على CI.
 - **ما لم يتم ولماذا:** (1) لم يُحدَّث فرعُ #410 فوقَ main الجديدِ (حلُّ تعارضِ الحوكمةِ بجمعِ الصفوفِ) — ينتظرُ إذنًا منفصلًا. (2) لا دمجَ لأيِّ طلبٍ آخرَ ولم تُمسّ سلسلةُ التصميم. (3) لا تعديلَ لحمايةِ الفروعِ ولا لعقدِ المراجعةِ الخارجيةِ ولا لدعمِ backends ولا إغلاقَ لنتائجِ المجلس.
 - **الأثر على المسارات الأخرى:** يرفعُ التوثيقُ الانحرافَ المرصودَ في تقريرِ الجلسةِ السابقةِ؛ والفرعُ التالي المطلوبُ للسلسلةِ: دمجُ main الجديدِ في فرعَي #410 و#411 (بإذنٍ منفصلٍ) ثمّ مراجعتُهما.
+
 ### [2026-10-23] — WL-456 — **تنفيذُ الخطوةِ الأولى من خطةِ الدمجِ بإذنِ المالكِ الصريح: دمجُ #407 داخلَ فرعِ #404 (‏`wl-450` في `wl-448`) — لا شيءَ يدخلُ main ولا دمجَ لغيرِها**
 
 - **المنفّذ:** Perplexity Computer بإذنِ المالكِ المؤرَّخِ 2026-10-23 («أوافق على تنفيذ الخطوة الأولى فقط: دمج #407 داخل فرع #404 … وفق الخطة التي عرضتها») — الإذنُ مقصورٌ على هذهِ الخطوةِ وحدَها، ونُفّذَ بعدَ التحقّقِ الحيِّ منِ الحالةِ (قاعدةُ #407 هي فعلًا فرعُ #404 `wl-448-ci-stacked-pr-trigger`، ورأسُ #404 `a7a18b2`، ورأسُ #407 `25ebefb`، وكلاهما MERGEABLE وبلا تعليقاتٍ جديدة).
@@ -5116,6 +5396,7 @@
 - **الدليل:** `git diff 25ebefb HEAD --name-only` يُظهرُ ملفّاتِ التوثيقِ وحدها (لا كودَ ولا اختبارَ)؛ والحارسُ ناجحٌ محليًّا؛ والتحقّقُ الكاملُ في خطّافِ الدفع؛ وCI الرأسِ الجديدِ على GitHub. **ولا يُعَدُّ أيُّ نجاحٍ محليٍّ دليلًا على CI.**
 - **ما لم يتم ولماذا:** لا دمجَ في main ولا دمجَ أيِّ طلبٍ آخر — الإذنُ مقصورٌ؛ ولا تعديلَ لحمايةِ الفروعِ ولا لعقدِ المراجعةِ الخارجيةِ ولا لدعمِ backends ولا إغلاقَ نتائجِ مجلسٍ — كلُّها كما هي.
 - **الأثر على المسارات الأخرى:** #407 يُغلَقُ تلقائيًّا (كوميتاتُهُ صارت في فرعِهِ الأساسي)، ورأسُ #404 يتحرّكُ فيُطلَقُ CI آليًّا بحدثِ `synchronize`، وموافقةُ `xuuux-voox` على #404 صارت على رأسٍ سابقٍ (لا إسقاطَ تلقائيًّا لعدمِ تفعيلِ إسقاطِ القديم، لكنَّ خُطةَ المراجعِ توصي بموافقةٍ جديدةٍ على الرأسِ الجديدِ قبلَ دمجِ #404 إلى main). و#410 و#411 فوقَ هذا الفرعِ يحتاجانِ دمجَ فرعِ #404 الجديدِ فيهما لاحقًا (خطواتٌ مستقبليّةٌ بإذونٍ منفصلة).
+
 ### [2026-10-22] — WL-455 — **إغلاقُ ثغرةٍ في G2-1: خياراتُ النقلِ غيرُ النهائيّةِ (NaN/Infinity) كانت تُعطِّلُ الحدَّ الأعلىَ لطولِ الردِّ صامتةً — رفضٌ مسمّى قبلَ أيِّ اتّصالٍ واختبارُ انحدارٍ يفشلُ قبلَه وينجحُ بعدَه**
 
 - **المنفّذ:** Perplexity Computer (الوكيلُ التنفيذيُّ الجديد) بتكليفِ المالكِ «استعادةُ الحالةِ وإنهاءُ التراكمِ والتقدّمُ في G2». على الفرعِ نفسِهِ `wl-453-g2-1-swtpm-raw-transport` (#410) فوقَ رأسِهِ `121b880c` — تحديثٌ لطلبٍ قائمٍ لا طلبٌ جديد. **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5127,6 +5408,7 @@
 - **الدليل:** `node --test tests/sim/g2-raw-transport.test.mjs` على هذا الفرعِ **قبلَ الإصلاحِ (نصُّ الوحدةِ من `121b880c`)** ⇒ 15 اختبارًا: 11 ناجحًا و**1 فاشلًا** (اختبارُ WL-455) و3 متخطّاةٍ (اختباراتُ swtpm الثلاثةُ المقيدةُ بـ`isSimEnabled()` — وswtpm غيرُ متاحٍ في بيئةِ الوكيل)، **رمزُ خروجٍ 1**؛ **وبعدَ الإصلاحِ (`5f9c0627`)** ⇒ 15: 12 ناجحًا و0 فاشلًا و3 متخطّاةٍ، **رمزُ خروجٍ 0** (القياسانِ بأمرٍ مباشرٍ لا عبرَ أنبوبٍ). واختبارُ المحلّلِ `node --test tests/sim/g2-response-parser.test.mjs` قيسَ **على رأسِ #411 (`2d69bd8c`) قَبلَ دفعِ هذه** ⇒ 15/15 (ملفُّ المحلّلِ من #411 لا من هذا الفرع)، وبعدَ الدمجِ في #411 (`51c79d13`) جرى الملفانِ معًا 30 اختبارًا: 27 ناجحًا و3 متخطّاةً — بلا ملفِّ التحقّقِ المتقاطعِ `g2-response-parser-swtpm` الذي تُشغّلُه خطوةُ المحاكيِ في CI على الرأسينِ. **ولا يُعَدُّ `npm run validate` المحليُّ دليلًا على CI**؛ ودليلُ CI تشغيلاتُ الطلبينِ على GitHub على الرأسينِ الجديدَين.
 - **ما لم يتم ولماذا:** (1) اختباراتُ swtpm الثلاثةُ متخطّاةٌ في بيئةِ الوكيلِ (swtpm غيرُ مثبّتٍ في بيئته) — وخطوةُ المحاكيِ في CI تُشغّلُها إلزاميًّا وتسقطُ إن تُخطّي أحدُها؛ والتغييرُ لا يمسّ مسارَ swtpmِ نفسَه. (2) لا تغييرَ في G2-2 (المحلّلُ صرفٌ لا يستقبلُ الخيارات). (3) `SUPPORTED_FRESHNESS_BACKENDS` فارغة، ولا أمرَ على TPM حقيقيٍّ ولا TBS ولا مسارَ عتاد.
 - **الأثر على المسارات الأخرى:** يحدّثُ رأسَ #410 (CI يُطلَقُ آليًّا بحدثِ `synchronize` لأنّ قاعدتَه تتضمّنُ مشغّلَ WL-448)، و#411 فوقَهُ يحتاجُ دمجَ هذا الفرعِ فيه ليحملَ الإصلاحَ (خطوةٌ لاحقةٌ في الجلسةِ نفسِها). لا أثرَ على سلسلةِ التصميم (#399–#409).
+
 ### [2026-10-22] — WL-454 — **G2-2: محلّلُ ردودِ TPM — الأشكالُ الأربعةُ وقواعدُ الجلساتِ والإعادةِ المحدودة، بمتجهاتِ WL-452 حرفيًّا وتحقّقٍ متقاطعٍ للصيغةِ على swtpm (وحدةٌ لا تكاملُ G2)**
 
 - **المنفّذ:** Perplexity Computer (على Claude Opus 5.5، ANTHROPIC) بتكليفِ المالكِ «بوابةُ CI وبدءُ G2-1 وG2-2». الفرعُ `wl-454-g2-2-response-parser` فوقَ `wl-453-g2-1-swtpm-raw-transport` (G2-1) احترامًا لترتيبِ الاعتماديّات: التحقّقُ المتقاطعُ يستعملُ نقلَ G2-1. **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5138,6 +5420,7 @@
 - **الدليل:** محلّيًّا: اختبارُ الوحدةِ 15/15؛ والتحقّقُ المتقاطعُ بلا محاكٍ 3 متخطّاةٍ بسببٍ مكتوب، ومعَ swtpm 0.10.1 على loopback 3/3 (ومعَ اختباراتِ G2-1: 17/17). وخطوةُ المحاكي في CI تُشغِّلُ الثلاثةَ إلزاميًّا وتسقطُ إن تُخطّي أحدُها. **ولا يُعَدُّ `npm run validate` المحليُّ دليلًا على CI.**
 - **ما لم يتم ولماذا:** (1) **الموضعُ انحرافٌ مُعلَنٌ عن خطّةِ G2، يفرضُه حارسٌ لا اختيار:** الخطّةُ والنسخةُ الأولى من هذه الحزمةِ وضعتا المحلّلَ في جذرِ الثقة، فأسقطَه خطّافُ الدفعِ في حارسِ نطاقِ الإقلاعِ الإنتاجيّ (`WL-412` مضيّقًا بقرارِ المالكِ في `WL-429`: مجلّدُ جذرِ الثقةِ كلُّه نطاقٌ محميّ) — **فلم يُدفَعْ، ولم يُمَسَّ الحارس**، ونُقِلَت الوحدةُ إلى مجلّدِ المحاكي بجوارِ نقلِ G2-1. وهي صرفٌ لا تستوردُ شيئًا من المحاكي، فنقلُها إلى جذرِ الثقةِ أو وصلُها بمسارٍ إنتاجيٍّ قرارٌ للمالكِ في حزمةٍ لاحقةٍ نقلُ ملفٍّ لا إعادةُ كتابة. وكشفَ الخطّافُ أيضًا أنّ اختبارَ معيارِ الأنواعِ يقرأُ النصَّ «: any» في اسمِ متغيّرٍ (`form: anyHmac`) — غُيِّرَ الاسمُ إلى `sawHmacSession`، ولا أثرَ له بعدَ النقل. (2) **نجاحُ هذه الاختباراتِ ليس إثباتًا لتكاملِ G2:** لا جلسةَ مملّحة على المحاكي (مسارُ KDFa مغطًّى بالمتجهاتِ وحدَها)، ولا NV، ولا أمرَ مُغيِّرٌ للحالةِ الدائمة، ولا مطابقةَ (`reconcile`) منفّذة — ذاك G2-3/G2-4. (3) مقابضُ الردِّ خارجَ rpHash بنصِّ المواصفة، فلا يحميها HMAC الردّ؛ وفحصُها على الطالب. (4) الشكلُ القديمُ 0x00C4/0x01E لم يُرَ على swtpm (أعادَ 0x8001/0x084 لوسمٍ غيرِ صالح، WL-453)؛ يبقى مقبولًا خطأً نهائيًّا لأنّ §4.4 يذكرُه. (5) `SUPPORTED_FRESHNESS_BACKENDS` فارغة؛ ولا أمرَ على TPM حقيقيّ ولا TBS؛ و`R5-01`/`R5-02`/`R5-03`/`R4-01`/`R4-02`/E11 ونتائجُ الجولةِ السادسةِ مفتوحة؛ ولا مساسَ بإعداداتِ المراجعةِ الخارجيّةِ ولا بملفِّ الإصدار.
 - **الأثر على المسارات الأخرى:** G2-3 (الجلسةُ المملّحةُ وNV على المحاكي) لا يبدأُ قبلَ مراجعةِ G2-1 وG2-2. ودمجُ هذا الفرعِ مشروطٌ بدمجِ G2-1 ثمّ #407 ثمّ #404.
+
 ### [2026-10-22] — WL-453 — **G2-1: نقلُ بايتاتِ أوامرِ TPM خامًا إلى swtpm على loopback — أوّلُ طبقةٍ تنفيذيّةٍ للملحقِ هـ (L-D، المستوى 2)، مكيّفُ محاكٍ لا مسارٌ إنتاجيّ**
 
 - **المنفّذ:** Perplexity Computer (على Claude Opus 5.5، ANTHROPIC) بتكليفِ المالكِ «بوابةُ CI وبدءُ G2-1 وG2-2». الفرعُ `wl-453-g2-1-swtpm-raw-transport` فوقَ `wl-450-ci-guard-base-main` (#407)، ليُفحَصَ بمشغّلِ الطلباتِ المركَّبةِ (WL-448) مقيسًا على `origin/main` (WL-450). **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5149,6 +5432,7 @@
 - **الدليل:** الملفُّ الجديدُ محلّيًّا: بلا محاكٍ 14 (11 ناجحًا، 0 ساقطًا، 3 متخطّاةٍ بسببٍ مكتوب)، ومعَ swtpm 0.10.1 على loopback 14/14. وخطوةُ المحاكي في CI تُشغِّلُ الثلاثةَ إلزاميًّا وتسقطُ إن تُخطّي أحدُها. **ولا يُعَدُّ `npm run validate` المحليُّ دليلًا على CI**؛ ودليلُ CI تشغيلةُ هذا الطلبِ على GitHub.
 - **ما لم يتم ولماذا:** (1) **الموضعُ انحرافٌ مُعلَنٌ عن خطّةِ G2:** الخطّةُ سمّت ملفًّا تحتَ مجلّدِ المصدر، والوحدةُ وُضِعَت في مجلّدِ المحاكي لأنّها مكيّفُ swtpm وحدَه — فلا يحملُ مسارُ الإنتاجِ وسيلةَ اتّصالٍ بمحاكٍ — وبانيةُ المصدرِ لا تُصرِّفُ المجلّداتِ الفرعيّةَ أصلًا؛ ومكيّفاتُ TBS والجهازِ تنتظرُ قرارَ E3. (2) **لا محلّلَ ردودٍ هنا** (لا وسمَ ولا رمزَ ولا تفويض): ذاك G2-2. (3) **ما لا يثبتُه هذا:** سلوكَ TBS، وقناةَ WSL2، والمهلَ الحقيقيّة، وأيَّ شيءٍ عن عتاد؛ والوسيطُ الوهميُّ مهاجمُ نقلٍ على loopback لا مضيفٌ مخترَق. (4) `SUPPORTED_FRESHNESS_BACKENDS` فارغة؛ ولا أمرَ على TPM حقيقيّ؛ و`R5-01`/`R5-02`/`R5-03`/`R4-01`/`R4-02`/E11 مفتوحةٌ؛ ولا مساسَ بإعداداتِ المراجعةِ الخارجيّةِ ولا بملفِّ الإصدار.
 - **الأثر على المسارات الأخرى:** G2-2 (‏WL-454) فوقَ هذا الفرع. ودمجُه مشروطٌ بدمجِ #407 ثمّ #404.
+
 ### [2026-10-22] — WL-452 — **مطابقةُ النموذجِ المرجعيِّ للملحقِ هـ لنصّه: رفضُ جلسةٍ على T5، وإغلاقُ ردِّ StartAuthSession بمنطقةِ تفويضٍ — عيبانِ مُثبتانِ بالتحقيقِ لا بالافتراض، مع اختبارَي انحدارٍ يسقطانِ على القديم**
 
 - **المنفّذ:** الوكيلُ الهندسيُّ (soaav-svg) بتكليفِ المالكِ «التكليفُ السياديُّ الشامل» — استلامُ المشروعِ ومراجعةُ #408. الفرعُ `wl-452-annex-e-gate-conformance` فوقَ `wl-451-annex-e-revision-6` (#408). **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5160,6 +5444,7 @@
 - **الدليل:** الاختبارانِ الجديدانِ يسقطانِ على رأسِ #408 (`2782ab9`) وينجحانِ على هذا الرأسِ؛ والمتجهاتُ الثابتةُ تطابقُ بناءً مستقلًّا ومعادلةَ ردِّ نواةِ Linux؛ وCI (إن وُجدت) على الرأسِ نفسِه.
 - **ما لم يتم ولماذا:** (1) حالاتُ القالبِ والـnonceِ الأربعُ للبندِ (2) من اختباراتِ G2 لم تُنفّذ: النموذجُ لا يمثّلُ `inPublic` أصلًا، وإضافتُها توسعةٌ تصميميّةٌ تُتركُ للمجلسِ لا تصحيحُ مطابقة. (2) لم يُمَسّ ملفُّ إعداداتِ المراجعةِ الخارجيّةِ ولا حمايةُ الفروعِ ولا ملفُّ الإصدارِ ولا أيُّ إعدادِ حوكمة. (3) لا إغلاقَ لـ`R5-01`/`R5-02`/`R5-03` من جانبٍ واحد: تبقى مفتوحةً حتى جولةِ المجلسِ على رأسٍ واضح.
 - **الأثر على المسارات الأخرى:** لا أثرَ على مساراتِ الإنتاجِ والمحاكاةِ (النموذجُ معزولٌ باختبارٍ يقفلُ عدمَ الاستيراد)؛ و`SUPPORTED_FRESHNESS_BACKENDS` فارغةٌ كما هي؛ ولا مساسَ بعنصرِ TPM حقيقي.
+
 ### [2026-10-22] — WL-451 — **التنقيحُ السادسُ للملحقِ هـ (تصميمٌ لا تنفيذ): أمرُ الإثباتِ P0 يفتحُ `bootstrap → salted` (`R5-01`)، وصيغةُ `sessionKey` كاملةً (`R5-02`)، وشرطُ `s_maxCounter` (`R5-03`)، ونموذجٌ مرجعيٌّ للحالاتِ باختبارات — ولا إغلاقَ لشيءٍ قبلَ المجلس**
 
 - **المنفّذ:** Perplexity Computer؛ والمنسِّقُ وكاتبُ التنقيحِ **Claude Opus 5.5 (ANTHROPIC)**. الفرعُ `wl-451-annex-e-revision-6` فوقَ `wl-449-annex-e-council-r5` (#403). **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5171,6 +5456,7 @@
 - **الدليل:** `node --test tests/adr/0007-annex-e-gate-states.test.mjs`: 23/23 ناجحة محلّيًّا؛ والتحقّقُ الكاملُ في خطّافِ الدفعِ وفي CI على رأسِ الطلب. **ولا يُعَدُّ نجاحُ الاختباراتِ إغلاقًا لملاحظة**: النموذجُ يقيسُ قواعدَ الحالاتِ المكتوبةَ لا تنفيذَها، ولا يبني بايتاتِ TPM، ولا يتحقّقُ من شهادةٍ أو سلسلة، ولا يشفّرُ الملح (يمرّرُه رمزيًّا مربوطًا بهويّةِ المفتاح).
 - **ما لم يتم ولماذا:** (1) لا شيفرةَ G2 ولا اختبارَ عبرَ البوّابةِ الحقيقيّة؛ ولا قياسَ عتاديًّا. (2) لا حكمَ مجلسٍ على هذا التنقيح: الجولةُ السادسةُ مُدخلةٌ مستقلّةٌ على البصمةِ النهائيّةِ لهذا الفرع. (3) E11 وE12 قرارا مالكٍ لم يُتَّخذا هنا. (4) لا تغييرَ في ملفِّ إعدادِ المراجعةِ الخارجيّة ولا في قائمةِ مصادرِ الحداثةِ المدعومة (فارغة) ولا في حمايةِ الفروع.
 - **الأثر على المسارات الأخرى:** أوصافُ #400 و#401 و#403 تُحدَّثُ لتحيلَ إلى هذا التنقيحِ وتسحبَ ادّعاءَ «الاتّساقِ الداخليّ». والخطوةُ التالية: جولةُ مجلسٍ سادسةٌ بعائلاتٍ غيرِ ANTHROPIC على رأسِ هذا الفرع.
+
 ### [2026-10-22] — WL-450 — **حاجزُ ذاكرةِ المشروعِ يقيسُ كلَّ طلبِ دمجٍ على `origin/main` لا على قاعدتِه الحرفيّة: سدُّ ثغرةٍ يفتحُها WL-448 وحدَه عندَ إعادةِ توجيهِ الطلبِ المركَّب**
 
 - **المنفّذ:** Perplexity Computer (على Claude Opus 5.5، ANTHROPIC) بتكليفِ المالكِ «مراجعةُ #404 وإعادةُ تشغيلِ سلسلةِ التحقّق». الفرعُ `wl-450-ci-guard-base-main` فوقَ `wl-448-ci-stacked-pr-trigger` (#404). **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5182,6 +5468,7 @@
 - **الدليل:** الاختبارُ الجديدُ على الحاجزَين؛ وحدثُ إعادةِ التوجيهِ في #406 بلا تشغيلة؛ وإعداداتُ حمايةِ `main` مقروءةٌ من واجهةِ GitHub (لم تُغيَّر). **ولا يُعَدُّ `npm run validate` المحليُّ دليلًا على CI.**
 - **ما لم يتم ولماذا:** (1) **لم يُضَفْ نوعُ `edited`** إلى المشغّل: يُعيدُ التشغيلَ عندَ تغييرِ القاعدة، لكنّه يُطلَقُ أيضًا بتحريرِ العنوانِ والوصف، ومعَ `cancel-in-progress` يُلغي تشغيلةً جاريةً — كلفةٌ لا ضرورةَ لها بعدَ أن صارَ الأخضرُ صادقًا لـ`main`؛ وهو خيارٌ للمالك. (2) **لا مسَّ لحمايةِ الفروع**؛ و`dismiss_stale_reviews: false` يجعلُ موافقةَ #399 على `74e6efc4` تُحسَبُ للرأسِ `ab34eabe` — **ملاحظةٌ للمالكِ لا تغيير**. (3) **تصحيحُ ادّعاءِ WL-448:** «بعدَ الدمجِ يُفحَصُ كلُّ طلبٍ مركَّبٍ آليًّا» صحيحٌ فقط لطلبٍ تحملُ شجرةُ كوميتِ دمجِه ملفَّ المسارِ الجديد؛ فـ#400/#401/#403 لا يُفحَصُ أيٌّ منها آليًّا بدمجِ #404 وحدَه، إلّا بالمكدّسِ الأصليِّ أو بدمجِ `main` في فروعِها. ولا يُعدَّلُ نصُّ WL-448 (المادة 6).
 - **الأثر على المسارات الأخرى:** يُقترحُ دمجُ هذا الطلبِ في فرعِ #404 قبلَ دمجِ #404 في `main`، أو دمجُهما معًا؛ و#404 وحدَه غيرُ مقبول.
+
 ### [2026-10-22] — WL-449 — **جولةُ المراجعةِ المستقلّةِ الخامسةِ للملحقِ هـ على `a70ae97b` (رأسُ #401، الجامعُ لـ#400 وتصويبِ WL-447): تقريرانِ خامّانِ بلا تحرير — ونتيجةُ المجلسِ مفتوحةٌ: البندانِ 1 و5 `open` عندَ العضوينِ كليهما، وملاحظةٌ متوسطةٌ جديدةٌ متطابقةٌ مستقلًّا (`R5-01`)**
 
 - **المنفّذ:** Perplexity Computer؛ والمنسِّقُ **Claude Opus 5.5 (ANTHROPIC)**. الفرعُ `wl-449-annex-e-council-r5` فوقَ `wl-447-annex-e-rev5-errata` (#401). **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5193,6 +5480,7 @@
 - **الدليل:** البصماتُ أعلاه محسوبةٌ من الملفّاتِ المنسوخةِ ومطابقةٌ للأصلِ؛ وهويّةُ الكوميتِ المُراجَعِ في رأسِ كلِّ تقرير. **ولا يُعَدُّ CI الأخضرُ دليلَ صحّةِ التصميم.**
 - **ما لم يتم ولماذا:** (1) **لا تنقيحَ سادسَ هنا:** معالجةُ `R5-01` وتصحيحُ ادّعاءاتِ البند 5 تنقيحٌ للملحقِ يُكتَبُ في مُدخلةٍ مستقلّةٍ ثمَّ يُراجَع، والمنفّذُ لا يكتبُ الأحكام. (2) **حدودُ العزل:** الوكيلانِ يعملانِ في الصندوقِ نفسِه بشجرتَينِ منفصلتَين، فالاستقلالُ قائمٌ على التعليماتِ (منعُ قراءةِ تقريرِ الآخرِ وأدلّتِه) لا على فصلٍ تقنيّ، وكلٌّ منهما يصرّحُ في «حدود» بأنّه لم يقرأْ عملَ الآخر. (3) جلبُ ملفّاتِ TCG r1.59 تعذّرَ على grok (HTTP 429/403)، فبعضُ أرقامِ الأقسامِ والمعادلاتِ عندَه «تعذّرَ الإثبات». (4) لم يشغّلْ أيٌّ منهما `npm run validate`؛ ولا TPM حقيقيٌّ ولا swtpm.
 - **الأثر على المسارات الأخرى:** **ادّعاءا `WL-447`** «متّسقٌ داخليًّا» و«الغموضُ الوحيدُ المثبت» **غيرُ دقيقَين** بحكمِ العضوين (البند 5)، وقولُ `WL-446` «التحقّقُ الكاملُ في خطّافِ الدفعِ وCI على رأسِ الطلب» غيرُ دقيقٍ لملفِّ المسارِ حينَها (grok) — ويعالجُ مشغّلَ CI طلبٌ مستقلٌّ (`WL-448`). ولا يُعدَّلُ نصُّ المُدخلتَينِ (المادة 6). الخطوةُ التالية: تنقيحٌ سادسٌ لـ`R5-01` (وR5-02/03) ثمَّ جولةٌ سادسة؛ وقرارا المالكِ E11 وE12 قائمان.
+
 ### [2026-10-22] — WL-448 — **مشغّلُ CI لطلباتِ الدمجِ المركَّبة: `pull_request` بلا مرشّحِ فروعٍ — توسيعُ تغطيةٍ لا تخفيف — وحسمُ وقائعِ الجولةِ الخامسة (لم تكنْ منعقدةً، ثمَّ عُقِدتْ على `a70ae97b` في `WL-449`)**
 
 - **المنفّذ:** Perplexity Computer (على Claude Opus 5.5، ANTHROPIC) بتكليفِ المالكِ «حسمُ الجولةِ الخامسةِ وفجوةِ CI دونَ دمج». الفرعُ `wl-448-ci-stacked-pr-trigger` من `main@7a799cec` مستقلًّا عن المكدّس. **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5204,6 +5492,7 @@
 - **الدليل:** تشغيلتا CI أعلاه بأرقامِهما ورؤوسِهما الكاملة؛ والاختبارُ الجديدُ ساقطٌ على القديمِ ناجحٌ على الجديد؛ و`npm run validate` محليًّا على رأسِ هذا الفرع (يُذكَرُ رقمُه في طلبِ الدمج) — **ولا يُعَدُّ دليلًا على CI**؛ ودليلُ CI على هذا الطلبِ تشغيلتُه على GitHub نفسِها.
 - **ما لم يتم ولماذا:** (1) **جولةُ المجلسِ الخامسةُ ليستْ في هذه الدفعة:** كانت غيرَ منعقدةٍ حينَ بدأتْ (لا كرّاسةَ ولا تقاريرَ لـ`4769333f` أو `a70ae97b` في أيِّ فرع)، ثمَّ **عُقِدتْ على `a70ae97b`** بعضوَينِ من OPENAI وXAI عبرَ وكلاءٍ فرعيّينَ بنماذجَ مسمّاة، وتقاريرُها الخامّةُ تُحفَظُ في فرعٍ مكدّسٍ مستقلٍّ فوقَ #401 (`WL-449`)، لا هنا — لأنَّ هذا الفرعَ يستهدفُ `main` والتقاريرَ عن رأسٍ لم يُدمَج. وقولُ نسخةٍ سابقةٍ من هذه المُدخلةِ إنَّ البيئةَ لا تتيحُ نموذجًا خارجيًّا كان خاطئًا قبلَ الدفع، فصُحِّح. (2) لا مسَّ لحمايةِ الفروعِ ولا للفحوصِ المطلوبة. (3) `R4-01` و`R4-02` وE11 مفتوحةٌ؛ و`SUPPORTED_FRESHNESS_BACKENDS` فارغة؛ ولا أمرَ على TPM.
 - **الأثر على المسارات الأخرى:** بعدَ الدمجِ يُفحَصُ كلُّ طلبٍ مركَّبٍ آليًّا ولو لم يُسجَّلْ في مكدّس؛ ولا أثرَ على مسارِ قياسِ خطِّ الأساسِ (مرشّحُه `workflow_run` على `main` قائمٌ كما هو).
+
 ### [2026-10-22] — WL-447 — **استلامٌ سياديّ + مراجعةٌ تقنيّةٌ للتنقيحِ الخامس + إصلاحٌ توثيقيّ واحدٌ (توقيتُ تفريغِ EK العابرِ قبلَ C1) + تحقّقٌ مستقلٌ على رأسِ #400 — ولا جولةَ مجلسٍ خامسةَ بعدُ (عائقُ بيئةٍ مُصرَّحٌ)**
 
 - **المنفّذ:** Perplexity Computer (على `pplx_computer_glm_5_3`، ZHIPU) بتكليفِ المالكِ «التكليفُ السياديُّ الشاملُ». الفرعُ `wl-447-annex-e-rev5-errata` فوقَ `wl-446-annex-e-revision-5` (#400). **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5215,6 +5504,7 @@
 - **الدليل:** `npm run validate` على رأسِ #400 ورأسِ هذا الفرعِ (قبلَ التصحيحِ وبعدَه — التغييرُ توثيقيّ): **2625/2625 ناجحًا، 0 فاشلًا، 326 متخطّاةً، خروجٌ 0**؛ ومطابقةُ الاقتباساتِ المعياريّةِ الثلاثةِ من النصِّ المنشورِ ([Part 1 r1.59](https://trustedcomputinggroup.org/wp-content/uploads/TCG_TPM2_r1p59_Part1_Architecture_pub.pdf))؛ وبصماتُ التقريرينِ الخامّينِ محسوبةٌ من الملفّاتِ لا من الوصف.
 - **ما لم يتم ولماذا:** (1) **جولةُ المجلسِ الخامسةُ لم تُعقد — وهذا عائقٌ لا إخفاء:** حوكمةُ المجلسِ تشترطُ عضوينِ من عائلتي مزوّدٍ مختلفتينِ، لا واحدًا منهما من عائلةِ المنفّذِ (ZHIPU) ولا من عائلةِ كاتبِ التنقيحِ (ANTHROPIC)، بتقريرينِ خامّينِ قابلَينِ للتصديقِ من شجرتينِ مستقلتينِ. بيئةُ التنفيذِ الحاليّةُ لا تتيحُ تشغيلَ مراجعينِ مستقلّينِ من عائلتينِ مختلفتينِ بأدلّةٍ قابلةٍ للتصديقِ (لا فريقَ نماذجَ خارجيًّا ولا عضوَ مجلسٍ ثانٍَ مستقلًّا عن المنفّذِ يمكنُ التحقّقُ من عائلتِهِ)، فلم يُصنَعْ بديلٌ شكليّ ولم تُفتَحْ جولةٌ ناقصة. **وهذا يحجبُ حكمَ المجلسِ على التنقيحِ الخامسِ وإغلاقَ `R4-01`/`R4-02`/E11 — ولا يحجبُ شيئًا آخر.** (2) لا شيفرةَ ولا اختبارَ للبوّابةِ أو لجلسةِ المالكِ أو لـ`K` — محجوبٌ بقرارَي المالكِ E11/E12 ومراجعةِ المجلسِ كما في WL-446. (3) لا قياسَ عتاديّ ولا أمرًا على TPM حقيقيّ (D2-ج، D7). (4) عقدُ المراجعةِ الخارجيّةِ (ملفُّ الإعدادِ المُشارُ إليه في `docs/roadmap/06-debt-register.md` §2) لم يُمسّ، وحمايةُ الفروعِ كما هي.
 - **الأثر على المسارات الأخرى:** رأسُ المراجعةِ المستهدفُ للجولةِ الخامسةِ يصيرُ رأسَ هذا الفرعِ بعدَ دمجِ #400؛ والقراراتُ المطلوبةُ من المالكِ قائمةٌ كما هي: E11 (اعتمادُ `K` مشروطًا بالقياس) وE12 (جلسةُ المالكِ HMAC) وقرارُ دمجِ #399/#400/هذا الفرع. **ويُقترحُ على المالك** (لا يُنفَّذُ من تلقاءِ النفسِ): توسيعُ مسارِ CI ليغطّي الفروعَ غيرَ المتكدّسةِ فوقَ `main`، فالرؤوسُ مثلَ #400 تتجاوزُ الفحصَ الآليّ على GitHub اليوم.
+
 ### [2026-10-22] — WL-446 — **التنقيحُ الخامسُ للملحقِ هـ (تصميمٌ لا تنفيذ): طورُ تمهيدِ EK داخلَ المصفوفةِ المغلقة (`R4-01`)، وجلسةُ مالكٍ HMAC مملّحةٌ بدلَ `TPM_RS_PW` (`R4-02`)، وشاهدٌ رتيبٌ في عدّادِ NV للـTPM لـE11 — كلُّها مفتوحةٌ حتى يحكمَ المجلس**
 
 - **المنفّذ:** Perplexity Computer؛ والمنسِّقُ في هذه الجلسةِ **Claude Opus 5.5 (ANTHROPIC)** بحسبِ سياقِ الجلسةِ الحاليّ (ووسمُ `WL-445` «ZHIPU» كُتِبَ بحسبِ سياقِه حينَها، ولا يُعدَّلُ هنا بالمادة 6). فلا عضوَ مجلسٍ للجولةِ التاليةِ من ANTHROPIC. الفرعُ `wl-446-annex-e-revision-5` فوقَ `wl-445-annex-e-council-r4` (#399). **لا دمجَ بلا إذنِ المالكِ الصريح.**
@@ -5226,6 +5516,7 @@
 - **الدليل:** فرقُ الملحقِ في الكوميت؛ والمقتطفاتُ المعياريّةُ مُحالةٌ بأقسامِها في النصّ؛ والتحقّقُ الكاملُ (`npm run validate`) في خطّافِ الدفعِ وCI على رأسِ الطلب. **ولا يُعَدُّ CI الأخضرُ دليلَ صحّةِ التصميمِ ولا جاهزيّة.**
 - **ما لم يتم ولماذا:** لا شيفرةَ ولا اختبارَ للبوّابةِ أو لجلسةِ المالكِ أو لـ`K` (حزمتا G2/G3 بعدَ مراجعةِ المجلسِ وقرارَي E11/E12)؛ ولا قياسَ عتاديًّا لرتابةِ العدّادِ عبرَ الحذفِ و`TPM2_Clear` (يُضافُ إلى الملحق ب §9 لاحقًا، ولا إذنَ عتادٍ: D2-ج وD7)؛ ولا إغلاقَ لـ`R3-A-01`/`EXT-6`/`CO55-M11.05-R3-01`؛ و`SUPPORTED_FRESHNESS_BACKENDS` فارغة؛ وملفُّ تسجيلِ المراجعةِ الخارجيّةِ (config/external-review.yaml) بلا تغيير؛ ولا أمرَ على TPM حقيقيّ.
 - **الأثر على المسارات الأخرى:** الخطوةُ التالية: جولةُ مجلسٍ خامسةٌ على رأسِ هذا الكوميتِ بعائلاتٍ غيرِ ANTHROPIC، وتقاريرُ الجولةِ 4 لا تُثبِتُ شيئًا عن هذا التنقيح. وقرارا المالكِ E11 (اعتمادُ `K` مشروطًا بالقياس) وE12 (نقلُ تفويضِ المالك) مطلوبان قبلَ أيِّ تنفيذ.
+
 ### [2026-10-22] — WL-445 — **جولةُ المراجعةِ المستقلّةِ الرابعةِ للملحقِ هـ على رأسِ `main@7a799ce`: تقريرانِ خامّانِ بلا تحرير، وسجلُها في §13، ونتيجةُ المجلسِ مفتوحةٌ بملاحظتَينِ جديدتَينِ — وتثبيتُ الحالةِ الحيّةِ بعدَ `WL-444` (دمجُ المالكِ #394 بإذنِهِ)**
 
 - **المنفّذ:** Perplexity Computer (على `pplx_computer_glm_5_3`، ZHIPU — منفّذٌ جديدٌ خلفَ `claude_opus_5_5` بتكليفِ المالكِ «تفويضُ القيادةِ التنفيذيةِ الشاملة»)؛ الفرعُ `wl-445-annex-e-council-r4`. **لا دمجَ بلا قرارِ المالك.**
@@ -5237,6 +5528,7 @@
 - **الدليل:** التقريرانِ الخامّانِ بزمنَيْ تشغيلِهما (grok: 02:23–02:41 UTC؛ gpt: 02:23–02:42 UTC) و`git rev-parse HEAD` حرفيًا فيهما = `7a799ce…`؛ `git status --short` فارغٌ في شجرتَي المراجعةِ (لم يُعدّلِ المراجعانِ ملفًا متعقّبًا)؛ والنسخُ المودَعةُ مطابقةٌ للنسخِ الخامّةِ بلا تحرير. والتحقّقُ الكاملُ في خطّافِ الدفعِ وCI على رأسِ الطلب.
 - **ما لم يتم ولماذا:** لا تنقيحَ خامسَ — الملاحظتانِ الجديدتانِ (`R4-01`/`R4-02`) تحتاجانِ تنقيحًا للوثيقةِ يملكُه المنفّذُ في مُدخلةٍ لاحقةٍ لا خلطًا لها مع آثارِ هذه الجولةِ (المجلسُ قاسَ `7a799ce`؛ تنقيحٌ هنا كانَ سيجعلُ الرأسَ المُراجَعَ غيرَ المُعلَن). وإرجاعُ سجلِّ استهلاكِ التهيئةِ قرارُ مالكٍ (E11) لم يُحسم. ولا شيءَ في `R3-A-01`/`EXT-6`/`CO55-M11.05-R3-01`، و`SUPPORTED_FRESHNESS_BACKENDS` فارغة، ولا أمرَ على TPM حقيقيّ.
 - **الأثر على المسارات الأخرى:** الخطوةُ التاليةُ الموصى بها: تنقيحٌ خامسٌ يعالجُ `R4-01` (طورُ تمهيدِ EK في مصفوفةِ §4.3) و`R4-02` (سلامةُ أوامرِ المالكِ: جلسةٌ HMAC مملّحةٌ أو تثبيتُ حدِّ مسارٍ موثوقٍ بقرارٍ صريحٍ) ثمّ جولةُ مجلسٍ خامسةٌ على رأسِه؛ وقرارُ المالكِ في E11 (وE3) مطلوبٌ لحسمِ الإرجاعِ والنقلِ.
+
 ### [2026-10-21] — WL-444 — **دفعةُ دمجِ الطلباتِ المفتوحة: #385 و#387 و#386 و#389 و#391 و#388 في `main`، و#396 في `wl-439`، وإغلاقُ #392 بلا دمج — ودمجُ `main` في فرعِ #393**
 
 - **المنفّذ:** Perplexity Computer؛ الفرعُ `wl-439-live-46-nv-counters-max-main` (#393)؛ كوميتُ دمجٍ لـ`origin/main@0b946034` فوقَ `47fca1cf`. بتفويضِ المالكِ (تكليفُ «حسمُ طلباتِ الدمجِ المفتوحةِ وإنجازُ الدمجِ الفعليّ»).
@@ -5248,6 +5540,7 @@
 - **الدليل:** قوائمُ الطلباتِ ورؤوسُها وتشغيلاتُ CI أعلاه من GitHub؛ ومطابقةُ الأشجارِ بـ`git rev-parse <merge>^{tree} <head>^{tree}` بعدَ كلِّ دمج. وفشلُ CI على `main` بعدَ الدمجاتِ في «حاجزِ خطِّ أساسِ التخطّي» (‏R7/SCOPE-DRIFT) هو حلقةُ إعادةِ القياسِ المصمَّمة (القياسُ الآليُّ ثمّ طلبُ دمجٍ آليٌّ للأثر)، لا عيبٌ في الطلبات.
 - **ما لم يتم ولماذا:** #394 لم يُدمَج: رأسُه الجديدُ (إغلاقُ `LIVE-60` في `WL-443`) كودٌ جديدٌ يلزمُه مراجعةٌ مستقلّة. ولا يُغلَقُ شيءٌ من `R3-A-01` و`EXT-6` و`CO55-M11.05-R3-01` و`CO55-M11.05-R3-02` و`CO55-M11.05-R3-03` و`M11.04-F07` وقراراتِ E1–E11؛ و`SUPPORTED_FRESHNESS_BACKENDS` فارغة؛ ولا أمرَ على TPM حقيقيّ.
 - **الأثر على المسارات الأخرى:** بعدَ دمجِ #393 يُعادُ توجيهُ #394 إلى `main`، ويُحذَفُ استثناءا `WL-440` و`WL-443` بدمجِه.
+
 ### [2026-10-21] — WL-443 — **إغلاقُ `LIVE-60`: مُفسِّرُ جردِ المُضيفِ `sim/tpm-host/decode_inventory.mjs` بقواعدِ تاريخِ `WL-441`/`WL-442` نفسِها، واختبارُ تكافؤٍ مع `sim/tpm/getcap.mjs` — ودمجُ `wl-439` (#393 بعدَ دمجِ #396 ودفعةِ الدمجِ `WL-444`) في فرعِ #394**
 
 - **المنفّذ:** Perplexity Computer؛ الفرعُ `wl-440-live-58-decode-inventory-errata` (#394)؛ كوميتا دمجٍ فوقَ `438bee8e`: الأوّلُ لـ`wl-439@47fca1cf` (رأسُ #393 بعدَ دمجِ #396 فيه) ومعه الإصلاح، والثاني لرأسِ #393 بعدَ دمجِ `main` فيه (‏`WL-444`). الدمجُ في `main` مشروطٌ بمراجعةٍ مستقلّةٍ لهذا الرأس.
@@ -5259,6 +5552,7 @@
 - **الدليل:** `node --test tests/sim/tpm-host-decode.test.mjs tests/sim/tpm-getcap-capabilities.test.mjs` ⇒ 32: 27 ناجحة، 0 ساقطة، 5 متخطّاة (بلا swtpm محلّيًّا)، رمز 0؛ والاختباراتُ نفسُها مع `sim/tpm-host/decode_inventory.mjs` من `438bee8e` ⇒ 2 ساقطان، رمز 1. والتحقّقُ الكاملُ في خطّافِ الدفعِ وCI على الرأسِ نفسِه.
 - **ما لم يتم ولماذا:** v1.10 وv1.16 لم يُقرأ نصّاهما (تحفّظُ `WL-442` قائم). لا شيءَ في `R3-A-01`/`EXT-6`/`CO55-M11.05-R3-01`، و`SUPPORTED_FRESHNESS_BACKENDS` فارغة، ولا أمرَ على TPM حقيقيّ. لا ادّعاءَ مراجعةٍ مستقلّةٍ لهذا الرأس.
 - **الأثر على المسارات الأخرى:** بعدَ دمجِ #393 في `main` يُوجَّهُ #394 إلى `main`؛ وغيرُ متأثِّرٍ: `docs/adr/0007-tpm-nv-counter-freshness-anchor-design.md` — يذكرُ إحالةَ الإراتا دونَ قاعدةِ التاريخ.
+
 ### [2026-10-21] — WL-442 — **تصحيحُ `LIVE-59`: ترقيةُ `NV_COUNTERS_MAX=0` مع r1.38 لقائمةٍ مغلقةٍ من تواريخِ §2.24 في إراتا مقروءة، لا لنافذةٍ متّصلة**
 
 - **المنفّذ:** Perplexity Computer؛ الفرعُ نفسُه `wl-441-live-46-spec-date-validation` (#396، فوقَ رأسِ #393 `c8a37e47`)؛ كوميتٌ ثانٍ فوقَ `6424bd1f`. لا دمجَ بلا قرارِ المالك.
@@ -5270,6 +5564,7 @@
 - **الدليل:** `node --test tests/sim/tpm-getcap-capabilities.test.mjs` ⇒ 16: 11 ناجحة، 0 ساقطة، 5 متخطّاة (بلا swtpm محلّيًّا)، رمز 0. والاختباراتُ نفسُها مع `sim/tpm/getcap.mjs` من `c8a37e47` ⇒ 2 ساقطان، رمز 1؛ ومع `sim/tpm/getcap.mjs` من `6424bd1f` (نافذةُ `WL-441`) ⇒ 2 ساقطان، رمز 1. والتحقّقُ الكاملُ في خطّافِ الدفعِ وCI على الرأسِ نفسِه.
 - **ما لم يتم ولماذا:** v1.10 وv1.16 لم يُقرأ نصّاهما، فتاريخاهما — إن لم يكونا في القائمة — غيرُ مثبَتَين (تحفّظٌ يُرفَعُ بقراءتِهما). `LIVE-60` في #394 بعدَ قرارِ المالكِ في الترتيب. لا شيءَ في `R3-A-01`/`EXT-6`/`CO55-M11.05-R3-01`، و`SUPPORTED_FRESHNESS_BACKENDS` فارغة، ولا أمرَ على TPM حقيقيّ.
 - **الأثر على المسارات الأخرى:** كما في `WL-441`؛ ويضافُ أنّ #394 يلزمُه المعرّفُ `WL-443` أو ما بعدَه لإصلاحِ `LIVE-60`. غيرُ متأثِّرٍ: `docs/roadmap/03-roadmap-to-100.md` — صفُّه يذكرُ `LIVE-59` بلا تفصيلِ القاعدة.
+
 ### [2026-10-21] — WL-441 — **إغلاقُ `LIVE-59`: التحقّقُ من `TPM_PT_YEAR`/`TPM_PT_DAY_OF_YEAR` في تفسيرِ `NV_COUNTERS_MAX` (صلاحيّةٌ تقويميّةٌ ميلاديّة، واتّساقٌ مع r1.38، ونافذةُ دليلٍ ذاتُ سند) — وتسجيلُ `LIVE-60`**
 
 - **المنفّذ:** Perplexity Computer؛ فرعُ `wl-441-live-46-spec-date-validation` متفرّعٌ من رأسِ #393 (‏`wl-439-live-46-nv-counters-max-main@c8a37e47`). لا دمجَ بلا قرارِ المالك.
@@ -5281,6 +5576,7 @@
 - **الدليل:** `node --test tests/sim/tpm-getcap-capabilities.test.mjs` ⇒ 16 اختبارًا: 11 ناجحة و0 ساقطة و5 متخطّاة (بلا swtpm محلّيًّا)، رمز 0؛ والاختباراتُ نفسُها معَ `sim/tpm/getcap.mjs` من `c8a37e47` ⇒ 9 ناجحة و**2 ساقطان** (الاختباران الجديدان) و5 متخطّاة، رمز 1. ومثالُ العيب: (138، `0xFFFFFFFF`/366) و(138، 2019/366) و(138، 2023/366) ⇒ قبلُ `no-fixed-maximum`، وبعدُ فشلٌ مغلق. والتحقّقُ الكاملُ في خطّافِ الدفعِ وCI على الرأسِ نفسِه في طلبِ الدمج.
 - **ما لم يتم ولماذا:** `LIVE-60` لم يُصلَح هنا — الملفُّ على فرعِ #394 وحدَه، وإصلاحُه هنا يخلطُ النطاقَين؛ وموضعُه بعدَ قرارِ المالكِ في ترتيبِ الدمج. ولا شيءَ في `R3-A-01`/`EXT-6`/`CO55-M11.05-R3-01` (مفتوحة)، و`SUPPORTED_FRESHNESS_BACKENDS` فارغة، ولا أمرَ على TPM حقيقيّ.
 - **الأثر على المسارات الأخرى:** هذا الطلبُ و#394 شقيقانِ فوقَ #393 يلمسانِ ملفّاتِ الحوكمةِ نفسَها (السجلّ، سجلُّ الديون، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، خريطةُ المعرّفات) فيتعارضانِ نصّيًّا عندَ دمجِ الثاني ويُحَلُّ التعارضُ بجمعِ الصفوف، ويُحذَفُ استثناءُ `WL-440` بدمجِ #394. لا يمسُّ الشيفرةَ التي يغيّرها #394.
+
 ### [2026-10-21] — WL-440 — **إغلاقُ `LIVE-58` بمعيارِه: مُفسِّرُ جردِ المُضيفِ `decode_inventory.mjs` يأخذُ تاريخَ الإراتا كما في `WL-439` بالتسمياتِ نفسِها، والنصوصُ صُحِّحَت بإحالةِ الإراتا، واختبارٌ يسقطُ على الصيغةِ الحاليّة**
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ `wl-440-live-58-decode-inventory-errata` متفرّعٌ من رأسِ `wl-439-live-46-nv-counters-max-main` (`c8a37e47`) المبنيِّ على `main@2dcaaeeb` — الدَّينُ سُجِّلَ في سلسلةِ #393 فبُنيَ الإصلاحُ عليها. لا دمجَ بلا قرارِ المالك.
@@ -5294,6 +5590,7 @@
 - **الأثر على المسارات الأخرى:** الفرعُ مبنيٌّ على #393 (دَينٌ واحدٌ في سلسلةٍ واحدة)؛ فدمجُه يستلزمُ دمجَ #393 أولًا أو إعادةَ تأسيسِه على main بعدَ دمجِها. لا يمسُّ تصميمَ WL-437 ولا #391/#392 ولا أيَّ حاجزٍ مفتوح.
 
 - **تصحيحٌ معلَنٌ في التزامٍ لاحقٍ داخلَ هذا الطلبِ نفسِه (بعدَ مراجعةِ تنفيذٍ مستقلّة):** (1) صُحِّحَ عددُ الملفاتِ في «الملفاتِ المتأثرة» من 8 إلى **9** (أُغفِلَ `docs/audit/work-log-id-map.md`... بل الأصحُّ: عددُ بنودِ القائمةِ نفسِها كان 9 ودوّنَه السطرُ 8). (2) أُضيفت حدودُ UINT32 للمراجعةِ والسنةِ (فوقَ المدى ⇒ `TPM_PT_REVISION_UNKNOWN`/`TPM_PT_SPEC_DATE_UNKNOWN`) مطابقةً لـ`parseRawInteger` في sim/tpm/getcap.mjs (إحالةٌ لا ملفٌّ متأثّر — علامتا الكودِ أُزيلتا في `WL-444`/`WL-443`، انظرْ هناك). (3) أُضيفَ اختبارٌ مستقلٌّ لشاهدِ الفجوةِ الدلاليّةِ (r1.38 + 2019-07-12 ⇒ `no-fixed-maximum`) واختبارُ جردٍ اصطناعيٍّ يمرّرُ الحالةَ عبرَ بايتاتِ ردِّ GetCapability من `analyzeInventory` — فصارَ ما يسقطُ على الصيغةِ القديمةِ **أربعةَ اختباراتٍ** لا اثنينِ.
+
 ### [2026-10-21] — WL-439 — **إغلاقُ `LIVE-46` بمعيارِه على فرعٍ مستقلٍّ من `main`: تفسيرُ `TPM_PT_NV_COUNTERS_MAX` في `sim/tpm/getcap.mjs` مربوطٌ بمستوى المواصفةِ المعلَن، وفوقَ مدى `UINT32` فشلٌ مغلق، ولا ادّعاءَ دعمٍ من الخاصيّة — وتسجيلُ `LIVE-58`**
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-439-live-46-nv-counters-max-main` متفرّعٌ من `main@2dcaaeeb`. لا دمجَ بلا قرارِ المالك.
@@ -5305,6 +5602,7 @@
 - **الدليل:** `node --test tests/sim/tpm-getcap-capabilities.test.mjs` على هذا الفرعِ ⇒ 14 اختبارًا: 9 ناجحة و0 ساقطة و5 متخطّاة (بلا محاكٍ)، رمز 0؛ والاختباراتُ نفسُها معَ `sim/tpm/getcap.mjs` من `main` ⇒ 4 ناجحة و**5 ساقطة** و5 متخطّاة، رمز 1 (الشاهدُ الذي يشترطُه المعيار). والتحقّقُ الكاملُ (`npm test`) في خطّافِ الدفعِ وCI على الرأسِ نفسِه في طلبِ الدمج. **اختبارُ المحاكي (swtpm) يُتخطّى في `npm test` ويعملُ في خطوةِ CI المسمّاة.**
 - **ما لم يتم ولماذا:** `LIVE-58` (مواضعُ المقدّمةِ نفسِها في مُفسِّرِ جردِ المُضيفِ واختبارِه ووثيقتِه وADR 0007 §11، مسمّاةٌ في صفِّ الدَّين) — خارجَ معيارِ `LIVE-46`، مسجَّلٌ ولم يُصلَح. ولا شيءَ في `R3-A-01`/`EXT-6`/`CO55-M11.05-R3-01` (مفتوحة)، و`SUPPORTED_FRESHNESS_BACKENDS` فارغة، ولا أمرَ على TPM حقيقيّ.
 - **الأثر على المسارات الأخرى:** إن دُمِجَ هذا الطلبُ صارَ #392 زائدًا (نفسُ التغيير؛ وإغلاقُه بلا دمجٍ قرارُ المالك)، وعلى سلسلةِ #391 عندَ إعادةِ قاعدتِها أن تأخذَ صفَّي `LIVE-46`/`LIVE-58` من `main` وتحذفَ فجواتِها المحجوزةَ بحسبِ ما يُدمَج. لا يمسُّ تصميمَ WL-437.
+
 ### [2026-10-21] — WL-437 — **تصميمُ المنفّذِ الإنتاجيِّ لمرجعِ الحداثةِ المربوطِ بالحالةِ (المسارُ ب): وثيقةُ تصميمٍ للمراجعةِ بلا تنفيذٍ ولا تفعيلٍ ولا مساسٍ بـTPM حقيقيّ**
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-437-production-backend-design` متفرّعٌ من رأسِ `wl-436-production-wiring-inventory` (`6aad9cb5`)، وطلبُه متداخلٌ موجَّهٌ إلى ذلك الفرعِ (لا إلى main، ولا يُدمَجُ شيءٌ بلا قرارِ المالك).
@@ -5317,6 +5615,7 @@
 - **ما بقي مفتوحًا:** G1–G4 كلُّها مفتوحة؛ والقراراتُ E1–E11 للمالك؛ والمراجعةُ المستقلّةُ للتصميمِ **مفتوحة** (الجولاتُ الثلاثُ وجدتْ ملاحظاتٍ، والجولةُ الثالثةُ تركتْ لكلِّ عضوٍ بندًا مفتوحًا؛ والتنقيحُ الرابعُ لم يُراجَعْ قبلَ الجولةِ 4؛ المنفّذُ ليس المراجع)؛ وR2-06 مفتوحٌ بالمقاومة؛ و`R3-A-01`/`EXT-6`/`CO55-M11.05-R3-01` مفتوحةٌ كما هي. **لا backend نُفِّذ، ولا جاهزيّةَ إنتاجيّة.**
 - **الملفات المتأثرة:** أُنشئ 33 (‏`docs/adr/0007-annex-e-production-backend-design.md`، و`docs/external-review/reports/adr0007-annex-e-backend-design-review/delegation-brief-d3d5e1f9.md`، و`docs/external-review/reports/adr0007-annex-e-backend-design-review/review-d3d5e1f9/gpt_6_1_sol-report.md`، و`docs/external-review/reports/adr0007-annex-e-backend-design-review/review-d3d5e1f9/grok_4_7-report.md`، و28 ملفًّا من مُخرَجاتِ `gpt_6_1_sol` (سجلّاتٌ ومجسّاتٌ ومقتطفات) و1 من مُخرَجاتِ `grok_4_7`، في مجلّدَي المُخرَجاتِ تحتَ مجلّدِ المراجعةِ نفسِه؛ وأُبقيَ مُخرَجٌ ثانٍ لـ`grok_4_7` خارجَ المستودع لأنّ حاجزَ القوالبِ يعدُّه فارغًا (كلُّ أسطرِه تبدأُ بـ`#`)، ولا يحيلُ إليه التقرير، ومضمونُه أنّ تشغيلَ اختبارِ WL-434 في شجرةِ المراجعِ خرجَ برمز 1 لعدمِ بناءِ الناتج، وهو مذكورٌ في «حدود» تقريرِه) · حُدِّث 7 (‏`docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md` — صفُّ `R3-A-01` فقط، `docs/roadmap/03-roadmap-to-100.md` — صفُّ «متبقٍّ تقنيّاً» فقط، `docs/production-wiring-inventory.md` — سطرُ إحالة، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` مولّدانِ بأمرَيهما).
  وفي التنقيحِ الثالثِ: حُدِّث 5 (‏`docs/adr/0007-annex-e-production-backend-design.md`، و`docs/roadmap/05-work-log.md` — هذهِ المُدخلة، و`PROJECT_STATUS.md`، و`docs/HANDOFF.md` و`docs/READINESS_REPORT.md` مولَّدانِ بأمرَيهما)، وأُنشئ 3 (‏`docs/external-review/reports/adr0007-annex-e-backend-design-review/delegation-brief-992230c.md` وتقريرا الجولةِ الثانيةِ الخامّانِ بلا تحريرٍ تحتَ `docs/external-review/reports/adr0007-annex-e-backend-design-review/review-992230c/`) و10 مَخارجَ لـ`gpt_6_1_sol`. **تصحيحٌ لاحقٌ في الحزمةِ نفسِها:** تقريرُ gpt الخامُّ للجولةِ الثانيةِ راجعَهُ مؤلّفُهُ بعدَ أولِ حفظٍ (ستٌّ جديدةٌ لا أربع، والبنودُ 3 و4 `holds` وحدَها)، فحُدِّثَتِ النسخةُ المحفوظةُ بلا تحريرٍ وصُحِّحَ سجلُ §13 وهذهِ المُدخلةُ وفقَ النسخةِ النهائية. وفي الجولةِ الثالثةِ (حفظُ النتيجةِ لا تنقيحٌ): أُنشئ 2 (‏`docs/external-review/reports/adr0007-annex-e-backend-design-review/delegation-brief-8c69e98.md` ومجلّدُ `docs/external-review/reports/adr0007-annex-e-backend-design-review/review-8c69e98/` بتقريرَينِ خامَّينِ و14 مِخرَجًا) وحُدِّث 4 (‏`docs/adr/0007-annex-e-production-backend-design.md` — سجلُ الجولةِ الثالثةِ في §13، و`docs/roadmap/05-work-log.md` — هذهِ المُدخلة، و`docs/HANDOFF.md` و`docs/READINESS_REPORT.md` مولَّدانِ بأمرَيهما).
+
 ### [2026-10-20] — WL-436 — **جردُ الربطِ الإنتاجيِّ لمرجعِ الحداثةِ المربوطِ بالحالةِ (المسارُ أ من دورةِ 2026-10-20): قراءةٌ مقيسةٌ لا تنفيذٌ ولا تفعيلٌ ولا مساسٌ بـTPM حقيقيّ**
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-436-production-wiring-inventory` متفرّعٌ من رأسِ `wl-434-fnv-manifest-binding` (طلبٌ متداخلٍ — لم يُدفعْ إلى main ولا يُدمَجُ شيءٌ بلا قرارِ المالكِ).
@@ -5326,6 +5625,7 @@
 - **الشواهد:** `npm run guard:project-state` ⇒ رمز 0 بعدَ الدفعةِ؛ و`npm test` كاملًا عبرَ خطافِ الدفعِ ⇒ رمز 0 (لا شيفرةَ تغيّرَتْ فالقياسُ هو نفسُهُ قياسُ WL-434 الأخيرِ: 2941 اختبارًا/0 إخفاقٍ)؛ والوثيقةُ نفسُها هي المخرَجُ.
 - **ما بقي مفتوحًا:** المسارُ ب (تصميمُ المنفّذِ الحقيقيِّ بلا تفعيلٍ) والمسارُ ج (الديونُ القابلةُ للتنفيذِ)؛ و`R3-A-01`/`EXT-6` كما هي مفتوحةٌ — هذا الجردُ يقيسُ المسافةَ ولا يقطعُها.
 - **الملفات المتأثرة:** أُنشئ 1 (‏`docs/production-wiring-inventory.md`) · حُدِّث 7 (‏`docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md` — صفُّ `R3-A-01` فقط، `PROJECT_STATUS.md`، `docs/HANDOFF.md` و`docs/READINESS_REPORT.md` مولّدانِ بأمرٍ واحدٍ، `config/work-log-ids.yaml` — فجوةُ `WL-435` المعلنة، `docs/audit/work-log-id-map.md` — شرحُها). **تصحيحٌ معلَن (2026-10-21، دفعةُ الدمج):** كانت القائمةُ تُسقِط الملفَّين الأخيرَين اللذَين عدَّلهما هذا العملُ لإعلانِ فجوةِ `WL-435`؛ أُضيفا هنا دون حذفِ شيءٍ ممّا كُتِب.
+
 ### [2026-10-20] — WL-435 — **إحياءُ عملِ #375 بدلًا من دمجِه**: موجزُ إطلاقِ جولةِ تحقُّقِ المجلسِ لـ`CO55-M11.05-R3-01` يُستعادُ حرفيًّا على سلسلةِ wl-426 — لا يضيعُ عملٌ فريدٌ ولا يُغلقُ البندُ
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-435-r3-01-retest-brief-restore` متفرّعٌ من `c0b95f4f` (رأسِ wl-426 — **لا من main**: البوابةُ G1 على main عندَ 3000 ملفٍ بالضبطِ وسقفُها 3000، فأيُّ ملفٍّ زائدٍ يُسقِطُها؛ وعلى wl-426 السقفُ 3200)، PR متداخلٌ فوقَ wl-426.
@@ -5341,6 +5641,7 @@
 - **ما لم يتم ولماذا:** **إغلاقُ `CO55-M11.05-R3-01` لا يجوزُ للمنفِّذِ** (المادةُ 11 — الحكمُ للمجلسِ)؛ **إطلاقُ الجولةِ** يحتاجُ آليةَ عضوَينِ مستقلَّينِ من مزوّدَينِ مختلفَينِ غيرَ متاحةٍ للمنفِّذِ؛ و**دمجُ #385** (ورأسِ السلسلةِ كلِّها إلى main) قرارُ المالكِ وحدَه.
 - **الأثر على المسارات الأخرى:** سلسلةُ الطلباتِ المتداخلةِ تكتملُ: `wl-426` ← #387 (WL-431/432/433) ← #386 (WL-434) — وهذا البديلُ يعيدُ موجزَ الجولةِ إلى الشجرةِ المتعقَّبةِ.
 - **متطلباتُ ترتيبِ الدمجِ (للمالكِ — لا يدمجُ المنفِّذُ):** فجواتُ WL-431..434 المعلَنةُ هنا **لا تُحذَفُ تلقائيًّا** — عندَ دمجِ #387/#386 ووصولِ عناوينِها إلى هذا الخطِّ يُسقِطُ R4 التجميعَ ما لم تُحذَفِ الاستثناءاتُ المقابلةُ في التغييرِ نفسِه (فَحصٌ واحدٌ في `config/work-log-ids.yaml` وخريطةِ المعرفاتِ). الترتيبُ الآمنُ: دمجُ #387 ثمّ #386 ثمّ حذفُ الاستثناءاتِ في دفعةٍ واحدةٍ معَ فحصِ الحارسِ؛ أو حذفُها عندَ الدمجِ إن كانَ الدمجُ يدويًّا.
+
 ### [2026-10-20] — WL-434 — **ربطُ NV داخلَ متنِ البيانِ الموقَّع** (الخيارُ أ من الملحقِ ج §5.1): مراسمُ `bindFnvAsync` المعلنةُ ومخطّطُ v3 ورموزٌ مسمّاةٌ تصلُ قرارَ الإقلاع — على المسارِ الإنتاجيِّ لقرارِ الإقلاعِ بلا backend نشط، **وبلا أيِّ كتابةٍ على TPM حقيقي**
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-434-fnv-manifest-binding` متفرّعٌ من `1b39c6f8` (رأسِ WL-433)، **PR متداخل** فوقَ فرعِ WL-433 (لا يُفتَحُ إلى main مباشرةً)، ضمنَ سلسلةِ #385 المعلَّقةِ على قرارِ المالكِ في الدمج.
@@ -5371,6 +5672,7 @@
   5. **بصمةُ خطِّ الأساسِ للتخطّي (skip-baseline) تغيّرت نطاقًا:** ملفُّ الاختبارِ الجديدُ يدخلُ في عدِّها ⇒ دورةُ قياسِ/نشرِ ما بعدَ الدمجِ تُعادُ (موثَّقةٌ في وصفِ PR).
   6. **لا كتابةً على TPM حقيقي** (لا S1 ولا NV_DefineSpace/Increment/Write/Undefine/TPM2_Clear) ولا مساسًا بـBitLocker أو الفهارسِ الخمسةِ أو عقدِ المراجعةِ المستقلةِ أو ملفِّ الإصدارِ.
 - **الأثر على المسارات الأخرى:** الخطوةُ التاليةُ المأذونةُ من التكليفِ: المسارُ أ (فجواتُ توصيلِ الإنتاجِ: علاقةُ `StateBoundFreshnessSocket`/`StateManifest`/`decideStateBoundBoot`/`CommitCoordinator`/`createProductionSystem`/سكربتِ الدخولِ) والمسارُ ب (تصميمُ backend حقيقيّ — بلا تفعيلٍ) والمسارُ ج (الديونُ القابلةُ للتنفيذ)؛ `SUPPORTED_FRESHNESS_BACKENDS` تبقى فارغةً حتى قرارِ المالكِ.
+
 ### [2026-10-20] — WL-433 — معالجةُ T7 تصميمًا واختبارًا: **ربطٌ مختومٌ خارجَ `R`** (`base` واسما الفهرسَين) — محاكاةٌ على swtpm لا قياسٌ عتاديّ ولا اعتمادٌ إنتاجيّ، **بلا أيِّ كتابةٍ على TPM حقيقي**
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-433-t7-pinned-binding` متفرّعٌ من `febb5a90` (رأسُ WL-432)، **بلا PR**، ومنفصلٌ عن PR #385.
@@ -5399,6 +5701,7 @@
   - بصماتُ SHA-256: `pinned-binding.mjs` ‏`da3069f64c3c2451c868e889d06a9b79b77bbc45f6353d661317f6f431734b0e`، `nv-state-bound-socket.mjs` ‏`820b1369019c357b8539e45a57175278b70c14f3cc4ac0d022b16ca94d51858f`، `child.mjs` ‏`705873a1a4bd7f7fbf85add19de6ec5a88f0a343fb3302e2607fbc56d1e7067e`، `README.md` ‏`5f5f9c34170ce3ca1d8a8fc7d18c81e1d5da8c07b8a4a201e9c14f5f13430b62`، `swtpm-nv-pinned-binding.test.mjs` ‏`416ce7a5a567eccb26d0cee46c0c1ae8e0554177aa2c2f7d1a680e7b36f4ceb4`، الملحقُ ج ‏`02e72a432a7022bbb657647e76ba9b79f6abdef1a6992ed7eb5591f1ff0f4e39`، الملحقُ د ‏`d58047d285be0b17d23764244d6c3287bb916de1d171becfb930e5752c5ffd33`، الملحقُ ب ‏`31d3c447bdcf68adfbeb96da7459aa6ba8abfd70d3ea37f02ac5f0f4a5116c4b`.
 **ما لم يتم ولماذا:** لا أيَّ أمرٍ مُغيِّرٍ على TPM حقيقيّ (لا S1 ولا `NV_DefineSpace` ولا `NV_Increment` ولا `NV_Write` ولا `TPM2_Clear` ولا تفويض)، ولا تغييرَ لـBitLocker أو المنصّة (D7)؛ لا تجربةَ لتفويضِ المالك (D4)؛ لا مساسَ بالفهارسِ الخمسة (D3). لم يُمَسَّ مجلّدا جذرِ الثقةِ والإنتاجِ في `src` ولا المدخلُ الإنتاجيُّ ولا `SUPPORTED_FRESHNESS_BACKENDS` ولا `config/external-review.yaml`. لا إغلاقَ لـ`R3-A-01` ولا `EXT-6` ولا `CO55-M11.05-R3-01`، ولا PR، ولا دمج. **عدّادُ NV لا يربطُ العدّادَ بالبيانِ ذرّيًّا**؛ الترتيبُ على المضيف. واسترجاعُ التطبيقِ وحالةِ المحاكي معًا (T6) يبقى حدًّا لا يُثبتُه المحاكي.
 **الأثر على المسارات الأخرى:** الخطوةُ التاليةُ تصميمُ ربطِ الإنتاج (الربطُ حقلٌ في البيانِ الموقَّع) وتمريرُ رمزِ الربطِ في `decideStateBoundBoot`، وكلاهما برمجيٌّ لا يحتاجُ عتادًا؛ والقياسُ العتاديُّ ينتظرُ جهازًا مخصّصًا وإذنًا مستقلًّا (D2/D6).
+
 ### [2026-10-20] — WL-432 — خطّةُ التأهيلِ العتاديِّ لمرجعِ الحداثة (‏R3-A-01 / EXT-6) — **خطّةٌ وجردٌ قرائيٌّ فعليٌّ على لابتوبِ المالك، بلا أيِّ كتابةٍ على TPM**، ونتيجةٌ جديدةٌ في المحاكي (T7): `base` داخلَ `R` ليس مرجعًا رتيبًا
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-432-hw-tpm-qualification-plan` متفرّعٌ من `dcda64fe` (رأسُ فرعِ WL-430/431)، **بلا PR** — منفصلٌ عن PR #385 ولا يُعادُ توطينُه على `main` قبلَ أن يحسمَ المالكُ دمجَ #385.
@@ -5434,6 +5737,7 @@
   - بصماتُ SHA-256: `hw-plan-check.mjs` ‏`2487d175f3b7b98c1feb6462d950fb70a0d4bdc5952ff67605a7b00ef7a40aeb`، `win_hw_context_readonly.ps1` ‏`c8fe277ea0ff083e6aa65b6f2b41ea79b69c26c8a2f2f4349c7fccea06d7c4b3`، `nv-state-bound-socket.mjs` ‏`b26b692f85354d588ad1f1caf0b881ab08bf6ce21ac64c7ab85ed2d16f4ba151`، `README.md` ‏`a1dda7edf8e21ecb9e1b9ca14479e1534a1e92fcb7afd460303c6ca3a47296be`، `hw-plan-check.test.mjs` ‏`30ad4202185a4f080b77a37b531d28f9d097e4311cdccc967ba4aebaa1fbfdf9`، `swtpm-nv-freshness.test.mjs` ‏`a5157f64ea6b2c78e413052a9c00ac9a18dd88ade3cb07c9cdde44e5bb51594a`، الملحقُ ب ‏`f9f1b478e4fe1b5bf40f3b2510361d9d0cf509e62985268c5566fdd8be759feb`.
 **ما لم يتم ولماذا:** لا `NV_DefineSpace` ولا `NV_Increment` ولا `NV_Write` ولا `NV_UndefineSpace` ولا `TPM2_Clear` ولا تغييرُ ملكيّةٍ أو تفويضٍ أو BitLocker أو المنصّة — لا إذنَ بذلك. لم يُمَسَّ مجلّدا جذرِ الثقةِ والإنتاجِ في `src` ولا المدخلُ الإنتاجيُّ ولا `SUPPORTED_FRESHNESS_BACKENDS` ولا عقدُ المراجعةِ الخارجيّة. لا إغلاقَ لـ`R3-A-01` ولا `EXT-6` ولا `CO55-M11.05-R3-01`، ولا PR، ولا دمج. استرجاعُ لقطةِ التطبيقِ وحالةِ المحاكي معًا (T6) يبقى حدًّا مقيسًا في swtpm لا يكفي للإغلاق.
 **الأثر على المسارات الأخرى:** أصغرُ خطوةٍ تالية: أن يحسمَ المالكُ D1–D7، وأوّلُها قبولُ اللابتوبِ اليوميِّ أو رفضُه (D2)، وحاجزُ الملكيّةِ أمامَ الفهارسِ الخمسة (D3)، ومن يملكُ تفويضَ المالك (D4). أيُّ أمرٍ مُغيِّرٍ يحتاجُ إذنًا صريحًا منفصلًا بعدَ عرضِ الأوامرِ والمقابضِ والآثار. مسارُ الإنتاجِ ما زالَ يرفضُ الإقلاعَ عمدًا.
+
 ### [2026-10-20] — WL-431 — مجسُّ swtpm لمرجعِ الحداثةِ على NV (‏R3-A-01 / EXT-6) — **قياسُ محاكاةٍ لا تنفيذٌ إنتاجيّ**: الاسترجاعُ الجزئيُّ يُرفَضُ برمزِه، والاسترجاعُ الكاملُ (التطبيقُ + حالةُ المحاكي) يُقبَلُ — حدٌّ مقيسٌ لا يُثبتُه المحاكي
 
 - **المنفّذ:** Perplexity Computer؛ فرعٌ مستقلٌّ `wl-430-r3-a-01-swtpm-freshness-poc` متفرّعٌ من `c0b95f4f` (رأسُ PR #385 بعدَ WL-430)، **بلا PR** — يُعادُ توطينُه في فرعٍ نظيفٍ على `main` بعدَ أن يحسمَ المالكُ دمجَ #385، فلا يحملُ diff إلى `main` تغييراتِ #385 المعلّقة.
@@ -5462,6 +5766,7 @@
 **ما أثبتتْه المحاكاة وما لم تُثبتْه:** أثبتتْ — على محاكٍ — أنّ تصميمَ «عدّادٌ نقطةُ التزامٍ + سجلٌّ مختوم» يحقّقُ عقدَ المقبسِ المربوطِ بالحالة: الدوامُ عبرَ العملياتِ وإعادةِ التشغيل، ورفضُ لقطةِ التطبيقِ القديمةِ برمزٍ محدّد، وإعادةُ المحاولةِ بلا زيادةٍ مزدوجة، ورفضُ التزامنِ والتفرّع، والفشلُ المغلق. **لم تُثبتْ:** (1) المناعةَ من استرجاعِ الحالةِ كلِّها — حالةُ swtpm ملفٌّ قابلٌ للنسخ (T6)؛ (2) رتابةَ العدّادِ ودوامَه على عتادٍ حقيقيٍّ وعندَ انقطاعِ الطاقة، وذرّيّةَ `NV_Write` الواحد، وحدودَ الكتابة؛ (3) سياساتِ التفويضِ والمالكِ والمنصّة، ومَن يملكُ كتابةَ الفهرسَين؛ (4) أيَّ جاهزيّةٍ إنتاجيّة. هذا **ليسَ** `TpmNvFreshnessSocket` إنتاجيًّا.
 **ما لم يتم ولماذا:** لم يُمسَّ مجلّدا جذرِ الثقةِ والإنتاجِ في `src` ولا المدخلُ الإنتاجيُّ ولا عقدُ المراجعةِ الخارجيّة؛ لا إغلاقَ لـ`R3-A-01` ولا `EXT-6` ولا `CO55-M11.05-R3-01`؛ لا تعديلَ لـ`SUPPORTED_FRESHNESS_BACKENDS` ولا لمسارِ الإقلاعِ الإنتاجيّ؛ لا PR (‏إعادةُ التوطينِ بعدَ حسمِ #385)؛ لا دمج.
 **الأثر على المسارات الأخرى:** أصغرُ خطوةٍ تاليةٍ تحتاجُ عتادًا أو قرارَ مالك: أن يقرّرَ المالكُ هل يُقاسُ التصميمُ نفسُه على TPM عتاديٍّ مخصّصٍ للتجربة (فهرسانِ يُعرَّفانِ في هرمِ المالك، ضمنَ ميزانيّةِ `NV_COUNTERS_MAX=8` المقيسةِ في WL-411) — وبأيِّ تفويضٍ للفهرسَين — وهل يُقبَلُ الحدُّ المقيسُ في T6 (استرجاعُ القرصِ كلِّه بما فيه حالةُ الـTPM لا يُكشَف على المحاكي، وعلى العتادِ لا يُسترجَعُ NV بنسخِ ملفٍّ) شرطًا لإغلاقِ `EXT-6`. مسارُ الإنتاجِ ما زالَ يرفضُ الإقلاعَ عمدًا.
+
 ### [2026-10-20] — WL-430 — تثبيتُ تقريرَي الجولةِ السابعةِ بايتًا ببايتٍ (تصحيحُ ادّعاءِ WL-429 بفقدانِ الأربعةِ) وتحديثُ عدّادِ M11.05 وعضويّتِها — وتقريرا الجولةِ السادسةِ ومجسّاتُ الجولتَينِ ما زالتْ مفقودةً فبقيتْ `CO55-M11.05-R3-01` رسميًّا `open`
 
 - **المنفّذ:** Perplexity Computer؛ فرعُ `wl-426-r3-01-raw-transport-fix` (‏PR #385)؛ الرأسُ قبلَ العمل: `98ee4013303cbcf726d89eaefe3166c9192916a7` (‏CI [39371770465](https://github.com/ovvvog/xuux/actions/runs/39371770465) ناجحٌ عليه؛ #385 مفتوحٌ `blocked`؛ #375 مفتوحٌ غيرُ قابلٍ للدمجِ — تُحقِّقَ منها كلِّها عبرَ GitHub قبلَ التغيير).
@@ -5484,6 +5789,7 @@
 **الدليل:** البصمتانِ قبلَ النسخِ وبعدَه أعلاه؛ `node --test tests/external-review/contract-rounds-consistency.test.mjs tests/docs/external-review-pack.test.mjs` ⇒ 18 ناجحًا و0 فاشلًا؛ حارسُ WL-429 المضيَّقُ يجتازُ؛ والعددُ الفعليُّ للملفاتِ المتعقَّبةِ 3002 من 3200.
 **ما لم يتم ولماذا:** (1) تقريرا الجولةِ السادسةِ ومجسّاتُ الجولتَينِ — غيرُ متاحةٍ (أعلاه). (2) إغلاقُ `CO55-M11.05-R3-01` — شرطُ الأدلّةِ ناقصٌ. (3) لا دمجَ لـ#385 ولا #375. (4) مجسُّ swtpm لمرجعِ الحداثةِ (المرحلةُ الثانيةُ من أمرِ WL-430) في فرعٍ مستقلٍّ عن هذا الـPR وبمدخلةٍ مستقلّةٍ.
 **الأثر على المسارات الأخرى:** لا شيءَ على بوابةِ الإنتاجِ؛ مسارُ الإنتاجِ ما زالَ يرفضُ الإقلاعَ عمدًا (‏`R3-A-01`/`EXT-6`).
+
 ### [2026-10-20] — WL-429 — فكُّ حظرِ CI (تضييقُ حارسِ WL-412 بقرارِ المالكِ) ورفعُ حدِّ G1 إلى 3200 — وتثبيتُ أدلةِ المجلسِ **تعذّر** فبقيتْ `CO55-M11.05-R3-01` رسميًّا `open`
 
 - **المنفّذ:** Perplexity Computer (‏GLM-5.3)؛ فرعُ `wl-426-r3-01-raw-transport-fix` (‏PR #385)؛ الرأسُ قبلَ العمل: `f5d0a3820704d9846dab15419464e9c10bfef0bb`.
@@ -5505,6 +5811,7 @@
 **الدليل:** مصفوفةُ المتحوّراتِ الكاملةُ (14 رفضًا + 4 صيغِ استيرادٍ + 4 سماحٍ — كلٌّ بسببِهِ الصحيحِ) في بيئةٍ مؤقتةٍ معزولةٍ لا أثرَ لها في الشجرةِ؛ حدودُ G1 (‏3200/3201/متغيرُ بيئةٍ بلا أثرٍ)؛ العددُ الفعليُّ 3000؛ وCI الكاملُ على رأسِ PR #385 بعدَ الإصلاحِ: [التشغيلةُ 39366912683](https://github.com/ovvvog/xuux/actions/runs/39366912683) (نجاحٌ على `b922f026`)؛ والبصماتُ المرجعيةُ الأربعُ أعلاهُ.
 **ما لم يتم ولماذا:** (1) **تثبيتُ الأدلةِ:** الأصولُ غيرُ موجودةٍ في أيِّ مرجعٍ مُتاحٍ (فُحِصتِ الفروعُ والتعليقاتُ والحزمُ والـgists) — لا يُولَّدُ بديلٌ ولا يُدَّعى الاسترجاعُ قبلَ توفُّرِها. (2) **إغلاقُ `CO55-M11.05-R3-01`:** شرطُ الأدلةِ ناقصٌ — الحالةُ `open` رسميًّا. (3) **لا دمجَ لـ#385 ولا #375** — قرارُ الدمجِ للمالكِ بعدَ عرضِ الأدلةِ. (4) **لا إعادةَ جولةِ مجلسٍ سادسةٍ أو سابعةٍ** ولا تشخيصُ CI من الصفرِ (السببُ كانَ معروفًا ومثبتًا). (5) **قناةُ البريدِ لم تُمسَّ** — ديونُها المنخفضةُ مُقيَّدةٌ لمهمةٍ مستقلةٍ.
 **الأثر على المسارات الأخرى:** فكُّ حظرِ CI لا يفتحُ بوابةَ إنتاجٍ ولا يُعلنُ اكتمالَ `M11.05` — مسارُ الإنتاجِ ما زالَ يرفضُ الإقلاعَ عمدًا حتى يُحلَّ مصدرُ الحداثةِ الإنتاجيِّ (‏`R3-A-01`/`EXT-6`)؛ والخطوةُ العمليةُ التاليةُ عليهِما موثَّقةٌ في نهايةِ تقريرِ التنفيذِ (المسبارُ الاصطناعيُّ داخلَ المستودعِ قابلٌ للقياسِ الآن، ومصدرُ الحداثةِ الحقيقيُّ يحتاجُ قرارَ المالكِ وموردًا خارجيًّا).
+
 ### [2026-10-20] — WL-427 — جولةُ التحققِ المركّزةِ على رأسِ إصلاحِ WL-426 (CO55-M11.05-R3-01): الحكمانِ `closed` — والإغلاقُ الرسميُّ ينتظرُ تثبيتَ الأدلةِ وقرارَ G1
 
 - **الهدفُ (المادةُ 11 — تنفيذُ أمرِ المرحلةِ 3 من WL-426):** الجولةُ المركّزةُ الوحيدةُ على رأسِ الإصلاحِ `9b93b111` قبلَ أيِّ حكمِ إغلاقٍ للنتيجةِ `CO55-M11.05-R3-01`.
@@ -5518,6 +5825,7 @@
 **الدليل:** التقريرانِ الخامّانِ المستقلّانِ للجولةِ السابعةِ (أدلةُ عملٍ مؤقتةٌ خارجَ الشجرةِ المتعقَّبةِ): `M11.05-round-7-model-council-report-gpt-6-1-sol.md` ‏(SHA-256: `b1d8ff66bb71c1b2d9c8a4ed867b839145fa017087328b22bb6ab675b8a1ab9f`) و`M11.05-round-7-model-council-report-claude-opus-5-5.md` ‏(SHA-256: `2e2a5fbbdd1c03c00deb34b3ae30aa4c98b88091544860cb1bf005a6a84116ee`)؛ وCI على PR #385 (‏`39353848346`): **فحصٌ أحمرُ واحدٌ فقطَ** — حارسُ WL-412 الثابتُ (تجميدُ `src/` منذَ رأسِ PR #376) يشتعلُ عمدًا لوجودِ إصلاحِ WL-426 في `src/` (تصعيدُ قرارِ الدمجِ إلى المالكِ بتصميمِهِ)، وباقي الفحوصِ خضراءُ (ومنها اختبارُ `pwsh` الذي يفشلُ محليًا فقط لغيابِ `pwsh` من بيئةِ المنفِّذِ).
 **ما لم يتم ولماذا:** (1) **لم يُعدَّلْ `config/external-review.yaml`:** الحكمانِ `closed` لكنّ الإغلاقَ الرسميَّ للنتيجةِ يشترطُ تثبيتَ التقريرَينِ الخامَّينِ في موضعهما الدائمِ (محجوبٌ ببوابةِ G1: 3000/3000 ملفًا) ثمّ تعديلَ العقدِ — فالحالةُ الرسميةُ `open` حتى إتمامِ ذلك. (2) **الملاحظاتُ الأربعُ المنخفضةُ لم تُصلَحْ:** نتائجُ جولةٍ جديدةٍ تحتاجُ تقييدًا في العقدِ ومعاييرَ (سابقةُ WL-386). (3) **ديونُ WL-423 (LIVE-48..52) و`R3-A-01` و`EXT-6`** كما هي — لم تُغلقْ ولم يُدَّعْ إغلاقُها.
 **الأثر على المسارات الأخرى:** حكمُ المجلسِ `closed` على رأسِ الإصلاحِ لا يُغلقُ `M11.05` كلَّها ولا يُعلنُ جاهزيةَ إنتاجٍ؛ والأدلةُ الخامُّ لأربعِ جولاتٍ (5 و6 و7) بانتظارِ قرارِ المالكِ في G1 لتدخلَ موضعَها الدائمَ.
+
 ### [2026-10-20] — WL-426 — الجولةُ السادسةُ لإعادةِ اختبارِ `CO55-M11.05-R3-01` (مجلسٌ مستقلٌّ من مزوّدَينِ) + أصغرُ إصلاحٍ لمسارِ النقلِ الخامِّ + عائقُ G1 موثَّقٌ
 
 - **المنفّذ:** Perplexity Computer (‏GLM-5.3)؛ فرعُ `wl-426-r3-01-raw-transport-fix`؛ الرأسُ قبلَ العمل: `2dcaaeebae99eec7c07484ea8d0b32c4526a3a1a` (‏`origin/main` — CI أخضرُ: تشغيلةُ `39323285854`؛ **وليسَ `ca134f89`** الذي تثبَّتَت عليهِ حزمةُ #375 — صُحِّحَ افتراضُ التكليفِ).
@@ -5539,6 +5847,7 @@
 **الدليل:** التقريرانِ الخامّانِ المستقلّانِ (أدلةُ عملٍ مؤقتةٌ): `M11.05-round-6-model-council-report-gpt-6-1-sol.md` ‏(SHA-256: `fdef6cec8473d0f4d6d18fd27afba02c042f1d09d7a0461dd4f77412c2f5f0d5`) و`M11.05-round-6-model-council-report-claude-opus-5-5.md` ‏(SHA-256: `281413ffcfadb630bf20e52d8e03f19f7be02b85d7261e1f68bb3ad5bd20bdec`)؛ ومسبارُ إعادةِ الإنتاجِ (اتصالٌ واحدٌ بلا بوابةٍ على `2dcaaeeb`)؛ و`node --test tests/notifications/` ⇒ 22 ناجحًا و0 فاشلًا (ومنها 6 لملفِّ R5-B-04) واختبارا التسليمِ الخارجيِّ متخطَّيانِ بعلّتِهما الفعليةِ؛ و`npm run typecheck` و`guard:filecount` و`guard:work-log-ids` أخضرُ.
 **ما لم يتم ولماذا:** (1) **لم يُعدَّلْ `config/external-review.yaml`:** حكمُ الجولةِ `open` والنتيجةُ `open` — لا تغييرَ حالةٍ؛ والنتيجتانِ الجديدتانِ (انفصالُ الوجهاتِ، حقنُ SMTP) تُقيَّدانِ في العقدِ في دفعةٍ لاحقةٍ بعدَ حلِّ G1 (سابقةُ WL-386). (2) **لم يُدمَجْ #375** ولا يُعادُ تأسيسُه (قديمُ الأساسِ ومحجوبٌ بـG1). (3) **لم يُرفعْ حدُّ G1** ولا خُفِّفَ حارسُه — قرارُ المالكِ. (4) **حقنُ SMTP لم يُصلَحْ في هذهِ الدفعةِ:** نتيجةٌ جديدةٌ تحتاجُ قيدًا في العقدِ ومعيارَ إغلاقٍ (والشيفرةُ المعنيّةُ أُزيلَتْ أصلًا). (5) **جولةُ إعادةِ الاختبارِ المركّزةُ على رأسِ الإصلاحِ:** مطلوبةٌ قبلَ أيِّ حكمِ إغلاقٍ (المادةُ 11) — تُوثَّقُ في مُدخلتِها.
 **الأثر على المسارات الأخرى:** القناةُ بلا أيِّ قدرةِ إرسالٍ على سطحِ وحدتِها (سابقةُ Telegram)؛ `M11.05` لا يُغلقُ بجولةٍ واحدةٍ؛ ولا نتيجةَ أخرى مُسَّت.
+
 ### [2026-10-19] — WL-425 — تصحيحُ تعميمَينِ في WL-424 (المادةُ 2: لا ادّعاءَ) وتعميقُ تحقّقِ جردِ الأمرِ: تصنيفُ الطلباتِ المغلقةِ غيرِ المدمجةِ (29) وربطُ تغييراتِ السلسلةِ بجولاتِ مراجعتِها وتحقّقُ ديونِ WL-423
 
 - **المنفّذ:** Perplexity Computer (‏GLM-5.3)؛ فرعُ `wl-425-correction`؛ الرأسُ قبلَ العمل: `9652853c2ec8aeeca98e7c134a4691d36cbf1fed`.
@@ -5550,6 +5859,7 @@
 - **الدليل:** `npm run guard:project-state` (يقبلُ التعديلَ المُعلَنَ ويحرُسُ بقاءَ المُدخلاتِ)، و`handoff:report` و`readiness:report`، و`prettier --check`؛ والفحوصُ المرجعيةُ المذكورةُ في WL-424.
 - **ما لم يتم ولماذا:** لم يُحلَّ عائقُ #375 (قرارُ G1 للمالكِ) ولم يُصلحْ دَينٌ ولا يُفتَحْ قرارٌ — خارجَ نطاقِ الأمرِ صراحةً.
 - **الأثر على المسارات الأخرى:** سجلُّ الأعمالِ صارَ خاليًا من تعميمٍ ينفيهِ الواقعُ؛ ولا أثرَ على الكودِ أو البواباتِ.
+
 ### [2026-10-19] — WL-424 — تنفيذُ الدمجِ الشاملِ للأعمالِ المتراكمةِ (الأمرُ التنفيذيُّ للمالك) — #376 ثمّ #377 ثمّ #378 ثمّ #380 — واسترجاعُ نسبِ رؤوسِ #378 الأصليةِ في `main` (بلا تغييرِ شجرةٍ)
 
 - **المنفّذ:** Perplexity Computer (‏GLM-5.3) بأمرٍ تنفيذيٍّ صريحٍ من المالكِ؛ فرعُ `wl-424-merge-backlog`؛ الرأسُ قبلَ هذا العمل: `47e288b792311e4efc23fd261ac02fd5b9d290fb` (و`main` قبله: `ca134f8939eafb4d77e5eb537775e7b113ce0d26`).
@@ -5561,6 +5871,7 @@
 - **الدليل:** هوامشُ الدمجِ على GitHub (‏`f4e29054`/`61736ece`/`7d3d2f1b`/`47e288b7`)؛ وتشغيلاتُ CI: [39234874280](https://github.com/ovvvog/xuux/actions/runs/39234874280) (نجاحٌ على مرجعِ دمجِ #378)، و[39239287997](https://github.com/ovvvog/xuux/actions/runs/39239287997) (نجاحٌ على رأسِ #380)، و[39241181609](https://github.com/ovvvog/xuux/actions/runs/39241181609) (نجاحٌ على `main` النهائيِّ)؛ وتعليقُ العائقِ على #375؛ و`npm run guard:project-state` و`npm run handoff:report` و`npm run readiness:report` على رأسِ الحزمةِ.
 - **ما لم يتم ولماذا:** (1) لم يُدمَجْ #375 — محجوبٌ ببوابةِ G1 (اتحادٌ = 3001 > 3000) والقرارُ التنفيذيُّ (رفعُ الحدِّ بقرارٍ موثَّقٍ أو نقصُ ملفٍّ) للمالكِ؛ (2) لم يُصلحْ شيءٌ من `LIVE-48`…`LIVE-52` ولا `R3-A-01` ولا `EXT-6` — خارجَ نطاقِ هذا الأمرِ صراحةً؛ (3) لم تُفعَّلِ الجاهزيةُ الإنتاجيةُ ولم تُمسَّ قائمةُ المخارجِ المدعومةِ للحداثةِ ولا حمايةُ الفروعِ ولا إعداداتُ المراجعةِ الخارجيّةِ ولا ملفُّ الإصدارِ.
 - **الأثر على المسارات الأخرى:** داخلَ `main` الآنَ كلُّ أعمالِ السلسلةِ المدمجةِ؛ وبقيَ #375 — تغييرٌ مطلوبٌ مكتملٌ — خارجَها محجوبًا بعائقِ G1 المُثبَتِ (انظر «ما لم يتم» أعلاه)؛ (صُحِّحَ تعميمٌ في هذا السطرِ بقرارِ WL-425)؛ والديونُ المقيَّدةُ في WL-423 باقيةً مفتوحةً بلا مساسٍ؛ ونجاحُ الدمجِ لا يُقرأ جاهزيةً إنتاجًا.
+
 ### [2026-10-19] — WL-423 — تقييدُ ما بقيَ من ملاحظاتِ WL-418/WL-420/WL-422 دُيونًا رسميّةً (`LIVE-48`…`LIVE-52`) وتجهيزُ توصيةِ دمجٍ متدرّجةٍ للمالك (بلا إصلاحٍ ولا دمج)
 
 - **المنفّذ:** Perplexity Computer على فرعِ `wl-413-review-remediation` (PR #378)، بعدَ `WL-422`؛ الرأسُ قبلَ هذا العمل: `eec52a373b7ce9b48703cc6f6375a527ba23a310`.
@@ -5572,6 +5883,7 @@
 - **الدليل:** التقاريرُ الخامُّ الثلاثُ الجولاتِ في `docs/external-review/reports/adr0007-ceremony-wl416-closure/`؛ والحواجزُ `guard:project-state` و`guard:work-log-ids` و`guard:doc-counts` و`guard:status-freshness` و`guard:templates` و`npm run validate` على الالتزامِ نفسِه، وCI على الرأسِ الجديد (مُسجَّلٌ في وصفِ PR #378).
 - **ما لم يتم ولماذا:** (1) لم يُصلَحْ ولم يُغلَقْ أيٌّ من `LIVE-48`…`LIVE-52` — المهمّةُ تقييدٌ لا إصلاح، والملاحظاتُ منخفضةٌ غيرُ مانعةٍ بحسبِ أدلّةِ الجولات، وقرارُ الإصلاحِ أو القبولِ للمالك؛ (2) لا جولةَ مراجعةٍ جديدة؛ (3) حدودُ المراجعينَ الأخرى الموثّقةُ في README الحزمة (‏`cleanupOwned` لا يمسحُ الزومبي بنفسِه، واستبدالُ فهرسٍ مثبتِ الملكيّةِ بينَ الفحصِ والحذف) باقيةٌ فيه حدودًا معلنةً بلا ادعاءِ عيبٍ ولم تُحوَّلْ دينًا؛ (4) لا دمجَ ولا تغييرَ قاعدةٍ لأيِّ PR.
 - **الأثر على المسارات الأخرى:** `R3-A-01` و`EXT-6` مفتوحانِ بلا مساس؛ وقرارُ `more=0` وسياسةُ فهارسِ NV لم يُعَدْ فتحُهما؛ ولا تغييرَ في نموذجِ التهديدِ ولا إعداداتِ المراجعةِ الخارجيّةِ ولا ملفِّ الإصدارِ ولا حمايةِ الفروع؛ ولا تفعيلَ للمسارِ الإنتاجيّ؛ ولا أمرَ على عتادٍ ولا `/dev/tpm*`.
+
 ### [2026-10-19] — WL-422 — جولةُ استقلالٍ نهائيةٌ على رأسِ WL-421 (`72e79272`) وقرارُ المالك: مراجعتانِ مستقلّتانِ من مزوّدَين، ولا دورةَ إصلاحٍ (على المحاكي وحدَه)
 
 - **المنفّذ:** Perplexity Computer (‏GLM-5.3) على فرعِ `wl-413-review-remediation` (PR #378)، بعدَ `WL-421`. الرأسُ المُراجَعُ بالاسمِ الكاملِ عندَ المراجعَين: `72e79272576f0d9e85c1d69f415e834ee542c34a`.
@@ -5583,6 +5895,7 @@
 - **الدليل:** التقاريرُ الخامُّ في `docs/external-review/reports/adr0007-ceremony-wl416-closure/review-72e79272/{gpt_6_1_sol,grok_4_7}-report.md` وأدلّتُهما المرقّمةُ في مجلدَي أدلةِ المراجعَينِ داخلَ `docs/external-review/reports/adr0007-ceremony-wl416-closure/review-72e79272/`؛ وفهرسُ الجولةِ في §6 من README الحزمة؛ وCI الرأسِ [39207557625](https://github.com/ovvvog/xuux/actions/runs/39207557625).
 - **ما لم يتم ولماذا:** (1) الملاحظتانِ المنخفضتانِ لم تُعالجا — لا حرجَ ولا عاليًا ظهرَ فيتحققَ الإذنُ بدفعةٍ، وقرارُ المعالجةِ للمالك؛ (2) سباقُ إعادةِ استخدامِ PID تحتَ حملٍ غيرُ مقيسٍ (حدٌّ أعلنهُ المراجعان)؛ (3) رفضُ ردِّ سياسةٍ لاحقٍ على المقبضِ المستهلكِ غيرُ مقيسٍ (مستنتَجٌ من الشيفرةِ)؛ (4) حقنُ `unresolved` حيٍّ من النواةِ لم يُقَس (حقنَ `gpt_6_1_sol` قارئَ cmdline لا النواة)؛ (5) جولاتُ مراجعةٍ إضافيةٌ لا تُطلَب — هذهِ جولةُ الاستقلالِ الوحيدةُ على الرأسِ النهائي.
 - **الأثر على المسارات الأخرى:** لا دمجَ ولا إغلاقَ لأيِّ PR (‏#376/#377/#378 مفتوحةٌ لقرارِ المالك)؛ و`R3-A-01` و`EXT-6` مفتوحانِ لم تُمسّ حالةُ أيٍّ منهما ولا إعداداتُ المراجعةِ الخارجيةِ بلا أيِّ تغيير؛ ولا جاهزيّةَ إنتاجٍ ولا تفعيلَ `SUPPORTED_FRESHNESS_BACKENDS`؛ والمحاكيُّ وحدَهُ (لا أمرَ على عتادٍ ولا `/dev/tpm*` ولا TBS)؛ ولا تغييرَ في حمايةِ الفروعِ ولا force-push ولا في ملفِّ الإصدار.
+
 ### [2026-10-19] — WL-421 — دفعةُ إصلاحٍ محدودةٌ لدورةِ حياةِ swtpm في مساعدِ الاختبارِ وتصحيحُ معيارِ ResponseContext مع قياسِ مسارِ SessionConsumed المباشر (على المحاكي وحدَه)
 
 - **المنفّذ:** Perplexity Computer (`claude_opus_5_5`) على فرعِ `wl-413-review-remediation` (PR #378)، بعدَ `WL-420`. الأساسُ: `339f59346c44a31e3db5ebc721b8dc75d19f2d3f`.
@@ -5594,6 +5907,7 @@
 - **الدليل:** `docs/external-review/reports/adr0007-ceremony-wl416-closure/evidence/wl421/` (السجلاتُ في `logs`، وكلُّ سجلٍّ يحملُ SHA والأمرَ والتاريخَ ورمزَ الخروج) و§5 من `docs/external-review/reports/adr0007-ceremony-wl416-closure/README.md`.
 - **ما لم يتم ولماذا:** (1) سباقُ إعادةِ استخدامِ PID تحتَ حملٍ غيرُ مقيسٍ — لا اختبارَ آمنًا موثوقًا؛ (2) رفضُ ردِّ سياسةٍ لاحقٍ على المقبضِ المستهلكِ مستنتَجٌ من الشيفرةِ غيرُ مقيس؛ (3) ملاحظتا نصِّ حاجزِ NV المنخفضتانِ (`WL420-gpt_6_1_sol-03`/`WL420-grok_4_7-02`) لم تُعالَجا — شيفرةٌ إنتاجيّةٌ غيرُ مرتبطةٍ مباشرةً بالدفعة؛ (4) المراجعةُ المستقلّةُ على الرأسِ النهائيِّ تُقيَّدُ بعدَ صدورِها لا هنا.
 - **الأثر على المسارات الأخرى:** لا دمجَ (‏#376/#377/#378 مفتوحةٌ)؛ و`R3-A-01` و`EXT-6` مفتوحانِ؛ ولا جاهزيّةَ إنتاجٍ؛ والمحاكي وحدَه (لا `/dev/tpm*` ولا TBS ولا مراسمَ على العتاد)؛ وقرارا المالكِ (`more=0` وفهارسُ NV) لم يُمسّا؛ ولا تغييرَ في الشيفرةِ الإنتاجيّةِ ولا في حمايةِ الفروعِ ولا في إعداداتِ المراجعةِ الخارجيّة.
+
 ### [2026-10-19] — WL-420 — إغلاقُ بواباتِ تسليمِ WL-416/WL-417: تحققٌ قرائيٌّ من GitHub، وقياسُ الرأسِ النهائيِّ، وجولةُ مجلسٍ مركّزةٌ ثانيةٌ على إصلاحِ WL-419 (على المحاكي وحدَه)
 
 - **المنفّذ:** Perplexity Computer (`claude_opus_5_5`) على فرعِ `wl-413-review-remediation` (PR #378)، بعدَ `WL-419`. الكوميتُ المُراجَعُ بالاسمِ الكامل: `df435a951486f124a5c75a337f17bd96924d7352`.
@@ -5606,6 +5920,7 @@
 - **الدليل:** الأوامرُ والمخرجاتُ الخامُّ في `docs/external-review/reports/adr0007-ceremony-wl416-closure/evidence/wl420/` و`docs/external-review/reports/adr0007-ceremony-wl416-closure/review-df435a95/`؛ وروابطُ CI أعلاه؛ ورموزُ الخروجِ مسجَّلةٌ في كلِّ سجلٍّ.
 - **ما لم يتم ولماذا:** (1) ملاحظاتُ المجلسِ الخمسُ لم تُعالَج — لا حرجَ ولا عاليًا ظهرَ فيتحدّدَ الإذنُ بدفعةٍ محدودةٍ، وقرارُ المعالجةِ للمالكِ؛ (2) معيارُ رجوعِ ResponseContext باقٍ غيرَ مستوفًى (قِيسَ في `WL-418` وأيّدهُ المراجعانِ) ولا يُصطنعُ؛ (3) سباقُ إعادةِ استخدامِ PID تحتَ حملٍ لم يُقَس (حدٌّ أعلنهُ المراجعانِ)؛ (4) مسارُ `SessionConsumed` مباشرةً لم يُقَس (بنيويٌّ عندَ المراجعَينِ).
 - **الأثر على المسارات الأخرى:** لا دمجَ ولا إغلاقَ لأيِّ PR (‏#376/#377/#378 مفتوحةٌ)؛ و`R3-A-01` و`EXT-6` مفتوحانِ؛ ولا جاهزيّةَ إنتاجٍ؛ والمحاكيُّ وحدَهُ (لا أمرَ على عتادٍ ولا `/dev/tpm*` ولا TBS)؛ وقرارا المالكِ (`more=0` وفهارسُ NV) لم يُمسّا؛ ولا تغييرَ في حمايةِ الفروعِ أو في إعداداتِ المراجعةِ الخارجيّةِ أو في ملفِ الإصدارِ.
+
 ### [2026-10-19] — WL-419 — ملاحظتا المراجعةِ المستقلّةِ على a3f1505d: إعادةُ إنتاجٍ ثمّ أصغرُ إصلاحٍ (حاجزُ NV عندَ بوابةِ الإرسالِ، وتسليمُ/إيقافُ swtpm بالمالكِ المُثبَت)
 
 - **المنفّذ:** Perplexity Computer (`claude_opus_5_5`) على فرعِ `wl-413-review-remediation` (PR #378)، بعدَ `WL-418`.
@@ -5617,6 +5932,7 @@
 - **الدليل:** إعادةُ الإنتاجِ قبلَ الإصلاحِ وبعدَه في `docs/external-review/reports/adr0007-ceremony-wl416-closure/evidence/repro/` (الأربعةُ الجديدةُ على `a3f1505d`: pass 0 / fail 4 / exit 1)؛ `bash scripts/tpm-sim-ci.sh` على الشجرةِ المعدّلةِ ⇒ 234 / 232 / 0 / 2، خروجٌ 0.
 - **ما لم يتم ولماذا:** لا حذفَ لفهرسٍ غيرِ مثبَتِ الملكيّة ولا تغييرَ لعتبةِ الإيقافِ ولا لقرارِ `more=0`. ولم يُختبَرْ تحتَ حملٍ سباقُ إعادةِ استخدامِ PID بينَ المسحِ والإشارة (حدٌّ أعلنَه المراجعان).
 - **الأثر على المسارات الأخرى:** لا شيء. `R3-A-01` و`EXT-6` مفتوحان؛ ولا مسارَ إنتاجٍ؛ وPRs #376/#377/#378 مفتوحةٌ لا تُدمَجُ ولا تُغلَق.
+
 ### [2026-10-19] — WL-418 — إغلاقُ فجوةِ الإثباتِ في WL-416: شاهدُ رجوعِ ResponseContext ومراجعةٌ مستقلّةٌ من مزوّدَينِ (على المحاكي وحدَه)
 
 - **المنفّذ:** Perplexity Computer (`claude_opus_5_5`) على فرعِ `wl-413-review-remediation` (PR #378)، بعدَ `WL-417`.
@@ -5628,6 +5944,7 @@
 - **الدليل:** `bash .../probes/run.sh <core> <port>` ⇒ خروجٌ 0 على النسختينِ، وصفرُ محاكياتٍ بعدَ الإيقافِ (`docs/external-review/reports/adr0007-ceremony-wl416-closure/evidence/ctx-regression-e23bd431.log`، `docs/external-review/reports/adr0007-ceremony-wl416-closure/evidence/ctx-regression-af8b4df4.log`).
 - **ما لم يتم ولماذا:** معيارُ «رفضٌ على القديمةِ ثمّ قبولٌ بعدَ الإصلاحِ» غيرُ مستوفى لأنّ القياسَ والبنيةَ ينفيانِهِ — لا يُصطنَعُ. حالةُ الجلسةِ المستهلكةِ لم تُقَسْ مباشرةً (مستنتجةٌ بنيويًّا). المراجعةُ المستقلّةُ لم تُنتجْ تقاريرَها بعدُ عندَ هذهِ المُدخلة.
 - **الأثر على المسارات الأخرى:** لا شيء. `R3-A-01` و`EXT-6` مفتوحان؛ ولا مساسَ بمسارِ الإنتاجِ ولا بملفِّ الإصدارِ ولا بإعدادِ المراجعةِ الخارجيّةِ؛ وPRs #376/#377/#378 مفتوحةٌ.
+
 ### [2026-10-18] — WL-417 — معالجةُ نتائجِ جولتَي التحقّقِ النهائيِّ للمراجعةِ (رفضُ الاكتمالَ بخمسٍ ثمّ بأربعٍ) — على المحاكي وحدَه
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`). امتدادٌ للتفويضِ نفسِهِ («إذا ظهرتْ عوائقُ جديدةٌ وثِّقها وابدأْ دفعةَ إصلاحٍ تاليةً ضمنَ النطاقِ ثمّ أعِدِ الاختباراتِ والمراجعةَ على SHA جديدٍ») على فرعِ `wl-413-review-remediation` (PR #378)، بعدَ مُدخلةِ `WL-416` الأصليّةِ.
@@ -5679,6 +5996,7 @@
 - **الحالة بعدَ العمل:** 🟡 **نتائجُ الجولاتِ العشرِ معالَجةٌ داخلَ التفويضِ: القياسُ الكاملُ الأخيرُ (أعلاهُ) أخضرُ على الشيفرةِ المُصلَّحةِ كلِّها (إصلاحا الجولتَينِ الثامنةِ والتاسعةِ داخلَهُ)؛ وتبقى بواباتُ التسليمِ (الدفعُ بلا force، CI أخضرُ على الرأسِ النهائيِّ، تحديثُ وصفِ PR #378 معَ إبقاءِ #376/#377/#378 مفتوحةً) والتقريرُ العربيُّ النهائيُّ**؛ لا جاهزيّةَ إنتاجٍ، و`R3-A-01`/`EXT-6` مفتوحانِ، والمراجعةُ المستقلةُ الكاملةُ مُعلَّقةٌ بقيدِ البيئةِ.
 
 **الملفات المتأثرة:** `tests/helpers/ceremony-swtpm.mjs` (ESRCH حصريًا ورفضُ PID غيرِ الصالحِ وقناةُ pidfd للإشاراتِ)، `sim/tpm-ceremony/TpmCeremonyCore.cs` (استعلامُ معرفةِ السياقِ وحقائقُ نهايةِ العمرِ بحالةِ السياقِ الفعلّيّةِ)، `tests/helpers/TpmCeremonyFaultTransport.cs` (وضعا ضياعِ الردِّ مع التنفيذِ وبدونِهِ)، `tests/sim/tpm-ceremony-wl416.test.mjs` (شاهدُ ESRCH الصارمُ وتغطيةُ finally لجسمِ الاختبارِ واختبارا CTX2 وCHANNEL وZOMBIE — 17 اختبارًا)، `docs/external-review/reports/adr0007-ceremony-wl416-followup/README.md` و`docs/external-review/reports/adr0007-ceremony-wl416-followup/round4-final-verification.md` و`docs/external-review/reports/adr0007-ceremony-wl416-followup/round6-final-verification.md` و`docs/external-review/reports/adr0007-ceremony-wl416-followup/round7-final-verification.md` (التقاريرُ الرابعُ والسادسُ والسابعُ حرفيًّا وتوسعةُ README) و`docs/roadmap/06-debt-register.md` (LIVE-47) و`docs/roadmap/05-work-log.md` (هذهِ المُدخلةُ) و`PROJECT_STATUS.md` (تحديثٌ) و`config/work-log-ids.yaml` (إزالةُ الاستثناءِ الممنوعِ) و`docs/audit/work-log-id-map.md` (إزالةُ سطرِ الاستثناءِ) و`docs/HANDOFF.md` (مُعادٌ توليدُهُ).
+
 ### [2026-10-18] — WL-416 — إغلاقُ ثغراتِ المتابعةِ على e23bd431: قرارا المالكِ (more=0 وفهارسُ NV) ودورةُ حياةِ سياقِ الردِّ ودورةُ حياةِ محاكي الاختباراتِ (على المحاكي وحدَه)
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`). دورةُ إصلاحٍ واحدةٌ على PR #378 (فرعُ `wl-413-review-remediation`)؛ خطُّ الأساسِ `e23bd431` (رأسُ PR #378)، و`main`=`ca134f89`.
@@ -5693,6 +6011,7 @@
 - **الحالة بعدَ العمل:** 🟡 **المسائلُ الأربعُ معالَجةٌ على المحاكي بإثباتِ رجوعٍ (14/14) وقياسٍ كاملٍ أخضرَ (البروفةُ 113/113 و`tpm-sim-ci` 226/224/0/2 و`validate` أخضرَ)، وعائقا الجولةِ الثانيةِ للمراجعةِ معالَجانِ بشاهدَي رجوعٍ**؛ لا جاهزيّةَ إنتاجٍ من CI وحدَه، و`R3-A-01`/`EXT-6` مفتوحانِ، والمراجعةُ المستقلةُ الكاملةُ مُعلَّقةٌ بقيدِ البيئةِ المُعلَنِ.
 
 **الملفات المتأثرة:** `sim/tpm-ceremony/TpmCeremonyCore.cs` (`EndOfLife` ومساراتُ الاستدعاءِ وحاجزُ `AssertNvRangeOwnership`)، `tests/helpers/ceremony-swtpm.mjs` (إعادةُ كتابةٍ)، `tests/helpers/TpmCeremonyFaultTransport.cs` (أوضاعُ `inventory-more0-hide`/`nv-preseed-unattributable`/`nv-appear-midrun`/`nv-appear-late` ومسبارُ `ContextLifetimeProbe`)، `tests/helpers/tpm-ceremony-harness.ps1` (وضعُ `ctx-lifetime`)، `tests/sim/tpm-ceremony-wl416.test.mjs` (جديد: 14 اختبارًا)، `tests/sim/tpm-ceremony-guard.test.mjs` (تثبيتُ تسلسلِ الحاجزِ الجديدِ)، `sim/tpm-ceremony/README.md` (تعليقُ القاعدةِ الجزئيّةِ وبندُ WL-416)، `docs/adr/0007-tpm-nv-counter-freshness-anchor-design.md` (صفُّ WL-416 في §12.5)، `docs/THREAT_MODEL.md` (تثبيتُ قرارِ `more=0` بلا تغييرِ تصنيفٍ)، `docs/ROOT_OF_TRUST.md` (272 ملفَ اختبارٍ)، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/external-review/reports/adr0007-ceremony-wl416-followup/` (جديد: تقريرُ المراجعةِ المُقيَّدُ)، `docs/HANDOFF.md` (مُعادٌ توليدُهُ بالأداةِ الرسميّةِ)، و`docs/roadmap/05-work-log.md` (هذهِ المُدخلة).
+
 ### [2026-10-18] — WL-415 — دورةُ المعالجةِ المحدودةِ بعدَ متابعةِ WL-414: ربطُ تذكرةِ PolicySigned وبياناتِ الإنشاءِ بالطلبِ، ونصُّ المصالحةِ، ومحاكي الاختبارِ اليتيمُ (على المحاكي وحدَه)
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`). دورةُ إصلاحٍ واحدةٌ على PR #378 (فرعُ `wl-413-review-remediation`)؛ خطُّ الأساسِ `a3272058`، و`main`=`ca134f89`.
@@ -5706,6 +6025,7 @@
 - **الحالة بعدَ العمل:** 🟡 **المسائلُ الستُّ معالَجةٌ على المحاكي بإثباتِ رجوعٍ يفشلُ على `a3272058` وينجحُ بعدَ الإصلاح**؛ لا جاهزيّةَ إنتاجٍ من CI وحدَه، و`R3-A-01`/`EXT-6` مفتوحان.
 
 **الملفات المتأثرة:** `sim/tpm-ceremony/TpmCeremonyCore.cs` (`ResponseContext`، تذكرةُ PolicySigned، ربطُ بياناتِ الإنشاءِ، نصُّ المصالحة)، `sim/tpm-ceremony/README.md`، `tests/helpers/ceremony-swtpm.mjs` (جديد: `startSim`/`stopSim` المشتركتان)، `tests/helpers/TpmCeremonyFaultTransport.cs` (أنماطُ `fup-*` و`PolicySignedShapes`)، `tests/helpers/tpm-ceremony-harness.ps1` (وضعُ `policysigned-shapes`)، `tests/sim/tpm-ceremony-wl414-fup.test.mjs` (جديد)، `tests/sim/tpm-ceremony-wl413-r3.test.mjs` و`tests/sim/tpm-ceremony-wl413-r2.test.mjs` و`tests/sim/tpm-ceremony-remediation.test.mjs` (المساعدُ المشتركُ؛ ونصّانِ أدقُّ في r3)، `docs/adr/0007-tpm-nv-counter-freshness-anchor-design.md` (§12.5 صفٌّ جديد)، `docs/THREAT_MODEL.md`، `docs/ROOT_OF_TRUST.md` (271 ملفَ اختبار)، `docs/external-review/reports/adr0007-ceremony-wl415-fup-remediation/` (جديد: الأدلّةُ والمسابر)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُه)، و`docs/roadmap/05-work-log.md` (هذه المُدخلة).
+
 ### [2026-10-18] — WL-414 — جولةُ متابعةٍ مستقلةٍ على أحدثِ SHA: قياسٌ على `673c8c88` والتزامُ التغطيةِ `3e67d362` على المحاكي وحدَه
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)، ومعه ثلاثةُ مراجعينَ مستقلّينَ في وكلاءٍ منفصلةٍ (gpt_6_1_sol وgemini_3_8_flash وgrok_4_7) على رأسِ `3e67d362`.
@@ -5720,6 +6040,7 @@
 **الملفات المتأثرة:** التزامُ التغطيةِ `3e67d362` — `tests/helpers/TpmCeremonyFaultTransport.cs` (وضعُ `baseline-partial`) و`tests/sim/tpm-ceremony-wl413-r3.test.mjs` (اختبارُ `R3-18`). حزمةُ جولةِ المتابعةِ `cd072585` — `docs/external-review/reports/adr0007-ceremony-wl414-followup-review/` (تقاريرُ المراجعينَ الثلاثةِ ومسابرُهم الخامُّ وأدلةُ القياسِ والطفرةِ)، `PROJECT_STATUS.md` (تصويبُ الأرقامِ)، `config/work-log-ids.yaml` (إعلانُ تكرارِ `WL-414` الثالثِ)، `docs/HANDOFF.md`، و`docs/roadmap/05-work-log.md` (هذه المُدخلة). وتصويبُ اتساقِ العناوينِ (الكوميتُ الحاليّ) — `docs/roadmap/05-work-log.md` (توافقُ عنوانَي مُدخلَي `WL-414` الأحدثينِ مع محلّلِ المولّدِ وإظهارُ حالتِهما في `docs/HANDOFF.md`) و`docs/HANDOFF.md` (مُعادٌ توليدُهُ).
 
 # 5 — سجل الأعمال 
+
 ### [2026-10-18] — WL-414 — تابعٌ: جولةُ المراجعةِ المستقلّةِ الثالثةِ على de099aa8 ومعالجةُ ما أثبتته
 
 انتُدب ثلاثةُ مراجعينَ مستقلّينَ (gpt_6_1_sol وgemini_3_8_flash وgrok_4_7) في وكلاءٍ منفصلةٍ على شجرةٍ
@@ -5739,6 +6060,7 @@
 - **الحالة بعدَ العمل:** 🟡 الجولةُ الثالثةُ جُمعت تقاريرُها وعولجت نتائجُها في `d9e1dc3b`؛ المتابعةُ اللاحقةُ في مُدخلةِ جولةِ المتابعةِ أعلاه.
 
 **الملفات المتأثرة:** الإصلاحُ `d9e1dc3b` — `sim/tpm-ceremony/TpmCeremonyCore.cs` (ربطُ ملفِّ تفويضِ الردِّ بنوعِ الجلسةِ، هرميّةُ التذاكرِ، أطوالُ البصماتِ، ترتيبُ صفحاتِ الجردِ، اسمُ الكائنِ المحمّلِ، رفضُ المقبضِ المعادِ، فئةُ مقبضِ الجلسةِ، خطُّ الأساسِ الجزئيُّ، بصمةُ PCR الفارغةُ، وقتلُ المحاكياتِ اليتيمةِ)، `tests/helpers/TpmCeremonyFaultTransport.cs` و`tests/helpers/tpm-ceremony-harness.ps1` و`tests/sim/tpm-ceremony-wl413-r3.test.mjs` (اختباراتُ الرجوعِ R3-12..R3-17)، `sim/tpm-ceremony/README.md`، `docs/THREAT_MODEL.md`، `docs/adr/0007-tpm-nv-counter-freshness-anchor-design.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/HANDOFF.md`، و`docs/roadmap/05-work-log.md`. حزمةُ الجولةِ الثالثةِ — `docs/external-review/reports/adr0007-ceremony-wl413-r3-remediation-review/` (التقاريرُ الخامُّ الثلاثةُ ومسابرُها وأدلةُ القياسِ وأدلةُ `fix-batch-d9e1dc3b`؛ الكوميتاتُ `c1f80b6d` و`7e2ded5` و`d20f76a` و`0ba7760` و`673c8c88`).
+
 ### [2026-10-18] — WL-414 — معالجةُ عوائقِ جولةِ المراجعةِ المستقلّةِ الثانيةِ لبروفةِ المراسمِ: تبنّي المقابضِ، وسلامةُ الجردِ، ومحتوى التفويضِ والبنيةُ الداخليّةُ، وحدودُ الحذفِ بعدَ فقدِ الردِّ — على المحاكي وحدَه
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -5772,6 +6094,7 @@
 **الملفات المتأثرة:** `sim/tpm-ceremony/TpmCeremonyCore.cs` (تصنيفُ الاستثناءاتِ TpmErrorException/ResponseMalformedException، حدُّ parameterSize، ملفُا محتوى التفويضِ، توسيعُ فحصِ المخطّطٍ الداخليِّ للردودِ، مسارُ استثناءاتِ Send/NvIndexExists/ReadCounterIfExists، تحصينُ HandleSet/NvHandles، فحصُ التبنّي داخلَ Send، تقييدُ Create/PolicySigned السلبيِّ في الدفترِ، ورسائلُ ReconcileOne)، `sim/tpm-ceremony/rehearse.ps1` (فحصُ ملفِّ التنفيذِ ومنفذِ التحكّمِ loopback)، `sim/tpm-ceremony/README.md`، `tests/helpers/TpmCeremonyFaultTransport.cs` (أوضاعٌ جديدةٌ: session-alias معَ باني الجلسةِ الفخِّو auth-nonce-byte/auth-hmac-byte/auth-attrs-ff/auth-attrs-clear وparamsize-huge وinventory-no-progress/inventory-wrong-class وcreate-response-loss وpolicysigned-neg-loss وreadcounter-malformed-14a وreadpublic-malformed-18b ومسابرُ المخطّطٍ الثمانيةُ schema-public-empty/schema-creationdata-short/schema-creationhash-short/schema-ticket-tag-flip/schema-nonce-empty/schema-nvread-short/schema-sign-short/schema-policysigned-digest، مع معيدي كتابةٍ RewriteAuth/RewriteNoSessionsParams)، `tests/helpers/tpm-ceremony-harness.ps1` (تمريرُ وضعِ session-alias للباني ذي الجلسةِ الفخِّ)، `tests/sim/tpm-ceremony-wl413-r3.test.mjs` (جديدٌ — 21 اختبارًا)، `tests/sim/tpm-ceremony-remediation.test.mjs` (اختبارا missing-response-auth وdefine-response-loss)، `tests/sim/tpm-ceremony-wl413-r2.test.mjs` (اختبارُ R2-03b)، `docs/adr/0007-tpm-nv-counter-freshness-anchor-design.md` (§12.5 جديدٌ و§12.6 التوقفُ المُعادُ ترقيمُهُ)، `docs/THREAT_MODEL.md` (§7 البندُ 11 — فقرةُ الدفعةِ الثالثةِ)، `docs/ROOT_OF_TRUST.md` (عدّادُ ملفّاتِ الاختبار 269→270)، `docs/roadmap/06-debt-register.md` (صفُّا R3-A-01 وEXT-6)، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)، `PROJECT_STATUS.md` (سطرُ آخرِ تحديثٍ)، و`docs/roadmap/05-work-log.md` (هذه المُدخلة). حزمةُ المراجعةِ المستقلّةِ الثانيةِ — `docs/external-review/reports/adr0007-ceremony-wl413-r3-remediation-review/brief.md` (التكليفُ المثبّتُ على `de099aa8`)، وملفاتُ أدلّةِ الحزمةِ الأربعةُ: `docs/external-review/reports/adr0007-ceremony-wl413-r3-remediation-review/evidence/r3-baseline-8b48a568/r3-tests-on-8b48a568.log` و`docs/external-review/reports/adr0007-ceremony-wl413-r3-remediation-review/evidence/r3-regression-at-de099aa8/r3-tests-on-de099aa8.log` و`docs/external-review/reports/adr0007-ceremony-wl413-r3-remediation-review/evidence/measurement-de099aa8/validate.log` و`docs/external-review/reports/adr0007-ceremony-wl413-r3-remediation-review/evidence/measurement-de099aa8/tpm-sim-ci.log`.
 
 ---
+
 ### [2026-10-18] — WL-413 — معالجةُ عوائقِ المراجعةِ المستقلّةِ لبروفةِ المراسمِ (WL-412): تدقيقُ الردودِ المشوّهةِ، وجردُ النتائجِ المجهولةِ قبلَ التنظيفِ، وإعلانُ الجلساتِ والبقايا، ورموزُ الرفضِ المحدَّدةُ، والهويّةُ الكاملةُ — على المحاكي وحدَه
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -5844,6 +6167,7 @@
 #### الأثر على المسارات الأخرى
 
 - لا أثرَ على شيفرةِ الإنتاج. ملفّا الاختبارِ يدخلانِ `scripts/tpm-sim-ci.sh` تلقائيّاً (‏`tests/sim/`) ويُتخطَّيانِ خارجَه بلا محاكٍ.
+
 ### [2026-10-17] — WL-411 — دليلُ جردِ المُضيفِ الحقيقيِّ (SLB9670 عبرَ TBS) مقابلَ ADR 0007 — ما قيسَ وما لم يُقَس، ومقترحٌ محدودٌ للمرحلةِ المُغيِّرةِ للحالة
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`) — **والقياسُ نفسُه للمالكِ على اللابتوب**.
@@ -5871,6 +6195,7 @@
 #### الأثر على المسارات الأخرى
 
 - لا أثرَ على الشفرة. الخطوةُ التاليةُ المأذونةُ: بروفةُ S1/S2 بالبايتاتِ على المحاكي معَ حزمةِ مراجعةٍ مستقلّةٍ وتحديثِ نموذجِ التهديد (§9 البندان 1 و7).
+
 ### [2026-10-17] — WL-410 — أداةُ جردِ TPM على مُضيفِ Windows للقراءةِ فقط (`sim/tpm-host/`) — مقيسةٌ على المحاكي وتنتظرُ تشغيلَ المالك
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -5901,6 +6226,7 @@
 #### الأثر على المسارات الأخرى
 
 - لا أثرَ على الإنتاجِ ولا على `sim/tpm` ولا `sim/channel`. خطوةُ `tpm-sim-ci` تُشغِّلُ الاختبارَينِ الجديدَين (تتطلّبُ `pwsh`، وهو مثبَّتٌ على `ubuntu-latest`).
+
 ### [2026-10-17] — WL-409 — حزمةُ إطلاقِ جولةِ تحقُّقِ المجلسِ لـ`CO55-M11.05-R3-01` مثبَّتةً على `main@ca134f89` — بلا إطلاقٍ ولا حكمٍ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -5922,6 +6248,7 @@
 - **إطلاقُ الجولةِ:** يحتاجُ آليةَ إطلاقِ أعضاءٍ مستقلّينَ غيرَ متاحةٍ للمنفِّذِ — على المالكِ أو وكيلٍ يملكُها.
 - **إغلاقُ `CO55-M11.05-R3-01`:** ممنوعٌ على المنفِّذِ — `status: open` في `config/external-review.yaml` لم يُمَسَّ.
 - **فحصٌ على SMTP إنتاجيٍّ:** لا يُدَّعى — يحتاجُ بياناتِ اعتمادٍ وسياسةَ خروجٍ من المالكِ.
+
 ### [2026-10-17] — WL-408 — تصحيحُ عقودِ جولاتِ المجالسِ الثلاثةِ لتطابقَ التقاريرَ الخامّةَ على القرصِ (CO55-M11.05-R3-03) — بلا مساسٍ بالتقاريرِ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -5945,6 +6272,7 @@
 - **تعديلُ التقاريرِ الخامّةِ التاريخيةِ:** ممنوعٌ — أثرٌ مستقلٌّ لا يُحرَّفُ؛ التصحيحُ بجانبِهِ لا فيهِ.
 - **إغلاقُ `CO55-M11.05-R3-03`:** ممنوعٌ على المنفِّذِ — الحكمُ للمجلسِ المستقلِّ. `status: open` لم يُمَسَّ.
 - **ملفّا خططِ الجولاتِ المفقودةُ (خطةُ جولةٍ لاتقاريرَ لها):** لم يُدَّعَ نقصاً ولا يُدَّعى — خارجُ نطاقِ هذهِ النتيجةِ.
+
 ### [2026-10-17] — WL-407 — إغلاقُ `CO55-M11.05-R3-02`: قيدُ استهلاكِ العاملِ الثاني مشتركٌ بينَ نسخِ السجلِّ الواحدِ — لا يُقبَلُ الرمزُ مرتينِ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -5969,6 +6297,7 @@
 
 - **إغلاقُ `CO55-M11.05-R3-02`:** ممنوعٌ على المنفِّذِ — جولةُ تحقُّقِ المجلسِ على main بعدَ الدمجِ تُصدِرُ الحكمَ. `config/external-review.yaml` لم يُمَسَّ.
 - **تعميمُ القيدِ على مخزنٍ مشتركٍ بينَ عملياتٍ متعددةٍ (M10):** ليسَ عطلاً في هذا الإصلاحِ بل قرارُ تشغيلٍ موثَّقٌ في السجلِّ — والكاتبُ الحيُّ الواحدُ للملفِّ يمنعُهُ قفلُ السجلِّ أصلاً.
+
 ### [2026-10-17] — WL-406 — إغلاقُ التفافِ قناةِ Email المكتشَفِ في جولةِ إعادةِ اختبارِ المجلس
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -5993,6 +6322,7 @@
 
 - **إغلاقُ `CO55-M11.05-R3-01`:** ممنوعٌ على المنفِّذِ — الآليةُ أن يُعيدَ أعضاءُ المجلسِ التحقُّقَ من الإصلاحِ على main بعدَ الدمجِ، فإن أذنوا أُغلِقَتِ النتيجةُ بحكمِهم لا بقراري. `config/external-review.yaml` لم يُمَسَّ.
 - **م-1..م-2 من ملاحظاتِ `claude_opus_5_5`:** خارجَ نطاقِ هذا الإصلاحِ (م-1: وثائقُ تركيبِ القناةِ؛ م-2: تغطيةُ احتياطِ أوراقِ الاعتمادِ) — تُقيَّدُ في السجلِّ لا تُدفنُ هنا.
+
 ### [2026-10-17] — WL-405 — إغلاقُ `LIVE-23`: العزلُ الحقيقيُّ والتوكنُ الحقيقيُّ وSoftHSM في CI — وإصلاحُ اختبارٍ متقادمٍ لم يكن يُقاس
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6030,6 +6360,7 @@
 - **لا مسَّ لـ`config/external-review.yaml` ولا للنِّسبةِ ولا لبواباتِ النشر.**
 
 **الملفات المتأثرة:** `scripts/hsm-softhsm-ci.sh` (جديد)، `scripts/isolation-ci.sh` (جديد)، `.github/workflows/ci.yml` (خطوتانِ جديدتانِ)، `tests/root-of-trust/production-runtime-softhsm.test.mjs` (تأكيدانِ متقادمانِ + أمرٌ ملكيٌّ للإيقافِ)، `tests/execution/isolation.test.mjs` (قبولُ صورتَي وفاةِ حدِّ الذاكرةِ: رسالةُ OOM أو قتلٌ إشاريٌّ بلا رسالةٍ)، `src/execution/isolation.mjs` (تصنيفُ وفياتِ المواردِ الإشاريةِ — انظر أدناه)، `tests/execution/pending-results.test.mjs` و`tests/execution/worker-registry.test.mjs` (إصلاحُ إعدادٍ متقادمٍ كشفَهُ تشغيلُ CI — انظر أدناه)، `docs/roadmap/06-debt-register.md` (إغلاقُ `LIVE-23`)، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
+
 ### [2026-10-17] — WL-404 — تنقيحُ ADR 0007 الأولُ: معاملةُ ختمٍ واحدةٌ ومصفوفةُ تعافٍ حصريةٌ — تنفيذًا لقرارِ المالكِ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6068,6 +6399,7 @@
 **الملفات المتأثرة:** `docs/adr/0007-tpm-nv-counter-freshness-anchor-design.md` (تنقيحٌ في 16 موضعًا)، `docs/adr/0007-annex-a-seal-transaction-and-recovery-matrix.md` (جديد)، `docs/external-review/reports/adr0007-directed-review/probes/gemini_3_8_flash/evidence_probes.log` (التزامُ ملفٍّ أسقطَتهُ قاعدةُ تجاهلِ السجلاتِ من WL-403)، `.gitignore` (استثناءٌ مصرَّحٌ لأدلةِ الحزمةِ)، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)، `docs/adr/0007-annex-a-reference-decision.mjs` (جديدٌ — التنقيحُ الثاني)، `tests/adr/0007-annex-a-decision-matrix.test.mjs` (جديدٌ — التنقيحُ الثاني)، `docs/external-review/reports/adr0007-directed-review-round-2/` (تقاريرُ الجولةِ الثانيةِ الخامُّ)
 
 ---
+
 ### [2026-10-17] — WL-403 — إطلاقُ المراجعةِ الموجَّهةِ لـADR 0007 وجمعُ تقاريرِها — بلا مساسٍ بالعقدِ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6095,6 +6427,7 @@
 **الملفات المتأثرة:** `docs/external-review/reports/adr0007-directed-review/` (جديدٌ بالكاملِ: الموجزُ والتقاريرُ الثلاثةُ والمسابرُ — 118 ملفًا)، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-17] — WL-402 — شطرُ المنفِّذِ من `CO55-M11.05-R3-01`: قناةُ Email تمرُّ عبرَ بوابةِ الخروجِ لا تفتحُ اتصالًا
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6120,6 +6453,7 @@
 **الملفات المتأثرة:** `src/notifications/channels/email.mjs`، `tests/notifications/r5-b-04-email-egress.test.mjs` (جديد)، `docs/roadmap/06-debt-register.md` (سطرُ CO55-M11.05-R3-01: شطرُ المنفِّذِ WL-402 — الحكمُ للمجلسِ)، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-17] — WL-401 — تصحيحُ دليلِ `WL-399`: الطفرةَ يلتقطُها تأكيدُ الحكمِ لا مقارنةُ الصفوفِ (وقياسُ الملفِّ كاملًا 28/28)
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6143,6 +6477,7 @@
 **الملفات المتأثرة:** `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-400 — تحديثُ نموذجِ التهديدِ وفقَ قرارِ المالكِ في ADR 0007 §9: تمييزُ التصميمِ المقترحِ من الضوابطِ المنفَّذةِ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6170,6 +6505,7 @@
 **الملفات المتأثرة:** `docs/THREAT_MODEL.md`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-399 — تصحيحُ شاهدِ بوّابةِ الملكيّةِ (`WL-396`): اللقطةُ قبلَ الاستدعاءِ المحروسِ لا بعدَهُ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6193,6 +6529,7 @@
 **الملفات المتأثرة:** `tests/execution/db-outage-recovery.test.mjs`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-398 — لقطةٌ واحدةٌ للنسخةِ الاحتياطيّةِ (بيانُها وملفُّها) + دليلُ تشغيلِ مسارِ نسخِ القاعدةِ واستعادتِها (`LIVE-45`/هـ)
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6221,6 +6558,7 @@
 **الملفات المتأثرة:** `scripts/backup.mjs`، `tests/persistence/backup-restore.test.mjs`، `docs/RECOVERY.md`، `docs/roadmap/06-debt-register.md` (سطرُ LIVE-45: (هـ) مستوفى WL-398)، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-397 — جذرُ تكرارِ `R4/DRIFT`: فقرةُ أرقامِ الخططِ تُوَلَّدُ من الأثرِ لا تُنسخُ يدًا
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6246,6 +6584,7 @@
 **الملفات المتأثرة:** `scripts/sync-plan-commits.mjs`، `tests/external-review/skip-baseline.test.mjs`، `tests/external-review/ops-1-adversarial.test.mjs`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-396 — بوّابةُ ملكيّةِ الاسمِ على تسويةِ الاسترداد: سدُّ الثقبِ الباقي في فرادةِ العاملِ (`LIVE-45`/د)
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6271,6 +6610,7 @@
 **الملفات المتأثرة:** `src/execution/db-recovery.mjs`، `scripts/worker.mjs`، `tests/execution/db-outage-recovery.test.mjs`، `docs/EXECUTION_RUNTIME.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-395 — دورةُ قياسِ خطِّ أساسِ التخطّي على main@4acbb70f بعدَ دمجِ `WL-394` + معالجةُ R4/DRIFT في أرقامِ الخطط
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6297,6 +6637,7 @@
 **الملفات المتأثرة:** `docs/external-review/skip-baseline.json`، `docs/external-review/M11.05-round-1-plan.md`، `docs/external-review/M11.06-round-2-plan.md`، `tests/external-review/skip-baseline.test.mjs`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-394 — تفرُّدُ اسمِ العاملِ الحيِّ (`LIVE-45` د): سجلُّ إقلاعٍ بمفتاحٍ أوّليّ على الاسمِ — إقلاعانِ متزامنانِ لا يمرّانِ والنبضةُ تحرسُ الحياةَ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6337,6 +6678,7 @@
 **الملفات المتأثرة:** `config/events.yaml`، `docs/EXECUTION_RUNTIME.md`، `docs/ROOT_OF_TRUST.md` (عدّادُ ملفّاتِ الاختبارِ 260)، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `docs/roadmap/06-debt-register.md` (صفُّ `LIVE-45`)، `migrations/0023_worker_boot_registration.up.sql` (جديد)، `migrations/0023_worker_boot_registration.down.sql` (جديد)، `scripts/worker.mjs`، `src/execution/worker-registry.mjs` (جديد)، `tests/execution/worker-registry.test.mjs` (جديد)، `tests/persistence/migrator.test.mjs` (قائمةُ جداولِ مقايسةِ الكتالوجِ بعدَ الهجرةِ `0023` — إصلاحُ CI)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-393 — دورةُ قياسِ خطِّ أساسِ التخطّي على `main@32cf851a` (بعد دمج PR #351) + معالجةُ R4/DRIFT في أرقامِ الخطط
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6363,6 +6705,7 @@
 **الملفات المتأثرة:** `docs/external-review/skip-baseline.json` (أثرُ القياسِ الجديد)، `docs/external-review/M11.05-round-1-plan.md`، `docs/external-review/M11.06-round-2-plan.md`، `tests/external-review/skip-baseline.test.mjs`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مُعادٌ توليدُهُ)
 
 ---
+
 ### [2026-10-16] — WL-392 — دوامُ النتائجِ المعلّقةِ عبرَ انقطاعِ العمليّةِ (`LIVE-45` ب): مخزنٌ دائمٌ على القرصِ يُسوّى عندَ الإقلاعِ بلا إعادةِ تشغيلِ المُعالِج
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6433,6 +6776,7 @@
 **الملفات المتأثرة:** `config/events.yaml`، `docs/EXECUTION_RUNTIME.md`، `docs/HANDOFF.md`، `docs/PERSISTENCE.md`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `docs/roadmap/06-debt-register.md`، `migrations/0022_task_claim_id.up.sql` (جديد)، `migrations/0022_task_claim_id.down.sql` (جديد)، `PROJECT_STATUS.md`، `scripts/worker.mjs`، `src/execution/pending-results.mjs` (جديد)، `src/execution/queue.mjs`، `src/execution/worker.mjs`، `tests/execution/pending-results.test.mjs` (جديد)، `tests/execution/reaper-scheduled.test.mjs`، `tests/persistence/schema.test.mjs` (إعلانُ `tasks.claim_id` في `DECLARED_NULLABLE`)
 
 ---
+
 ### [2026-10-16] — WL-391 — الحاصدُ المُجدوَلُ لعقودِ العمّالِ الموتى (`LIVE-45` أ): عملٌ مصرَّحٌ به في `config/schedule.yaml` يُنادي `reclaimExpired` بقرارٍ مُسجَّلٍ ومقيسٌ بموتِ عاملٍ حقيقيّ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6469,6 +6813,7 @@
 **الملفات المتأثرة:** `config/events.yaml`، `config/policies.yaml`، `config/schedule.yaml`، `config/schemas/schedule.schema.json`، `scripts/scheduler.mjs`، `src/execution/reaper.mjs` (جديد)، `src/scheduling/schedule-policy.mjs`، `src/scheduling/scheduler.mjs`، `tests/execution/reaper-scheduled.test.mjs` (جديد)، `tests/tooling/scheduler-cli.test.mjs`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`
 
 ---
+
 ### [2026-10-15] — WL-390 — دورةُ قياسِ خطِّ أساسِ التخطّي على `main@e5f1cebd` (بعد دمج PR #348) + إصلاحُ عيوبِ السقفِ في نشرِ الأثرِ
 
 - **المنفِّذ:** Perplexity Computer (`soaav-svg`)
@@ -6498,6 +6843,7 @@
 **الملفات المتأثرة:** `docs/external-review/skip-baseline.json`، `docs/external-review/M11.05-round-1-plan.md`، `docs/external-review/M11.06-round-2-plan.md`، `tests/external-review/skip-baseline.test.mjs`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `PROJECT_STATUS.md`
 
 ---
+
 ### [2026-10-14] — WL-389 — ذرّيةُ الميزانيةِ (`LIVE-45` ج): علامةُ الخصمِ والخصمُ في معاملةٍ واحدة، و`BudgetOutcomeUnknown` يُفرّقُ النتيجةَ المجهولة
 
 **المنفِّذُ:** Perplexity Computer (`soaav-svg`) · **المسارُ والخطوةُ:** الحلُّ الجذريُّ لفقدانِ نتيجةِ الخصمِ في `chargeBeforeStart` (`budget.mjs`) على فرعِ PR #348 نفسِه (`feat/wl-387-worker-db-outage-recovery`)
@@ -6541,6 +6887,7 @@
 **الملفات المتأثرة:** `src/execution/budget-errors.mjs` (جديد)، `src/execution/budget.mjs`، `src/execution/db-recovery.mjs`، `src/execution/worker.mjs`، `src/policy/quota.mjs`، `tests/execution/db-outage-recovery.test.mjs`، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md` (مولَّدٌ بـ`handoff:report`)
 
 ---
+
 ### [2026-10-14] — WL-388 — مانعُ دمجِ PR #348: تسويةُ `pre-run` تحفظُ القرارَ الملتزَم — رفضُ الميزانيةِ لا يُعادُ «حجزاً لم يبدأ»
 
 **المنفِّذُ:** Perplexity Computer (`soaav-svg`) · **المسارُ والخطوةُ:** إصلاحُ عيبٍ في `WL-387` على فرعِ PR #348 نفسِه (`feat/wl-387-worker-db-outage-recovery`)، بلا تدقيقٍ عامٍّ ولا إعادةِ تنفيذ
@@ -6589,6 +6936,7 @@
 #### الملفاتُ المتأثّرة
 
 `src/execution/db-recovery.mjs` · `src/execution/worker.mjs` · `tests/execution/db-outage-recovery.test.mjs` · `docs/EXECUTION_RUNTIME.md` · `docs/roadmap/06-debt-register.md` · `docs/roadmap/05-work-log.md` · `PROJECT_STATUS.md` · `docs/HANDOFF.md`
+
 ### [2026-10-14] — WL-387 — الاستردادُ الذاتيُّ للعاملِ من انقطاعِ قاعدةِ البيانات: اكتشافٌ وتصنيفٌ وتسويةٌ بلا تكرارٍ وحكمٌ مقيَّد
 
 **المنفِّذُ:** Perplexity Computer (`soaav-svg`) · **المسارُ والخطوةُ:** تطويرُ الاسترداد الذاتي — مسارٌ واحدٌ من البداية إلى النهاية: فقدُ اتصالِ العاملِ بـPostgreSQL (`LIVE-44` يُفتح ويُغلق، `LIVE-45` يُفتح)
@@ -6635,6 +6983,7 @@
 #### الملفاتُ المتأثّرة
 
 `src/execution/db-recovery.mjs` (جديد) · `src/execution/worker.mjs` · `src/execution/queue.mjs` · `src/persistence/db.mjs` · `scripts/worker.mjs` · `config/events.yaml` · `tests/execution/db-outage-recovery.test.mjs` (جديد) · `tests/helpers/pg-fault-proxy.mjs` (جديد) · `docs/EXECUTION_RUNTIME.md` · `docs/RECOVERY.md` · `docs/REMAINING_WORK.md` · `docs/roadmap/05-work-log.md` · `docs/roadmap/06-debt-register.md` · `PROJECT_STATUS.md` · `docs/HANDOFF.md` (مولَّد)
+
 ### [2026-10-14] — WL-386 — إغلاقُ فجواتِ التحقّقِ الثلاثِ: إعادةُ قياسِ R5-B · تقييدُ اكتشافاتِ Claude · بصماتُ التقاريرِ · إصلاحُ الاستردادِ الذاتيِّ
 
 **المنفِّذُ:** Perplexity Computer (`soaav-svg`) · **المسارُ والخطوةُ:** تنفيذُ فجواتِ التحقّقِ الثلاثِ المتبقّيةِ من تقريرِ الاستلامِ السابقِ + إصلاحُ عطلِ الاستردادِ الذاتيِّ · **الحالةُ بعدَ العملِ:** ✅ فجواتٌ مُغلَقةٌ + عطلٌ مُصلَحٌ باختباراتِ رجوعٍ
@@ -6666,6 +7015,7 @@
 #### الملفاتُ المتأثّرة
 
 `config/external-review.yaml` · `PROJECT_STATUS.md` · `docs/roadmap/05-work-log.md` · `docs/roadmap/06-debt-register.md` · `docs/roadmap/03-roadmap-to-100.md` · `docs/CURRENT_STATE.md` · `docs/HANDOFF.md` (مولَّد) · `docs/external-review/evidence-packages/2026-10-13-wl-380-council-evidence-matrix.md` · `docs/external-review/evidence-packages/2026-10-14-wl-386-report-fingerprints.md` · `docs/external-review/probes/wl-377/r5-b-independent-probe-results.json` · `scripts/check-scope-drift.mjs` · `tests/external-review/scope-drift-check.test.mjs`
+
 ### [2026-10-13] — WL-385 — تصحيحُ تاريخٍ: كوميتُ إصلاحِ R5-A-05 (d63868d2 لا 3f5319f2) — إعلانُ تعديلِ تاريخٍ لا إعادةِ فتحٍ
 
 **المنفِّذُ:** Perplexity Computer (`soaav-svg`) · **المسارُ والخطوةُ:** تصحيحُ دليلِ إغلاقِ R5-A-05 في `config/external-review.yaml` · **الحالةُ بعدَ العملِ:** ✅ تصحيحُ دليلٍ لا تغييرُ حكمٍ
@@ -6731,6 +7081,7 @@
 
 - النتائجُ المفتوحةُ في العقدِ: **23 ⇐ 16** (42 `closed` · 16 `open` من 58).
 - لا فتحَ لبوّاباتِ `M11.04`–`M11.06`: كلُّ خطوةٍ في خارطةِ الطريقِ تبقى `⬜` حتى تُستوفى شروطُ بوّابتِها (المادة 11).
+
 ### [2026-10-13] — WL-383 — تقاريرُ جولةِ مجلسِ النماذجِ M11.04 ج13 · M11.05 ج5 · M11.06 ج8 على `main@e0ded6f5` — التقاريرُ الخامّةُ للعضوينِ
 
 **المنفِّذُ:** Perplexity Computer (`soaav-svg`) · **المسارُ والخطوةُ:** جمعُ التقاريرِ الخامّةِ للعضوينِ المستقلَّينِ (`gpt-6-1-sol`/OPENAI · `claude-opus-5-5`/ANTHROPIC) على `main@e0ded6f56a4bb94bb6e136469d089cbc083b75a1` — بلا مساسٍ بالعقدِ · **الحالةُ بعدَ العملِ:** ✅ تقاريرُ خامّةٌ للعضوينِ بلا بصماتٍ مسجّلةٍ هنا
@@ -6759,6 +7110,7 @@
 #### الأثر
 
 التقاريرُ الخامّةُ متاحةٌ على القرصِ للجولةِ المُقيَّمةِ على `main@e0ded6f5`. لا بوّابةَ تُفتحُ هنا.
+
 ### [2026-10-13] — WL-382 — إغلاقُ الحدِّ المسجَّلِ `NOT_TESTED` في R5-B-09 عبرَ المسارِ الرسميِّ — اختبارُ رجوعٍ لا إغلاقَ ذاتيًّا
 
 **المنفِّذُ:** Perplexity Computer (`soaav-svg`) · **المسارُ والخطوةُ:** إعادةُ قياسِ R5-B-09 عبرَ المسارِ الرسميِّ على `main@4b9818db` (تكليفُ المالكِ 2026-10-13) · **الحالةُ بعدَ العملِ:** ✅ سيناريوٌ واحدٌ ينتقلُ من `NOT_TESTED` إلى `PASS` — لا إغلاقَ بلا مجلسٍ
@@ -6790,6 +7142,7 @@
 #### الأثر
 
 يُسدُّ الثغرُ القياسيُّ المُعلَنُ في المصفوفةِ (`NOT_TESTED` لR5-B-09 عبرَ المسارِ الرسميِّ) ويصبحُ المسارُ الرسميُّ مُقيَّسًا بضابطٍ مُسجَّلٍ لا مستبعَدًا. إغلاقُ النتيجةِ يبقى للمجلسِ.
+
 ### [2026-10-13] — WL-381 — مصفوفةُ أدلّةِ المجلسِ لـR5-B-03…R5-B-10 على main@797b0b58 — لا إغلاقَ ذاتيًّا
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** إعدادُ أدلّةٍ لإعادةِ اختبارِ المجلسِ (تكليفُ المالكِ 2026-10-13 — المرحلةُ الخامسةُ) · **الحالةُ بعدَ العملِ:** ✅ مصفوفةُ أدلّةٍ لا تُغلقُ شيئًا
@@ -6820,6 +7173,7 @@
 #### الأثر
 
 تُصبحُ الأدلّةُ جاهزةً لجولةِ مجلسٍ مستقلّةٍ على كوميتٍ ثابتٍ. لا إغلاقَ قبلَ حكمِ المجلسِ.
+
 ### [2026-10-12] — WL-380 — إصلاحُ المسبارِ المستقلِّ لـR5-B-03…R5-B-10: تسجيلُ الكوميتِ تلقائيًا، تصنيفُ الحكمِ، ومساراتُ الهجومِ الأصليةُ — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** إصلاحُ المسبارِ قبلَ الاعتمادِ عليه (تكليفُ المالكِ 2026-10-12) · **الحالةُ بعدَ العملِ:** ✅ مسبارٌ قياسٌ لا إثباتُ إغلاقٍ
@@ -6855,6 +7209,7 @@
 #### الأثر
 
 يُصبحُ المسبارُ قابلًا للاعتمادِ عليه كأداةِ قياسٍ مستقلّةٍ في جولةِ مجلسٍ قادمةٍ؛ لكنَّهُ لا يُثبِتُ إغلاقَ أيِّ نتيجةٍ.
+
 ### [2026-10-12] — WL-379 — تصحيحُ مراجعِ council-evidence-matrix وجولةِ المجلس في مُدخلةِ WL-377 — إعلانُ تعديلِ تاريخٍ ثانٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** دورةُ تصحيحِ ادّعاءاتِ WL-377 المتبقّيةِ بعدَ دمجِ WL-378 · **الحالةُ بعدَ العملِ:** ✅ مُدخلةُ إصلاحٍ لا تفتحُ بندًا ولا تغلقُه
@@ -6880,6 +7235,7 @@
 #### الأثر
 
 لا يُفتحُ بندُ مراجعةٍ؛ إصلاحُ دورةِ وثائقٍ.
+
 ### [2026-10-12] — WL-378 — تصحيحُ «الملفاتُ المتأثّرة» في مُدخلةِ WL-377 (ملفا المسبارِ أضافهما #328 لا #329) — إعلانُ تعديلِ تاريخ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** دورةُ إصلاحِ أخطاءِ CI بعدَ دمجِ WL-377 — رَصدَ CI على `main@9a06f035` سقوطَ `PS5/PHANTOM-CLAIM` في `guard:project-state` · **الحالةُ بعدَ العملِ:** ✅ مُدخلةُ إصلاحٍ لا تفتحُ بندًا ولا تغلقُه
@@ -6906,6 +7262,7 @@
 #### الأثر
 
 لا يُفتحُ بندُ مراجعةٍ؛ إصلاحُ دورةِ وثائقٍ بعدَ دمجِ #328/#329.
+
 ### [2026-10-12] — WL-377 — مسبارُ إعادةِ إنتاجٍ مستقلٌّ لنتائجِ المجلسِ R5-B-03…R5-B-10 على `main@7059192` — أدلةٌ لا إغلاق
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** أمرٌ تنفيذيٌّ «مصالحةُ الأدلة، إعادةُ إنتاجِ النتائجِ المفتوحة» — إعادةُ إنتاجِ نتائجِ المجلسِ الثمانِ قبلَ إجراءِ مجلسٍ جديدٍ · **الحالةُ بعدَ العملِ:** 🟨 توثيقٌ — لا إصلاحٍ ولا إغلاق (كلُّ نتائجِ R5-B-03…R5-B-10 مُعالَجةٌ في الكودِ سابقًا، والمسبارُ يُقيسُ رفضَها المسلكيَّ لا يفتحُ بندًا جديدًا)
@@ -6941,6 +7298,7 @@
 #### الأثر
 
 فتحُ بندِ مراجعةٍ لا يُمسُّ؛ الأثرُ سجلُّ أدلةٍ صادقٌ لِمُدخلاتِ المجلسِ القادمِ.
+
 ### [2026-10-12] — WL-376 — فجوةُ التعافي من staged بعدَ زيادةِ العدّادِ: التزامُ staged في التوكنِ قبلَ الزيادةِ مع تحقّقٍ قبلَ إعادةِ الشهادةِ — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** ADR 0007 §9 البند 4 (‏تعافيٌ خامِلُ التكرارِ مُتَحقَّقٌ) — إغلاقُ فجوةِ الإيقافِ السياديِّ الموصوفةِ في الأمرِ التنفيذيِّ · **الحالةُ بعدَ العملِ:** ✅ مُعاد إنتاجُهُ + إصلاحٌ + شواهدَ — على المحاكي (‏لا عتاد، لا TPM2_NV_\*)
@@ -6999,6 +7357,7 @@
 #### الأثر على المسارات الأخرى
 
 - لا فتحَ ولا إغلاقَ بندِ مراجعةٍ ولا بوّابةً ولا نسبةً. `R3-A-01` و`EXT-6` باقيانِ مفتوحينِ.
+
 ### [2026-10-12] — WL-375 — M4: طفرةُ عدّادِ `R3/DRIFT` صارت تستهدفُ القائمةَ التي يقرأُها الحارسُ لا أوّلَ ظهورٍ للمعرّفِ، مع شاهدِ حدٍّ إيجابيٍّ وشاهدِ رجوعٍ — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** تعزيزُ قياسِ الحاجزِ (اختبارُ طفرةٍ لا تغييرٌ في سلوكِ الحاجزِ نفسِه) · **الحالةُ بعدَ العملِ:** ✅ منجزٌ ومقيسٌ على 31/31
@@ -7040,6 +7399,7 @@
 #### الأثر على المسارات الأخرى
 
 - يُغلقُ الهشاشةَ المُقيَّدةَ في `WL-374` (`tests/tooling/guard-doc-counts.test.mjs`). لا إغلاقَ بندِ مراجعةٍ ولا فتحَ بوّابةٍ ولا رفعَ نسبةٍ.
+
 ### [2026-10-12] — WL-374 — LIVE-43: الإيقافُ السياديُّ في محاكي TPM مختومٌ في المتنِ ويُقدِّمُ العدّادَ، وstaged المزيَّفُ عندَ العدّادِ نفسِه ممزَّقٌ، واختباراتُ المحاكي تدخلُ CI على swtpm — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** ADR 0007 §9 البند 1 (‏محاكاةٌ وقياسٌ مأذونانِ) — متابعةُ `WL-372` · **الحالةُ بعدَ العملِ:** ✅ منجزٌ على المحاكي — لا عتاد، و`R3-A-01`/`EXT-6` مفتوحانِ
@@ -7090,6 +7450,7 @@
 #### الأثر على المسارات الأخرى
 
 - يجعلُ دليلَ ADR 0006/0007 المحاكى قابلاً لإعادةِ القياسِ في كلِّ CI — شرطٌ لحزمةِ المراجعةِ الموجَّهةِ (‏§9 البند 6). لا فتحَ ولا إغلاقَ لبندِ مراجعةٍ.
+
 ### [2026-10-12] — WL-373 — LIVE-42: سباقُ جاهزيّةِ PostgreSQL في قياسِ R6-B-03 عبرَ TLS — الجاهزيّةُ تُقاسُ عبرَ TCP لا مقبسِ Unix — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** إصلاحُ إخفاقِ CI على `main` (‏`LIVE-42` مُكتشَفٌ ومُغلَقٌ في الدفعةِ نفسِها) · **الحالةُ بعدَ العملِ:** ✅ منجز — أصلٌ واحدٌ أُصلِحَ في الجذرِ
@@ -7132,6 +7493,7 @@
 #### الأثر على المسارات الأخرى
 
 - يُزيلُ مصدرَ احمرارٍ متقطّعٍ في الفحصِ المطلوبِ على `main` فلا يُحجَبُ دمجٌ بسببٍ أجنبيٍّ. لا فتحَ ولا إغلاقَ لبندِ مراجعةٍ (‏`R6-B-03` حكمُه للمجلسِ).
+
 ### [2026-10-11] — WL-372 — إصلاحُ فجوتَي دلالةِ التعافي في المحاكي: الإيقافُ السياديُّ لا يُفتَحُ والتعافيُ المزدوجُ خاملٌ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** إصلاحُ تعافي المحاكي (تكليفُ المالكِ 2026-10-11 — «ثانياً: إصلاح فجوتي المحاكي») · **الحالةُ بعدَ العملِ:** 🟩 إصلاحٌ + 4 شواهدَ انقلابٍ في المحاكيِ
@@ -7261,6 +7623,7 @@
 
 - لا فتحَ ولا إغلاقَ: `R3-A-01`/`EXT-6` مفتوحانِ، `M11.04`–`M11.06` تبقى، النسبةُ لا تتغيّرُ.
 - التالي المنفَّذُ: تحديثُ نموذجِ التهديدِ (مأذونٌ) · إضافةُ شاهدينِ يكشفانِ فجوتَي تعافي المحاكي (HALT مع بيانٍ متطابقٍ، والانهيارُ بعد الزيادةِ) · مساعدُ جردِ المُضيفِ عندَ توافرِهِ · إطلاقُ المراجعةِ الموجَّهةِ عندَ اكتمالِ الأدلّةِ.
+
 ### [2026-10-11] — WL-368 — حتميّةُ اختبارِ عبورِ حدِّ الخطوةِ وإحكامُ اختيارِ الخطوةِ في الحزامِ — تتمّةُ WL-367 — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** مراجعةٌ لاحقةٌ لـWL-367 كشفتْ أنّ إصلاحَهُ بقيَ يحملُ مساراً يولِّدُ رمزًا خارجَ نافذةِ القبولِ، ولا اختبارَ حتميّاً للتصادمِ · **الحالةُ بعدَ العملِ:** 🟨 إصلاحٌ + اختبارانِ حتميّانِ في الجذرِ تحتَ الاختبارِ
@@ -7291,6 +7654,7 @@
 #### الـ commit
 
 `feat/wl-368-boundary-crossing-test` فوقَ `main@cd3eb23f` — أرقامُ الدمجِ للعملِ السابقِ مُقيَّدةٌ في `WL-367`.
+
 ### [2026-10-11] — WL-367 — حتميّةُ فرادةِ خطواتِ الرموزِ في حزامِ الإقلاعِ — سدُّ تصادمِ الإزاحاتِ عندَ عبورِ حدِّ الخطوة — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** مراجعةُ WL-365 كشفتْ ثغرةً في إصلاحِهِ — الساعةُ الرتيبةُ تمنعُ تراجعَ الساعةِ لا تصادمَ الإزاحاتِ · **الحالةُ بعدَ العملِ:** 🟨 أصلٌ واحدٌ أُصلِحَ في الجذرِ ووُضِعَ تحتَ الاختبارِ
@@ -7320,6 +7684,7 @@
 #### الـ commit
 
 `feat/wl-367-rig-step-uniqueness` فوقَ `main@69005816` — أرقامُ الدمجِ للعملِ السابقِ مُقيَّدةٌ في `WL-366`.
+
 ### [2026-10-11] — WL-366 — تثبيتُ أرقامِ الدمجِ للعملِ المُكتَمَلِ WL-365 — تثبيتٌ إداريٌّ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** دورةُ القياسِ الآليّةِ أُتمِّتْ بعدَ إصلاحِ WL-365 · **الحالةُ بعدَ العملِ:** 🟩 `main` خضراءُ — تثبيتُ تاريخِ الدورةِ في سجلِّ الأعمالِ ولوحةِ الحالةِ
@@ -7350,6 +7715,7 @@
 #### الـ commit
 
 على `main` مباشرةً (تثبيتٌ إداريٌّ بلا شفرةٍ) — لا حاجةَ لطلبِ دمجٍ منفصلٍ لهذا الغرضِ وحدهُ.
+
 ### [2026-10-10] — WL-365 — إصلاحُ جذرِ إخفاقينِ أجنبيّينِ في تشغيلةِ القياسِ: إعادةُ رمزِ عامليٍّ مستهلَكٍ واختبارٌ يعتمدُ حداثةَ الأثرِ — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** تشغيلةُ القياسِ الآليّةِ بعدَ دمجِ **#309** كشفتْ إخفاقينِ أجنبيّينِ (‏`MEASURE_FOREIGN_FAILURE`) — عطلانِ حقيقيّانِ لا انزياحُ دورةٍ · **الحالةُ بعدَ العملِ:** 🟨 أصلانِ أُصلِحا في الجذرِ ووُضِعا تحتَ الاختبارِ
@@ -7382,6 +7748,7 @@
 #### الـ commit
 
 `feat/wl-365-monotonic-rig-clock` فوقَ `main@eb9873c0` — أرقامُ الدمجِ للعملِ السابقِ مُقيَّدةٌ في `WL-364`.
+
 ### [2026-10-10] — WL-364 — سدُّ فجوةِ قياسِ اختبارِ الحالةِ المختومةِ للمنحِ: الشاهدُ في الاختبارِ لا في الإنتاجِ وحدَهُ — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** تتمّةُ `WL-363` — فجوةُ قياسٍ لا فجوةُ كودٍ · **الحالةُ بعدَ العملِ:** 🟨 تنفيذٌ مُعادُ اختبارُهُ فوقَ `main@8978cc6e` — لا يُغلَقُ بندٌ ولا يُمسُّ قرارٌ
@@ -7415,6 +7782,7 @@
 #### الـ commit
 
 `feat/wl-364-grants-witness-test` فوقَ `main@8978cc6e` — أرقامُ الدمجِ للعملِ السابقِ مُقيَّدةٌ أعلاهُ (‏#307/#308).
+
 ### [2026-10-10] — WL-363 — قرارُ المالكِ: لقطةُ منحِ القدراتِ داخلَ بصمةِ الحالةِ المختومةِ ومنحُها وسحبُها معاملاتٌ في حاجزِ الالتزامِ — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** قرارُ المالكِ المباشرُ فوقَ `WL-361`/`WL-362` (‏`R6-A-05` تتمّةً) · **الحالةُ بعدَ العملِ:** 🟨 تكاملٌ معماريٌّ منفَّذٌ ومقيسٌ؛ `R6-A-05` بقيتْ `open` حكمُها للمجلسِ، و`R3-A-01`/`EXT-6` مفتوحانِ كما هما
@@ -7450,6 +7818,7 @@
 #### الـ commit
 
 `feat/wl-363-grants-sealed-state` فوقَ `main@8294ccc7` — يُملأُ رقمُ الدمجِ عندَهُ.
+
 ### [2026-10-10] — WL-362 — `R6-A-05` تتمّةُ «المنح»: منحٌ لا تُقبَلُ بلا شاهدٍ مختومٍ — المنحُ المزوَّرةُ على القرصِ مرفوضةٌ، والانقطاعُ يُضيِّقُ ولا يُوسِّعُ — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** صفُّ الدَّينِ `R6-A-05` (‏شطرُ «المنحِ»، فوقَ `WL-361` في الفرعِ نفسِهِ) · **الحالةُ بعدَ العملِ:** 🟨 إصلاحُ ثغرةٍ أثبتتْ قابليةَ الاستغلالِ بأدواتِ القياسِ، معَ اختباراتٍ سلبيةٍ وإيجابيةٍ؛ `R6-A-05` بقيتْ `open` — الإغلاقُ حكمُ المجلسِ
@@ -7485,6 +7854,7 @@
 #### الـ commit
 
 `feat/wl-361-grants-store-wiring` فوقَ `main@4889ba16` (‏`WL-362` فوقَ `WL-361` في الفرعِ نفسِهِ) — يُملأُ رقمُ الدمجِ عندَهُ.
+
 ### [2026-10-10] — WL-361 — `R6-A-05` شطرُ «المنح»: التركيبُ الإنتاجيُّ موصولٌ بمخزنِ المنحِ فيدومُ دفترُ القدراتِ عبرَ إعادةِ التشغيل — طلبُ دمجٍ
 
 #### ما فُعِل
@@ -7514,6 +7884,7 @@
 #### الـ commit
 
 `feat/wl-361-grants-store-wiring` فوقَ `main@4889ba16` — يُملأُ رقمُ الدمجِ عندَهُ.
+
 ### [2026-10-09] — WL-360 — `LIVE-39` قياسُ فقدِ الطاقةِ على المسارِ الإنتاجيِّ الحقيقيِّ (dm-log-writes) مربوطٌ بـCI — طلبُ دمجٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** صفُّ الدَّينِ `LIVE-39` (‏§4.6) — إنتاجُ القياسِ الناقصِ (قرصٌ يُسقِطُ ما لم يُزامَن) لا إغلاقُ الصفِّ · **الحالةُ بعدَ العملِ:** 🟨 قياسٌ أخضرُ مربوطٌ بـCI الرئيسيِّ في طلبِ دمجٍ (`feat/wl-360-live-39-power-loss`، مبنيٌّ فوقَ `main`)؛ `LIVE-39` بقيتْ `open` — الإغلاقُ حكمُ المجلسِ
@@ -7555,6 +7926,7 @@
 
 - لا بناءَ شفرةٍ خارجيّةٍ على العدّاءِ بلا إذنِ المالكِ، ولا حذفَ للحاجزِ المسبقِ ولا `--no-verify`: رُفِضَ الدفعُ الأولُ بـ`PS4/UNRECORDED-FILE` فَوُثِّقَ الفحصُ بهذه المدخلةِ — الحوكمةُ تعملُ.
 - `LIVE-39` بلا حكمٍ جديدٍ: القياسُ دليلٌ للمجلسِ لا إغلاقٌ (والإغلاقُ حكمُهُ لا المنفِّذِ)؛ والتجميعُ (group commit) باقٍ بلا دليلِ حاجّةِ أداءٍ بعدُ.
+
 ### [2026-10-09] — WL-359 — `R6-B-03` شطرُ «قاعدةٍ حقيقيّةٍ»: قياسُ المصافحةِ على PostgreSQL حقيقيٍّ بـTLS في CI — لا على مُحاكي البروتوكولِ وحده
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** النتيجةُ `R6-B-03` (M11.06، §4.3) — إنتاجُ القياسِ الناقصِ لا إغلاقُ النتيجةِ · **الحالةُ بعدَ العملِ:** 🟨 دليلٌ مقيسٌ في طلبِ دمجٍ؛ والنتيجةُ `open` حكمُها للمجلس
@@ -7600,6 +7972,7 @@
 #### الأثر
 
 فجوةُ «لا قياسَ لاتصالِ قاعدةٍ حقيقيّة» التي أبقتِ النتيجةَ `open` صارَ لها قياسٌ مُخطَّطٌ ومُجهَّزٌ في CI — فإعادةُ الاختبارِ القادمةُ تجدُ دليلًا على قاعدةٍ حقيقيّةٍ لا على مُحاكيٍ وحده.
+
 ### [2026-10-09] — WL-358 — مصالحةُ ذاكرةِ المشروعِ مع `main@0fbd5ef3` بعدَ `#297` و`#298`: أثرُ القياسِ والنشرِ وCI، وفرقُ `test_exit=1` عن CI الناجح
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** ذاكرةُ المشروعِ والوثائقُ (‏توثيقٌ بلا تغييرِ عقدٍ) · **الحالةُ بعدَ العملِ:** 🟨 في طلبِ دمجٍ؛ لا شفرةَ ولا اختبارَ ولا عقدَ مراجعةٍ تغيّر
@@ -7660,6 +8033,7 @@
 #### الأثر
 
 ذاكرةُ المشروعِ تصفُ `main@0fbd5ef3` كما هو على GitHub، وصارَ الفرقُ بينَ رمزِ خروجِ القياسِ وحكمِ CI مكتوباً بأرقامِه فلا يُقرأُ `test_exit=1` في طلبِ قياسٍ آليٍّ عيباً، ولا يُقرأُ CI الأخضرُ بعدَه إصلاحاً لاختبار.
+
 ### [2026-10-09] — WL-357 — `R6-B-03`: مصافحةُ TLS بجهةِ إصدارٍ ذاتيّةِ التوقيعِ مقيسةٌ على السلكِ لا مقروءةٌ في الإعداد
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** البيانات/النقل — النتيجةُ `R6-B-03` (‏المرتبةُ 11 في فرزِ `WL-352`، أعلى غيرِ المحجوبِ بعدَ `WL-355`) · **الحالةُ بعدَ العملِ:** 🟨 دليلٌ مقيسٌ في طلبِ دمجٍ؛ لا شفرةَ إنتاجٍ تغيّرت سلوكاً (‏توصيفُ نوعٍ في `createPool` وحدَه)؛ والنتيجةُ `open`
@@ -7707,6 +8081,7 @@
 #### الأثر
 
 مسارُ النتيجةِ صارَ **مقيساً بحرفِه** في الاتجاهينِ: الفشلُ بلا الشهادةِ يُستنسَخُ، والعبورُ بها يُقاسُ عبرَ الحاجزِ نفسِه عمليّةً منفصلةً — فإعادةُ الاختبارِ القادمةُ تجدُ دليلاً على السلكِ لا قراءةَ إعداد. **ولمُراجعي الجولةِ:** وصلةُ قاعدةٍ مُدارةٍ تُعلَنُ بـ`DATABASE_CA_FILE` مع `sslmode=require`.
+
 ### [2026-10-09] — WL-356 — مصالحةُ ذاكرةِ المشروعِ مع `main@b9ba155d` بعدَ دمجِ `#291` و`#293`
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** صيانةُ ذاكرةِ المشروعِ — مطابقةُ الوثائقِ الحيّةِ وفجواتِ الترقيمِ وGitHub مع الواقعِ المقيس · **الحالةُ بعدَ العملِ:** 🟨 مُدخلةُ توثيقٍ في طلبِ دمجٍ مبنيٍّ فوقَ `#292`؛ لا شفرةَ ولا اختبارَ ولا عقدَ تغيّر
@@ -7754,6 +8129,7 @@
 #### الأثر
 
 ذاكرةُ المشروعِ والوثائقُ الحيّةُ تطابقُ `main@b9ba155d` وGitHub. **والتنفيذيُّ التالي:** `R6-B-03` (‏المرتبةُ 11 في فرزِ `WL-352`، بلا قرارِ مالكٍ) — وصلةُ `DATABASE_URL` بشهادةِ CA ذاتيّةٍ لا تعبرُ `guard:encryption`. و**قراران للمالكِ**: موضعُ لقطةِ المنحِ في الإنتاجِ وربطُها في `createProductionSystem`، ومصدرُ حقيقةِ المقترحاتِ الدستوريّةِ (‏شطرا `R6-A-05` الباقيان).
+
 ### [2026-10-08] — WL-355 — دوامُ منحِ القدراتِ: عقدُ مخزنٍ للدفترِ واختبارُ إعادةِ تشغيلِ عمليّةٍ فعليةٍ (شطرُ «المنح» من `R6-A-05`)
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** هويةٌ/تفويضٌ — شطرُ المنحِ من النتيجةِ `R6-A-05` المرتَّبةِ أولى غيرِ المحجوبةِ في فرزِ `WL-352` · **الحالةُ بعدَ العملِ:** 🟨 إصلاحٌ في طلبِ دمجٍ منفصلٍ؛ النتيجةُ نفسُها تبقى `open` (شطرُ المقترحاتِ الدستوريّةِ باقٍ)
@@ -7795,6 +8171,7 @@
 #### الأثر
 
 منحٌ سارٍ لا يضيعُ بإعادةِ تشغيلِ عمليّةٍ تُركِّبُ مخزناً دوّاماً؛ والفاقدُ إن فُقدَ يُضيّقُ الصلاحيةَ (اتجاهٌ آمنٌ). وشطرُ المقترحاتِ الدستوريّةِ معروضٌ على المالكِ بقرارٍ معماريٍّ صريحٍ لا يقفزُ فوقَه المنفِّذُ.
+
 ### [2026-10-08] — WL-354 — مصالحةُ أحكامِ جولةِ `WL-351` (ج12/ج7) مع `main` ونقلُها إلى العقدِ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** المرحلةُ «هـ» — نقلُ حكمِ مجلسٍ قائمٍ بلا مجلسٍ جديدٍ · **الحالةُ بعدَ العملِ:** 🟨 مُدخلةُ توثيقٍ وعقدٍ في طلبِ دمجٍ؛ لا شفرةَ إنتاجٍ تغيّرت (‏اختبارانِ عُدِّلا: إعلانُ نقصِ خطّةِ ج7، وطفرةُ M10)
@@ -7840,6 +8217,7 @@
 #### الأثر
 
 العقدُ الآن يطابقُ آخرَ جولةِ مجلسٍ مستقلّةٍ: 23 نتيجةً مفتوحةً بدلَ ثلاثينَ، والاختلافانِ المتبقّيانِ معروضانِ على المالكِ. خارطةُ العملِ التاليةَ: أعلى نتيجةٍ غيرِ محجوبةٍ من `docs/roadmap/06-debt-register.md` أو الطريقِ التنفيذيِّ المتبقّي.
+
 ### [2026-10-08] — WL-353 — إغلاقُ `R12-ASTRA-01` بعدَ إعادةِ اختبارِ المجلسِ لـ`WL-352`
 
 **المنفِّذُ:** Manus · **المسارُ والخطوةُ:** تسجيلُ الإغلاقِ الرسميِّ بعدَ دمجِ إصلاحِ `WL-352` وموافقةِ عضوَي المجلسِ المستقلَّينِ · **الحالةُ بعدَ العملِ:** 🟨 طلبُ دمجٍ مستقلٌّ مفتوحٌ إلى `main`؛ لم يُدمَج.
@@ -7883,6 +8261,7 @@
 #### الأثر
 
 سُجِّلَ إغلاقُ `R12-ASTRA-01` وحدَها بعدَ إجازةِ المجلسِ؛ بقيتْ 30 نتيجةً مفتوحةً، وبقيَ `M11.04-R12-01` خارجَ العقدِ وهذا الإغلاقِ.
+
 ### [2026-10-08] — WL-352 — `R12-ASTRA-01`: قيدُ حالةِ النقضِ لا يُستعادُ إلّا بسلطتِه الملكيّة — وفرزُ نتائجِ ج12/ج7 على `284f74d0`
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`، على `claude_opus_5_5`) · **المسارُ والخطوةُ:** المرحلةُ هـ — تنفيذٌ منضبطٌ لأوّلِ نتيجةٍ مرتَّبةٍ بلا حاجبٍ خارجيّ · **الحالةُ بعدَ العملِ:** 🟨 الإصلاحُ مقيسٌ في طلبِ دمجٍ؛ لا نتيجةَ أُغلِقَت ولا أُدرِجَت في العقد
@@ -7946,6 +8325,7 @@
 #### الأثر
 
 لا يرفعُ النقضَ الملكيَّ بعدَ الإقلاعِ إلّا أمرُ رفعٍ موقَّعٌ مقبولٌ لم يُستعمَل. وحاملُ السجلِّ يستطيعُ منعَ الإقلاع (‏فشلٌ مغلق)، ولا يستطيعُ رفعَ النقض. والاسترجاعُ معَ إرجاعِ مرجعِ الحداثةِ باقٍ حدّاً لـ`R3-A-01`. `M11.04` تبقى `⬜`.
+
 ### [2026-10-07] — WL-349 — النقضُ الملكيُّ دائمٌ: يُختَمُ قبلَ أن يتغيّرَ، ويُعيدُه الإقلاعُ من السجلِّ المختوم
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** تنفيذٌ جوهريٌّ — تقويةُ وظيفةٍ إنتاجيّةٍ مركَّبةٍ (‏الديوانُ، `WL-348`) لتصمدَ لإعادةِ التشغيل · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ، مفتوحٌ للمراجعة
@@ -8001,6 +8381,7 @@
 #### الأثر
 
 - أوامرُ الديوانِ الأربعةُ في الإنتاجِ صارت كلُّها دائمةَ الأثر: الإيقافُ والاستئنافُ على القرصِ (‏`HaltSwitch`)، والنقضُ ورفعُه في السجلِّ المختوم. لا نتيجةَ مراجعةٍ خارجيّةٍ أُغلِقت، ولا يُدَّعى أنّ النظامَ جاهزٌ للإنتاج.
+
 ### [2026-10-06] — WL-348 — الديوانُ الملكيُّ ومصادقةُ الملكِ القويّةُ في التركيبِ الإنتاجيّ: إيقافٌ واستئنافٌ ونقضٌ بأمرٍ موقَّعٍ وجلسةٍ قويّةٍ على مكوّناتِ الإنتاجِ نفسِها
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** تنفيذٌ جوهريٌّ — وظيفةٌ تشغيليّةٌ جديدةٌ في التركيبِ الإنتاجيّ (‏تتمّةُ `WL-345`…`WL-347`) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ، مفتوحٌ للمراجعة
@@ -8062,6 +8443,7 @@
 #### الأثر
 
 - أوّلُ وظيفةٍ سياديّةٍ تشغيليّةٍ قابلةٍ للنداءِ في التركيبِ الإنتاجيّ: `system.royalConsole.issue` بجلسةِ `system.kingAuth`. لا نتيجةَ مراجعةٍ خارجيّةٍ أُغلِقت، ولا يُدَّعى أنّ النظامَ جاهزٌ للإنتاج.
+
 ### [2026-10-06] — WL-347 — الديوانُ الملكيُّ (`royal-console`) يقبلُ الأمرَ بـ`crown.commandAsync`: آخرُ نداءٍ سياديٍّ متزامنٍ في `src/`، وخريطةُ ما يمنعُ `withLegislation` في الإنتاج
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** تنفيذٌ جوهريٌّ — المداخلُ السياديّةُ على المسارِ الإنتاجيِّ المختوم (‏تتمّةُ `WL-345`/`WL-346`) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ، مفتوحٌ للمراجعة
@@ -8102,6 +8484,7 @@
 #### الأثر
 
 - المداخلُ السياديّةُ الستُّ في `src/` (‏التشريع، القضاء، التقارير، التفويض الفدراليّ، الديوان، والنواةُ بالاحتياط) على `commandAsync`. وهذا لا يجعلُ النظامَ يعملُ في الإنتاج: `EXT-6` مفتوحٌ، ولا نتيجةَ مراجعةٍ خارجيّةٍ أُغلِقت.
+
 ### [2026-10-06] — WL-346 — المداخلُ السياديّةُ المتبقّيةُ (`judiciary` · `reports` · `federation`) تنادي `crown.commandAsync` لا `crown.command` المتزامن
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** تنفيذٌ جوهريٌّ — ربطُ المداخل السياديّة بالمسار الإنتاجيّ · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ، مفتوحٌ للمراجعة
@@ -8146,6 +8529,7 @@
 
 - **أربعةُ نداءاتٍ سياديّةٍ متبقّية** (judiciary×2 · reports×1 · federation×1) صارت `commandAsync`. و`WL-345` (‏#276) حوّلَ نداءَي `legislature` ودُمِجَ على `main@a40a299d`؛ وقياسُ `rg -n 'crown\.command\(' src/` على الشجرةِ المحدَّثةِ يُظهِرُ موضعينِ باقيينِ: `src/core/execution-kernel.mjs:191` (‏احتياطٌ لا يُنادى إلّا إن غابَ `commandAsync` عن البوابة — `LIVE-25`)، و**`src/console/royal-console.mjs:690` (‏`#acceptThroughCrown`) متزامنٌ فعلاً** ولم يُحصَ في عدِّ «الستّة» السابق — فالعدُّ كانَ ناقصاً، ومعالجتُه خارجَ نطاقِ هذا الطلبِ وتُفرَدُ بمُدخلةٍ لاحقة.
 - `withLegislation: false` لا يزالُ يمنعُ ربطَ السلطةِ بالتركيبِ الإنتاجيِّ — هذه خطوةٌ لاحقة.
+
 ### [2026-10-06] — WL-345 — `legislature.mjs` ينادي `crown.commandAsync` لا `crown.command` المتزامن
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** بنيةٌ أساسيّةٌ — ربطُ وحدةٍ سياديّةٍ بالمسارِ الإنتاجيِّ المختوم · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ، مفتوحٌ للمراجعة
@@ -8184,6 +8568,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا أثرَ على العقدِ ولا `version.json` ولا الخطوات. والتغييرُ في `src/` و`tests/` داخلَ نطاقِ بصمةِ خطِّ الأساس، فالقياسُ يُعادُ بعدَ الدمج (‏`OPS-1/MAIN-DRIFT-WINDOW`).
+
 ### [2026-10-06] — WL-344 — `DOC-30` (‏شقُّه الثالث): `R8/UNMARKED` يقرأُ §6 مع §4، فمعرِّفٌ مشطوبٌ بلا 🟢 في جدولِ «ما لا يملكُ المنفِّذُ إغلاقَه» لا يمرُّ؛ و`OPS-1/R6-REMEASURE` يُوسَمُ بعلامتِه الموحَّدة
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** دَينٌ `DOC-30` (‏§4.6) — الشقُّ الثالثُ المُعلَنُ غيرَ منفَّذٍ في `WL-340` · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ؛ **`DOC-30` غيرُ مُغلَقٍ** — الإغلاقُ بعدَ المراجعة
@@ -8225,6 +8610,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا أثرَ على العقدِ ولا `version.json` ولا الخطوات. والحاجزُ والاختبارُ داخلَ نطاقِ بصمةِ خطِّ الأساس، فالقياسُ يُعادُ بعدَ الدمج.
+
 ### [2026-10-06] — WL-343 — مصالحةٌ وثائقيّةٌ بعدَ `#272`: ما تركَه `WL-341` يصفُ `0e123878` و`#270` حاضراً صارَ لقطةً تاريخيّةً، والحاضرُ `main@35753f0c` بـCI ناجحٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** مصالحةُ الحالة (‏المادة 4) — بلا خطوةٍ ولا دَين · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ، مفتوحٌ للمراجعة
@@ -8255,6 +8641,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا أثرَ تنفيذيّاً. و`README.md` و`docs/CURRENT_STATE.md` و`docs/HANDOFF.md` داخلَ نطاقِ بصمةِ خطِّ الأساس، فدمجُ هذا الطلبِ يفتحُ نافذةَ `OPS-1/MAIN-DRIFT-WINDOW` كالمعتاد.
+
 ### [2026-10-06] — WL-342 — `DOC-31` (‏شطرُه الأوّل): `parseDebtRows` يقسمُ خلايا السجلِّ بتعريفِ `R4` لا بقسمةٍ ساذجةٍ، فلا يعرضُ `docs/HANDOFF.md` نصّاً من الوصفِ مالكاً
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** دَينٌ مكتشَفٌ `DOC-31` (‏§4.6) — بلا خطوة · **الحالةُ بعدَ العملِ:** 🟨 الشطرُ الأوّلُ منفَّذٌ ومختبَرٌ؛ **الصفُّ مفتوحٌ** بشطرِه الثاني (‏حسمُ تعريفِ الخليّة)
@@ -8293,6 +8680,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا أثرَ على عقدِ المراجعةِ ولا `version.json` ولا الخطوات. والمُفسِّرُ والاختبارُ داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي، فالقياسُ يُعادُ بعدَ الدمج (‏`OPS-1/MAIN-DRIFT-WINDOW`).
+
 ### [2026-10-06] — WL-341 — مصالحةُ ذاكرةِ المشروعِ بحقيقةِ `main@0e123878` وGitHub: إغلاقُ `#269` المُستبدَل، وتصحيحُ حمايةِ `main` وإصدارِ الشهاداتِ وCI في `PROJECT_STATUS.md` و`README.md` و`docs/CURRENT_STATE.md` والخارطة
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** مصالحةُ الحالة (‏المادة 4 والمادة 12) — بلا خطوةٍ ولا دَينٍ مُغلَق · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ، مفتوحٌ للمراجعة — **لا يُدَّعى إغلاقٌ ولا تُبدَّلُ رموزُ خطوات**
@@ -8335,6 +8723,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - **لا أثرَ تنفيذيّاً.** والملفّاتُ الأربعةُ داخلَ نطاقِ بصمةِ خطِّ أساسِ التخطّي إلّا السجلَّ واللوحة (‏`config/skip-baseline-scope.yaml`)، فدمجُ هذا الطلبِ يُعيدُ فتحَ نافذةِ `OPS-1/MAIN-DRIFT-WINDOW` كما يفعلُ كلُّ دمج.
+
 ### [2026-10-06] — WL-340 — `DOC-30`: علامةُ الإغلاقِ من خليّةِ المعرِّفِ لا من السطرِ كلِّه — `parseDebtRows` كانَ يحكمُ بالإغلاقِ من 🟢 في أيِّ موضعٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `DOC-30` (‏§4.6) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ في الاختبارِ، مفتوحٌ للمراجعة — **لا يُدَّعى إغلاقٌ**
@@ -8381,6 +8770,7 @@
 
 - `docs/HANDOFF.md` §2 يعرضُ `DOC-23` الآن (‏كانَ في §5 بالخللِ) و`DOC-30` جديدٌ.
 - `docs/HANDOFF.md` §5 لا يعرضُ `DOC-23` بعدَ الآن.
+
 ### [2026-10-06] — WL-339 — `DOC-30`: قيدُ دَينٍ بلا إصلاح — `parseDebtRows` يحكمُ بالإغلاقِ من رمزِ الإغلاقِ في أيِّ موضعٍ من السطرِ لا من خليّةِ المعرِّف
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `DOC-30` (‏§4.6) · **الحالةُ بعدَ العملِ:** 🟨 مُقيَّدٌ لا مُنفَّذ — بأمرِ المالكِ الصريحِ «سجِّلْه ديناً مستقلّاً دونَ تعديلٍ الآن»؛ لا مساسَ بشفرةٍ ولا حاجزٍ ولا اختبار
@@ -8416,6 +8806,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - `docs/HANDOFF.md` §2 يعرضُ `DOC-30` مفتوحاً على المنفِّذ، ويبقى يعرضُ `DOC-23` في §5 خطأً حتّى يُصلَحَ `DOC-30`.
+
 ### [2026-10-06] — WL-338 — `DOC-29`: حالةُ §4.3 من العقدِ لا من الصفِّ — `R8` يقرأُ `config/external-review.yaml`، و`parseDebtRows` يقرأُ المعرِّفَ بنقطةٍ، و21 صفّاً مُعلَّمةً بحالةِ العقد
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `DOC-29` (‏§4.6) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ في الحاجزِ والاختبارِ، مفتوحٌ للمراجعة — **لا يُدَّعى إغلاقٌ**، ولا تُغلَقُ ولا تُفتَحُ نتيجةٌ: العقدُ لم يُمَسّ
@@ -8465,6 +8856,7 @@
 
 - **`OPS-1/MAIN-DRIFT-WINDOW`:** الحزمةُ تمسُّ `scripts/` و`tests/` فتُبدِّلُ بصمةَ النطاق؛ فالمتوقَّعُ بعدَ الدمجِ سقوطُ `R7/SCOPE-DRIFT` على `main` حتّى يُعيدَ المسارُ الآليُّ القياسَ ويُنشَرَ الأثر — النافذةُ المُعلَنةُ نفسُها، ولا يُمَسُّ الأثرُ بيد. وعددُ ملفّاتِ الاختبارِ لم يتغيّرْ فلا `R6/STALE`.
 - **الوكيلُ التالي:** `docs/HANDOFF.md` §2 صارَ يُطابِقُ العقدَ في §4.3؛ و§5 «ما لا يُعادُ تنفيذُه» صارَ يذكرُ النتائجَ الـ21.
+
 ### [2026-10-06] — WL-337 — `LIVE-41`: ترتيبُ صندوقِ القصودِ داخلَ الملّي ثانيةِ الواحدةِ — عدّادٌ رتيبٌ في المعرِّفِ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `LIVE-41` (‏§4.6) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ في الشفرةِ والاختبارِ، مفتوحٌ للمراجعة — **لا يُدَّعى إغلاقٌ**: الحكمُ للمراجعة، والفرعُ مرفوعٌ لا مدموج
@@ -8519,6 +8911,7 @@
 - أيُّ كودٍ يُحلِّلُ المعرِّفَ بافتراضِ جزأينِ سيُكسَر؛ لم يُوجدْ ذلك في المستودع.
 
 ---
+
 ### [2026-10-05] — WL-336 — `DOC-28`: صفّا `LIVE-40` و`DOC-23` المكرَّرانِ في §4.6 بعدَ دمجِ `#256` — يبقى الأحدثُ لكلٍّ، وقاعدةُ `R9/DUP-ROW` في `guard:doc-counts`؛ و`LIVE-41` مقيسٌ ومُقيَّد
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** سلامةُ سجلِّ الدَّينِ — `DOC-28` (‏§4.6)، و`LIVE-41` مُقيَّدٌ لا مُنفَّذ · **الحالةُ بعدَ العملِ:** `DOC-28` منفَّذٌ ومقيسٌ؛ الإغلاقُ بعدَ المراجعة. لا مساسَ بـ`src/` ولا `config/external-review.yaml` ولا `version.json` ولا النسبِ ولا البوّابات.
@@ -8555,6 +8948,7 @@
 - كلُّ حلِّ تعارضٍ في سجلِّ الدَّينِ يُبقي صفّاً مكرَّراً صارَ يُسقِطُ `guard:doc-counts` في `validate` وفي CI.
 
 ---
+
 ### [2026-10-05] — WL-335 — `DOC-25`: استعادةُ الفقدِ التاريخيِّ المثبَتِ على `main` حرفيّاً من كوميتاتِ مصدرِه — بترُ `WL-282`/`WL-283`، وتعديلا `WL-115` و`WL-222`، وسطرُ `WL-291` — وإصلاحُ قياسِ `PS11`/`PS12` (‏`DOC-27`)
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** سلامةُ ذاكرةِ المشروعِ — `DOC-25` (‏§4.6)، و`DOC-26`/`DOC-27` مُكتشَفانِ فيه · **الحالةُ بعدَ العملِ:** الاستعادةُ منفَّذةٌ ومقيسةٌ مقابلَ كوميتاتِ المصدرِ مباشرةً؛ الإغلاقُ بعدَ المراجعة. الطلبُ مبنيٌّ فوقَ `#258` (‏فوقَ `#257`) ولا يُدمَجُ بيدِ المنفِّذ.
@@ -8605,6 +8999,7 @@
 - `DOC-26` بندُ العملِ التالي لسلامةِ الذاكرة، وفيه حكمُ مالكٍ في سطورِ العُرفِ القديم.
 
 ---
+
 ### [2026-10-05] — WL-334 — `DOC-24` (٢) و`DOC-25`: لا يمحو تغييرٌ تاريخاً مُثبَتاً — `guard:project-state` يقارنُ بقاءَ مُدخلاتِ السجلِّ وسطورِ اللوحةِ بينَ الأساسِ وكوميتِ الدمج (‏`PS11`–`PS13`)
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** سلامةُ ذاكرةِ المشروعِ — `DOC-24` الشقُّ (٢)، و`DOC-25` مُكتشَفٌ (‏§4.6) · **الحالةُ بعدَ العملِ:** الحاجزُ منفَّذٌ ومقيسٌ في الفحصِ المطلوبِ؛ الإغلاقُ بعدَ المراجعة. الطلبُ مبنيٌّ فوقَ `#257` (‏`WL-332`) ويُدمَجُ بعدَه.
@@ -8654,6 +9049,7 @@
 
 - **كلُّ طلبٍ مفتوحٍ يُعيدُ قاعدتَه بعدَ هذا يُقاسُ بالقاعدة:** `#256` يحملُ استثناءَ فجوةٍ لـ`WL-330` ونسخةً من السجلِّ بلا `WL-330` — إن حُلَّ تعارضُه بنسخةِ الفرعِ ردَّه `PS11`.
 - مراجعةُ أيِّ `history_amendments` جديدٍ صارَت نقطةَ المراجعةِ الواحدةَ لتعديلِ التاريخ.
+
 ### [2026-10-05] — WL-333 — `LIVE-40` (أ)(ب): تدويرُ مفتاحِ عقدةٍ قائمةٍ عبرَ صندوقِ القصودِ مُصادَقاً بالمفتاحَين، وفترةُ التثبيتِ جزءٌ من مادةِ القصدِ الموقَّعة — و(ج) حكمُ مالكٍ لم يُنفَّذ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `LIVE-40` (‏§4.6، الشقّانِ (أ) و(ب)؛ الشقُّ (ج) قرارُ مالكٍ صريحٌ في السجلِّ فلا يُنفَّذ) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ في الشفرةِ والاختبارِ، مفتوحٌ للمراجعة — **لا يُدَّعى إغلاقٌ**: الحكمُ للمجلس، والفرعُ مرفوعٌ لا مدموج
@@ -8684,6 +9080,7 @@
 
 **الـ commit:** يُملأُ بالدمج.
 --
+
 ### [2026-10-05] — WL-332 — `DOC-24`: استعادةُ مُدخلةِ `WL-330` وسطرِ لوحتِها بعدَ أن أسقطَهما دمجُ `#255` — والاستثناءُ الذي سترَ السقوطَ يُحذَف
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** سلامةُ ذاكرةِ المشروعِ — `DOC-24` (‏§4.6) · **الحالةُ بعدَ العملِ:** الحادثةُ مُصلَحةٌ في هذه الحزمة، والصنفُ (‏منعُ تكرارِها) في طلبٍ مستقلٍّ؛ الإغلاقُ بعدَ المراجعة.
@@ -8722,6 +9119,7 @@
 
 - `#256` (‏`WL-333`) يحملُ استثناءَ فجوةٍ لـ`WL-330` — يجبُ حذفُه عندَ إعادةِ قاعدتِه، وإلّا ردَّه `R4`.
 - مُولِّدُ `docs/HANDOFF.md` يرى `WL-330` من جديد.
+
 ### [2026-10-05] — WL-331 — `LIVE-37`: حالةُ الساعةِ السياديّةِ (‏P13، `clock-state.json`) داخلَ بصمةِ الحالةِ `V` وتحتَ حاجزِ الالتزام — الكتابةُ معاملةُ `clock.persist`، واسترجاعُها أقدمَ يُرَدُّ بفرقِ البصمةِ وبكشفِ الكاتبِ الأجنبيّ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** جذرُ الثقةِ — حاجزُ الالتزامِ (‏`LIVE-28` الخيار (ب): تتمّةُ جردِ `WL-325` الذي غابَ عنه P13) · **الحالةُ بعدَ العمل:** 🟨 منفَّذٌ ومقيسٌ في الفرعِ — **لا يُدّعى إغلاقٌ ولا `VERIFIED`**، والحكمُ للمجلسِ بعدَ المراجعة
@@ -8771,6 +9169,7 @@
 - لا تغييرَ في النسبةِ ولا في البوّاباتِ ولا في `config/external-review.yaml` ولا في `version.json` ولا في حالاتِ خطواتِ الخارطة.
 
 ---
+
 ### [2026-10-05] — WL-330 — `DOC-23`: توحيدُ علامةِ الإغلاقِ في سجلِّ الديونِ — ~~`ID`~~ + 🟢 على كلِّ صفٍّ مُغلَقٍ + قاعدةُ R8 في `guard:doc-counts`
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `DOC-23` (‏§4.6) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ — الإغلاقُ بعدَ المراجعة
@@ -8804,6 +9203,7 @@
 - كلُّ صفٍّ مُغلَقٍ في سجلِّ الديونِ صارَ يحملُ علامةً موحَّدةً، فمُولِّدُ `docs/HANDOFF.md` يَستطيعُ أن يقولَ «مفتوح» أو «مُغلَق» بلا التباسٍ.
 
 ---
+
 ### [2026-10-04] — WL-329 — حاجزُ ذاكرةِ المشروعِ `guard:project-state`: لا يُدفَعُ كودٌ وذاكرتُه خلفَه — في الخطّافِ وفي الفحصِ المُلزَم، وملخّصُ تسليمٍ مولَّدٌ، وحذفُ الفرعِ المدموجِ مُتحقَّقٌ منه
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — استمراريّةُ العملِ بينَ الوكلاءِ (‏أمرُ المالكِ في الجلسة: «حلٌّ دائمٌ داخلَ المستودع») · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ في الطلب — **لا يُدمَجُ في هذه المهمّةِ** بأمرِ المالك، والحكمُ للمراجعة
@@ -8847,6 +9247,7 @@
 - كلُّ طلبٍ بعدَ هذا يحملُ مُدخلتَه وقسمَ «الملفات المتأثرة» كاملاً أو يُرَدّ. لا تغييرَ في النسبِ ولا في `version.json` ولا في `config/external-review.yaml`.
 
 ---
+
 ### [2026-10-04] — WL-328 — `OPS-1/MAIN-DRIFT-WINDOW`: اللمسةُ (ج) مُثبَتةٌ تشغيليّاً — تشغيلةُ نشرٍ منتظرةٌ أُلغِيَت آليّاً حينَ بدأَت أحدثُ منها في المجموعةِ نفسِها، واكتملَ المسارُ إلى `main@acb6e8ad` أخضرَ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `OPS-1/MAIN-DRIFT-WINDOW` (§4.6)، قياسُ أثرِ `WL-327` على `main` · **الحالةُ بعدَ العملِ:** 🟨 (ج) مقيسةٌ على `main` بتزامنٍ حقيقيٍّ؛ (أ)(ب) باقيتانِ نقطتَي قرارٍ بشريٍّ — **والبندُ مفتوحٌ، والإغلاقُ للمجلسِ لا للمنفِّذِ (المادة 11 §1)**
@@ -8887,6 +9288,7 @@
 - `OPS-1/MAIN-DRIFT-WINDOW`: (ج) مُثبَتةٌ تشغيليّاً لا مُفترَضةٌ؛ والباقي (أ)(ب) للمالكِ/المجلس.
 
 ---
+
 ### [2026-10-04] — WL-327 — `OPS-1/MAIN-DRIFT-WINDOW`: `cancel-in-progress: true` في مسارِ النشرِ — تشغيلةٌ منتظرةٌ لا تَحجُبُ ما بعدها
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `OPS-1/MAIN-DRIFT-WINDOW` (§4.6، شقُّ (ج) من ثلاثِ لمساتٍ بشريّةٍ) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ — الإغلاقُ الكاملُ للدورةِ الآليّةِ يحتاجُ إقرارَ بيئةٍ ومراجعةَ دمجٍ (شقّانِ للمالكِ)
@@ -8984,6 +9386,7 @@
 - `D2`/`D4`/`D5`/`D7`/`D8` باقيةٌ للمالك.
 
 **الـ commit:** يُملأُ بالدمج.
+
 ### [2026-10-04] — WL-324 — `OPS-1/MAIN-DRIFT-WINDOW`: أوّلُ دورةٍ كاملةٍ عبرَ المسارِ بعدَ دمجٍ مُغيِّرٍ للنطاقِ (‏`#244` ⇐ `#245`) بلا نشرٍ يدويٍّ — وبثلاثِ لمساتٍ بشريّةٍ، فالمعيارُ بنصِّه غيرُ مُستوفى
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `OPS-1/MAIN-DRIFT-WINDOW` (‏§4.6، قياسُ معيارِ الإغلاق) · **الحالةُ بعدَ العملِ:** 🟨 مفتوحٌ — الشقُّ الآليُّ مقيسٌ يعملُ من أوّلِه إلى آخرِه، والباقي قيدُ مالكٍ
@@ -9016,6 +9419,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - `OPS-1/BOT-PR-CI` (‏مُغلَقٌ في `WL-319`): مقيسٌ مرّةً ثانيةً على `#245` — حُكمُ CI وقعَ على الطلبِ الآليِّ بلا لمس.
+
 ### [2026-10-04] — WL-323 — `LIVE-33`: ثلاثةُ توجيهاتِ `eslint-disable` لا تُسكِتُ شيئاً حُذِفَت (‏`3 warnings` ⇐ `0`) — وقياسُ دورةِ `OPS-1/MAIN-DRIFT-WINDOW` بعدَ `#241`: لم تكتملْ آليّاً، فنُشِرَ الأثرُ يدويّاً في `#243`
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `LIVE-33` (‏§4.6، مُكتشَفٌ بالقياسِ) و`OPS-1/MAIN-DRIFT-WINDOW` (‏§4.6، قياسُ معيارِ الإغلاقِ) · **الحالةُ بعدَ العملِ:** 🟨 `LIVE-33` منفَّذٌ ومقيسٌ — الإغلاقُ بعدَ المراجعة · `OPS-1/MAIN-DRIFT-WINDOW` باقٍ مفتوحاً بمعيارِه غيرَ مُستوفى
@@ -9052,6 +9456,7 @@
 - `#242` (‏`WL-321`/`WL-322`) لا يتصادمُ ترقيمُه مع `main`؛ وإن دُمِجَ أُزيلَت الفجوتانِ من `config/work-log-ids.yaml` (‏القاعدةُ `R4` تُسقِطُ استثناءً لم يبقَ له محلٌّ).
 
 **الـ commit:** يُملأُ بالدمج (‏فرعُ `fix/wl-323-live-33-unused-eslint-directives`).
+
 ### [2026-10-03] — WL-320 — `LIVE-32`: عدّادُ `pending` في `createSealedEventSink` لا يتضخّمُ بعدَ الفشل — الإرجاعُ المبكّرُ صارَ داخلَ `try` فيُغطّيه `finally`
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `LIVE-32` (‏§4؛ عدّادُ تشخيصٍ كاذبٌ) · **الحالةُ بعدَ العملِ:** 🟨 منفَّذٌ ومقيسٌ — الإغلاقُ بعدَ المراجعة
@@ -9079,6 +9484,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا أثرَ: العدّادُ تشخيصيٌّ غيرُ مقروءٍ في الإنتاج.
+
 ### [2026-10-03] — WL-319 — `OPS-1/BOT-PR-CI`: معيارُ الإغلاقِ مقيسٌ نقيّاً في أوّلِ دورةٍ بعدَ `WL-318` — طلبُ النشرِ `#239` حُوكِمَ آليّاً وصارَ `CLEAN` بلا أيِّ لمسٍ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `OPS-1/BOT-PR-CI` (‏§6؛ قياسُ إغلاقٍ، توثيقٌ وحدَه) · **الحالةُ بعدَ العملِ:** 🟢 `OPS-1/BOT-PR-CI` مُغلَقٌ بمعيارِه — الدمجُ والمراجعةُ يبقيانِ بيدٍ بقيدِ المالك
@@ -9109,6 +9515,7 @@
 - لم يُمَسَّ `config/external-review.yaml` ولا `version.json` ولا النسبةُ ولا البوّابات.
 
 ---
+
 ### [2026-10-03] — WL-318 — `OPS-1/BOT-PR-CI`: قياسُ `WL-315` الأوّلُ أسقطَ فرضيّةَ `WL-311` — فحصُ `workflow_dispatch` لا يدخلُ `statusCheckRollup` للطلب؛ فمسارُ النشرِ يُقِرُّ تشغيلةَ `pull_request` المحجوزةَ بـ`GITHUB_TOKEN`، والحكمُ يقرأُ ما تقرأُه الحماية
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `OPS-1/BOT-PR-CI` (‏§6) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — السببُ الجذريُّ مقيسٌ والإصلاحُ مقيسٌ بتجربةٍ حيّةٍ، والإغلاقُ يُقاسُ في أوّلِ دورةِ نشرٍ بعدَ الدمجِ بلا أيِّ لمسٍ للطلب
@@ -9159,6 +9566,7 @@
 - لم يُمَسَّ `config/external-review.yaml` ولا `version.json` ولا النسبةُ ولا البوّابات.
 
 ---
+
 ### [2026-10-03] — WL-317 — `LIVE-31`: إيقافٌ يصدرُ في أثناءِ ختمِ قيودِ المهمّةِ يمنعُ المُعالِجَ — فحصُ الإيقافِ يُعادُ بعدَ `flushAudit` في `ExecutionKernel.submit`
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`؛ الشفرةُ والاختبارُ بوكيلٍ فرعيٍّ في فرعٍ معزولٍ، والمراجعةُ والتوثيقُ بالمنفِّذ) · **المسارُ والخطوةُ:** `P0` — `LIVE-31` (‏§4.6؛ مُكتشَفٌ هنا · تنفيذٌ ⇒ مراجعة)
@@ -9196,6 +9604,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا يمسُّ `LIVE-25` (‏`commandAsync` والختمُ قبلَ المُعالِجِ كما هما). ويمسُّ `src/` و`tests/` ⇒ `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ حتّى دورةِ القياس.
+
 ### [2026-10-03] — WL-316 — `LIVE-30`: مُحوِّلُ السجلِّ المختومِ (‏`sealedAudit`) لا يكتبُ قيداً بعدَ قيدٍ سقطَ ختمُه — كانَ ثقبٌ صامتٌ تصدُقُ معه سلسلةُ التجزئة؛ وقُيِّدَ `LIVE-32`
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`؛ الشفرةُ والاختبارُ بوكيلٍ فرعيٍّ في فرعٍ معزولٍ، والمراجعةُ والتوثيقُ بالمنفِّذ) · **المسارُ والخطوةُ:** `P0` — `LIVE-30` (‏§4.6؛ مُكتشَفٌ هنا · تنفيذٌ ⇒ مراجعة) · `LIVE-32` (‏مُكتشَفٌ هنا، مُقيَّدٌ لا مُصلَح)
@@ -9235,6 +9644,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - يقوّي `LIVE-25`/`LIVE-27` (‏الختمُ قبلَ المُعالِجِ وقبلَ رجوعِ الإبلاغِ) دونَ مساسٍ بشفرتِهما. ويمسُّ `src/` و`tests/` ⇒ `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ حتّى دورةِ القياس.
+
 ### [2026-10-03] — WL-315 — `OPS-1/BOT-PR-CI`: مسارُ النشرِ لا يَخضرُّ حتّى يقعَ حكمُ CI الآليُّ على رأسِ طلبِه — وظيفةُ `bot-pr-verdict` تنتظرُ تشغيلةَ الإرسالِ وتَحكُمُ، بلا سرٍّ ولا بيئةٍ ولا مساسٍ بالحماية
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `OPS-1/BOT-PR-CI` (‏§6 من سجلِّ الديون؛ تنفيذٌ ⇒ قياسٌ بعدَ الدمج) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — الحكمُ الآليُّ صارَ جزءاً من النشرِ ومقيساً على شواهدَ مسجَّلةٍ، والإغلاقُ يُقاسُ في أوّلِ دورةٍ بعدَ الدمجِ بلا لمسٍ للطلب
@@ -9289,6 +9699,7 @@
 - لم يُمَسَّ `config/external-review.yaml` ولا `version.json` ولا النسبةُ ولا البوّابات.
 
 ---
+
 ### [2026-10-03] — WL-314 — `R6-A-13` / `R6-B-05`: حارسُ `M6.07` في وثيقةِ الاحتواءِ يَقيسُ مُنتِجَ `budget-exceeded` في الشفرةِ ويَرفضُ مرادفاتِ الغيابِ مُطبَّعةً — 13 طفرةً كانت تنجو صارَت تسقط
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`؛ الاختبارُ بوكيلٍ فرعيٍّ في فرعٍ معزولٍ، والمراجعةُ والتوثيقُ بالمنفِّذ) · **المسارُ والخطوةُ:** `P0` — `R6-A-13` و`R6-B-05` (‏§4.3؛ العضوانِ في `WL-307` على `open` بطفرتَينِ ناجيتَين)
@@ -9328,6 +9739,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - يمسُّ `tests/` ⇒ `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ حتّى دورةِ القياس.
+
 ### [2026-10-03] — WL-313 — `R6-A-11`: الوحدةُ `src/persistence/retention.mjs` لا تملكُ قدرةَ حذفٍ بعدَ اليومِ — `purge` و`eraseById` يرفضانِ بـ`RETENTION_PURGE_UNAUTHORIZED` قبلَ لمسِ الوصلةِ؛ واكتشافُ `DOC-22` وإغلاقُه
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`؛ الشفرةُ والاختبارُ بوكيلٍ فرعيٍّ في فرعٍ معزولٍ، والمراجعةُ والتوثيقُ بالمنفِّذِ) · **المسارُ والخطوةُ:** `P0` — `R6-A-11` (‏§4.3؛ العضوانِ في `WL-307` على `open`، وبندُ `R10-F-07`) · `DOC-22` (‏§4.6، مُكتشَفٌ هنا)
@@ -9371,6 +9783,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا مُنادٍ إنتاجيٌّ تأثّرَ (‏`rg`). ويمسُّ `src/` و`tests/` ⇒ `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ حتّى دورةِ القياس.
+
 ### [2026-10-03] — WL-312 — `R10-F-03`: انقلابُ شاهدِ حدِّ الإعادةِ بمقبسِ الحداثةِ يُوثَّقُ في `ADR 0006` وفي رأسِ الشاهدِ وفي `ROOT_OF_TRUST.md` §5 — بحدِّه في الإنتاجِ مُعلَناً
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `R10-F-03` (‏نتيجةُ مجلسٍ جديدةٌ من `WL-307`، تقريرُ `M11.04` ج10 من `claude_fable_5_1`، غيرُ مُقيَّدةٍ في العقد) · `R3-A-01`/`EXT-6` (‏سياقٌ لا إغلاق)
@@ -9412,6 +9825,7 @@
 - يمسُّ `tests/` (‏تعليقاً) فيُغيِّرُ بصمةَ النطاقِ: `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ حتّى دورةِ القياس.
 
 ---
+
 ### [2026-10-03] — WL-311 — `OPS-1/BOT-PR-CI`: مسارُ النشرِ يُطلِقُ CI على فرعِه بـ`workflow_dispatch` فيُقيَّدُ «فحص الجودة الكامل» على رأسِ طلبِ النشرِ بلا إعادةِ فتحٍ — بلا سرٍّ جديدٍ ولا مساسٍ بالبيئةِ أو الحماية
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `OPS-1/BOT-PR-CI` و`OPS-1/MAIN-DRIFT-WINDOW` (‏§6 و§5 من سجلِّ الديون؛ تنفيذٌ ⇒ قياسٌ بعدَ الدمج) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — الشقُّ المنفِّذيُّ منجزٌ ومقيسٌ بنيةً، ومعيارُ الإغلاقِ يُقاسُ في أوّلِ دورةِ نشرٍ بعدَ الدمج
@@ -9463,6 +9877,7 @@
 - لم يُمَسَّ `config/external-review.yaml` ولا `version.json` ولا النسبةُ ولا البوّابات.
 
 ---
+
 ### [2026-10-03] — WL-310 — `R10-F-06`: `npm run validate` يَجلُبُ كوميتاتِ المراجعةِ قبلَ `npm test` كمسارَي CI، فلا يَسقُطُ `R6-A-10` على استنساخٍ كاملٍ لـ`main`؛ ورسالةُ الحارسِ تُسمّي العلاجَ الصحيحَ
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `R10-F-06` (‏نتيجةُ مجلسٍ جديدةٌ من `WL-307`، تقريرُ `M11.06` ج5 من `claude_fable_5_1`، غيرُ مُقيَّدةٍ في العقد) · `EXT-1` (‏الضابطُ التعويضيُّ: hook ‏`pre-push`)
@@ -9508,6 +9923,7 @@
 - يمسُّ `tests/` فيُغيِّرُ بصمةَ النطاقِ: `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ حتّى دورةِ القياسِ (‏`OPS-1/MAIN-DRIFT-WINDOW`).
 
 ---
+
 ### [2026-10-03] — WL-309 — `LIVE-27` / `R10-F-04`: المُبلِّغونَ الستّةُ عن الحجرِ ينتظرونَ ختمَ إشارتِهم (‏`reportAwaitingSeal`)، واكتشافُ `LIVE-29` وإغلاقُه (‏`memory-isolation-breach` غيرُ معلَنٍ للحاجب)
 
 **المنفِّذُ:** Perplexity Computer (‏`soaav-svg`) · **المسارُ والخطوةُ:** `P0` — `LIVE-27` (‏§4.6؛ تنفيذٌ ⇒ مراجعة)، ونتيجةُ المجلسِ `R10-F-04` (‏`WL-307`)، و`LIVE-29` (‏§4.6، مُكتشَفٌ هنا)
@@ -9569,6 +9985,7 @@
 - لا مسارَ متزامنَ أُعيد: التاجُ والنواةُ والتذكرةُ والدفترُ ومُحوِّلُ السجلِّ لم تُمَسّ. ولم يُمَسَّ `src/root-of-trust/production-runtime.mts` (‏`WL-308`) ولا `.github/`.
 
 ---
+
 ### [2026-10-03] — WL-308 — `R10-F-01`: البيانُ المختومُ صفريُّ العهدِ لا يُعفى من مقارنتِه بمرجعِ الحداثةِ الخارجيِّ — رُفِعَ شرطُ `manifestEpoch > 0` من فحصَي الإقلاع؛ وقُيِّدَ `LIVE-28`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `R10-F-01` (‏نتيجةُ مجلسٍ جديدةٌ من `WL-307`، غيرُ مُقيَّدةٍ في العقد) · `EXT-6`/`R3-A-01` (‏فحصُ الحداثةِ القائمُ)
@@ -9612,6 +10029,7 @@
 - لا أثرَ على التطوير: بلا مقبسٍ لا فحصَ كما كان (‏ADR 0006).
 
 ---
+
 ### [2026-10-03] — WL-307 — جولةُ مجلسِ النماذجِ المستقلِّ (M11.04 ج10 · M11.05 ج4 · M11.06 ج5): 30 نتيجةً رُوجِعَت، 10 اتفاقٌ على `closed`، 11 اتفاقٌ على `open`، 9 اختلافٌ — التقاريرُ الخامّةُ على القرصِ، العقدُ لم يُمَسَّ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `M11.04` · `M11.05` · `M11.06` — المرحلةُ «هـ» من §5 · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — الجولةُ عُقِدَت والتقاريرُ الخامّةُ مكتوبةٌ، والأحكامُ جاهزةٌ للتقييدِ بإذنِ المالكِ
@@ -9679,6 +10097,7 @@
 - النتيجةُ `R10-F-01` (عاليةٌ) تصفُ مسارَ تجاوزٍ جديدَ للحداثةِ يستحقُّ الإصلاحَ بعدَ تقييدِه.
 - النتيجةُ `R10-F-04` (متوسطة) تتقاطعُ مع `LIVE-27` و`WL-306`: ستّةُ مُبلِّغينَ ينادونَ `report` المتزامنَ الذي يرمي على حارسِ الإنتاجِ.
 - النتيجةُ `R10-F-05` تتقاطعُ مع `LIVE-26` (سجلُّ الوكلاءِ في الذاكرةِ).
+
 ### [2026-10-03] — WL-306 — `LIVE-27`: لا نافذةَ فقدٍ بينَ الإبلاغِ عن الحجرِ وختمِ قيدِه — `QuarantineWarden.reportSealed`، و`report` المتزامنُ يُرَدُّ على السجلِّ المختوم؛ وتوثيقُ دمجِ `#215` و`#216`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `LIVE-27` (‏§4.6؛ تنفيذٌ ⇒ مراجعة)
@@ -9732,6 +10151,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا مسارَ متزامنَ أُعيدَ: التاجُ والنواةُ والتذكرةُ والدفترُ لم تُمَسّ.
+
 ### [2026-10-03] — WL-305 — `R6-A-05`: حالةُ الحجرِ في النظامِ الإنتاجيِّ تدومُ عبرَ إعادةِ التشغيلِ — تُعادُ من السجلِّ المختومِ قبلَ أيِّ طلب، والإغلاقُ يختمُ طابورَ القيود؛ واكتشافُ `LIVE-26`/`LIVE-27`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `R6-A-05` (‏بعدَ `LIVE-25`؛ تنفيذٌ ⇒ إعادةُ اختبار)
@@ -9793,6 +10213,7 @@
 
 - `#215` يضيفُ ملفَّ اختبارٍ أيضاً ويرفعُ `docs/ROOT_OF_TRUST.md` إلى 233؛ مَن دُمِجَ ثانياً يلزمُه 234 (‏`guard:doc-counts`).
 - الإقلاعُ يقرأُ السجلَّ المختومَ مرّةً إضافيّةً (‏كما يقرأُه لشاهدَي الإيقافِ والدفتر).
+
 ### [2026-10-02] — WL-304 — `LIVE-25`: المسارُ التنفيذيُّ الإنتاجيُّ بعدَ التذكرةِ على السجلِّ المختومِ والدفترِ الموقَّع — `CrownGateway.commandAsync`، والتاجُ والنواةُ على مُحوِّلِ الختمِ، ولا مُعالِجَ قبلَ الختم؛ وتوثيقُ دورةِ ما بعدَ `#213`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `LIVE-25` (‏§4.6؛ تنفيذٌ ⇒ إعادةُ اختبار)
@@ -9854,6 +10275,7 @@
 - مُحوِّلُ الختمِ مشتركٌ: أوّلُ فشلِ ختمٍ يجعلُ كلَّ إلحاقٍ تالٍ في السلسلةِ والتاجِ والنواةِ مرفوضاً — فشلٌ مغلقٌ للنظامِ كلِّه حتى إعادةِ التشغيل، لا ثقبٌ صامتٌ في السجلّ.
 - خارجَ الإنتاجِ: البوابةُ بدفترٍ غيرِ موقَّعٍ وسجلٍّ متزامنٍ تسلكُ في `commandAsync` المسارَ المتزامنَ نفسَه؛ ومن لا يملكُ `commandAsync` (‏بدائلُ الاختبار) يُنادى بـ`command`.
 - `EXT-6` باقٍ: المُشغِّلُ الإنتاجيُّ لا يُقلِعُ بلا مصدرِ حداثةٍ حقيقيّ.
+
 ### [2026-10-02] — WL-303 — `R6-A-07`: حدُّ السلطةِ الملكيّةِ عندَ نقطةِ الإنفاذِ الإنتاجيّةِ نفسِها (‏مصادقةٌ ⇒ تفويضٌ ⇒ سياسةٌ ⇒ تنفيذٌ)؛ وإصدارُ الشهاداتِ بالتوكنِ؛ وسجلُّ السلسلةِ مختوماً؛ وتوثيقُ دورةِ ما بعدَ `#211`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `R6-A-07` (‏تنفيذٌ عندَ نقطةِ الإنفاذِ ⇒ إعادةُ اختبارِ المجلسِ)، و`LIVE-24` (‏فصلُ المفتاحِ الملكيِّ ⇒ إعادةُ اختبار)، و`LIVE-25` (‏جديدٌ §4.6)
@@ -9917,6 +10339,7 @@
 
 - كلُّ مُستدعٍ لنقطةِ الإنفاذِ بفعلٍ سياديٍّ في الإنتاجِ يلزمُه أن يحملَ `royalCommand: { command, signature }`؛ وخارجَ الإنتاجِ يبقى المُحقِّقُ المنطقيُّ القديمُ مقبولاً (‏حكمُه `boolean`).
 - `EXT-6` باقٍ: المُشغِّلُ الإنتاجيُّ لا يُقلِعُ بلا مصدرِ حداثةٍ حقيقيٍّ؛ والاختباراتُ هنا تحقنُ الساعةَ والمقبسَ.
+
 ### [2026-10-02] — WL-302 — الأمرُ الملكيُّ على مفتاحِ الإيقافِ: حداثةٌ وعهدٌ ومنعُ إعادةٍ ونطاقُ توقيعٍ وأثرُ رفضٍ؛ وإغلاقُ مسارِ `() => true` المحقونِ؛ والوضعُ الآمنُ للنواةِ بسلطةٍ لا بنصِّ فاعلٍ؛ وحمايةُ `main` كاملةً؛ وتوثيقُ دورةِ ما بعدَ `#209`/`#210`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` — `R5-B-07` · `R6-A-08` · `R6-A-07` (‏جزءٌ)، و`EXT-1` (‏§6)، و`LIVE-24` (‏جديدٌ §4.6) · **الحالةُ بعدَ العملِ:** كودٌ ومقاييسُ على الفرعِ؛ **لا نتيجةَ مراجعةٍ أُغلِقَت** و`config/external-review.yaml` لم يُمَسَّ.
@@ -9989,6 +10412,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 كلُّ مُستدعٍ لـ`HaltSwitch.halt/resume` بأمرٍ صارَ يلزمُه `commandId` و`targetEpoch`؛ ومُحقِّقاتُ الاختبارِ المعزولةُ تُمرَّرُ أوامرَ بالصيغةِ الكاملةِ (‏`shapedCommandFor`). والطلبُ يمسُّ `src/` و`tests/` فيُتوقَّعُ `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ فإعادةُ القياسِ بمسارِها المصمَّمِ.
+
 ### [2026-10-02] — WL-301 — إعادةُ ضبطِ الحقيقةِ: تنظيفُ الفروعِ وطلباتِ الدمجِ، ومواءمةُ README والخارطةِ ولوحةِ الحالةِ والوثائقِ مع `main@d79cded2`، ووثيقةُ حالٍ حاليّةٍ واحدةٌ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `DOC` · `LIVE-22` · `EXT-7` (§4.6 و§6 من سجلِّ الديونِ) — تنظيفٌ ومواءمةٌ وثائقيّةٌ بأمرِ المالكِ المؤرَّخِ 2026-10-02 · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — الوثائقُ الحاليّةُ تصفُ `main`، ودَينانِ أُغلِقا بالقياسِ، وأربعةٌ قُيِّدَت مفتوحةً، والدمجُ يحتاجُ مراجعةً من غيرِ صاحبِ الطلبِ
@@ -10042,6 +10466,7 @@
 - **`LIVE-23`** يُغيِّرُ معنى «CI أخضرُ» في كلِّ تقريرٍ لاحقٍ: يُذكَرُ معه ما يُتخطّى.
 
 ---
+
 ### [2026-10-02] — WL-300 — توصيلُ verifier إلى HaltSwitch وإزالةُ مسار CLI المفتوح
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` (§Production Root of Trust) — إغلاقُ فجواتِ الربط · **الحالةُ بعدَ العملِ:** 🟩 `P0-ROT-Verifier-Wired` منفَّذٌ — `royalCommandVerifier` موصولٌ إلى `HaltSwitch` عندَ إنشائِه داخلَ `production-runtime`، ومسارُ `scripts/halt-switch.mjs` يَتطلَّبُ تفويضاً تشفيرياً حقيقيّاً.
@@ -10053,6 +10478,7 @@
 - **P0-B — توصيلُ AttestedClock:** `createProductionSystem()` يَستدعي `await attestedClock.attest()` قبلَ إعلانِ الجاهزيةِ، ويتحققُ من `attestation() !== null`. أُضيفَت آليةُ تجديدٍ قبلَ `maxAgeMs/2`. إن فشلَ النصابُ أو قدمَ البرهانُ، يَفشلُ الإقلاعُ مغلقاً.
 - **فشلُ CI على main@7ad69ef:** السببُ baseline متقادمٌ (227→228 ملفاً). لا علاقةَ له بالكود.
 - **Invariant:** لا `() => true`، ولا مقارنةَ معرّفٍ، ولا `Date.now()` كساعةٍ موثوقةٍ، ولا `InMemoryFreshnessSocket` في الإنتاجِ.
+
 ### [2026-10-02] — WL-299 — إزالةُ verifier الملكيِّ المفتوحِ وتوصيلُ AttestedClock
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` (§Production Root of Trust) — إصلاحُ ثغراتٍ أمنيّةٍ · **الحالةُ بعدَ العملِ:** 🟩 `P0-ROT-Verifier-Clock` منفَّذٌ — لا `() => true` في الإنتاجِ، التحققُ التشفيريُّ من الأوامرِ الملكيّةِ مُفعَّلٌ، و`AttestedClock` موصولٌ من سياسةِ الوقتِ.
@@ -10063,6 +10489,7 @@
 - **حدُّ الحمايةِ المُعلَنُ:** لا يتوفَّرُ اتصالُ UDP من بيئةِ CI إلى مصادرِ Roughtime (مقيسٌ سابقاً: 0/2). الإنتاجُ الحقيقيُّ يَحتاجُ وصولاً إلى مصدرَينْ على الأقلَّ أو مصدرَ وقتٍ محليٍّ موثوقاً. لا يُختلَقُ بُرهانٌ ولا يُستبدَلُ بساعةِ الجهازِ.
 - **P0-C — Freshness:** لا يوجدُ backend إنتاجيٌّ للحداثةِ في هذه البيئةِ (لا TPM/HSM). المُشغِّلُ يَرفضُ مغلقاً. طلبٌ محدَّدٌ للمالكِ: جهازُ TPM/HSM مطلوبٌ، أو قرارٌ باستخدامِ witnessٍ خارجيٍّ.
 - **Invariant:** لا `() => true` في مسارِ الإنتاجِ، ولا `Date.now()` كساعةٍ موثوقةٍ، ولا بُرهانُ وقتٍ مُختلَقٌ.
+
 ### [2026-10-02] — WL-298 — إصلاحُ إقلاعِ الإنتاجِ: هويّةٌ من HSM وساعةٌ موثوقةٌ ومُشغِّلٌ فعليٌّ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` (§Production Root of Trust) — إصلاحُ فجواتِ الإقلاعِ · **الحالةُ بعدَ العملِ:** 🟩 `P0-ROT-Boot-Fix` منفَّذٌ — `createProductionSystem()` يُقلعُ في `NODE_ENV=production` بهويّةِ ملكٍ من HSM (لا برمجيّةٍ)، وساعةٍ موثوقةٍ عند حقنِها. المُشغِّلُ الإنتاجيُّ يَفشلُ مغلقاً بلا backend حداثةٍ مدعومٍ أو ساعةٍ موثوقةٍ. اختباراتُ عمليةٍ منفصلةٍ تُثبتُ النجاحَ والفشلَ المغلقَ.
@@ -10078,6 +10505,7 @@
   6. 3 اختباراتِ عمليةٍ منفصلةٍ (S1–S3): تشغيلُ `production-entry.mjs` في عمليّةٍ منفصلةٍ ببيئةِ إنتاجٍ فعليةٍ.
 - **حدُّ الحمايةِ المُعلَنُ:** لا يوجدُ مصدرُ وقتٍ موثوقٌ محليّاً (attested) في بيئةِ CI. الإنتاجُ الحقيقيُّ يحتاجُ HSM أو مصدرَ وقتٍ موقَّعاً. لا يُختلَقُ بُرهانٌ ولا يُسقَطُ الضمانُ. إصدارُ الشهاداتِ الإنتاجيِّ (`CA.issue()`) يحتاجُ مساراً غيرَ متزامنٍ للتوقيعِ — **خارجُ نطاقِ هذا PR**.
 - **Invariant:** لا `new KingIdentity()` في مسارِ الإنتاجِ، ولا `Date.now()` كساعةٍ موثوقةٍ، ولا بُرهانُ وقتٍ مُختلَقٌ.
+
 ### [2026-10-02] — WL-297 — P0 Production Root of Trust Integration — ربطُ السلسلةِ الكاملةِ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `P0` (§Production Root of Trust) — تنفيذ · **الحالةُ بعدَ العملِ:** 🟩 `P0-ROT-Integration` منفَّذٌ ومُدمَجٌ — نقطةُ دخولٍ إنتاجيّةٍ موثوقةٌ تربطُ جذرَ الثقةِ بسلسلةِ الإنفاذِ والنواةِ، و`serve-state.mjs` يرفضُ الإنتاجَ.
@@ -10088,6 +10516,7 @@
 - أُغلِقَ `scripts/serve-state.mjs` أمامَ بيئةِ الإنتاجِ: يرفضُ `NODE_ENV=production` أو `STATE_ENV=production` برمزِ `SERVE_STATE_NOT_PRODUCTION_PATH`.
 - 9 اختباراتِ تكاملٍ (A–H) تُثبتُ السلسلةَ الكاملةَ: رفضُ غيابِ الحداثةِ، رفضُ بيئةِ التطويرِ، استخدامُ Root of Trust فعلياً، رفضُ مصدرِ مفاتيحَ مُصدِّرٍ، بقاءُ الحالةِ عبرَ إعادةِ التشغيلِ، رفضُ الحالةِ القديمةِ من نقطةِ الدخولِ، إغلاقُ مسارِ serve-state، الإثباتُ الشاملُ للسلسلةِ، وإثباتُ BEFORE/AFTER.
 - **Invariant:** لا عمليّةٌ إنتاجيّةٌ حسّاسةٌ يمكنُ أن تُنفَّذَ إلّا عبرَ جذرِ الثقةِ الإنتاجيِّ الموثوقِ، مع إلزامِ الحداثةِ والاعتماديّاتِ الأمنيّةِ الموثوقةِ.
+
 ### [2026-10-01] — WL-296 — توثيقُ نجاحِ سلسلةِ النشرِ الآليّ وتنظيفُ الفروع
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `LIVE-22` (§4.6) — توثيق · **الحالةُ بعدَ العملِ:** 🟨 `LIVE-22` مُغلَقٌ بالمعنى الضيّق (النشرُ يُطلَق آليّاً)، `OPS-1/MAIN-DRIFT-WINDOW` مفتوحٌ (موافقةُ البيئةِ والدمجُ يدويّان)
@@ -10284,6 +10713,7 @@
 - نتائجُ `EXT-6` (مرجعُ الحداثةِ الخارجَ القرصِ) مرتبطةٌ بـ`M11.04-F07` و`R4-K3-01` — اتفاقٌ على بقائِهما `open`.
 
 ---
+
 ### [2026-10-01] — WL-291 — إغلاقُ OPS-1/RESIDENT-OBJECTS و OPS-1/PUBLISH-PLAN-SYNC بقياسٍ على main@e1e39fc
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `OPS-1/RESIDENT-OBJECTS` · `OPS-1/PUBLISH-PLAN-SYNC` — إغلاقُ ديونٍ (المرحلةُ «و» من §5) · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — دينانِ أُغلِقا بقياسٍ على main@e1e39fc
@@ -10298,6 +10728,7 @@
 - RESIDENT-OBJECTS: معيارُ القياسِ الأصليُّ (استنساخٌ نظيفٌ + `fetch:reviewed-commits` ⇒ 15/15) لم يُعَدْ يُقاسُ مباشرةً — لكنّ سببَ الحاجةِ (بقاءُ بقايا) زالَ بنيويّاً مع ubuntu-latest.
 
 ---
+
 ### [2026-10-01] — WL-290 — تصحيحُ عدّاداتِ العقدِ في سجلِّ الدَّينِ: 30 مفتوحةٌ (لا 44) و57 إجمالي
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `DOC` — تصحيحُ وثائقيّ (المرحلةُ «و» من §5) · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — العدّاداتُ تطابقُ المصدر
@@ -10313,6 +10744,7 @@
 - لا يوجد حاجزٌ يُقارنُ عددَ النتائجِ في سجلِّ الدَّينِ بعددِها في `external-review.yaml` — التصحيحُ وثائقيٌّ بحتٌ
 
 ---
+
 ### [2026-09-30] — WL-289 — LIVE-17 · OPS-1/M5: إغلاقُ دَينَينِ بنقلِ CI إلى GitHub-hosted runner
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `LIVE-17` · `OPS-1/M5` — إغلاقُ ديونٍ (المرحلةُ «و» من §5) · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — LIVE-17 وOPS-1/M5 مُغلقانِ بقياسٍ على main@09c8722
@@ -10330,6 +10762,7 @@
 - **OPS-1/M5:** معيارُ الإغلاقِ الثاني (قياسُ تشغيلتَينِ متتاليتَينِ تُنتِجانِ الأثرَ نفسَهُ بايتاً) لم يُقَسْ بشكلٍ مباشرٍ، لكنّ سببَ الحاجةِ إليهِ (بقاءُ حالةٍ بينَ التشغيلاتِ) زالَ ببنيةِ GitHub-hosted runner — فلا حالةَ تَنتقلُ أصلاً.
 
 ---
+
 ### [2026-09-30] — WL-288 — chore: قياسُ خطِّ أساسِ التخطّي على a48e82c — نشرٌ كاملٌ بلا عائقٍ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `OPS-1` — مسارُ النشرِ الكامل (المرحلةُ «و» من §5) · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — الأثرُ منشورٌ على main وCI أخضر
@@ -10342,6 +10775,7 @@
 - **CI على main أخضر:** تشغيلة `36743558447` — `# tests 2345` · `# pass 2302` · `# fail 0` · `# skipped 43` · `bare_skips: 0`.
 
 ---
+
 ### [2026-09-30] — WL-287 — fix: sync-plan-commits يقبل 8–40 محرف hex + تقصير الخطط
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `OPS-1` — إصلاحُ مسارِ النشر (المرحلةُ «و» من §5) · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — السكربتُ يَقبلُ 8–40 والخططُ مُصحَّحةٌ
@@ -10352,6 +10786,7 @@
 - **العَطَبُ:** `sync-plan-commits.mjs` كانَ يَرفضُ تجزئةً بـ40 محرفاً في خططِ المراجعة، فمسارُ النشرِ يَسقُطُ. الإصلاحُ: regex يَقبلُ 8–40 محرفاً، والخططُ قُصِّرت إلى 8.
 
 ---
+
 ### [2026-09-30] — WL-286 — نقل CI من عدّاء المالك المقيم إلى GitHub-hosted runner (ubuntu-latest)
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `LIVE-18` · `OPS-1/M5` · `LIVE-17` — نقلُ البنية التحتيّة (المرحلةُ «و» من §5) · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — جميعُ المساراتِ على ubuntu-latest والعدّاءُ مُلغى التسجيل
@@ -10375,6 +10810,7 @@
 - **`gh` CLI:** متوفّرٌ على ubuntu-latest — يُحلُّ `OPS-1/RUNNER-NO-GH` بنيويّاً.
 
 ---
+
 ### [2026-09-30] — WL-285 — FreshnessSocket: تصميمُ واجهةِ استرجاعِ الحالة + STALE_MANIFEST_EPOCH + اختباراتُ قبولٍ (PR #187 — مفتوحٌ للمراجعةِ)
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `R3-A-01` — تصميمٌ معماريٌّ (المرحلةُ «ج» من §5) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — التصميمُ والاختباراتُ جاهزةٌ، القرارُ المعماريُّ للمالك
@@ -10385,6 +10821,7 @@
 - **PR مفتوحٌ للمراجعة** — لم يُدمَجْ بعدُ بأمرِ المالك.
 
 ---
+
 ### [2026-09-30] — WL-284 — M11.04 · M11.05 · M11.06: المرحلةُ 1 — التحققُ والفرزُ، 17 نتيجةً مُصلَحةً على main@89f376c0، وتصميمٌ معماريٌّ لمجموعةِ استرجاعِ الحالة، وخياراتٌ للمالك
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `M11.04` · `M11.05` · `M11.06` — التحققُ والفرزُ والتصميم (المرحلةُ «هـ» من §5) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — 17 نتيجةً أُصلِحَتْ وأُعدَّت أدلّتُها، ولا فجواتٍ تنفيذيّةٍ مؤكَّدة، والقرارُ المعماريُّ للمالك
@@ -10479,6 +10916,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - حتّى يُغلقَ `LIVE-22` جذريّاً، كلُّ انزياحِ نطاقٍ على `main` يَحتاجُ إطلاقاً يدويّاً مُعلَناً للقياسِ من المنفِّذِ — وهذا يُطيلُ نافذةَ حُمرةِ `main` ولا يُبطِلُ تصميمَ `MAIN-DRIFT-WINDOW` بل يُقيِّدُ آليّتَهُ.
+
 ### [2026-09-29] — WL-283 — M11.04: تسجيلُ إغلاقاتِ المجلسِ المتّفقِ عليها (14 نتيجةً) من الجولةِ الثامنةِ، ورفعُ أربعِ اختلافاتٍ للمالكِ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `M11.04` · `M11.05` · `M11.06` — معالجةُ نتائجِ جولةِ مجلسِ النماذجِ (المرحلةُ «هـ» من §5 في سجلِّ الدَّينِ) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — 14 نتيجةً مُغلَقةٌ باتفاقِ عضوينِ، و4 اختلافاتٍ مرفوعةٌ للمالكِ، و`M11.05` و`M11.06` دونَ نصابٍ
@@ -10524,6 +10962,7 @@
 
 - يَلمِسُ `config/` و`docs/` ⇒ `R7/SCOPE-DRIFT` متوقَّعٌ على `main` بعدَ الدمجِ.
 - `M11.04` تقدَّمَ: 22 نتيجةً عُولِجَت (14 مُغلَقةٌ + 4 مرفوعةٌ + 4 متّفقٌ على بقائِها). تبقى `M11.05` (9) و`M11.06` (13) دونَ جولاتٍ كاملةٍ.
+
 ### [2026-09-29] — WL-282 — LIVE-22: تشغيلةُ القياسِ الآليُّ يكتملُ ولا يَنشرُ — واقعةُ `workflow_run` مكبوبةٌ لفاعلِ البوتِ، فانطلاقُ النشرِ بيدٍ بشريّةٍ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** دَينُ عمليّةٍ مكتشَفٌ (`OPS-1/MAIN-DRIFT-WINDOW` · `§4.6`) · **الحالةُ بعدَ العملِ:** 🟨 الدَّينُ مُقيَّدٌ والحلُّ المؤقَّتُ المُعلَنُ نُفِّذَ، والحلُّ الجذريُّ (مفتاحُ نشرٍ) على المالكِ
@@ -10560,6 +10999,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - حتّى يُغلقَ `LIVE-22` جذريّاً، كلُّ انزياحِ نطاقٍ على `main` يَحتاجُ إطلاقاً يدويّاً مُعلَناً للقياسِ من المنفِّذِ — وهذا يُطيلُ نافذةَ حُمرةِ `main` ولا يُبطِلُ تصميمَ `MAIN-DRIFT-WINDOW` بل يُقيِّدُ آليّتَهُ.
+
 ### [2026-09-29] — WL-281 — M11.04 ج8 · M11.05 ج2 · M11.06 ج3: إطلاقُ جولةِ مجلسِ إعادةِ الاختبارِ، وتقاريرُ خامّةٌ لثلاثةِ وكلاءَ والرابعُ سقطَ مرّتَينِ، وتقريرُ «ب1» نتيجتانِ جديدتانِ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `M11.04` · `M11.05` · `M11.06` — إطلاقُ جولةِ مجلسٍ وإيداعُ التقايريرِ الخامِّ (المرحلةُ «هـ» من §5 في سجلِّ الدَّينِ) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — التقايريرُ الخامُّةُ مُودَعةٌ لا مُؤلَّفةٌ، وكلُّ نتيجةٍ في العقدِ تبقى `open`، والعضوُ الثاني للارتباطَينِ `M11.05` و`M11.06` سقطَ مرّتَينِ فبقيتْ جولتُهما دونَ نصابٍ
@@ -10666,6 +11106,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - يَلمِسُ `docs/` داخلَ نطاقِ البصمةِ ⇒ `R7/SCOPE-DRIFT` متوقَّعٌ على `main` بعدَ الدمجِ حتّى تُعادَ دورةُ القياسِ (`OPS-1/MAIN-DRIFT-WINDOW`).
+
 ### [2026-09-29] — WL-279 — LIVE-21: ثغرةٌ عاليةٌ في `fast-uri` عبرَ `ajv` — مُكتشَفةٌ ومُغلَقةٌ في الدفعةِ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `LIVE-21` — دَينٌ مُكتشَفٌ حيٌّ (§4.6) · **الحالةُ بعدَ العملِ:** ✅ منجزٌ — مُغلَقٌ في الدفعةِ نفسِها
@@ -10704,6 +11145,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا يَلمِسُ `src/` ولا `tests/`. لا نتيجةَ مراجعةٍ تُغلَقُ ولا بوّابةَ تُفتَحُ.
+
 ### [2026-09-28] — WL-278 — R6-CS-01 · R6-CS-02 · R6-LU-01 · R6-LU-02 · R6-LU-03: مجسُّ `S13` يَقيسُ نسختَه ويُدرِّجُ حكمَه ويَحرُسُ خروجُه الحكمَ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** خمسُ نتائجِ مراجعةٍ مفتوحةٌ (§4.3) من الجولةِ السادسةِ لـ`M11.04`، كلُّها على ملفٍّ واحدٍ · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — مُعالَجةٌ في المجسِّ **والخمسُ تبقى `open`** والإغلاقُ حكمُ مجلسٍ
@@ -10745,6 +11187,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - يَلمِسُ `tests/` ⇒ `R7/SCOPE-DRIFT` متوقَّعٌ على `main` بعدَ الدمجِ (`OPS-1/MAIN-DRIFT-WINDOW`).
+
 ### [2026-09-28] — WL-277 — R5-A-04: `ADR 0006` يُضيَّقُ إلى المقيسِ — لا شرطَ لحالةِ التوكنِ، و§4 لرفضِ الخاتَمِ وحدَه، و`S13` حاشيةٌ على «اللقطةِ الجزئيّةِ»
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `R5-A-04` — نتيجةُ مراجعةٍ مفتوحةٌ (§4.3)، توثيقٌ · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — الوصفُ مُصحَّحٌ **والنتيجةُ تبقى `open`** والإغلاقُ حكمُ مجلسٍ
@@ -10782,6 +11225,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا يَلمِسُ `src/` ولا `tests/`.
+
 ### [2026-09-28] — WL-276 — R5-A-03: `requirePoP: false` لا يُبنى في الإنتاجِ — إسقاطُ الضمانِ الصريحُ مرفوضٌ برمزِه في الواجهةِ كما في نقطةِ الإنفاذ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `R5-A-03` — نتيجةُ مراجعةٍ مفتوحةٌ (§4.3) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — الشطرانِ المُسمَّيانِ مُعالَجانِ في الشفرةِ **والنتيجةُ تبقى `open`** والإغلاقُ حكمُ مجلسٍ
@@ -10823,6 +11267,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - تَلمِسُ `src/` و`tests/` ⇒ `R7/SCOPE-DRIFT` متوقَّعٌ على `main` بعدَ الدمجِ (`OPS-1/MAIN-DRIFT-WINDOW`).
+
 ### [2026-09-28] — WL-275 — R5-B-05: التصنيفُ لا يُؤخَذُ من المُنادي وحدَه في بوابةِ الخروج، ومعه `LIVE-20`: المختومُ باسمِه القانونيِّ كانَ يَعبُرُ منعَ الإخراج
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `R5-B-05` — نتيجةُ مراجعةٍ مفتوحةٌ (§4.3)، و`LIVE-20` — دَينٌ مُكتشَفٌ · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — `R5-B-05` مُعالَجةٌ في الشفرةِ **وتبقى `open`** والإغلاقُ حكمُ مجلسٍ؛ و`LIVE-20` مُغلَقٌ في البوابةِ ونصُّ السياسةِ للمالكِ
@@ -10863,6 +11308,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - تَلمِسُ `src/` و`tests/` ⇒ `R7/SCOPE-DRIFT` متوقَّعٌ على `main` بعدَ الدمجِ (`OPS-1/MAIN-DRIFT-WINDOW`).
+
 ### [2026-09-28] — WL-274 — R5-B-10: `requireIdentityGate: false` لا يُبنى في الإنتاجِ، ومعه `DOC-19`: المستودعُ عامٌّ وحمايةُ `main` مُنفَذةٌ جزئيّاً خلافَ ما في السجلِّ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `R5-B-10` — نتيجةُ مراجعةٍ مفتوحةٌ (§4.3)، و`DOC-19` — دَينُ توثيقٍ مُكتشَفٌ · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — `R5-B-10` مُعالَجةٌ في الشفرةِ **وتبقى `open`** وإغلاقُها حكمُ مجلسٍ (المادة 11)؛ و`DOC-19` شطرُ الوصفِ مُنجَزٌ والقراراتُ للمالكِ
@@ -10911,6 +11357,7 @@
 
 - الدفعةُ تَلمِسُ `src/` و`tests/` ⇒ `R7/SCOPE-DRIFT` متوقَّعٌ على `main` بعدَ الدمجِ حتّى يُعادَ القياسُ (`OPS-1/MAIN-DRIFT-WINDOW`).
 - **كلُّ دمجٍ صارَ محجوباً بموافقةِ مراجِعٍ** — ومسارُ النشرِ الآليُّ (‏طلبُ `github-actions[bot]`) محجوبٌ بها كذلك.
+
 ### [2026-09-28] — WL-273 — DOC-18: سجلُّ الدَّينِ يُخفي بنودَه بِنيةً — §5 مكرَّرٌ، و§6 فارغٌ، وجدولُ §4.6 مشطورٌ — والحواجزُ خضراءُ
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `DOC-18` — دَينُ توثيقٍ مُكتشَفٌ في سجلِّ الديونِ · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — مُكتشَفٌ ومُصلَحٌ في الدفعةِ نفسِها
@@ -10956,6 +11403,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - الدفعةُ تَلمِسُ `scripts/` و`tests/` فتُبدِّلُ بصمةَ نطاقِ خطِّ أساسِ التخطّي، **فيُتوقَّعُ `R7/SCOPE-DRIFT` على `main` بعدَ الدمجِ** حتّى يُعادَ القياسُ ويُدمَجَ طلبُ النشرِ — وهي `OPS-1/MAIN-DRIFT-WINDOW` القائمةُ لا دَينٌ جديدٌ.
+
 ### [2026-09-28] — WL-272 — R5-B-01 + R5-A-05: إعلانُ ثباتِ مخزنِ السحبِ صريحاً، ومخزنُ الذاكرةِ لا يُبلِّغُ `persisted: true`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `R5-B-01` و`R5-A-05` — نتيجتا مراجعةٍ مفتوحتانِ (§4.3) · **الحالةُ بعدَ العملِ:** 🟨 جزئيٌّ — `R5-B-01` مُعالَجةٌ في الشفرةِ، و`R5-A-05` في شطرِ الخبرِ وحدَه؛ **والنتيجتانِ `open`** وإغلاقُهما حكمُ مجلسٍ في جولةِ إعادةِ اختبارٍ (المادة 11)
@@ -11007,6 +11455,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - لا يمسُّ `R5-A-03`/`R5-B-10`/`R5-B-05`. ويُضيفُ ملفَّ اختبارٍ فيُحرِّكُ عدَّ خطِّ أساسِ التخطّي (`223` ⇒ `224`)، وتقادُمُ الأثرِ على `main` قائمٌ قبلَ هذا الطلبِ (`OPS-1/MAIN-DRIFT-WINDOW`).
+
 ### [2026-09-28] — WL-271 — LIVE-19: رمزُ جلسةٍ بترميزِ base64url يبدأُ بشرطةٍ فيُرفَضُ زوراً في `parseArgs`
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `LIVE-19` — دَينٌ مكتشَفٌ حيٌّ · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ
@@ -11041,6 +11490,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 - يَفتحُ هذا الإصلاحُ مسارَ إعادةِ تشغيلِ القياسِ بعدَ دمجِ `WL-266` — فالعَطَبُ كانَ يُبطِلُ القياسَ كلَّه.
+
 ### [2026-09-26] — WL-268 — DOC-17: حاجزُ العدّاداتِ كانَ يَعُدُّ المشطوبَ مفتوحاً
 
 **المنفِّذُ:** Perplexity Computer · **المسارُ والخطوةُ:** `DOC-17` · **الحالةُ بعدَ العملِ:** 🟢 مُغلَقٌ — مُكتشَفٌ ومُصلَحٌ في الدفعةِ نفسِها
@@ -11719,6 +12169,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 خطواتُ الخارطةِ الباقيةُ كلُّها خارجَ يدِ المنفِّذِ (حمايةُ الفرعِ: مالكٌ؛ المراجعةُ المستقلّةُ: مجلسٌ؛ القرارُ الملكيُّ: مالكٌ)، فعملُ المنفِّذِ الجاري ديونُ §4.6 و§6. **وكلُّ تقريرٍ لاحقٍ بالمادةِ §6 من أمرِ المالكِ ناقصٌ أعدادَ الاختباراتِ حتّى يُغلَقَ `LIVE-17`** — يُعلَنُ ذلكَ في كلِّ تقريرٍ ولا يُستَرُ.
+
 ### [2026-09-23] — WL-252 — إغلاقُ `OPS-1/V2-WINDOW`: نافذةُ انتقالِ عقدِ الهويّةِ قُفِلَت بقياسٍ
 
 **المنفِّذُ:** Perplexity Computer (أمرُ المالكِ: اقرأِ الحالةَ واتّبِعْ من آخرِ نقطةٍ مثبتةٍ) · **المسارُ والخطوةُ:** `OPS-1/V2-WINDOW` — مسارُ إعادةِ القياسِ · **الحالةُ بعدَ العملِ:** ✅ مُغلَقٌ — و`OPS-1` **لا يزالُ غيرَ مُغلَقٍ** (`M5` · `M6` · `R7-COST` · `RUNNER-NO-GH` · `SCOPE-BLIND` · `MAIN-DRIFT-WINDOW`)
@@ -11776,6 +12227,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 لا نسبةَ · لا بوّابةَ · لا نسخةَ · لا حكمَ مراجعةٍ. 222 ملفَّ اختبارٍ ثابتةٌ.
+
 ### [2026-09-22] — WL-250 — فجوةُ نشرِ الأثر: مسارُ النشرِ يُحدِّثُ خططَ المراجعةِ بالكوميتِ المقيسِ قبلَ الحاجزِ
 
 **المنفِّذُ:** Perplexity Computer (أمرٌ من المالكِ: أَصلِحِ الأخطاءَ وأَكمِلِ الخطواتِ) · **المسارُ والخطوةُ:** `OPS-1` — مسارُ إعادةِ القياسِ · **الحالةُ بعدَ العملِ:** ✅ منجزٌ شطرُ الكودِ — و`OPS-1` **لا يزالُ غيرَ مُغلَقٍ** (`M5` و`M6`)
@@ -11806,6 +12258,7 @@
 #### الأثرُ على المساراتِ الأخرى
 
 لا نسبةَ · لا بوّابةَ · لا نسخةَ · لا حكمَ مراجعةٍ. `222` ملفَّ اختبارٍ ثابتةٌ (سكربتٌ جديدٌ ليس اختباراً).
+
 ### [2026-09-22] — WL-249 — فكُّ الجُمودِ بعدَ الدمجِ: دَينُ `main` لا يُحمَّلُ على طلبٍ لم يُحدِثْهُ، وكوميتاتُ المراجعةِ تُجلَبُ فلا تَخضَرُّ تشغيلةٌ ببقايا مجلدٍ
 
 **المنفِّذُ:** Perplexity Computer (أمرٌ من المالكِ: أَصلِحِ الأخطاءَ وأَكمِلِ الخطواتِ) · **المسارُ والخطوةُ:** `OPS-1` — مسارُ إعادةِ القياسِ · **الحالةُ بعدَ العملِ:** ✅ منجزٌ شطرُ الكودِ — و`OPS-1` **لا يزالُ غيرَ مُغلَقٍ**
@@ -12239,6 +12692,7 @@
 - **`M11.04`** تبقى مؤجَّلةً مُصرَّحاً بها — لا فكَّ تأجيلٍ ولا رفعَ نسبةٍ ولا فتحَ بوّابةٍ.
 - **والنتائجُ الإحدى عشرةُ التي يتقاطعُ معها `S13`** بقتْ `open` كلُّها — لم تُبدَّلْ حالةُ واحدةٍ.
 - وأحكامُ الإغلاقِ في نتائجِ هذهِ الجولةِ للمجلسِ لا للمنفِّذِ.
+
 ### [2026-09-21] — WL-238 — قياسُ دفعةِ `S13` على معاييرِ القبولِ `A`–`H` من أمرِ المالكِ، وجمعُ حزمةِ الإثباتِ في سجلٍّ واحدٍ لطلبِ إعادةِ اختبارِ المجلسِ
 
 **المنفِّذُ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك) · **المسارُ والخطوةُ:** `M11.04` — تنفيذُ §4 و§5 من أمرِ التنفيذِ الرسميِّ الصادرِ من المالكِ في دفعةِ `S13`: قياسُ الدفعةِ المدموجةِ على معاييرِ القبولِ `A`–`H`، وجمعُ حزمةِ الإثباتِ العشرِ في سجلٍّ واحدٍ · **الحالةُ بعدَ العملِ:** ✅ منجزٌ
@@ -12369,6 +12823,7 @@
 - **`M11.04`** تبقى مؤجَّلةً مُصرَّحاً بها كما هي — لا فكَّ تأجيلٍ ولا رفعَ نسبةٍ ولا فتحَ بوّابةٍ في هذهِ الدفعةِ.
 - **دفعةُ إصلاحِ `S13` صارتْ مأذونةً بالترتيبِ** (الرفعُ قبلَ التعديلِ وقعَ) — وتظلُّ أحكامُ إعادةِ الاختبارِ والإغلاقِ للمجلسِ.
 - العيوبُ الإجرائيّةُ الخمسةُ في المجسِّ تُقيِّدُ دفعاتِ القياسِ القادمةَ (مسارُ استيرادٍ نسبيٌّ، وتصنيفٌ بمحاورَ لا حكمٌ مركَّبٌ واحدٌ، ورمزُ خروجٍ يحرُسُ الحكمَ) — ولم تُعالَجْ بعدُ.
+
 ### [2026-09-21] — WL-235 — إغلاقُ الدَّينِ `LIVE-14`: قراءةٌ محدودةٌ بفهرسٍ خطواتيٍّ في طبقةِ السجلِّ لا لقطةٌ كاملةٌ في طبقةِ المصادقةِ
 
 **المنفِّذُ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك) · **المسارُ والخطوةُ:** `M11.05` — إغلاقُ الدَّينِ `LIVE-14` (المادة 12/3 والتفويض §5): استعادةُ قيدِ استهلاكِ العاملِ كانت تَنسخُ السجلَّ الدائمَ كاملاً (`EventLog.snapshot()`) فصارَ زمنُها خطّيّاً في طولِ السجلِّ (79.8ms عندَ 200 ألفِ واقعةٍ) · **الحالةُ بعدَ العملِ:** ✅ منجزٌ
@@ -12482,6 +12937,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 #### الأثرُ على المساراتِ الأخرى
 
 صارَ في المستودعِ قاعدةٌ مُنفَذةٌ: **أثرُ خطِّ أساسِ التخطّي يُقابَلُ بالواقعِ لا بالوثيقةِ وحدَها** — فلا يَمُرُّ أثرٌ متقادِمٌ أخضرَ. وعددُ الحواجزِ 50 وملفّاتُ الاختبارِ 218 (لم تتغيّر). ولا بوّابةَ فُتِحَت ولا نسبةَ تغيّرَت
+
 ### [2026-09-20] — WL-232 — رقمُ قياسٍ مكتوبٌ بيدٍ في عقدِ مراجعةٍ: صحيحٌ يومَ كُتِبَ، بالٍ بعدَهُ — فصارَ مولَّداً ومحروساً
 
 **المنفّذُ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك) · **المسارُ والخطوةُ:** `M11.05` — إصلاحُ النتيجةِ المفتوحةِ `R5-A-06` من الجولةِ الأولىِ (تقرير: `R5-A-01`، رافعُها `gpt_5_6_sol`، خُطورةٌ `low`، ملفُّها `docs/external-review/M11.05-round-1-plan.md`): تفاوتُ خطِّ أساسِ التخطّي (١٢١ مقابل ١٢٦) — وتقييدُ الدَّينِ المكتشَفِ `LIVE-15` (المادة 12/3 والتفويض §5) · **الحالةُ بعدَ العملِ:** ✅ منجزٌ شطرُ المنفِّذِ — والنتيجةُ تبقى `open` بحقٍّ لا بتقصيرٍ حتّى يحكُمَ المجلسُ (المادة 11 §1)
@@ -12520,6 +12976,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 #### الأثرُ على المساراتِ الأخرى
 
 صارَ في المستودعِ قاعدةٌ مُنفَذةٌ: **عددُ تخطٍّ في عقدِ مراجعةٍ يُولَّدُ بأمرٍ ويُنسَبُ إلى كوميتٍ أو يَسقُطُ الحاجزُ** — فلا تُطلَقُ جولةٌ قادمةٌ على خطِّ أساسٍ بالٍ. وعددُ الحواجزِ 50 وملفّاتُ الاختبارِ 218. ولا بوّابةَ فُتِحَت (‏لا `G9` ولا `G10` ولا `G11`) ولا نسبةَ تغيّرَت ولا عدّادَ خطوةٍ ولا حالةَ خطوةٍ في خريطةِ الطريقِ، ولا عُدِّلَ `version.json`، ولا لُمِسَ `config/external-review.yaml`
+
 ### [2026-09-20] — WL-231 — إغلاقُ ثُقبِ إعادةِ التشغيلِ في رمزِ العاملِ: قيدُ الاستهلاكِ كانَ يُكتَبُ ولا يُقرأُ
 
 **المنفّذُ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك) · **المسارُ والخطوةُ:** `M11.05` — إصلاحُ النتيجةِ المفتوحةِ `R5-B-03` من الجولةِ الأولىِ (تقرير: `R5-B-01`، رافعُها `grok_4_6`، خُطورةٌ `high`، مِسبارُ `KING-02`): رمزُ عاملٍ استُهلكَ يُقبَلُ مرّةً ثانيةً بمجرَّدِ إنشاءِ `KingAuthenticator` جديدٍ داخلَ نافذةِ الخطوةِ — وتقييدُ الدَّينِ المكتشَفِ `LIVE-14` (المادة 12/3 والتفويض §5) · **الحالةُ بعدَ العملِ:** ✅ منجزٌ شطرُ المنفِّذِ — والنتيجةُ تبقى `open` بحقٍّ لا بتقصيرٍ حتّى يحكُمَ المجلسُ (المادة 11 §1)
@@ -12553,6 +13010,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 #### الأثرُ على المساراتِ الأخرى
 
 قيدُ استهلاكِ العاملِ صارَ يُقرأُ من الدفترِ الذي كانَ يُكتَبُ فيهِ، فكلُّ مستدعٍ للمصادقِ (‏طبقةُ البياناتِ ونصُّ الخدمةِ) يَرِثُ المنعَ بلا تغييرٍ في نداءِهِ. ولا بوّابةَ فُتِحَت (‏لا `G9` ولا `G10` ولا `G11`) ولا نسبةَ تغيّرَت ولا عدّادَ خطوةٍ ولا حالةَ خطوةٍ في خريطةِ الطريقِ، ولا عُدِّلَ `version.json`، ولا لُمِسَ `config/external-review.yaml`
+
 ### [2026-09-20] — WL-230 — إصلاحُ إيقافِ العاملِ تحتَ الحملِ الذي لم يكن يُرى محليّاً، وتقفيةُ القاعدةِ في القياسِ المحليِّ
 
 **المنفّذُ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك) · **المسارُ والخطوةُ:** `M11.05` — دفعُ إصلاحِ نتائجِ الجولةِ الأولىِ (Batch 1): إصلاحُ فشلِ التشغيلةِ `35479235637` في اختبارِ `M5.08` (إيقافٌ شاملٌ تحتَ حملٍ رُدَّ بـ`HALT_ROYAL_COMMAND_REQUIRED` لأنَّ اختبارَ العاملِ كانَ يُوقِفُ بلا أمرٍ ملكيٍّ)، وإقفالُ فجوةِ القياسِ التي سَترَتْهُ محليّاً (تسعونَ اختباراً كانت تُتخطّى بلا قاعدةِ بياناتٍ)، وتقييدُ الدَّينِ المكتشَفِ `LIVE-13` (المادة 12/3 والتفويض §5) · **الحالةُ بعدَ العملِ:** ✅ منجزٌ شطرُ المنفِّذِ — والنتائجُ الخمسُ تبقى `open` بحقٍّ لا بتقصيرٍ حتّى يحكُمَ المجلسُ (المادة 11 §1)
@@ -12584,6 +13042,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 #### الأثرُ على المساراتِ الأخرى
 
 عقدُ الإيقافِ في مسارِ `M5.08` صار موصُولاً بالأمرِ الملكيِّ كغيرِهِ، والقياسُ المحليُّ صار يغطّي اختباراتِ القاعدةِ فلا تُدفَعُ دفعةٌ تُصدِّقُها البوّابةُ وحدها. ولا بوّابةَ تُفتحُ ولا نسبةَ تتغيّرُ ولا عُدِّلَ `version.json` ولا حرفٌ في `config/external-review.yaml`
+
 ### [2026-09-20] — WL-229 — توصيلُ الأمرِ الملكيِّ في مساراتِ الإيقافِ كافّةً وإصلاحُ ما كسرَهُ الإنفاذُ في التشغيلةِ الثانيةِ
 
 **المنفّذُ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك) · **المسارُ والخطوةُ:** `M11.05` — دفعُ إصلاحِ نتائجِ الجولةِ الأولىِ (Batch 1): توصيلُ بوّابةِ الأمرِ الملكيِّ (R5-B-07، تقرير: R5-B-05) عبرَ وحدةِ التحكّمِ وأداةِ التشغيلِ وتمرينِ الطوارئِ وبلاطاتِ الاختبارِ، وتوصيلُ مُحقِّقِ الأمرِ السياديِّ (R5-B-06، تقرير: R5-B-04) في بيئاتِ طبقةِ البياناتِ، وإصلاحُ ما كسرَهُ سقفُ القدراتِ (R5-B-09، تقرير: R5-B-07) في فاعلي الاختبارِ، وتقييدُ الدَّينِ المكتشَفِ `LIVE-12` (المادة 12/3 والتفويض §5) · **الحالةُ بعدَ العملِ:** ✅ منجزٌ شطرُ المنفِّذِ — والنتائجُ الخمسُ تبقى `open` بحقٍّ لا بتقصيرٍ حتّى يحكُمَ المجلسُ (المادة 11 §1)
@@ -12653,6 +13112,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 #### الأثرُ على المساراتِ الأخرى
 
 `M11.05` Batch 1 يكتملُ شطرُهُ التنفيذيُّ فعليّاً لا وصفاً. ولا بوّابةَ تُفتحُ ولا نسبةَ تتغيّرُ ولا عُدِّلَ `version.json` ولا حرفٌ في `config/external-review.yaml` — وهذا إذنُ إجراءٍ لا إذنُ إغلاقٍ
+
 ### [2026-09-20] — WL-227 — إصلاحُ خمسِ نتائجَ من M11.05 الجولةِ الأولى (Batch 1)
 
 **الفرع:** `fix/m1105-r1-batch1-enforcement`
@@ -12716,6 +13176,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 - **Executor:** نُفِّذَ الإصلاحُ والاختبار. لا صلاحيّةَ للإغلاق.
 - **Council:** إعادةُ اختبارٍ من عضوَين مختلفين (المادة 11/3). صلاحيّةُ الإغلاق.
 - **Owner:** القراراتُ السياديّةُ والمالكيّة.
+
 ### [2026-09-19] — WL-226 — تشغيلُ مجلسِ النماذجِ على `M11.05` الجولةِ الأولىِ فعليّاً: تقريرُ العضوَينِ الخامُّ ومصفوفةُ المقارنةِ وتقييدُ تسعِ نتائجَ `open`
 
 **المُنفِّذُ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك) · **المسارُ والخطوةُ:** `M11.05` — شطرُ المنفِّذِ من الخطوةِ: **تشغيلُ العضوَينِ وتقييدُ تقاريرِهما** (المادة 11 §11.1: المنفِّذُ يُجهِّزُ ويُطلِقُ ويُقيِّدُ ولا يُؤلِّفُ النتائجَ ولا يُصدرُ حكمَ إعادةِ الاختبارِ). إذنُ الإجراءِ مُقيَّدٌ في الحزمةِ §1 و§0.1 · **الحالةُ بعدَ العملِ:** ✅ منجزٌ شطرُ التشغيلِ والتقييدِ؛ والنتائجُ مُقيَّدةٌ `open` — والإغلاقُ يطلبُ كوميتَ إصلاحٍ ودليلَ إعادةِ اختبارٍ وعضوَينِ أعادا الاختبارَ (المادة 11/3) — والخطوةُ `M11.05` تبقى `⬜`
@@ -12815,6 +13276,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 
 - لم تُطلَقْ الجولةُ بعدُ — يُنتظَرْ دمجُ هذه المدخلةِ على `main` ثمّ إطلاقُ عضوَينِ مستقلَّينِ
 - لم تُقيَّدْ نتائجُ — لا يُقيَّدُ إلا ما يُنتِجُهُ الأعضاءُ أنفسُهم
+
 ### [2026-09-19] — WL-223 — تصحيحُ ثلاثِ ملاحظاتٍ على `WL-222`: دقّةُ زعمِ «بلا تغيير»، خطأُ تنسيقٍ، وعددُ المُدخلاتِ
 
 **المُنفِّذُ:** `orchestrator` · **المسار:** `§4.6/DOC-16` · **الحالةُ:** `verified-by-measurement`
@@ -12845,6 +13307,7 @@ CI على الفرعِ `fix/live-14-bounded-authn-restore-safe` (run `3554596191
 
 - لم تُعدَّلْ المتنُ الأصليُّ لأيِّ مُدخلةٍ — التصحيحُ يُشيرُ إلى `WL-222` ولا يُبدِّلُها
 - لم يُعَدْ فحصُ المحتوى على `main` البعيدِ — يُجرى محليّاً على `HEAD`
+
 ### [2026-09-19] — WL-222 — إغلاقُ `DOC-16`: ترتيبُ مُدخلاتِ سجلِّ الأعمالِ غيرُ تنازليٍّ، والقاعدةُ `R6` تَمنعُ عودَتَه
 
 #### المنفِّذُ
@@ -12909,6 +13372,7 @@ $ node scripts/guard-work-log-ids.mjs
 #### الأثرُ على المساراتِ الأخرى
 
 لا أثرَ مباشرَ على مساراتٍ أخرى. لا خطوةَ خارطةٍ تُفتَحُ ولا نسبةَ تتغيّرُ ولا بوابةَ تُفتَحُ. المُدخلاتُ نُقِلَت لا حُرِّفَت، والحاجزُ يَمنعُ عودةَ الخللِ.
+
 ### [2026-09-18] — WL-221 — إغلاقُ `DOC-15`: جدولُ §4.3 كانَ يَمنحُ المنفِّذَ إغلاقَ خمسِ نتائجِ مراجعةٍ، وحاجزٌ يَقيسُ سلطةَ الإغلاقِ من العقدِ
 
 #### المنفِّذُ
@@ -12975,6 +13439,7 @@ $ node scripts/guard-work-log-ids.mjs
 **٢. حزمةُ إجراءِ `M11.05` — كوميتُها المرجعيُّ `df4b49e7` متجاوَزٌ بستِّ مُدخلاتٍ** (`WL-215`…`WL-220`) منها نقلُ CI إلى عدّاءٍ مقيمٍ وتعديلُ اختباراتٍ. وقد حُرِّرَ الصفُّ في أثناءِ هذه الدفعةِ ثمَّ **أُرجِعَ**: فإسنادُ «الكوميتِ المُراجَعِ» إلى رأسٍ لم يُراجِعْهُ عضوٌ **زعمٌ غيرُ مقيسٍ**. فيُضبَطُ المرجعُ **لحظةَ إطلاقٍ يُنتِجُ تقريراً فعلاً** لا قبلَها. وهذا حدٌّ مُعلَنٌ لا مُستَرٌ.
 
 **٣. والمفتوحُ على المنفِّذِ** `R3-A-01` وحدَهُ — شطرُهُ المستودعيُّ مُستنفَدٌ (`WL-185`) والباقي `EXT-6` للمالكِ. **وبيدِ المجلسِ** ثلاثونَ نتيجةً مفتوحةً — **ومنها الخمسُ التي صُحِّحَت هنا؛ فتصحيحُ مالكِ الإغلاقِ ليسَ إغلاقاً.** **وبيدِ المالكِ** `EXT-1` و`EXT-2` و`EXT-3` و`EXT-6`.
+
 ### [2026-09-18] — WL-220 — إغلاقُ `DOC-14`: تصحيحُ ثمانيةِ صفوفٍ في سجلِّ الدَّينِ وتوسيعُ `R4` إلى كلِّ جداولِه
 
 #### المنفِّذُ
@@ -13030,6 +13495,7 @@ $ node scripts/guard-work-log-ids.mjs
 لا خطوةَ خارطةٍ تُفتَحُ، ولا نسبةَ تتغيّرُ، ولا نتيجةَ مراجعةٍ تُغلَقُ. المفتوحُ على المنفِّذِ `2` ← `1`. عددُ الحواجزِ `49` وملفّاتُ الاختبارِ `212` لم تتغيّرْ.
 
 <!-- المُدخلات الجديدة تُضاف أعلى هذا السطر مباشرة، بعد الفاصل الأول. -->
+
 ### [2026-09-18] — WL-219 — تحويلُ `LIVE-9` من نتيجةٍ مُغلَقةٍ إلى سياسةٍ محروسةٍ: حاجزٌ عامٌّ للتسريبِ المؤقّتِ بلا قائمةِ استثناءٍ؛ ومعَه إغلاقُ `DOC-13` وكشفُ `DOC-14`
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13055,6 +13521,7 @@ $ node scripts/guard-work-log-ids.mjs
   **والقياسُ السلوكيُّ بعدَ التغليفِ الشاملِ:** الملفّاتُ الثمانيةُ التي سرَّبَت شُغِّلَت معاً ⇒ `131/131` ناجحاً، `0` فاشلاً، `0` متروكاً، **و`0` مدخلةً جديدةً في `/tmp`** بمقايسةٍ بـ`LC_ALL=C`. **وأُصلِحَ عَطَبٌ ثانٍ كشفَتْهُ التشغيلةُ نفسُها:** `comm` كانَ يَشكو «input is not in sorted order» لأنّ `sort` رتَّبَ بلغةِ الآلةِ لا بترتيبِ البايتاتِ — **فمقايسةٌ على ترتيبَينِ مختلفَينِ نتيجتُها غيرُ موثوقةٍ حتّى لو سقطَتْ صحيحاً هذه المرّةَ** — فصارَ `LC_ALL=C sort` في الجردَينِ. واختباراتُ الملفّاتِ المُعدَّلةِ في الجولةِ الأولى شُغِّلَت على نصفَينِ بعدَ `npm run build`: `118/118` ناجحاً، و`139/148` ناجحاً بـ`9` متروكاً (مشروطةً بقاعدةِ بياناتٍ محليّاً) — **و`0` فاشلاً في النصفَينِ**، وعددُ جذورِ `/tmp` `21` ← `21` في كليهما. و`guard:doc-counts` بعدَ `R4` ⇒ `EXIT=0` مع «49 حاجزاً، و212 ملفَ اختبارٍ، و2 بنودٍ مفتوحة»، واختباراتُه `7/7` ناجحةٌ ومنها `M5` (صفٌّ مُلتصِقٌ ⇒ سقوطٌ) و`M6` (‏`|` داخلَ كودٍ ⇒ لا سقوطَ).
 - **ما لم يتم ولماذا:** ① **`DOC-14` قُيِّدَ مفتوحاً ولم يُغلَقْ:** ثمانيةُ صفوفٍ في جداولِ السجلِّ خارجَ §4.6 تُخالِفُ عددَ خلايا ترويستِها (الأسطرُ `84`–`90` و`92` و`175`)، **وخلايا §4 حُكميّةٌ** (حالةٌ ومعيارُ إغلاقٍ ومَن) فنقلُ حدودِها يُغيِّرُ ما تَقولُهُ الصفوفُ عن حالةِ بنودٍ — **فهو عملُ دفعةٍ خاصّةٍ لا ترقيعٌ يُلحَقُ بدفعةٍ موضوعُها التسريبُ المؤقّتُ**. ولذلكَ قُصِرَ `R4` على §4.6 **ولم تُخفَ الثمانيةُ بقائمةِ استثناءٍ**. ② **نصُّ `R1` لم يُشدَّدْ ليُلزِمَ التغليفَ بلا استثناءِ `rmSync`** — وقد ثبَتَ بالقياسِ أنّ تلكَ القرينةَ تُجيزُ ملفّاتٍ تُسرِّبُ. ولم تُشدَّدْ لأنّ ملفّاتِ اختبارِ الحُرّاسِ تَحوي `mkdtempSync` في نصوصِ قوالبَ قصداً، فتشديدٌ يُلزِمُ تغليفَها **يُفسِدُ ما تَقيسُ أو يَستدعي قائمةَ استثناءٍ** — وكلاهما أسوأُ من حدٍّ مُعلَنٍ يَسُدُّهُ قياسٌ سلوكيٌّ. ونطاقُ الحاجزِ `tests/` وحدَها. ③ **ترقيةُ `actions/checkout` و`setup-node` من `@v4` إلى `@v5`** (إيقافُ دعمِ Node 20) لم تُدرَجْ: تغييرُ بِنيةِ المسارِ في دفعةٍ موضوعُها غيرُه يُشوِّشُ عزلَ السببِ إن أحمرَّ CI. ④ **حدُّ `LIVE-10` المُعلَنُ** (لا حاجزَ يَمنعُ اقتراناً جديداً بينَ فحصٍ واجبٍ وتبعيّةٍ اختياريّةٍ) باقٍ مفتوحاً في صفِّه.
 - **الأثرُ على المسارات الأخرى:** لا خطوةَ خارطةٍ تُفتَحُ، ولا نسبةَ تتغيّرُ، ولا نتيجةَ مراجعةٍ تُغلَقُ — والمادةُ 11 §1 تَمنعُ المنفِّذَ من حكمِ إغلاقٍ. عددُ الحواجزِ `48` ← `49`، وملفّاتُ الاختبارِ `211` ← `212`. المجموعُ القابلُ للتتبُّعِ `75` ← `77` بكشفِ `DOC-13` و`DOC-14`، والمفتوحُ على المنفِّذِ `1` ← `2`.
+
 ### [2026-09-18] — WL-218 — إغلاقُ `LIVE-10`: تبعيّةٌ اختياريّةٌ أصليّةٌ يستوردُها فحصٌ واجبٌ — غيابُها صامتٌ وأثرُها بعيدٌ مُضلِّلٌ؛ ومعَه تفريغُ بقايا العدّاءِ المقيمِ داخلَ المسارِ لا بيدِ المالكِ
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13074,6 +13541,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** الرسالةُ الأصليّةُ مقروءةٌ من سجلِّ التشغيلةِ `35336883199` بنصِّها: `error TS2307: Cannot find module 'pkcs11js'` عندَ الخطوةِ `13`، **وسجلُّ خطوةِ التثبيتِ في التشغيلةِ نفسِها خالٍ من أيِّ ذِكرٍ لـ`pkcs11js` أو `gyp`** — فالتجاوزُ صامتٌ مقيسٌ لا مُخمَّنٌ. وموضعُ الاستيرادِ مقيسٌ: `optionalDependencies.pkcs11js = ^2.1.7` في `package.json`، والمستوردُ `src/root-of-trust/pkcs11-provider.mts:139`. والمسارُ بعدَ التعديلِ **صحيحُ البناءِ** (‏قُرِئَ بـ`yaml.safe_load` ⇒ `69` خطوةً في `validate`، والترتيبُ: تفريغٌ ← جلبٌ ← Node ← `npm ci` ← تحقُّقُ `pkcs11js` ← عميلُ PostgreSQL).
 - **ما لم يتم ولماذا:** **لم يُحدَّدْ سببُ غيابِ `pkcs11js` على الآلةِ في تلكَ التشغيلةِ** — لا وصولَ للمنفِّذِ إلى داخلِ الآلةِ الافتراضيّةِ، فلا يُقاسُ عليها حضورُ `build-essential` ولا مساحةُ القرصِ ولا سجلُّ `node-gyp`. **والزعمُ بأنّ السببَ نفادُ المساحةِ تخمينٌ لا يُقيَّدُ دليلاً**؛ والخطوةُ المُضافةُ هي التي ستَقولُهُ في التشغيلةِ القادمةِ بأحدِ ثلاثةِ مخارجَ مُعلَنةٍ. **ولم يُنقَلْ `pkcs11js` إلى `dependencies`**: ذلكَ يُلزِمُ كلَّ بيئةِ تطويرٍ بأدواتِ بناءٍ أصليّةٍ، **وهو قرارُ عقدٍ لا ترقيعُ CI**؛ فبقيَ الاقترانُ البنيويُّ (فحصٌ واجبٌ يستوردُ تبعيّةً اختياريّةً) **حدّاً مُعلَناً في صفِّ `LIVE-10` لا مُغلَقاً**. **ولا حاجزَ يَمنعُ استيراداً جديداً لتبعيّةٍ اختياريّةٍ من شفرةٍ يَقرأُها فحصٌ واجبٌ** — وذاكَ الحدُّ الأصرحُ.
 - **الأثرُ على المسارات الأخرى:** لا خطوةَ خارطةٍ تُفتَحُ ولا نسبةَ تتغيّرُ ولا نتيجةَ مراجعةٍ تُغلَقُ. المجموعُ القابلُ للتتبُّعِ `74` ← `75` بكشفِ `LIVE-10`. **وبندٌ رُفِعَ عن المالكِ:** تفريغُ `/tmp` لم يَبقَ فعلاً يدويّاً.
+
 ### [2026-09-18] — WL-217 — إغلاقُ `LIVE-9`: حزمةُ اختبارٍ تُسرِّبُ نُسَخَ الشجرةِ في `/tmp` — كامنٌ على عدّاءٍ عابرٍ، قاتلٌ على عدّاءٍ مقيمٍ
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13095,6 +13563,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** **الأثرُ مقيسٌ لا موصوفٌ.** قبلَ الإصلاحِ: سجلُّ CI للتشغيلةِ `35334036249` ⇒ `125` فشلَ `copyfile` إلى `/tmp/royal-attest-*` برمزِ `-122`. وبعدَ الإصلاحِ شُغِّلَتِ الملفّاتُ الثلاثةُ معاً: `node --test --test-concurrency=1 --test-timeout=120000 tests/royal/decision-attestations.test.mjs tests/royal/decision-packet.test.mjs tests/tooling/guard-royal-decision.test.mjs` ⇒ **`# tests 45` · `# pass 45` · `# fail 0`**، و**عددُ البقايا في `/tmp` صفرٌ** (`ls -d /tmp/royal-attest-* /tmp/royal-decision-* /tmp/guard-royal-* | wc -l` ⇒ `0`)، **وحجمُ `/tmp` قبلَ التشغيلِ وبعدَهُ سواءٌ** (`19M` ⇒ `19M`). و`npx prettier --check` على الثلاثةِ ⇒ `unchanged`.
 - **ما لم يتم ولماذا:** **بقايا التشغيلاتِ السابقةِ على الآلةِ الافتراضيّةِ لا يَمحوها المنفِّذُ** — لا وصولَ له إلى داخلِ الآلةِ. فالإصلاحُ يَمنعُ التراكُمَ من اليومِ، **ولا يُفرِّغُ ما تراكمَ**: يَلزمُ أمرٌ واحدٌ من المالكِ على الآلةِ (`rm -rf /tmp/royal-attest-* /tmp/royal-decision-* /tmp/guard-royal-*`) قبلَ أن تَخضَرَّ تشغيلةٌ. **ولم تُصلَحْ** الملفّاتُ التي تُنشئُ جذوراً مؤقّتةً صغيرةً (كيلوباتاتٍ) بلا تنظيفٍ وعددُها تسعةٌ وعشرونَ — **قِيسَ أثرُها فوُجِدَ غيرَ مُستنفِدٍ**، فلم تُدرَجْ في هذه الدفعةِ ولم تُستَرْ: قُيِّدَت حدّاً مُعلَناً في صفِّ `LIVE-9`. **ولا حاجزَ يَمنعُ تسريباً جديداً** — وذاكَ الحدُّ الأصرحُ في هذه الدفعةِ.
 - **الأثرُ على المسارات الأخرى:** لا خطوةَ خارطةٍ تُفتَحُ ولا نسبةَ تتغيّرُ ولا نتيجةَ مراجعةٍ تُغلَقُ. المجموعُ القابلُ للتتبُّعِ `73` ← `74` بكشفِ `LIVE-9`.
+
 ### [2026-09-18] — WL-216 — نقلُ CI إلى self-hosted runner على آلةٍ افتراضيّةٍ Linux أصليّةٍ: تفادي حظرِ فوترةِ GitHub Actions بلا مساسٍ بعقدِ العزلِ
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13114,6 +13583,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** الـ runner `xuux-ci-linux` مُسجَّلٌ وحالتُهُ `Idle` مؤكَّدةٌ، ووسومُهُ `self-hosted`/`Linux`/`X64`/`linux-vm`. ومَسبارُ البيئةِ على الآلةِ نفسِها أثبتَ: نواةً أصليّةً لا WSL، وأسماءَ ملفّاتٍ بنقطتَينِ مدعومةً، و`unshare --user` ناجحاً. **ولا اختبارَ عُدِّلَ منطقُهُ:** `git diff main -- tests/execution/` ⇒ فارغٌ (كلُّ ملفّاتِ اختباراتِ التنفيذِ مطابقةٌ لـ`main` حرفاً بحرفٍ)، فلا شرطَ منصّةٍ ولا تخطٍّ أُدخِلَ على اختباراتِ العزلِ.
 - **ما لم يتم ولماذا:** `EXT-1` (حمايةُ الفرعِ على مستوى GitHub) لا تزالُ مؤجَّلةً — تتطلَّبُ ترقيةَ خطّةٍ، وهذا قرارٌ ماليٌّ للمالكِ. لكنَّ الخطرَ الفعليَّ مُغطَّى: الـ hook يَمنعُ الدفعَ بلا اجتيازِ الحُرّاسِ والاختباراتِ، والـ runner يُشغِّلُ CI على كلِّ push وPR. **وتهيئةُ الآلةِ الافتراضيّةِ على المالكِ لا على المنفِّذِ** (لا وصولَ للمنفِّذِ إلى داخلِ الآلةِ): تثبيتُ Docker Engine، ورفعُ قيدِ AppArmor على مساحاتِ المستخدمِ غيرِ المُمَيّزةِ (`kernel.apparmor_restrict_unprivileged_userns=0` — قِيسَ `1` على الآلةِ، وهو افتراضُ Ubuntu 24.04+ ويَمنعُ كتابةَ `uid_map` فيُسقِطُ `probeIsolation`)، وتثبيتُ `postgresql-client-18` و`build-essential`.
 - **الأثرُ على المسارات الأخرى:** CI يعودُ للعملِ بلا ترقيةِ خطّةٍ وعلى بيئةِ Linux أصليّةٍ تُشغِّلُ مجموعةَ الاختباراتِ كاملةً بلا استثناءٍ. `EXT-1` تبقى في §6 للمالكِ. لا خطوةَ خارطةٍ تُفتَحُ ولا نسبةَ تتغيّرُ.
+
 ### [2026-09-18] — WL-215 — إغلاقُ مسارِ المحوِّ الرابعِ: `scripts/retention.mjs purge` وحارسُ `R8` (نتيجةُ `R6-A-11`)
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13129,6 +13599,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `node scripts/retention.mjs purge` ⇒ `RETENTION_PURGE_CLI_FORBIDDEN` ورمزُ خروجٍ `1` (قبلَ أيِّ اتصالٍ بقاعدةِ البياناتِ)، و`npm run guard:retention` ⇒ رمزُ خروجٍ `0`، و`node --test tests/tooling/guard-retention.test.mjs` ⇒ `# tests 17 · # pass 17 · # fail 0`، و`npm test` ⇒ `# tests 2078 · # pass 1952 · # fail 0 · # skipped 126`
 - **ما لم يتم ولماذا:** حكمُ إغلاقِ `R6-A-11` للمراجعينَ المستقلّينَ (المادة 11 §1) — الإصلاحُ على المنفِّذِ والحكمُ ليس عليه. و`CI` على `main` محجوزٌ بفوترةِ GitHub لا بفشلِ شفرةٍ: annotation يقول «recent account payments have failed or your spending limit needs to be increased» — هذا مانعٌ خارجيٌّ يَتطلّبُ تدخُّلَ المالكِ في «Billing & plans»
 - **الأثر على المسارات الأخرى:** يُنهي شطرَ المنفِّذِ من `R6-A-11` — آخرُ نتيجةٍ عاليةٍ على المنفِّذِ من الجولةِ الثانيةِ لـ`M11.06`. الباقي: `M11.05` جولةٌ أولى (النتائجُ بيدِ العضوَينِ) ثمَّ البنودُ المالكِيّةُ (`EXT-1`/`EXT-2`/`EXT-3`/`EXT-6`)
+
 ### [2026-09-18] — WL-214 — إطلاقُ الجولةِ الأولىِ لمجلسِ النماذجِ على M11.05: اختبارُ اختراقٍ خارجيٌّ على جذرِ الثقةِ والواجهاتِ وبوابةِ الخروجِ
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13140,6 +13611,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `git cat-file -e df4b49e7:docs/external-review/M11.05-round-1-plan.md` ⇒ نجاحٌ، و`gh run list --branch main --limit 1` ⇒ `success` على `df4b49e7`، و`npm run guard:readiness` ⇒ رمزُ خروجٍ `0`، و`npm run guard:status-freshness` ⇒ رمزُ خروجٍ `0`، و`npm run guard:doc-counts` ⇒ رمزُ خروجٍ `0`، و`npm run guard:work-log-ids` ⇒ رمزُ خروجٍ `0`
 - **ما لم يتم ولماذا:** تشغيلُ العضوَينِ وقيدُ تقاريرِهما — يقعُ بعدَ دمجِ هذه المُدخلةِ (سابقةُ `WL-118`: الإطلاقُ يُقيَّدُ قبلَ تشغيلِ عضوٍ واحدٍ)، والنتائجُ سلطةُ المجلسِ لا المنفِّذِ
 - **الأثر على المسارات الأخرى:** `M11.05` تدخلُ طورَ التنفيذِ الفعليِّ (شطرِ المنفِّذِ مكتملٌ)، ولا بوّابةَ تُفتَحُ ولا نسبةَ تتغيّرُ؛ النتائجُ الجديدةُ ستُقيَّدُ بمعرِّفاتِ `R6-P-` كما تُحدِّدُ الحزمةُ §7.2
+
 ### [2026-09-17] — WL-213 — إصلاحُ انحرافِ حداثةِ اللوحةِ: دمجُ WL-212 تركَ `PROJECT_STATUS.md` على WL-211 فسقطَ حاجزُ الحداثةِ في CI
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13151,6 +13623,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `npm run guard:status-freshness` ⇒ `✅ الحكمُ: اللوحةُ حديثةٌ` ورمزُ خروجٍ `0`، و`npm run guard:readiness` ⇒ رمزُ خروجٍ `0` (بعدَ إعادةِ التوليدِ)، و`npm run guard:doc-counts` ⇒ رمزُ خروجٍ `0` (لم تنحرفْ عدّاداتُ البنودِ المفتوحةِ)، و`npm run guard:work-log-ids` ⇒ رمزُ خروجٍ `0` (ترقيمٌ متصلٌ لا فجوةَ)
 - **ما لم يتم ولماذا:** لا شيء — دَينُ توثيقٍ لا يمسُّ `src/` فلا اختبارَ شفرةَ يُطلبُ (المادة 7)، والوصفُ في هذه المُدخلةِ نفسِها هو العملُ
 - **الأثر على المسارات الأخرى:** يعيدُ `CI` أخضرَ على `main` فتُفتَحُ الطريقُ للجولةِ الأولىِ لاختبارِ الاختراقِ `M11.05` التي حزمتُها جاهزةٌ (‏`docs/external-review/delegation/M11.05-round-1-pentest-brief.md`)
+
 ### [2026-09-17] — WL-212 — إصلاحُ R6-A-12 وR6-A-13 وR6-B-04 وR6-B-05: مسارُ tests/agents/ وحارسُ الاحتواءِ لـM6.07
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13164,6 +13637,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `node --test tests/agents/` ⇒ `# tests 2 · # pass 2 · # fail 0` · `node --test tests/docs/agent-containment-claims.test.mjs` ⇒ `# tests 4 · # pass 4 · # fail 0`
 - **ما لم يتم ولماذا:** حكمُ الإغلاقِ للمراجعينَ المستقلّينَ (المادة 11 §1) — الإصلاحُ على المنفِّذِ والحكمُ ليس عليه
 - **الأثر على المسارات الأخرى:** يُنهي البنودَ الأربعةَ المتبقّيةَ على المنفِّذِ من نتائجِ الجولةِ الثانيةِ لـM11.06. الباقي: M11.05 جولةٌ أولى (تجهيزٌ) ثمَّ البنودُ المالكِيّةُ
+
 ### [2026-09-17] — WL-211 — مجلسُ النماذجِ الجولةُ الثانيةُ لـ`M11.06`: خمسٌ مُغلَقةٌ باتّفاقِ عضوينِ، وسبعٌ مفتوحةٌ (اثنتانِ بالخلافِ)، وستٌّ جديدةٌ
 
 #### المنفِّذُ
@@ -13210,6 +13684,7 @@ $ node scripts/guard-work-log-ids.mjs
 #### الأثرُ على المساراتِ الأخرى
 
 لا أثرَ مباشرَ على مساراتٍ أخرى. `M11.06` تبقى `⬜` في الخارطةِ. النتائجُ المفتوحةُ السبعُ + الستُّ الجديدةُ تشكّلُ ديوناً مفتوحةً تُنتظرُ إصلاحاً وإعادةَ مراجعةٍ.
+
 ### [2026-09-17] — WL-210 — تقييدُ قراراتِ المالكِ للجولةِ الخامسةِ (‏8 مفتوحٌ ً8 مفتوحٌ ؗ8 مفتوحة قبل إصلاح) وإصلاحُ `R5-A-02`،`R5-A-01`،`R5-B-02` كدًًا معَ بقاءِ حكمِها مفتوحًا
 
 #### المنفِّذُ
@@ -13257,6 +13732,7 @@ $ node scripts/guard-work-log-ids.mjs
 #### الأثرُ على المساراتِ الأخرى
 
 إعادةٌ للتحرَّكِ الذاتيِّ قدماً في المرحلةِ «هـ» بعدَ قرارِ المالكِ — القيدٌ الالتزامٌ الواحدُ المتبقّي هو مراجعةُ المجلسِ للإصلاحاتِ الثلاثةِ قبلَ إعلانِ إقفالها.
+
 ### [2026-09-17] — WL-209 — تقاريرُ الجولةِ الخامسةِ لـ`M11.04` ومصفوفةُ المقارنةِ — المرحلةُ «هـ»
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13268,6 +13744,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `node --test tests/docs/external-review-pack.test.mjs` ⇒ `15/15 pass` · `npx prettier --check` ⇒ `All matched files use Prettier code style!`
 - **ما لم يتم ولماذا:** أحكامُ الإغلاقِ للمالكِ — يُعرَضُ الأمرُ عليهِ ليقرَّرَ في الاختلافاتِ الأربعِ ويقبلَ أو يردَّ الإغلاقاتِ السبعَ المتّفقَ عليها. لا نتيجةَ تُقيَّدُ في العقدِ ولا تُغلَقُ خطوةٌ حتى قرارُه.
 - **الأثر على المسارات الأخرى:** بعدَ قرارِ المالكِ: `M11.06` جولةٌ ثانية ثمَّ `M11.05` جولةٌ أولى، ثمَّ البنودُ المالكِيّةُ (`EXT-1`، `EXT-2`، `EXT-3`، `EXT-6`)
+
 ### [2026-09-17] — WL-208 — تجهيزُ حزمةِ تفويضِ الجولةِ الخامسةِ لـ`M11.04` — المرحلةُ «هـ»
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13279,6 +13756,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `npm run guard:doc-counts` ⇒ `EXIT=0` · 48 حاجزاً · 210 ملفَ اختبارٍ · 1 بندٍ مفتوحٍ
 - **ما لم يتم ولماذا:** إطلاقُ المراجعينَ المستقلّينَ يلي هذا التجهيزَ — يُطلَقُ بعدَ دمجِ هذا PR
 - **الأثر على المسارات الأخرى:** يفتحُ المرحلةَ «هـ» (§5 من سجلِّ الديون) — جولةُ إعادةِ اختبارٍ على `M11.04` ثمَّ `M11.06` ثمَّ `M11.05`
+
 ### [2026-09-17] — WL-207 — إغلاقُ `LIVE-8`: عقدُ الاختبارِ قابلٌ للتهيئةِ بيئيّاً، ومُقيسٌ على قاعدةٍ بعيدةٍ
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13290,6 +13768,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `TEST_LEASE_MS=5000 DATABASE_URL=<Supabase pooler> node --test tests/execution/workers.test.mjs` ⇒ `# tests 2 · # pass 2 · # fail 0`
 - **ما لم يتم ولماذا:** لا شيء — `worker-isolation.test.mjs` لا يستعملُ `LEASE_MS` أصلاً (يستعملُ طابوراً محاكياً)
 - **الأثر على المسارات الأخرى:** يُغلقُ آخرَ دَينٍ حيٍّ مُكتشَفٍ (§4.6) — كلُّ الديونِ الحيّةِ الـ8 مُغلَقةٌ الآن.
+
 ### [2026-09-17] — WL-206 — إغلاقُ `REPO-1`: حكمٌ مكتوبٌ لكلِّ فرعٍ — ثلاثةٌ وعشرونَ مهجورةً كلُّها
 
 - **المنفِّذ:** Perplexity Computer (تفويضٌ تنفيذيٌّ كاملٌ من المالك)
@@ -13301,6 +13780,7 @@ $ node scripts/guard-work-log-ids.mjs
 - **الدليل:** `gh api repos/ovvvog/xuux/branches --jq '. | length'` ⇒ `1` (فرعُ `main` وحدَه). ومُدخلةُ كلِّ فرعٍ ورأسُه محفوظةٌ أعلاه.
 - **ما لم يتم ولماذا:** لا شيء
 - **الأثر على المسارات الأخرى:** يُغلقُ دَينُ `REPO-1` آخرَ ديونِ المستودعِ والعمليّةِ (§4.5) — كلُّها مُغلَقةٌ الآن.
+
 ### [2026-09-17] — WL-205 — دَينٌ أُغلِقَ بتكذيبِ مقدّمتِه: فهرسُ Git يُخفي المساراتَ العربيّةَ بصمتٍ، وقائمةُ الإذنِ صارَت تُقاسُ لا تُوصَفُ
 
 #### المنفِّذُ
@@ -13361,6 +13841,7 @@ $ node scripts/guard-work-log-ids.mjs
 #### الخطأُ الذي كُشِفَ في العملِ السابقِ
 
 **قياسٌ نُشِرَ في `WL-200` كان خاطئاً، فأُنتِجَ منه دَينٌ كاملٌ قُيِّدَ في §4.6 ونُقِلَ إلى `PROJECT_STATUS.md`.** والعلّةُ أنّ أداةً أُخِذَ مخرَجُها **على أنّه أسماءُ ملفاتٍ** وهو في الحقيقةِ **صيغةُ عرضٍ قد تُقتبَسَ وتُهرَبَ**. ومنه قاعدةٌ: **أداةٌ تُخرِجُ أسماءَ ملفاتٍ للبشرِ ليست مصدرَ بيانٍ حتّى تُطلَبَ منها الصيغةُ الآليّةُ** (‏`-z`/`--null`)؛ **وعَطَبُ ترشيحٍ يُنقِصُ العددَ بلا خطأٍ أخطرُ من عَطَبٍ يَصرخُ**، لأنّ الأوّلَ يُنتِجُ ثقةً كاذبةً في فحصٍ أمنيٍّ.
+
 ### [2026-09-17] — WL-204 — التأجيلُ موقوتٌ لا مفتوحٌ: موعدُ إعادةِ نظرٍ محسوبٌ لكلِّ تأجيلٍ يُوقِفُ الحكمَ إن فاتَ
 
 #### المنفِّذُ
@@ -13428,6 +13909,7 @@ $ node scripts/guard-work-log-ids.mjs
 #### المرجعُ
 
 المادة 1 (لا عملَ بلا توثيقٍ) · المادة 2 (لا «تمَّ» بلا دليلٍ يُشغَّلُ) · المادة 4 (الأرقامُ تُقاسُ لا تُنقَلُ) · المادة 6 (لا تُعدَّلُ مُدخلةٌ ماضيةٌ) · المادة 7 (تغييرٌ منطقيٌّ واحدٌ ومعه اختبارُه) · المادة 12 (الدَّينُ قبلَ الخطوةِ الجديدةِ).
+
 ### [2026-09-17] — WL-203 — إسنادُ البوّاباتِ الثمانِ إلى حقلِها بقياسٍ جديدٍ: حاجزٌ يُشغَّلُ لكلِّ بوابةٍ لا صفُّ جدولٍ يُقرأُ لها
 
 #### المنفِّذُ
@@ -13486,6 +13968,7 @@ $ node scripts/guard-work-log-ids.mjs
 - الدَّينُ: `LIVE-7` في `docs/roadmap/06-debt-register.md` §4.6.
 - البوّاباتُ ونصوصُها: `docs/roadmap/03-roadmap-to-100.md`.
 - التقريرُ المولَّدُ: `docs/READINESS_REPORT.md` §2.
+
 ### [2026-09-17] — WL-202 — إسنادُ مسارِ النواةِ `M5` بقاعدةٍ حقيقيّةٍ: ستٌّ من سبعٍ قِيسَت خضراءَ، وواحدةٌ أخفقَت فلم تُستَرْ
 
 #### المنفِّذُ
@@ -13541,6 +14024,7 @@ $ node scripts/guard-work-log-ids.mjs
 
 - الدَّينُ: `LIVE-7` (‏الإسنادُ) و`LIVE-8` (‏عقدُ الاختبارِ الحسّاسُ للشبكةِ) في `docs/roadmap/06-debt-register.md` §4.6.
 - الوصلةُ: مُجمِّعُ Supabase الذي أتاحَه المالكُ لهذه الجلسةِ — **بيئةُ اختبارٍ لا إنتاجٍ**، ولم تُكتَبْ في ملفٍّ.
+
 ### [2026-09-17] — WL-201 — إسنادُ مسارِ السياسةِ `M4` إلى حقلِه: ستّةُ بنودٍ قِيسَ كلٌّ منها بملفِّ اختبارِه وحاجزِه
 
 #### المنفِّذُ
@@ -13595,6 +14079,7 @@ $ node scripts/guard-work-log-ids.mjs
 
 - الدَّينُ: `LIVE-7` في `docs/roadmap/06-debt-register.md` §4.6.
 - الخارطةُ: `docs/roadmap/03-roadmap-to-100.md` (مسارُ `M4` وبوابةُ `G4`).
+
 ### [2026-09-17] — WL-200 — إسنادُ مسارِ البذرةِ والسجلّاتِ `M1` إلى حقلِه، وكشفُ ترهُّلٍ في قائمةِ الاستثناءاتِ
 
 #### المنفِّذُ
@@ -13646,6 +14131,7 @@ $ node scripts/guard-work-log-ids.mjs
 
 - الدَّينُ: `LIVE-7` (‏الإسنادُ) و`DOC-11` (‏ترهُّلُ قائمةِ الاستثناءاتِ) في `docs/roadmap/06-debt-register.md` §4.6.
 - الخارطةُ: `docs/roadmap/03-roadmap-to-100.md` (مسارُ `M1` وبوابةُ `G1`).
+
 ### [2026-09-17] — WL-199 — إسنادُ مسارِ الأساسِ `M0` إلى حقلِه، وحاجزُ الأسرارِ يُرى رافضاً بمُطفَرةٍ لا مارّاً
 
 #### المنفِّذُ
@@ -13699,6 +14185,7 @@ $ node scripts/guard-work-log-ids.mjs
 - الدَّينُ: `LIVE-7` في `docs/roadmap/06-debt-register.md` §4.6.
 - الخارطةُ: `docs/roadmap/03-roadmap-to-100.md` (مسارُ `M0`).
 - التأجيلُ: `config/readiness-deferrals.yaml` (‏سلطةُ `github`) والدَّينُ `EXT-1` في §6.
+
 ### [2026-09-17] — WL-198 — إغلاقُ الدَّينِ `LIVE-4`: الإسنادُ يُقرأ من حقلِه، والسياقُ يُسمّى سياقاً، وصيغةُ إحالةٍ محيَّدةٌ مُعلَنةٌ
 
 #### المنفِّذُ
@@ -13789,6 +14276,7 @@ $ node scripts/guard-work-log-ids.mjs
 - القاعدةُ: `R11` في `scripts/guard-readiness.mjs`؛ والضمانُ `G-READINESS-ATTRIBUTION-NOT-MENTION`.
 - الاختبارُ: `tests/readiness/attribution-not-mention.test.mjs`.
 - المُدخلةُ التي كشفَتِ الدَّينَ: `WL-169`.
+
 ### [2026-09-17] — WL-197 — إغلاقُ الدَّينِ `LIM-1`: دوامُ الميزانيّةِ على قرصٍ، وإلزامُ دفترِ التكلفةِ، وتصريحٌ بأنّ النداءَ الحيَّ خارجُ النطاقِ
 
 #### المنفِّذُ
@@ -13829,6 +14317,7 @@ $ node scripts/guard-work-log-ids.mjs
 - الوثيقةُ: `docs/INFERENCE.md` §4-د و§5.
 - الحاجزُ: `I12` في `scripts/guard-inference.mjs`.
 - الملفّاتُ: `src/inference/budget-store.mjs` · `src/inference/inference-gate.mjs` · `tests/inference/budget-store.test.mjs` · `tests/helpers/inference-gate.mjs` · `tests/inference/inference-gate.test.mjs` · `tests/inference/quota-binding.test.mjs` · `scripts/guard-inference.mjs` · `docs/INFERENCE.md`.
+
 ### [2026-09-16] — WL-196 — إغلاقُ الدَّينِ `D-5`: حصرُ العدّاداتِ اليدويّةِ واشتقاقُها من مصدرِها بحاجزٍ
 
 #### المنفِّذُ
@@ -13868,6 +14357,7 @@ $ node scripts/guard-work-log-ids.mjs
 #### المرجعُ
 
 `D-5` — سجلُ الدَّينِ، المرحلةُ «د».
+
 ### [2026-09-16] — WL-195 — إغلاقُ `D-3` (مراجعة): أساسُ هويةِ المالكِ والأجهزةِ والقنواتِ — اختبارٌ خارجيٌّ حقيقيٌّ بـ Telegram Bot
 
 #### المنفِّذُ
@@ -13958,6 +14448,7 @@ $ npm run validate
   كما طلبَ المالكُ: «لا تنفّذ الآن تكاملاتٍ كاملة؛ جهّز لها الواجهة والبيانات فقط».
 - **تكاملُ incident-response مع طبقةِ القنوات**: المُوزِّعُ `NotificationDispatcher`
   جاهزٌ، لكنّ ربطَه بـ`incident-response/notifier.mjs` القائم خطوةٌ لاحقة.
+
 ### [2026-09-16] — WL-194 — إغلاقُ `D-2`: مُستهلِكٌ خارجَ العقدِ الداخليِّ يفتحُ جلسةً على السلكِ ويقرأُ بنداءٍ مقيسٍ
 
 **البابُ الخمسون من المادة 12:** إغلاقُ دَينٍ.
@@ -14091,6 +14582,7 @@ $ node scripts/guard-transport.mjs      # EXIT=0
   الداخليِّ يُقاسُ بنداءٍ**، فأُغلِقَ `D-2`. والباقي على المنفِّذِ: `D-3` ثمَّ `D-5`
   ثمَّ `LIM-1`، ومعها `REPO-1` و`LIVE-3` و`LIVE-4`. ولم تُلمَس خطوةٌ من خطواتِ
   الخارطةِ ولا `M11.09` ولا `G11`، ولم تتغيّر نسبةُ الإنجازِ.
+
 ### [2026-09-16] — WL-193 — إغلاقُ `D-1`: خَتمُ الأمرِ السياديِّ من وحدةِ أمانٍ في جانبِ الملكِ، وبابٌ يتحقَّقُ ولا يوقِّعُ
 
 **البابُ التاسعُ والأربعون من المادة 12:** إغلاقُ دَينٍ.
@@ -14212,6 +14704,7 @@ $ node scripts/guard-transport.mjs      # EXIT=0
 لا يملكُ خَتماً** — فانتهت المرحلةُ «د» من جذرِها: `D-2` و`D-3` فُكَّ حجبُهما،
 وبعدَهما `D-5` ثمَّ `LIM-1`. ولم تُلمَس خطوةٌ من خطواتِ الخارطةِ ولا `M11.09` ولا
 `G11`، ولم تتغيّر نسبةُ الإنجازِ.
+
 ### [2026-09-16] — WL-192 — إغلاقُ D-7: وقتٌ مُبرهَنٌ بنِصابِ مصادرَ موقَّعةٍ، وساعةٌ لا تُبرهِنُ نفسَها تُردُّ في المسارِ السياديِّ
 
 **البابُ الثامنُ والأربعون من المادة 12:** إغلاقُ دَينٍ.
@@ -14316,6 +14809,7 @@ $ node scripts/guard-transport.mjs      # EXIT=0
 صارَ في المنتَجِ مصدرُ وقتٍ **يُبرهِنُ على نفسِه** ويُلزَمُ به المسارُ السياديُّ،
 فالدَّينُ التالي في §5 هو `D-1` (الشطرُ الأخيرُ) ولا يتوقّفُ عليه هذا العملُ. ولم
 تُلمَس خطوةٌ من خطواتِ الخارطةِ ولا `M11.09` ولا `G11`، ولم تتغيّر نسبةُ الإنجازِ.
+
 ### [2026-09-16] — WL-191 — إغلاقُ D-4: مُجدوِلٌ سياديٌّ موعدُه من الدفترِ وقفلُ شقِّه قيدٌ في القاعدةِ
 
 **البابُ السابعُ والأربعون من المادة 12:** إغلاقُ دَينٍ.
@@ -14419,6 +14913,7 @@ $ node scripts/guard-transport.mjs      # EXIT=0
 صارَ في المنتَجِ موضعٌ واحدٌ يَملكُ سؤالَ «هل حانَ الوقتُ؟» ويُجيبُ عنه بتفويضٍ
 ودفترٍ وقفلٍ. والدَّينُ التالي في §5 هو `D-7`، ولا يتوقّفُ عليه هذا العملُ. ولم
 تُلمَس خطوةٌ من خطواتِ الخارطةِ ولا `M11.09` ولا `G11`، ولم تتغيّر نسبةُ الإنجازِ.
+
 ### [2026-09-16] — WL-190 — إغلاقُ LIM-3: أدوارُ المطهِّرِ أهليّةٌ لا سلطةٌ، ومسارُ المحوِ الثاني يُغلَق
 
 **البابُ السادسُ والأربعون من المادة 12:** إغلاقُ دَينٍ.
@@ -14514,6 +15009,7 @@ $ node scripts/guard-transport.mjs      # EXIT=0
 مسارا المحوِ كلاهما محكومانِ الآن بنفسِ العتبةِ، فلا يبقى في `src/` مسارٌ يحذفُ
 صفّاً بنصِّ دورٍ. والدَّينُ التالي في §5 هو `D-4`، ولا يتوقّفُ عليه هذا العملُ.
 ولم تُلمَس خطوةٌ من خطواتِ الخارطةِ ولا تغيّرت نسبةُ الإنجازِ.
+
 ### [2026-09-16] — WL-189 — إغلاقُ LIM-2: بوابةُ تخصيصِ الميزانيةِ تَستهلِكُ الفعلَ `allocate-budget`
 
 **البابُ الخامسُ والأربعون من المادة 12:** إغلاقُ دَينٍ.
@@ -14559,6 +15055,7 @@ budgetUnits }`. والحصّةُ مُعلَنةٌ بوحدةِ قياسٍ صحي
 - `docs/roadmap/06-debt-register.md` — شطبُ LIM-2 وعدّادُ §3 (13→12) وترتيبُ §5
 - `PROJECT_STATUS.md` — لوحةُ الحالةِ تُشيرُ إلى WL-189
 - `docs/ROOT_OF_TRUST.md` — عددُ ملفاتِ الاختبارِ (186→187)
+
 ### [2026-09-16] — WL-188 — إغلاقُ `D-10`: المشهدُ المُعمَّمُ — كلُّ قارئٍ يَمرُّ به، بحاجزٍ يَرفضُ مَن يَتجاوزُه
 
 #### المنفِّذُ
@@ -14715,6 +15212,7 @@ npm run validate
 - **`LIM-2`**: صارَ البندَ التاليَ في المرحلةِ «د».
 - **حاجزُ الرقابةِ (`guard:monitoring`)**: تعليقُهُ صارَ يَشيرُ إلى `guard:state-scene`
   كالحارسِ لِما لم يَكُنْ يَحرسُه.
+
 ### [2026-09-15] — WL-187 — إغلاقُ `D-6`: عدّادُ وحداتِ الحسابِ يُقاسُ من دفترِ التكلفةِ لا يُعلَنُ تقديراً
 
 #### المنفِّذُ
@@ -14878,6 +15376,7 @@ DATABASE_URL="postgresql://…" node --test tests/persistence/{restart,data-pres
   نافذةِ التقريرِ (وحدتُها صراحةً في العنوانِ)، لا `null` — فمن كان يفحصُ
   الفراغَ فليفحصِ الصفرَ الآن، والصفرُ مقيساً معناهُ «لا استهلاكَ في النافذةِ»
   لا «لا عدّادَ في المستودعِ».
+
 ### [2026-09-15] — WL-186 — إغلاقُ `D-8`: الإيقافُ الشاملُ يُجهِضُ الفعلَ الجاريَ ولا يَحسِبُه فشلاً
 
 #### المنفِّذُ
@@ -15023,6 +15522,7 @@ npm run validate
 - **رمزٌ جديدٌ في المسارِ**: `TASK_EXECUTION_INTERRUPTED` صارَ يظهرُ في `error_code`
   عندَ فقدِ العقدِ أو تعذُّرِ النبضةِ، مكانَ `TASK_HALTED` الذي كان يُستعملُ للسببَينِ
   معاً فيُخفي الفرقَ. فمن كان يَرصُدُ `TASK_HALTED` وحدَه فليَرصُدْ الاثنَينِ.
+
 ### [2026-09-15] — WL-185 — استنفادُ شُطُرِ المنفِّذِ في `R3-A-01`: قياسُ تُخْمِ الحدِّ ورفعُ باقيه إلى المالكِ (`EXT-6`)
 
 #### المنفّذُ
@@ -15124,6 +15624,7 @@ npm run validate   # 1857 اختباراً · 1736 ناجحاً · 0 فاشلا�
 - المفتوحُ على المنفِّذِ: **سبعةَ عشرَ ← ستّةَ عشرَ**.
 - `ADR 0006` و`ADR 0007` صارا مُقيَّدَينِ بقياسِ اليومِ، فمن يَقرأُهما لا يَقرأُ
   وعداً أوسعَ من المُنفَّذِ.
+
 ### [2026-09-15] — WL-184 — `M11.04-F07`: شاهدٌ مختومٌ للإيقافِ في السجلِّ يمنعُ الرجوعَ باسترجاعٍ جزئيٍّ
 
 **المنفِّذ:** وكيلٌ آليٌّ (‏Perplexity Computer) بتكليفِ المالكِ.
@@ -15168,6 +15669,7 @@ npm run validate                                                     # 1856 اخ
 - **`R3-A-01` (التاليَ):** صارَ الحدُّ الباقي مُحدَّدَ الشكلِ — لقطةٌ كاملةٌ متّسقةٌ فقط — فمِهادُ اختبارِه جاهزٌ في الملفِّ الجديدِ.
 - **المرحلةُ «هـ»:** حزمةُ إعادةِ اختبارِ `M11.04` تحملُ الآنَ مجَسَّ P14ب وشاهدَه.
 - **مَن يُركِّبُ `HaltSwitch` إنتاجاً** لزِمَه تمريرُ `logAsync`، وإلّا رُدَّ بـ`HALT_SEALED_LOG_REQUIRED_IN_PRODUCTION`.
+
 ### [2026-09-15] — WL-183 — إغلاقُ `LIVE-5`: **مشهدٌ كانَ يُخدَمُ ولا يقرأُ — فصارَ يقرأُ بوسيطٍ موقِّعٍ مُعلَنِ السُّلطةِ والمدى، لا بإسقاطِ الحمايةِ** (‏ومعهُ `DOC-10` مُكتشَفاً ومُغلَقاً)
 
 **التاريخُ:** 2026-09-15
@@ -15256,6 +15758,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الخطوةُ التاليةُ في §5:** المرحلةُ «ج» — `M11.04-F07` ثمّ `R3-A-01`.
 
 **قاعدةٌ مستخلصةٌ تُلزِمُ كلَّ عملٍ بعدَ اليومِ:** **مَن أعطى قدرةً بالنيابةِ فعليهِ أن يُعلِنَ سلطتَهُ ومداهُ في كلِّ ردٍّ لا في وثيقةٍ وحدَها** — فوثيقةٌ تُقرأُ مرّةً والترويسةُ تُقرأُ في كلِّ نداءٍ. **وثانيةٌ:** **إغلاقُ دَينٍ لا يتِمُّ حتّى تُراجَعَ الوثائقُ التي وصَفَتِ الحالَ قبلَهُ** — وإلّا بقيَ التوثيقُ يُكذِّبُ الشّفرةَ وهو أضرُّ من صمتِه.
+
 ### [2026-09-15] — WL-182 — إغلاقُ `LIVE-2`: **حدٌّ كان مُعلَناً في ستّةِ مواضعَ ولا يقرؤُه من يقرأُ الحكمَ — فصارَ في موضعِ القراءةِ ومقيساً بالرفضِ**
 
 - **المنفّذ:** منفِّذٌ آليٌّ (وكيلُ Perplexity)
@@ -15291,6 +15794,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **الرقمُ في `docs/ROOT_OF_TRUST.md` لا يزالُ مكتوباً بيدٍ** — أُصلِحَ مقياسُه لا كتابتُه، فهو الآن يُخفِقُ **في اللحظةِ نفسِها** لا بعدَ الدفعِ. واشتقاقُه آليّاً عملٌ لم يُعمَلْ.
   - **التحذيرانِ القديمانِ في `tests/api/gateway.test.mjs:332,353`** (‏`Unused eslint-disable directive`) باقيانِ كما قُيِّدَا في `WL-180` — لم يُمَسَّ الملفُّ.
 - **الأثر على المسارات الأخرى:** المرحلةُ «ب» صارت **ثلاثةً من أربعةٍ**، والباقي `LIVE-5` وهو التالي بترتيبِ §5. وقاعدةٌ جديدةٌ تُقاسُ على كلِّ حدٍّ مُعلَنٍ بعدَ اليومِ: **الحدُّ في موضعِ قراءتِه، ومقيسٌ بحاجزٍ يُسقِطُ حذفَه.** **ولم يُفتَحْ `G11` ولا `M11.09` ولا تغيَّرت نسبةُ الإنجازِ** — وهذه الدفعةُ **تنفيذُ حدٍّ لا رفعُه.**
+
 ### [2026-09-15] — WL-181 — **تفسيرٌ قاطعٌ للمادة 11 بقرارِ المالكِ: مراجعةُ النماذجِ هي المراجعةُ البشريّةُ — ورفعُ `EXT-5` من بابِ المالكِ**
 
 - **المنفّذ:** منفِّذٌ آليٌّ (وكيلُ Perplexity) بأمرِ المالكِ المباشرِ
@@ -15314,6 +15818,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **لم يُبدَّلْ حرفٌ في `config/external-review.yaml`** ولا في حالِ `M11.04`–`M11.06`: المنفِّذُ لا يُصدِرُ حكماً (المادة 11 §1).
   - لم تُراجَعْ نصوصُ المستودعِ كلُّها لتشطيبِ عباراتِ «مراجعةٍ بشريّةٍ» القديمةِ واحدةً واحدةً؛ اكتُفيَ بقاعدةِ قراءةٍ عامّةٍ في §11.1 تعلو عليها كلَّها (‏المادة 10: هذه القاعدةُ تعلو على أيِّ وثيقةٍ). **وهذا اختيارٌ مُعلَنٌ:** تعديلُ نصٍّ حاكمٍ واحدٍ أأمنُ من مسِّ عشراتِ الوثائقِ.
 - **الأثر على المسارات الأخرى:** فُتِحَتِ المرحلةُ «هـ» للمنفِّذِ تجهيزاً وإطلاقاً بعدَ أن كانت محجوبةً بإذنٍ. و§6 نقصَتْ بنداً. **ولم يُفتَحْ `M11.09` ولا `G11`** — وهما بابا المالكِ وحدَه.
+
 ### [2026-09-15] — WL-180 — إغلاقُ `LIVE-6`: **رفضُ مصادقةٍ كان يُقالُ «عَطَباً داخليّاً» — والعِلّةُ في مقياسِ الحواجزِ لا في خريطةٍ ناقصةٍ**
 
 - **المنفّذ:** منفِّذٌ آليٌّ (وكيلُ Perplexity)
@@ -15345,6 +15850,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **تحذيرانِ في `tests/api/gateway.test.mjs:332,353`** (‏`Unused eslint-disable directive`) **سابقانِ لهذا العملِ ولم يُلمَسِ الملفُّ** — تُرِكا لأنّ المادة 7 تُلزِمُ تغييراً منطقيّاً واحداً في الدفعةِ، وهما تحذيرانِ لا يُسقِطانِ البوابةَ. **وقُيِّدَ ذكرُهما هنا كي لا يُنسَيا** لا كي يُعتبَرَ سكوتاً عنهما.
   - لم تُوسَّعِ المراجعةُ إلى بقيّةِ الحواجزِ للبحثِ عن التراخي نفسِه (‏`>= 400`، `\d{3}`) — **والقاعدةُ أعلاه سُجِّلَت في §5 كي تُقاسَ في عملٍ قادمٍ**، ولا يُدَّعى أنَّها فُحِصَت الآنَ.
 - **الأثر على المسارات الأخرى:** المرحلةُ «ب» صارت **اثنَينِ من أربعةٍ**، والتالي فيها `LIVE-2`. و`M11.04`/`M11.06` لم تُلمَسْ. **ولم تُرفَعْ نسبةٌ ولا بُدِّلَ `version.json` ولا فُتِحَت بوّابةٌ.** وارتفعَ سقفُ ثلاثةِ حواجزَ (‏18 و41 رمزاً متقابلاً، وملفٌّ رابعٌ جديدٌ) فصارَ نسيانُ رمزِ رفضٍ **مستحيلاً بصمتٍ** في ثلاثةِ مواضعَ كان يمرُّ فيها.
+
 ### [2026-09-15] — WL-179 — إغلاقُ `LIVE-1`: **بابٌ كان يموتُ قبلَ الإنصاتِ، أُقيمَ بإثباتِ الحيازةِ لا بإسقاطِها**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — تنفيذاً لأمرِ المالكِ «واصِلْ إصلاحَ `LIVE-1` بإثباتِ الحيازةِ ولا تُسقِطْ حمايةَ PoP · قِسْ متطلباتِ إثباتِ الحيازةِ لكلِّ نداءٍ وسجِّلْ أيَّ دَينٍ جديدٍ · أغلِقْ `LIVE-1` باختباراتٍ تشغيليّةٍ».
@@ -15375,6 +15881,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُدَّعَ أنّ الخادمَ صارَ صالحاً لشبكةٍ عامّةٍ:** هو **بابُ تطويرٍ** كما يُعلِنُ رأسُه، ولا TLS في تشغيلِه الافتراضيِّ.
   - **ولم يُفتَحْ فرعُ الإصلاحِ إلى الفرعِ الرئيسِ:** الدمجُ للمالكِ — المادة 11.
 - **الأثر على المسارات الأخرى:** **المسارُ الحيُّ صارَ قابلاً للقياسِ** — فكلُّ ما بُنيَ على «خادمٍ لا يُقلِعُ» يُعادُ قياسُه. **ولم تُلَمَسْ نسبةُ إنجازٍ ولا بوّابةٌ ولا عدّادٌ.** وصياغةُ رسالةِ الحيازةِ صارت **عقداً في موضعٍ واحدٍ**، فمن غيَّرَها بعدَ اليومِ **كسرَ كلَّ توقيعٍ قائمٍ عن قصدٍ لا عن سهوٍ**.
+
 ### [2026-09-15] — WL-178 — إغلاقُ `DOC-8` و`D-9`: **مُدخلتانِ كُتِبتا ثمّ ضاعتا صامتتَينِ، فاستُعيدتا وصارَ للصنفِ حاجزٌ**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — تنفيذاً لأمرِ المالكِ «واصِلْ إغلاقَ `DOC-8`».
@@ -15404,6 +15911,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُعالَجْ جذرُ عيبِ «رقمٍ مكتوبٍ بيدٍ» في `docs/ROOT_OF_TRUST.md`:** صُحِّحَ الرقمُ من 178 إلى 179 **ولم يُستَبدَلْ بحسابٍ** — فالعيبُ سيعودُ مع أوّلِ ملفِ اختبارٍ تالٍ. **وهو دَينُ اتّساقٍ من صنفِ `DOC-7`** يُقيَّدُ في المرحلةِ التاليةِ لا يُدَّعى مُغلَقاً هنا.
   - **ولم يُفتَحْ فرعُ الديونِ إلى الفرعِ الرئيسِ:** الدمجُ للمالكِ، والمادة 11 تمنعُ أن يكونَ المنفِّذُ مراجعَ نفسِه.
 - **الأثر على المسارات الأخرى:** **حاجزٌ جديدٌ في سلسلةِ `validate` وفي CI** — فأيُّ دفعةٍ تُنقِصُ مُدخلةً أو تُكرِّرُ معرِّفاً تُرَدُّ. **ولا أثرَ على شفرةِ المنتجِ** ولا على نسبةِ الإنجازِ ولا على أيِّ بوّابةٍ. **وبتمامِ المرحلةِ «أ» انتقلَ العملُ إلى المرحلةِ «ب» — الديونُ المكتشفةُ حيّةً — وأوّلُها `LIVE-1`: خادمُ الحالةِ يموتُ قبلَ الإنصاتِ.**
+
 ### [2026-09-15] — WL-177 — إغلاقُ `REPO-5` بالإعدادِ لا بالتكرارِ: **صنفُ العيبِ يُغلَقُ مرّةً**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — بندٌ مرفوعٌ إلى المالكِ في `WL-176` عادَ إلى يدِ المنفِّذِ بإذنِه.
@@ -15427,6 +15935,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُحذَفْ فرعٌ متقدِّمٌ على `main`** — `REPO-1` مصيرُه دمجٌ أو إغلاقٌ صريحٌ بقرارِ المالكِ لا مسحٌ.
   - **ولم تُلمَسْ حمايةُ الفرعِ الرئيسِ** (`EXT-1`) — تلك تحتاجُ ترقيةَ خطّةٍ لا إعداداً مجّانيّاً.
 - **الأثر على المسارات الأخرى:** **انتهت ديونُ المستودعِ إلا `REPO-1`.** والباقي من المرحلةِ «أ» `DOC-8` وحدَه، **ثمّ المرحلةُ «ب»: `LIVE-1`** — فشلُ إقلاعِ `scripts/serve-state.mjs` بـ`POP_REQUIRED` قبلَ الاستماعِ.
+
 ### [2026-09-15] — WL-176 — إغلاقُ `REPO-4` بإذنٍ صريحٍ، **ودَينٌ مُكتشَفٌ `REPO-5`: العيبُ صنفٌ لا حادثةٌ**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — بندٌ مرفوعٌ إلى المالكِ في `WL-175` عادَ إلى يدِ المنفِّذِ بإذنِه.
@@ -15452,6 +15961,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُحذَفْ فرعُ `docs/wl-170-175-debt-closures`** وإن كان في حالِ سابقِه — **الإذنُ في فرعٍ بعينِه لا في صنفٍ**، وحذفُه بلا إذنٍ تعميمٌ لإذنٍ.
   - **ولم يُحذَفْ فرعٌ متقدِّمٌ على `main`**، فـ`REPO-1` دَينُ قرارٍ.
 - **الأثر على المسارات الأخرى:** لا أثرَ على بوّابةٍ ولا نسبةٍ ولا شفرةٍ. **والتاليَ المرحلةُ «ب»: `LIVE-1`** — فشلُ إقلاعِ `scripts/serve-state.mjs` بـ`POP_REQUIRED` قبلَ الاستماعِ.
+
 ### [2026-09-15] — WL-175 — إغلاقُ `REPO-2` و`REPO-3` بإذنِ المالكِ، **ودَينٌ مُكتشَفٌ `REPO-4`**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — المرحلةُ «أ» من خارطةِ الإغلاقِ، وهي **آخرُ بندَيها**.
@@ -15478,6 +15988,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُحذَفْ `docs/wl-169-debt-register`** — منعَه الحاجزُ، و`REPO-4` قيدُه.
   - **ولم يُدمَجْ شيءٌ في الفرعِ الرئيسِ**، ولا نُشِرَ حكمُ جاهزيّةٍ، ولا مُسَّ عدّادٌ.
 - **الأثر على المسارات الأخرى:** **انتهت المرحلةُ «أ» إلا `DOC-8`**، **فالتاليَ المرحلةُ «ب»: `LIVE-1`** — فشلُ إقلاعِ `scripts/serve-state.mjs` بـ`POP_REQUIRED` قبلَ الاستماعِ، **وهو حاجبٌ لكلِّ قياسٍ على مسارٍ حيٍّ**. ولا أثرَ على بوّابةٍ ولا نسبةٍ.
+
 ### [2026-09-15] — WL-174 — إغلاقُ `DOC-2` و`DOC-6`: **ثلاثةُ دفاترِ ديونٍ لا يعرفُ أحدُها الآخرَ تصيرُ حاكماً وشاهدَينِ**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — المرحلةُ «أ» من خارطةِ الإغلاقِ في `docs/roadmap/06-debt-register.md` §5.
@@ -15503,6 +16014,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم تُنقَلْ محتوياتُ `WORK_LEDGER.md` إلى سجلِّ الأعمالِ:** نقلُ وصفٍ قديمٍ إلى سجلٍّ يُقيَّدُ بالمادة 6 **يُلبِسُ ماضياً ثوبَ قيدٍ موثَّقٍ**، وقيدٌ بلا مُنفِّذٍ ولا دليلٍ ولا كوميتٍ ليس قيداً.
   - ولم يُراجَعْ سائرُ ما في `docs/` بحثاً عن وثائقَ متجمِّدةٍ أخرى — **وهذا حصرٌ لم يُدَّعَ إتمامُه**، والمقيسُ ثلاثُ وثائقَ عُلِمَ تجمُّدُها فأُغلِقت.
 - **الأثر على المسارات الأخرى:** **انتهت ديونُ التوثيقِ إلا `DOC-8`** المُقيَّدُ في `WL-170`. **فالتاليَ في المرحلةِ «أ» `REPO-2`** (حذفُ الفروعِ المدموجةِ) ثمّ `REPO-3` (إغلاقُ الطلبِ المتجاوَزِ)، **ثمّ تنتهي المرحلةُ «أ» إلى المرحلةِ «ب»** (`LIVE-1`: فشلُ إقلاعِ `serve-state`). ولا أثرَ على عدّادٍ ولا بوّابةٍ ولا نسبةٍ.
+
 ### [2026-09-15] — WL-173 — إغلاقُ `DOC-3` و`DOC-4` و`DOC-5`: **ثلاثةُ صفوفٍ كان دليلُها يخالفُ المقيسَ** — وأحدُها لصالحِ المشروعِ واثنانِ ضدَّه
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — المرحلةُ «أ» من خارطةِ الإغلاقِ في `docs/roadmap/06-debt-register.md` §5.
@@ -15526,6 +16038,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُرفَعْ `G-2` إلى 🟢:** جولاتٌ جرت ونتائجُها مُقيَّدةٌ **وسبعٌ وعشرونَ نتيجةً تنتظرُ إغلاقاً لا يملِكُه المنفِّذُ** (المادة 11)، والبندُ الخامسُ لم يبدأْ.
   - **ولم يُنشأْ حاجزٌ يقيسُ صدقَ صفوفِ جدولِ الديونِ آلياً:** «هل هذا الصفُّ يطابقُ الشفرةَ» حكمٌ دلاليٌّ لا يُقاسُ نصّاً، **وحاجزٌ يدَّعي قياسَه يُنشئُ ثقةً كاذبةً أسوأَ من الغيابِ**. والمانعُ القائمُ المادةُ 4: كلُّ رقمٍ دعوىً تُعادُ قياساً.
 - **الأثر على المسارات الأخرى:** **الدَينُ التاليَ في المرحلةِ «أ» `DOC-2`** ثمّ `DOC-6` ثمّ `REPO-2` و`REPO-3`. **وأثرٌ على من يُخطِّطُ:** `D-12` لم يكنْ ديناً هندسيّاً أصلاً، **فبقيَ من ديونِ الشفرةِ في المرحلةِ «د» أقلُّ مِمّا كان يُظَنُّ بواحدٍ**. ولا أثرَ على عدّادٍ ولا بوّابةٍ ولا نسبةٍ.
+
 ### [2026-09-15] — WL-172 — إغلاقُ `DOC-7`: واجهةُ المشروعِ تُخلى من كلِّ رقمٍ مكتوبٍ بيدٍ، **وخطأٌ من الدفعةِ السابقةِ يُقيَّدُ ويُصلَحُ**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — المرحلةُ «أ» من خارطةِ الإغلاقِ في `docs/roadmap/06-debt-register.md` §5.
@@ -15551,6 +16064,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم تُصحَّحْ `WL-171` بتعديلِها** حينَ ظهرَ أثرُها الجانبيُّ — بل قُيِّدَ الأثرُ هنا بالقاعدة 3، وهي أوّلُ مُدخلةٍ تُصحِّحُ أثرَ سابقتِها في اليومِ نفسِه.
   - ولم يُراجَعْ سائرُ الوثائقِ بحثاً عن أرقامٍ يدويّةٍ مشابهةٍ — **وهذا `DOC-6` و`DOC-2`، ولهما دفعتُهما.**
 - **الأثر على المسارات الأخرى:** **الدَينُ التاليَ في المرحلةِ «أ» صارَ `DOC-3`** (صفُّ `D-12` يُعلِنُ ⛔ والتعميةُ منفَّذةٌ). **ودرسٌ مقيسٌ لكلِّ من يأتي:** بوابةٌ تُشغَّلُ قبلَ `git add` قد تُخرِجُ خضرةً كاذبةً لأنّ حواجزَ تقيسُ **الشجرةَ المُقيَّدةَ** لا شجرةَ العملِ — **فمن أضافَ ملفّاً فليُقيِّدْه ثمّ يُشغِّلِ البوابةَ.** ولا أثرَ على عدّادٍ ولا بوّابةٍ ولا نسبةٍ.
+
 ### [2026-09-15] — WL-171 — إغلاقُ `DOC-1`: لوحةُ الحالةِ تستردُّ ستّاً وسبعينَ مُدخلةً غائبةً، **وحاجزٌ يمنعُ عودةَ التجمُّدِ**
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — المرحلةُ «أ» من خارطةِ الإغلاقِ في `docs/roadmap/06-debt-register.md` §5.
@@ -15577,6 +16091,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم تُشرَحْ كلُّ مُدخلةٍ من الستِّ والسبعينَ منفردةً:** أحدَ عشرَ صفّاً موضوعيّاً أنفعُ لقارئٍ من ستّةٍ وسبعينَ سطراً، والتفصيلُ في السجلِّ بمعرِّفِه. **وهذا اختيارُ عرضٍ لا حجبُ دليلٍ.**
   - ولم يُقَسْ اتّصالُ الترقيمِ ولا تفرُّدُه في هذا الحاجزِ — **فذاكَ حاجزُ `DOC-8` ولا يُخلَطُ به**.
 - **الأثر على المسارات الأخرى:** **الدَينُ التاليَ في المرحلةِ «أ» صارَ `DOC-7`** (قسمُ «الحالةِ الحقيقيّةِ» في `README.md`)، وتحذيرُه المؤقّتُ باقٍ حتى يُغلَقَ. **وأثرٌ دائمٌ على كلِّ دفعةٍ قادمةٍ:** من قيَّدَ مُدخلةً جديدةً ولم يُحدِّثِ اللوحةَ **لن تُخرِجَ `validate` عندَه صفراً** — فالمادةُ 1 صارت في هذا الموضعِ مقيسةً لا موصوفةً. **ولا أثرَ على عدّادٍ ولا على بوّابةٍ ولا على نسبةٍ.**
+
 ### [2026-09-15] — WL-170 — دَينٌ موصوفٌ خطأً ليس ديناً مقيساً: قياسُ سجلِّ الأعمالِ آلياً يُصحِّحُ `D-9` ويُسقِطُ `EXT-4` ويكشفُ فجواتِ ترقيمٍ (`DOC-8`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) — المرحلةُ «أ» من خارطةِ الإغلاقِ في `docs/roadmap/06-debt-register.md` §5.
@@ -15601,6 +16116,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُفسَّرْ سببُ الفجواتِ السبعِ ولا التكرارَينِ بعدُ:** التفسيرُ يقتضي قراءةَ تاريخِ الفرعِ لكلِّ رقمٍ، **ولا يُخمَّنُ**.
   - ولم يُنشأْ حاجزُ الترقيمِ بعدُ (البندُ «د» من معيارِ إغلاقِ `DOC-8`).
 - **الأثر على المسارات الأخرى:** **تخفيفٌ مقيسٌ على المالكِ:** ما يلزمُ قرارَه صارَ أربعةَ بنودٍ لا خمسةً. **وحجبٌ:** `DOC-1` مؤجَّلٌ إلى الدفعةِ التاليةِ لأنّ قياسَه كشفَ هذا. **ولا أثرَ على شفرةٍ ولا على عدّادٍ ولا على بوّابةٍ.**
+
 ### [2026-09-15] — WL-169 — جردُ ديونِ المشروعِ كلِّها في سجلٍّ واحدٍ، وإعلانُ أولويّةِ إغلاقِها مادةً حاكمةً
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً لأمرِ المالكِ الصادرِ بتاريخِ `2026-09-15`: «التوقّفُ مؤقّتاً عن خارطةِ الطريقِ حتى إغلاقِ كلِّ دَينٍ يُمكِنُ إغلاقُه منذ إطلاقِ المشروعِ إلى آخرِ مرحلةٍ بلغَها».
@@ -15635,6 +16151,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ولم يُدمَجْ إلى `main`:** الدمجُ قرارٌ سياديٌّ للمالكِ، والدفعةُ على فرعٍ وطلبِ دمجٍ.
   - ولم تُقَسْ `D-8` بمِجَسٍّ بعدُ — قُيِّدَتْ «غيرَ مقيسةٍ» صراحةً في السجلِّ ولم تُقرأْ سليمةً بالصمتِ.
 - **الأثر على المسارات الأخرى:** **حجبٌ مُعلَنٌ:** خطواتُ خارطةِ الطريقِ الجديدةُ محجوبةٌ بالمادة 12 حتى يُستنفَدَ ما يُمكِنُ إغلاقُه من الديونِ. **وفتحٌ:** صارَ لكلِّ دَينٍ معرِّفٌ يُحالُ إليه في الكوميتاتِ والمُدخلاتِ، فأمكنَ قياسُ التقدّمِ في الإغلاقِ لا وصفُه. **ولا أثرَ على شفرةٍ ولا على عدّادٍ ولا على بوّابةٍ.**
+
 ### [2026-09-14] — WL-168 — وحداتٌ موصولةٌ بيدِ كلِّ مُشغِّلٍ ليست سلسلةً: جذرُ تركيبٍ واحدٌ لسلسلةِ الإنفاذِ (`R6-A-04`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15666,6 +16183,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - ولا يُدَّعى أنَّ كلَّ مُشغِّلٍ في المستودعِ صارَ يمرُّ بالجذرِ: المقيسُ هو `scripts/serve-state.mjs` وحدَه — وهو الموضعُ الذي أسندَتْ إليه النتيجةُ إعادةَ التركيبِ.
   - النتيجةُ `R6-A-04` تبقى `open`؛ ولا تُلمَسُ `config/external-review.yaml`.
 - **الأثر على المسارات الأخرى:** لا خطوةَ تحرَّكتْ ولا بوّابةَ فُتحتْ ولا عدّادَ تغيَّرَ. وسجلُّ الأحداثِ والعقودُ كما هي: لا نوعَ حدثٍ أُضيفَ ولا قناةَ.
+
 ### [2026-09-14] — WL-167 — سقفٌ يعودُ بإعادةِ الإقلاعِ ليس سقفاً: دوامُ دفترِ ميزانيّةِ الاستدلالِ، وتصحيحُ ادّعاءِ اكتمالِ `R6-A-05`
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15691,6 +16209,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **حكمُ CI الفعليُّ — والأخضرُ المحليُّ لم يكنْ حكماً (المادة 2، مقيسٌ لا مقولٌ):** التشغيلُ `34860051006` على `PR #67` ⇒ **failure**: `tests/docs/security-docs.test.mjs` رفضَ «‏176 ملف اختبار» في `docs/ROOT_OF_TRUST.md` والقرصُ فيه **177**. والسببُ أنّ ذلك العددَ يُشتَقُّ بـ`git ls-files tests`، وملفُ الاختبارِ الجديدُ كان **غيرَ مُتتبَّعٍ** حينَ شُغِّلَ `validate` محليّاً، فقاسَ المحليُّ عقداً قديماً. والعلاجُ تصحيحُ الرقمِ في الوثيقةِ إلى المقيسِ — لا تعطيلُ البوابةِ ولا تخفيفُها. **والتشغيلُ التاليُ بعدَ التصحيحِ:** `34861323188` ⇒ **success**، ووظيفتا المسارِ كلتاهما `pass` (فحصُ الجودةِ الكاملُ في 5م 46ث) — وهو الحكمُ.
 - **ما لم يتم ولماذا:** **حالةُ المقترحاتِ الدستوريّةِ** (`src/constitution/amendment-path.mjs`، دفترٌ في الذاكرةِ) لم تُعالَجْ هنا: أثرُ سقوطِها **تضييقٌ** (مقترحٌ معلَّقٌ يزولُ فيُعادُ تقديمُه) لا توسيعٌ، ومعالجتُها تلمسُ مسارَ التعديلِ الدستوريِّ بأسرِه فتُحجَزُ ببندٍ خاصٍّ لا تُحشَرُ في هذا. ولم يُختَرْ **مخزنٌ افتراضيٌّ** للبوابةِ: اختيارُ موضعِ الدوامِ قرارُ تركيبٍ، وحشرُه في البوابةِ كان سيُنشئُ مصدرَ حقيقةٍ ثانياً للتخزينِ — والحدُّ مُعلَنٌ في `docs/AGENT_CONTAINMENT.md §6`. وعدّادُ حدِّ المعدَّلِ لم يُدَمْ: سقوطُه يُعيدُ حدَّ نداءاتٍ في دقيقةٍ لا سقفَ كلفةٍ مُعلَناً، والفرقُ مقيَّدٌ لا مُغفَلٌ. والنتيجةُ `R6-A-05` لا تُغلَقُ — إغلاقُها سلطةُ المجلسِ.
 - **الأثر على المسارات الأخرى:** من لم يُمرِّرْ `budgetStore` لا يتغيَّرُ سلوكُه (قراءةٌ ولا كتابةٌ)، والبوابةُ لا تفرضُ مخزناً. والحدثُ الجديدُ إضافةٌ غيرُ كاسرةٍ للعقدِ: نوعٌ جديدٌ في قناةٍ قائمةٍ لا حقلٌ مطلوبٌ في نوعٍ قائمٍ.
+
 ### [2026-09-14] — WL-166 — نقصُ نسخةٍ ليس عطبَ جودةٍ: قياسُ حضورِ الدليلِ على المستودعِ لا على شجرةِ العملِ (`R6-A-10`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15715,6 +16234,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **حكمُ CI الفعليُّ:** التشغيلُ `34855199017` على `PR #66` ⇒ **success**، ووظيفتا المسارِ كلتاهما `pass` (فحصُ الجودةِ الكاملُ في 5م 22ث) — وهو الحكمُ لا الأخضرُ المحليُّ.
 - **ما لم يتم ولماذا:** لم تُصطنَعْ تقاريرُ ولا خططٌ بأثرٍ رجعيٍّ، ولم يُرفَعْ استثناءٌ من استثناءاتِ القصورِ التاريخيِّ المُقيَّدةِ في `WL-162`: أسبابُها قائمةٌ، والحارسُ نفسُه يُسقِطُ الاستثناءَ يومَ يزولُ سببُه. ولم يُعالَجْ حذفُ المنفِّذِ لملفّاتٍ من شجرةِ التسليمِ بمنعٍ آليٍّ: التسليمُ فعلٌ خارجَ المستودعِ لا تملكُه بوابةٌ فيه، والمعالجةُ الممكنةُ — وهي المُنفَّذةُ — أن يُصبحَ القياسُ لا يُخدَعُ بنسخةٍ. ولم يُمسَّ `config/external-review.yaml` ولا حالةُ النتيجةِ.
 - **الأثر على المسارات الأخرى:** حارسُ حزمةِ المراجعةِ صارَ يُنادي `git cat-file` عندَ غيابِ ملفٍّ عن القرصِ فقط — لا كلفةَ في الحالِ السويِّ. ولا يتغيَّرُ سلوكُ المسارِ على `main`: الشجرةُ هناك كاملةٌ فالقياسُ يقعُ على القرصِ كما كان.
+
 ### [2026-09-14] — WL-165 — مرساةٌ موقَّعةٌ بلا شاهدٍ في الخاتَمِ لا تُحسَبُ: إلزامُ مصرفِ الشاهدِ وكاتبٌ واحدٌ لدفترِ الرفعِ (`M11.04-F05`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15736,6 +16256,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **حكمُ CI الفعليُّ:** التشغيلُ `34851015003` على `PR #65` ⇒ **success**، ووظيفتا المسارِ كلتاهما `pass` (فحصُ الجودةِ الكاملُ في 5م 36ث) بقاعدةِ PostgreSQL حقيقيّةٍ — وهو الحكمُ، لا الأخضرُ المحليُّ.
 - **ما لم يتم ولماذا:** لم يُعالَجْ حدُّ منعِ الإعادةِ من النشأةِ — وهو الحدُّ المعماريُّ المُعلَنُ في ADR 0006 وله مِسبارٌ حيٌّ يسقطُ يومَ يُعالَجُ؛ معالجتُه تحتاجُ مرجعَ زمنٍ أو شاهداً خارجَ العقدةِ وهو نطاقٌ مستقلٌّ. ولم يُعطَ مسارُ التطويرِ (بمفاتيحَ برمجيّةٍ) شاهداً مختوماً: لا بيانَ مختومَ هناك أصلاً، والاشتراطُ فيه يُسقطُ أدواتِ التطويرِ بلا مكسبٍ أمنيٍّ. ولم يُمسَّ `config/external-review.yaml` ولا حالةُ النتيجةِ.
 - **الأثر على المسارات الأخرى:** كلُّ مُستدعٍ للتثبيتِ الإنتاجيِّ صارَ **ملزَماً** بمصرفِ شاهدٍ — تضييقٌ معلَنٌ في السلوكِ، والمُستدعي الوحيدُ في المستودعِ عُدِّلَ معه. وتشغيلُ الأداةِ في الإنتاجِ صارَ يحتاجُ `XUUX_STATE_ROOT` (مُقيَّدٌ في `SECURITY.md`)، فمُجدولٌ لا يُصدِّرُه يُرَدُّ بدلَ أن يُثبِّتَ بلا شاهدٍ. وكلُّ رفعٍ للحدودِ الدائمةِ (عهدُ الإيقافِ، وعَدُّ الأوامرِ، وشاهدُ المرساةِ) صارَ يمرُّ بقفلٍ: كلفةُ ملفٍ واحدٍ تُنشَأُ وتُحذَفُ في كلِّ رفعٍ، وهي أرخصُ من دفترٍ مرفوضٍ يمنعُ الإقلاعَ.
+
 ### [2026-09-14] — WL-164 — الحفظُ القانونيُّ فعلٌ محكومٌ لا حقلٌ يُكتَبُ: مسارٌ سياديٌّ لتعيينِه ورفعِه (`R6-A-09`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15756,6 +16277,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - `npm run validate` محليّاً ⇒ **1669 ناجحاً · 0 فاشلاً** — وليس حكماً (المادة 2). وحكمُ CI يُقيَّدُ عندَ صدورِه.
 - **ما لم يتم ولماذا:** لم تُضَفْ جدولةٌ آليّةٌ للمحوِ — حدٌّ معلَنٌ قائمٌ بذاتِه، وإضافتُه تُنشئُ مُشغّلاً دوريّاً يمحو بلا قرارٍ بشريٍّ وهو قرارُ تصميمٍ أوسعُ من هذه النتيجةِ. ولم يُغلَقْ مسارُ `UPDATE` المباشرِ على القاعدةِ: إغلاقُه امتيازاتُ قاعدةٍ ومُشغّلٌ لا شفرةُ تطبيقٍ، والحدُّ مكتوبٌ في الوثيقةِ وفي موضعِ الدالّةِ. ولم يُمسَّ `config/external-review.yaml` ولا حالةُ النتيجةِ.
 - **الأثر على المسارات الأخرى:** فعلٌ جديدٌ في كتالوجِ الأفعالِ وفي العتبةِ، وحدثانِ جديدانِ في قناةِ البياناتِ (إضافةٌ لا كسرُ توافقٍ عن خطِّ الأساسِ، وحاجزُ الأحداثِ يقيسُ ذلك). ولا مسارَ قائمٌ يتغيّرُ سلوكُه: لم يكنْ لتغييرِ الحفظِ القانونيِّ مُنادٍ في الشفرةِ أصلاً.
+
 ### [2026-09-14] — WL-163 — العتبةُ السياديّةُ لا تُفتَحُ بنصٍّ أيّاً كانَ: رفضُ ملخصٍ لا يمكنُ أن يكونَ ملخصَ أمرٍ (`R6-A-07`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15776,6 +16298,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - `npm run validate` محليّاً ⇒ **1658 ناجحاً · 0 فاشلاً** — وليس حكماً (المادة 2). وحكمُ CI يُقيَّدُ بمُدخلةٍ لاحقةٍ أو بتصحيحٍ على هذه المُدخلةِ عندَ صدورِه.
 - **ما لم يتم ولماذا:** لم يُنقَلْ تحقُّقُ التوقيعِ إلى المحرّكِ: ذلك يُكرِّرُ سلطةَ التاجِ في موضعينِ ويُنشئُ مصدرَ حقيقةٍ ثانياً يُمكنُ أن يتباعدَ عن الأوّلِ، والمخاطرةُ أكبرُ من المكسبِ. ولم يُمسَّ `config/external-review.yaml` ولا حالةُ النتيجةِ.
 - **الأثر على المسارات الأخرى:** كلُّ مُستدعٍ يُمرِّرُ ملخصاً غيرَ حقيقيٍّ لفعلٍ فوقَ العتبةِ يُردُّ الآنَ بدلَ أن يمرَّ — وهذا **تضييقٌ معلَنٌ في السلوكِ**. والمساراتُ الحقيقيّةُ (النواةُ ودورةُ الاحتفاظِ) تُمرِّرُ `royalCommandDigest` المحسوبَ فلا تتأثّرُ.
+
 ### [2026-09-14] — WL-162 — خطّةُ الجولةِ يجبُ أن يراها المراجِعُ: حارسٌ يقيسُ حضورَها في شجرةِ المراجعةِ (`R6-A-10`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15795,6 +16318,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - `npm run validate` محليّاً ⇒ **1656 ناجحاً · 0 فاشلاً** — وليس حكماً (المادة 2).
 - **ما لم يتم ولماذا:** لم تُصطنَعْ خططٌ للجولاتِ الماضيةِ — تزويرُ سندٍ لا إصلاحُ قصورٍ. ولم يُمسَّ `config/external-review.yaml`. والشقُّ الثاني من النتيجةِ (اعتمادُ `validate` على وجودِ تقاريرَ سابقةٍ) قائمٌ بذاتِه ولم يُعالَجْ هنا: معالجتُه تمسُّ عقدَ حزمةِ المراجعةِ وتحتاجُ نطاقاً مستقلّاً.
 - **الأثر على المسارات الأخرى:** استنساخُ المسارِ صارَ كاملَ التاريخِ فزمنُ الجلبِ يزيدُ قليلاً؛ وهو ثمنُ قياسٍ لا يُغنى عنه.
+
 ### [2026-09-14] — WL-161 — وثيقةُ الاحتواءِ تُقرُّ بحارسٍ قائمٍ لا تنفيه: تصحيحُ ادّعاءِ «التقييمِ غيرِ المنفَّذِ» وربطُه بمقياسٍ آليٍّ (`R6-B-02`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15813,6 +16337,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - `npm run validate` محليّاً ⇒ **1653 ناجحاً · 0 فاشلاً** — وليس حكماً (المادة 2).
 - **ما لم يتم ولماذا:** لم يُنقلِ السجلّانِ إلى جدولٍ في القاعدةِ — دَينٌ قائمٌ خارجَ نطاقِ هذه النتيجةِ ويحتاجُ هجرةً. ولم يُمسَّ `config/external-review.yaml`. ولم تُمسَّ الفقراتُ **المؤرَّخةُ** في خارطةِ الطريقِ التي تصفُ حالةَ آبَ 2026 — هي سجلٌّ تاريخيٌّ لا إقرارٌ حيٌّ، ومحوُها محوُ دليلٍ.
 - **الأثر على المسارات الأخرى:** لا أثرَ على حالةٍ مُعلَنةٍ. ووثيقةُ جذرِ الثقةِ تُحدَّثُ في رقمِ ملفاتِ الاختبارِ وحدَه لأنّ اختباراً قائماً يشتقُّه من القرصِ.
+
 ### [2026-09-14] — WL-160 — إقلاعٌ مردودٌ يُحرِّرُ ما فتحَ: رفعُ قفلِ الكاتبِ المتروكِ بعدَ فشلِ الإقلاعِ (اكتشافٌ تنفيذيٌّ)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15832,6 +16357,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - `npm run validate` محليّاً ⇒ **1651 ناجحاً · 0 فاشلاً** — وليس حكماً (المادة 2).
 - **ما لم يتم ولماذا:** `M11.04-F07` لم يُغلَقْ ولم يُمسْ `config/external-review.yaml`: إغلاقُ نتائجِ المجلسِ سلطتُه (المادة 11). ولم يُضَفْ قفلٌ خارجَ العمليةِ (`flock`) — مسألةٌ مستقلّةٌ عن تسريبِ الموردِ هذا.
 - **الأثر على المسارات الأخرى:** لا أثرَ على حالةٍ مُعلَنةٍ. ويُبنى هذا الفرعُ على فرعِ `WL-159` (‏`PR #59`) لأنّ المُدخلتينِ تتجاورانِ في رأسِ السجلِّ.
+
 ### [2026-09-14] — WL-159 — أصالةُ دفترِ الرفعِ إلزامٌ في الإنتاجِ: لا إسقاطَ إلى تجزئةٍ عاريّةٍ ولا تخفيضَ (R4-K3-02)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ.
@@ -15856,6 +16382,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **ما لم يتم ولماذا:** النتيجةُ `R4-K3-02` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ المستقلِّ (المادة 11)، و`config/external-review.yaml` لم يُلمَسْ. وحدُّ الإعادةِ (لقطةٌ كاملةٌ متّسقةٌ بمفتاحٍ صحيحٍ) يبقى مُعلَناً في ADR 0006 — هذا الإصلاحُ يسدُّ الدَّسَّ والتخفيضَ، ولا يُدَّعى أنّه يسدُّ الإعادةَ.
 - **اكتشافٌ جانبٌّ (يُسجَّلُ ولا يُعالَجُ هنا):** مطابقةُ الدليلِ في `src/readiness/evidence.mjs` تمسحُ **متنَ المُدخلةِ كلَّه** بحثاً عن معرِّفِ البندِ، فذِكرٌ عارِضٌ لمعرِّفِ بوّابةٍ يُقرَأُ دليلَ تغطيةٍ لها. تُرِكَ معالجتُه لنطاقٍ مستقلٍّ لأنّه يُغيّرُ تغطيةَ بوّاباتٍ مُعلَنةٍ قائمةٍ.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرّكت، ولا بوّابةَ فُتحت. ومسارُ التطويرِ والاختبارِ يبقى عاملاً بلا توكنٍ (تجزئةٌ عاريّةٌ)، والإلزامُ مقصورٌ على الإنتاجِ وعلى منعِ التخفيضِ.
+
 ### [2026-09-13] — WL-158 — إثباتُ ثباتِ حالةِ الحجرِ والتعليقِ عبرَ إعادةِ التشغيلِ (R6-A-05 — الجزءُ الرابع)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15864,6 +16391,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **العمل:** اختبارا ثباتِ حالةِ الوكيلِ المحجورِ والمعلَّقِ عبرَ إعادةِ التشغيل. المستودعُ هو طبقةُ الثبات: `transition()` يكتبُ الحالةَ في المستودع، وقراءةُ الوكيلِ من مستودعٍ جديدٍ على نفسِ البياناتِ تُرجعُ الحالةَ المحجورة. يُحاكي مستودعُ ملفاتٍ بسيطٌ الثباتَ بلا قاعدةِ بيانات. كذلك أُثبتَ ثباتُ HaltSwitch بقراءةٍ من القرصِ في كلِّ نداء (موجودٌ سابقاً في `halt-switch.test.mjs`).
 - **الدليل:** `tests/identity/agent-quarantine-restart.test.mjs` (اختباران، 0 سقوط). `tests/root-of-trust/halt-switch.test.mjs` (قراءةٌ من القرص لا الذاكرة).
 - **لم يُفعَل:** R6-A-05 كاملةٌ الآن (أجزاءٌ أربعة): الحجرُ (WL-155)، الوضعُ الآمنُ (WL-157)، مفتاحُ الإيقافِ (موجودٌ سابقاً)، سجلُ الوكلاءِ (هذا). الإغلاقُ النهائيُّ سلطةُ المجلس.
+
 ### [2026-09-13] — WL-157 — ثباتُ حالةِ الوضعِ الآمنِ للنواة: snapshot/restore لـ`SafeMode` (R6-A-05 — الجزءُ الثاني)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15872,6 +16400,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **العمل:** إضافةُ `snapshot()` و`restore()` إلى `SafeMode` في `src/core/execution-kernel.mjs` — يُلتقطُ بهما حالةُ الوضعِ الآمن (`active` و`reason`) ويُعادُ بناؤها بعدَ إعادةِ التشغيل، كنمطِ `QuarantineWarden` نفسِه. ثمانيةُ اختباراتٍ تُثبتُ ثباتَ الحالةِ عبرَ إعادةِ التشغيلِ والفشلَ المغلقَ والتجريدَ.
 - **الدليل:** `tests/core/safe-mode-persistence.test.mjs` (8 اختبارات، 0 سقوط). `src/core/execution-kernel.mjs` (`SafeMode.snapshot`/`restore`).
 - **لم يُفعَل:** لم يُوصَلْ بالتركيبِ الإنتاجيِّ بعد — يحتاجُ نقطةَ إقلاعٍ تُحمِّلُ اللقطةَ. باقي أجزاءُ R6-A-05 (halt switch، agent registry) في الطريق.
+
 ### [2026-09-13] — WL-156 — مخزنُ سحبِ شهاداتٍ دائمٌ على القرص: `FileRevocationStore` (R4-K3-03)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15880,6 +16409,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **العمل:** إضافةُ `FileRevocationStore` في `src/root-of-trust/identity.mts` — تنفيذٌ دائمٌ لـ`RevocationStore` يخزّنُ سجلَّ السحبِ في ملفٍّ JSONL. يُحمَّلُ كاملاً عندَ البناءِ، ويُلحقُ به كلُّ سحبٍ جديد. الفشلُ مغلقٌ: ملفٌّ تالفٌ ← `ready() ← false` ← السلطةُ ترفضُ كلَّ شهادة. وُصِلَ بالمصنعِ الإنتاجيِّ (`createProductionRootOfTrust`) فيُسلَّمُ `revocationStore` جاهزاً لسلطةِ التصديق. سبعةُ اختباراتٍ تُثبتُ ثباتَ السحبِ عبرَ إعادةِ التشغيلِ والفشلَ المغلقَ والتجريدَ.
 - **الدليل:** `tests/root-of-trust/file-revocation-store.test.mjs` (7 اختبارات، 0 سقوط). `src/root-of-trust/identity.mts` (`FileRevocationStore`). `src/root-of-trust/production-runtime.mts` (وصلُ `revocationStore` بـ`ProductionRootOfTrust`).
 - **لم يُفعَل:** لم يُغلَقِ الاكتشافُ (`R4-K3-03`) بالكاملِ — ينتظرُ إعادةَ قياسِ Model Council. لم يُبنَ مخزنُ سحبٍ على قاعدةِ بياناتٍ (يُتركُ للتطبيق). `MemoryRevocationStore` يبقى للتنميةِ والاختبار.
+
 ### [2026-09-13] — WL-155 — لقطةُ واستعادةُ حالةِ الحجرِ: لا تُفقَدُ بإعادةِ التشغيلِ (R6-A-05 — الجزءُ الأول)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15897,6 +16427,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: `restore(null)` و`restore('text')` ومدخلاتٌ ناقصةٌ تُتجاهَلُ.
 - **ما لم يتم ولماذا:** ثلاثُ حالاتٍ أُخرى من `R6-A-05` تبقى: حالةُ الوضعِ الآمنِ للنواةِ، وحالةُ الإيقافِ الشاملِ (halt switch)، وحالةُ حجرِ السجلِّ. كلٌّ منها مجالٌ مستقلٌّ. والنتيجةُ `R6-A-05` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ.
 - **الأثر على المسارات الأخرى:** لا أثرَ — الطريقتانِ الجديدتانِ اختياريّتانِ، والاستدعاءُ القائمُ لا يُلمَس.
+
 ### [2026-09-13] — WL-154 — عاملانِ `includes` و`not-includes` في محرّكِ السياساتِ: القدراتُ تدخلُ القرارَ (R6-A-03)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15916,6 +16447,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: `includes` على `actor.role` (نصٌّ لا مصفوفةٌ) يُرجِعُ false بلا انفجارٍ.
 - **ما لم يتم ولماذا:** النتيجةُ `R6-A-03` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ. والسياساتُ القائمةُ في `config/policies.yaml` لم تُعدَّل: إضافةُ شرطِ قدرةٍ إلى كلِّ سياسةٍ敏感ةٍ قرارٌ معماريٌّ يحتاجُ مراجعةً كاملةً لكلِّ فعلٍ.
 - **الأثر على المسارات الأخرى:** لا أثرَ — العاملُ الجديدُ اختياريٌّ، والسياساتُ القائمةُ لا تُلمَس.
+
 ### [2026-09-13] — WL-153 — الوضعُ الآمنُ للنواةِ يقبلُ هويةَ الفاعلِ لا ثابتاً (R6-A-08)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15934,6 +16466,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: `stop('test')` بلا فاعلٍ يُسجِّلُ `actor: 'crown'`.
 - **ما لم يتم ولماذا:** النتيجةُ `R6-A-08` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ. والمعاملُ اختياريٌّ لا إلزاميٌّ: الإلزامُ كسرٌ للواجهةِ يحتاجُ قراراً معماريّاً.
 - **الأثر على المسارات الأخرى:** لا أثرَ.
+
 ### [2026-09-13] — WL-152 — توثيقُ إشارةِ budget-exceeded: الكودُ يُنتجُها والوثيقةُ تقولُ لا (R6-A-06/R6-B-01)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15950,6 +16483,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - `npm run validate` ⇒ **1592 ناجحاً · 0 فاشلاً · 121 مُتخطّىً** (بلا قاعدةِ بياناتٍ).
 - **ما لم يتم ولماذا:** النتيجتانِ `R6-A-06` و`R6-B-01` لا تُغلَقانِ هنا — إغلاقُهما سلطةُ المجلسِ.
 - **الأثر على المسارات الأخرى:** لا أثرَ.
+
 ### [2026-09-13] — WL-151 — وصلُ بوابةِ الهويّةِ في مسارِ التطويرِ: serve-state يُنشئ EnforcementPoint بلا بوابةٍ (R6-A-04)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15970,6 +16504,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: النصُّ يُسجِّلُ الفاعلَ في السجلِّ ولا يستعملُ ثابتاً.
 - **ما لم يتم ولماذا:** النتيجةُ `R6-A-04` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-150 — توثيقُ الاستبدالِ الجزئيِّ للبيانِ في ADR 0006 (R4-K3-01)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15982,6 +16517,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - التحقّقُ من تحديثِ ADR 0006 يدويّاً.
 - **ما لم يتم ولماذا:** النتيجةُ `R4-K3-01` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ.
 - **الأثر على المسارات الأخرى:** لا أثرَ.
+
 ### [2026-09-13] — WL-149 — سدُّ ثغرتَي قرصٍ: محوُ الدفترِ يُرفَضُ بالشاهدِ، ورفعُ المرساةِ عندَ الإنجازِ (UF-07/UF-01)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -15999,6 +16535,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: محوُ السجلِّ والمرساةِ بعدَ رفعِ الشاهدِ يُرفَضُ بـ`PRODUCTION_LOG_BEHIND_ANCHOR`.
 - **ما لم يتم ولماذا:** النتيجتانِ لا تُغلَقانِ هنا — إغلاقُهما سلطةُ المجلسِ. والرجوعُ الحرُّ بينَ أختامٍ صحيحةٍ (R4-K3-01) يبقى حاجزاً معماريّاً مُعلَناً في ADR 0006.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-148 — سدُّ ثغرةِ إعادةِ الختمِ غيرِ المُصادَقِ: دفترُ الرفعِ يُصادَقُ عليه بمفتاحٍ من التوكنِ (R4-B-01)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16019,6 +16556,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: سطرٌ مزوَّرٌ بلا `mac` يُرفَضُ بـ`STATE_MANIFEST_JOURNAL_UNAUTHENTICATED`.
 - **ما لم يتم ولماذا:** النتيجةُ `R4-B-01` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ المستقلِّ. والتوثيقُ في `external-review.yaml` لم يُلمَس.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-147 — سدُّ ثغرةِ الاسترجاعِ الجزئيِّ: دفترٌ أمامَ شاهدِهِ يُرفَضُ (R4-B-04)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16036,6 +16574,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: دفترٌ باثنينِ أمامَ شاهدٍ بواحدٍ يُرفَضُ بـ`LEDGER_AHEAD_OF_WITNESS`.
 - **ما لم يتم ولماذا:** النتيجةُ `R4-B-04` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ المستقلِّ. والتوثيقُ في `external-review.yaml` لم يُلمَس.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-146 — سدُّ ثغرةِ المرساةِ الموقَّعةِ: شاهدُ البيانِ يرتفعُ عندَ التثبيتِ (R4-B-03)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16053,6 +16592,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: `anchoredCount` يرتفعُ من الصفرِ إلى عدِّ المرساةِ بعدَ التثبيتِ.
 - **ما لم يتم ولماذا:** النتيجةُ `R4-B-03` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ المستقلِّ. والتوثيقُ في `external-review.yaml` لم يُلمَس.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-145 — سدُّ ثغرةِ تجاوزِ الشاهدِ بغيابِ الدفترِ: ملفٌّ مفقودٌ بشاهدٍ غيرِ صفريٍّ يُرفَضُ (R4-B-02)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16071,6 +16611,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - دفترٌ مفقودٌ بلا شاهدٍ يبقى مقبولاً (توافقٌ مع القائمِ).
 - **ما لم يتم ولماذا:** النتيجةُ `R4-B-02` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ المستقلِّ. والتوثيقُ في `external-review.yaml` لم يُلمَس.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-144 — سدُّ ثغرةِ ثباتِ إلغاءِ الشهاداتِ: مخزنُ الذاكرةِ مرفوضٌ في الإنتاجِ (M11.04-F03)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16089,6 +16630,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - اختبارٌ يَقيسُ: البناءُ في الإنتاجِ بمخزنٍ دائمٍ صريحٍ ينجحُ.
 - **ما لم يتم ولماذا:** النتيجةُ `M11.04-F03` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ المستقلِّ. والتوثيقُ في `external-review.yaml` لم يُلمَس.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-143 — سدُّ ثغرةِ عقدِ البناءِ في `CrownGateway`: الساعةُ الموثوقةُ إلزاميّةٌ عندَ الإنشاءِ (M11.04-F04)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16107,6 +16649,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - البناءُ بساعةٍ ينجحُ، والأمرُ يُقبَلُ.
 - **ما لم يتم ولماذا:** النتيجةُ `M11.04-F04` لا تُغلَقُ هنا — إغلاقُها سلطةُ المجلسِ المستقلِّ. والتوثيقُ في `external-review.yaml` لم يُلمَس.
 - **الأثر على المسارات الأخرى:** لا أثرَ — لا خطوةَ تحرَّكتْ، ولا بوّابةَ فُتحَتْ.
+
 ### [2026-09-13] — WL-142 — سدُّ العقدِ العامِّ لإنشاءِ `SessionStore`: إثباتُ الحيازةِ مُلزَمٌ افتراضاً (M11.04-F02)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16127,6 +16670,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **إغلاقُ النتيجةِ `M11.04-F02` رسميّاً:** سلطةُ المجلسِ.
   - **بقيّةُ نتائجِ `M11.04` المفتوحةُ (16 نتيجةً):** لم تُلمَسْ في هذه المُدخلةِ.
 - **الأثر على المسارات الأخرى:** لا أثرَ على `M11.05` ولا `M11.06` ولا `M11.09` — العقدُ العامُّ أشدُّ، والتركيبُ الرسميُّ لم يتغيَّرْ سلوكُه (كان يُمرِّرُ `requirePoP: true` صراحةً، والآن يُمرِّرُه افتراضاً).
+
 ### [2026-09-13] — WL-141 — سدُّ العقدِ العامِّ لإنشاءِ `EnforcementPoint`: بوابةُ الهويّةِ مُلزَمةٌ عند البناءِ لا عند الاستعمال (M11.04-F01)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للتوكيلِ التنفيذيِّ الكاملِ الصادرِ بتاريخِ `2026-09-13`.
@@ -16153,6 +16697,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 
 
 > **مُستعادةٌ في `WL-178`** إغلاقاً للدَينِ `DOC-8`: هذه المُدخلةُ كُتِبت في وقتِها وأُضيفت في الكوميتِ `5d776782`، **ثمّ حُذِفت سهواً** في الكوميتِ `30a24eba` (كوميتُ `WL-141`) بكتابةِ الملفِّ كاملاً فوقَ سابقِه. **واستُعيدت هنا حرفاً بحرفٍ من تاريخِ Git بلا تعديلِ كلمةٍ** — والمقارنةُ مع نصِّ الكوميتِ الأصليِّ دليلُها.
+
 ### [2026-09-13] — WL-140 — مسارُ الكتابةِ السياديّةِ المُوقَّعةِ عبر النقلِ: سدادُ باقي `D-1` (`M9.03`)
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للأمرِ التنفيذيِّ الصادرِ بتاريخِ `2026-09-13`.
@@ -16168,6 +16713,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الملفات المتأثرة:** `src/transport/router.mjs` · `src/transport/server.mjs` · `src/transport/problem.mjs` · `src/transport/index.mjs` · `scripts/guard-transport.mjs` · `tests/transport/server.test.mjs`.
 - **الـ commit:** `5d776782` (المسار) + `ecdcead1` (تقرير الجاهزية)
 - **الدليل (مقيسٌ بالمادة 4، لا مُقدَّرٌ):** `npm run validate` ⇒ **1601 ناجحاً · 0 فاشلاً · 121 مُتخطّىً**. الحاجزُ كلُّه أخضرُ بما فيه `guard:transport` بقواعدهِ الإحدى عشرةَ. والاختباراتُ القديمةُ كلُّها تمرُّ: POST إلى مسارِ قراءةٍ يُرَدُّ 405، وجسمٌ في GET يُرَدُّ 400.
+
 ### [2026-09-12] — WL-139 — قاعدةٌ حقيقيّةٌ في البوابةِ المحلّيّةِ: ١٢١ اختباراً مُتخطّىً صارتْ مُشغَّلةً، وخطّةُ جولةِ `M11.05` تُدفَعُ قبلَ الاستنساخِ
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً لأمرِ المالكِ الصادرِ بتاريخِ `2026-09-12`: «بعد أن تتصل بالمشروع قم بالعمل فيه حسب خارطة الطريق اذا اردت اي بيئة استطيع توفيرها للعمل سواء قاعدة بيانات أو غيرها … بعد أن تنتهي من أي مرحلة قد بتوثيقها ثم قم بدفع كل شي إلى المستودع»، ومعه إذنٌ صريحٌ باستخدامِ قاعدةِ بياناتٍ تجريبيّةٍ، وإذنٌ ثانٍ باستعمالِها استعمالاً كتابيّاً.
@@ -16194,6 +16740,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M0.06` (حمايةُ الفرعِ) لم تُلمَسْ:** محجوبةٌ بقرارِ المالكِ الماليِّ — واجهةُ GitHub تردُّ `403: Upgrade to GitHub Pro or make this repository public`. ولم يُجعَلِ المستودعُ عامّاً ولم يُشترَ خطّةٌ ولم يُلتَفَّ على القيدِ.
   - **لا سرَّ في المستودعِ:** سلسلةُ الاتّصالِ وشهادةُ الجذرِ وتوكنُ المنصّةِ بقيتْ **خارجَ شجرةِ المستودعِ** في مسارٍ غيرِ متتبَّعٍ، ولا قيمةَ منها في `.env.example` (المادة 7).
 - **الأثر على المسارات الأخرى:** **البوابةُ المحلّيّةُ صارتْ أقربَ إلى بوابةِ `CI` بـ87 اختباراً**، فما كانَ يُقاسُ على الجهازِ متخطّياً صارَ يُقاسُ مُشغَّلاً — وهذا يرفعُ قيمةَ كلِّ قياسٍ لاحقٍ في `M11.05` و`M11.06`. ولا أثرَ على `src/` ولا على عقدٍ ولا على حاجزٍ. و`M11.09` لم تُلمَسْ: حقولُ القرارِ الخمسةُ تبقى فارغةً، والتوقيعُ للمالكِ وحدَه.
+
 ### [2026-09-12] — WL-138 — إغلاقُ نتيجتَي المجلسِ العاليتَينِ (`R6-A-02` و`R6-A-01`): الحصّةُ تُخصَمُ بالقياسِ الفعليِّ، والمحوُ يمرُّ بقرارٍ لا بنصِّ دورٍ
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً لأمرِ المالكِ الصادرِ بتاريخِ `2026-09-12` الساعةَ `18:09 +03`: «توقف عن الانتقال إلى M11.05 أو أي عمل آخر حتى تُغلق هذان الاكتشافان الحرجان».
@@ -16226,6 +16773,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **دَينٌ جديدٌ مُقيَّدٌ لا مكتومٌ (‏`docs/REMAINING_WORK.md`):** (أ) **`allocate-budget` وحصّتُه `budget-allocated` بلا مستهلِكٍ واحدٍ في `src/`** — حدٌّ مُعلَنٌ لا مُنفَّذٌ، وحاجزُ `R5` يستثني قائمةَ `SENSITIVE` في `src/root-of-trust/policy.mts` وتوأمَها المُولَّدَ من مسحِ المستهلِكينَ قصداً لأنّ الذكرَ إعلانٌ لا استهلاكٌ؛ (ب) **`role:operator` في أدوارِ المطهِّرِ لا يبلغُ العتبةَ السياديّةَ**: صارَ المشغِّلُ يمحو بأمرٍ ملكيٍّ لكلِّ دورةٍ لا بصفتِه. **ولم يُحَلَّ هذا بتخفيفِ العتبةِ ولا بحذفِ الدورِ** — كلاهما إسقاطٌ للصرامةِ لإسقاطِ العائقِ؛ والقرارُ سياديٌّ.
   - **`R6-A-09` يبقى مفتوحاً:** دورةُ الاحتفاظِ ما زالتْ بلا جدولةٍ، وهذا الإصلاحُ حكمَ **من يمحو** لا **متى يُمحى**.
   - **الفجوةُ 1 (حمايةُ الفرعِ) لم تُلمَسْ:** محجوبةٌ بقرارِ المالكِ الماليِّ.
+
 ### [2026-09-12] — WL-137 — الفجوةُ 2 (شطرُها الأوّلُ): مجلسُ نماذجٍ مستقلٌّ على `M11.06` — نتائجُه مُقيَّدةٌ كما كتبَها العضوانِ، وعيبا تجهيزِ المنفِّذِ مُقَرَّانِ
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للأمرِ التنفيذيِّ الصادرِ عن المالكِ بتاريخِ `2026-09-12`، بندُ «ثانياً — الفجوةُ 2» (‏قرارٌ سياديٌّ: يُكتفى بمراجعةِ مجلسِ النماذجِ المستقلِّ بديلاً كاملاً عن المراجعةِ البشريّةِ الخارجيّةِ).
@@ -16252,6 +16800,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **الفجوةُ 1 (`M0.06`) لم تتحرَّكْ:** خطوتُها الوحيدةُ على المالكِ (‏ترقيةُ خطّةٍ أو نقلٌ إلى مؤسسةٍ مدفوعةٍ) التزامٌ ماليٌّ لا يُنفَّذُ نيابةً عنه — كما في `WL-131` و`WL-136`.
   - **لم يُقَسْ في هذه الجولةِ ما يحتاجُ PostgreSQL** (‏121 اختباراً مُتخطّىً) ولا HSM ولا إعادةُ تشغيلِ عمليّةٍ فعلاً — وكلا العضوينِ صرّحَ بذلكَ في بابِ حدودِه، فكلُّ حكمٍ عن الحصصِ الدائمةِ في القاعدةِ **غيرُ مقيسٍ** في هذه الجولةِ.
 - **الأثر على المسارات الأخرى:** صارَ لدى المشروعِ **12 نتيجةً مستقلّةً مفتوحةً على حدودِ استقلاليّةِ الوكلاءِ**، اثنتانِ منها عاليتانِ ومقيستانِ بمسبارٍ وطفرةٍ ناجيةٍ — وهذانِ يوجِّهانِ عملَ الإصلاحِ التاليَ بعدَ شطرِ `D-1` الأخيرِ (`M9.03`). ولا تنفتحُ بهذه المُدخلةِ بوّابةٌ ولا ترتفعُ نسبةٌ.
+
 ### [2026-09-12] — WL-136 — تنفيذُ «أولاً» من الأمرِ التنفيذيِّ: قياسٌ لا نقلٌ — حكمُ التكامُلِ المستمرِّ مقروءٌ بواجهتِه، وإخفاقٌ لم يكن مُقيَّداً يُقيَّدُ الآنَ
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) تنفيذاً للأمرِ التنفيذيِّ الصادرِ عن المالكِ بتاريخِ `2026-09-12` (`أمر-تنفيذي-للوكيل (2).md`)، بندُ «أولاً: التحقُّقُ مما لم يُثبَتْ بعدُ».
@@ -16278,6 +16827,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M11.05` (اختبارُ الاختراقِ) لم تُطلَقْ في هذه الدفعةِ:** جولةٌ تحتاجُ بيئةَ تشغيلٍ لكلِّ عضوٍ ومجَسّاتٍ يبنيها بنفسِه، وإطلاقُها معَ `M11.06` في دفعةٍ واحدةٍ يُضيِّعُ الأثرَ إن نفذَ الرصيدُ. تُطلَقُ في دفعتِها ببخطّتِها.
   - **لم يُفحَصْ كلُّ ما لم يُفحَصْ بعينةٍ عميقةٍ:** مسحُ الوحداتِ كلَّها فحصاً عميقاً عملُ جولةٍ مستقلّةٍ؛ وما فُحِصَ في هذه الدفعةِ محصورٌ في ما يخدمُ التحقُّقَ المطلوبَ أعلاه، وما عداهُ **مُعلَنٌ غيرَ مفحوصٍ** لا مُدَّعىً فحصُه.
 - **الأثر على المسارات الأخرى:** صارَ في السجلِّ **قيدٌ لإخفاقِ تكامُلٍ حقيقيٍّ** كان سيبقى بلا ذكرٍ (‏`056a2fad`)، وصارَ لكلِّ «مُلغاةٍ» في تاريخِ التشغيلاتِ **سببٌ بنيويٌّ مقيسٌ** لا يُقرأُ إخفاقاً ولا نجاحاً. ولا يتغيّرُ شيءٌ في الشفرةِ ولا في نطاقِ أيِّ ارتباطٍ.
+
 ### [2026-09-12] — WL-135 — سدادُ الشوطِ الثالثِ (ب) من `D-11`: السقفُ من وثيقةِ الحصصِ والاستهلاكُ في دفترِ التكلفةِ
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) بتوجيهِ المالكِ: «اعمل في المشروعِ حسبَ خارطةِ الطريقِ، ووثِّقْ كلَّ مرحلةٍ وادفعْها إلى المستودعِ».
@@ -16306,6 +16856,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **لا نداءَ إلى مزوّدٍ حيٍّ:** لا مفتاحَ في بيئةِ التنفيذِ ولا يجوزُ أن يكونَ في المستودعِ (المادة 7)، فمساراتُ الردِّ المُعلَنةُ **موافِقةٌ لوثيقةِ المزوّدِ وغيرُ مُجرَّبةٍ عليه**.
   - **الفجوةُ 1 (‏`M0.06`) ما زالت محجوبةً ماليّاً** (‏`403` مقيسٌ)، وهي قرارٌ ماليٌّ للمالكِ لا يُنفَّذُ نيابةً عنه. **والفجوةُ 2** (تناقضُ حالةِ مراجعةِ `M11.04`–`M11.06`) تبقى مفتوحةً بلا لمسٍ لنتيجةِ مراجعةٍ.
 - **الأثر على المسارات الأخرى:** صارَ سؤالُ «كم كلَّفَنا الاستدلالُ؟» سؤالاً له جوابٌ من دفترِ التكلفةِ نفسِه الذي يقرأُه التقريرُ الشهريُّ، وصارَ **حدُّ الاستدلالِ في وثيقةِ الحصصِ حدّاً نافذاً**: تعديلُه بياناتٌ لا شفرةٌ، وحذفُه رفضٌ مقيسٌ لا سقوطٌ صامتٌ. ولم يُغيَّرْ عقدُ حدثٍ ولا مُوائمٌ سابقٌ ولا سلوكُ بوابةٍ عندَ غيابِ الدفترِ.
+
 ### [2026-09-12] — WL-134 — سدادُ الشوطِ الثالثِ (أ) من `D-11`: لا مزوّدَ إلا مُعلَناً في وثيقةٍ
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) بتوجيهِ المالكِ: «اعمل في المشروعِ حسبَ خارطةِ الطريقِ، ووثِّقْ كلَّ مرحلةٍ وادفعْها إلى المستودعِ».
@@ -16333,6 +16884,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **الوثيقةُ لا تصفُ كلَّ مزوّدٍ:** حقلُ المُدخلِ المُعلَنُ حقلٌ **مُسطَّحٌ واحدٌ**، فمزوّدٌ يشترطُ صفَّ رسائلَ متداخلاً (`messages[]`) لا يُعلَنُ بهذه الوثيقةِ كما هي، وإعلانُه يحتاجُ توسيعَ المخطَّطِ. **حدٌّ مُعلَنٌ لا نقصٌ مسكوتٌ عنه.**
   - **الفجوةُ 1 (‏`M0.06`) ما زالت محجوبةً ماليّاً** (‏`403` مقيسٌ على `rulesets` و`branches/main/protection`)، وخطوتُها الواحدةُ قرارٌ ماليٌّ للمالكِ لا يُنفَّذُ نيابةً عنه.
 - **الأثر على المسارات الأخرى:** صارَ في المستودعِ **موضعٌ واحدٌ يُقرأُ فيه من تُنادِيه هذه الدولةُ**، فمراجعةُ جهةٍ خارجيّةٍ صارت مراجعةَ وثيقةٍ لا تفتيشَ شفرةٍ. وحاجزُ منعِ العنوانِ في `src/` يحرسُ ذلك مستقبلاً فأيُّ مزوّدٍ يُضافُ يمرُّ بالوثيقةِ. ولم يُغيَّرْ عقدٌ قائمٌ ولا مُوائمٌ سابقٌ ولا سلوكُ بوابةِ الاستدلالِ.
+
 ### [2026-09-12] — WL-133 — سدادُ الشوطِ الثاني من `D-11`: مُوائمُ مزوّدٍ عبرَ `https` بتعميةٍ مُتحقَّقٍ منها
 
 - **المنفّذ:** وكيلٌ تنفيذيٌّ (‏Perplexity Computer) بتوجيهِ المالكِ: «تابع الشوط الثاني من D-11 وابنِ مُوائم مزوّد https».
@@ -16358,6 +16910,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **لا مطابقةَ لفاتورةِ مزوّدٍ:** العقدُ يفحصُ **شكلَ** الاستهلاكِ لا صدقَه، ولا يُدّعى غيرُ ذلك.
   - **الفجوةُ 1 محجوبةٌ ماليّاً** (‏`403` على `rulesets` و`branches/main/protection` — «Upgrade to GitHub Pro»)، وخطوتُها الواحدةُ على المالكِ: ترقيةُ المنظَّمةِ إلى GitHub Team. **السببُ**: خطّةُ المنظَّمةِ المجّانيّةُ. **المُزيلُ**: الترقيةُ. **المالكُ**: مالكُ المنظَّمةِ.
 - **الأثر على المسارات الأخرى:** موضعُ التحقُّقِ من التعميةِ صارَ يخدمُ **ثلاثةَ** مسالكَ (قاعدةُ البياناتِ `D-12` · نقلُ الحالةِ `D-1` · الاستدلالُ `D-11`) بلا نسخةٍ ثانيةٍ، فأيُّ تصليبٍ فيه يَعُمُّ. وسقالاتُ الاختبارِ صارت في موضعينِ مشتركينِ فانخفضَ خطرُ تباعدِ القياسِ. ولم يُغيَّرْ عقدٌ قائمٌ سليمٌ ولا مُوائمٌ سابقٌ.
+
 ### [2026-09-12] — WL-132 — الفجوةُ الثالثةُ: وصلُ السلطةِ التشريعيّةِ بالتركيبِ الدائمِ وبالمسارِ الحيِّ، وحذفُ «القضاءِ الثاني»
 
 - **المنفّذ:** Perplexity Computer — بالأمرِ التنفيذيِّ (‏البندُ ثانياً، الفجوةُ 3)
@@ -16381,6 +16934,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **بوابةُ التاجِ غيرُ مُركَّبةٍ في الخادمِ الحيِّ بعمدٍ:** مسارُ قراءةٍ لا يُفتَحُ منه إصدارُ قانونٍ؛ فالنفاذُ منه يُرفَضُ بـ`LEGISLATION_ROYAL_COMMAND_REQUIRED`. وتركيبُ بوابةٍ في واجهةٍ عامّةٍ قرارٌ سياديٌّ لا يُتّخذُ في خطوةِ وصلٍ.
   - **ثمنُ القراءةِ لكلِّ تفويضٍ:** نداءُ مستودعِ القوانينِ في كلِّ `authorize` بلا تخزينٍ مؤقّتٍ — والتخزينُ المؤقّتُ يجعلُ قانوناً نافذاً لا يُمنعُ به فعلٌ حتى تنتهيَ مهلتُه، فالثمنُ مقبولٌ ومُعلَنٌ في `docs/LEGISLATION.md`.
 - **الأثر على المسارات الأخرى:** لا تغييرَ في أيِّ عقدٍ قائمٍ ولا في سلوكٍ سليمٍ: `LawRegistry` كما هي، و`Judiciary` كما هو، ونقطةُ الإنفاذِ لم يُبدَّلْ منطقُها بل وُصِلَ إليها ما كان مُعلَناً اختياريّاً. ومن كان يستوردُ `Court` من `src/governance` — ولا مستوردَ في `src` — يجدُ القضاءَ في `src/judiciary/`. وبواباتُ الحوكمةِ و`config/external-review.yaml` ونتائجُ المراجعاتِ التاريخيّةُ **لم تُمَسَّ**، و`R3-A-01` والنتائجُ الأمنيّةُ **باقيةٌ `open`**.
+
 ### [2026-09-12] — WL-131 — تنفيذُ الأمرِ التنفيذيِّ: تحقُّقٌ مُشغَّلٌ فعلاً، وتحقُّقٌ مستقلٌّ من ادّعاءاتِ التكامُلِ المستمرِّ، وقياسُ حجبِ حمايةِ الفرعِ
 
 - **المنفّذ:** Perplexity Computer — بأمرٍ تنفيذيٍّ من مالكِ المشروعِ (‏مُرفَقٌ بتاريخِ 2026-09-12)، وبتوجيهِه: «قائمةُ الديونِ التقنيّةِ `D-1`…`D-12` تستمرُّ بالتوازي وبنفسِ الأولويّةِ، والفجواتُ الثلاثُ لا تُلغيها بل تُضافُ فوقَها»
@@ -16402,6 +16956,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **الفجوةُ 2** (‏مجلسُ النماذجِ على نطاقِ `M11.04`–`M11.06`) و**الفجوةُ 3** (‏وصلُ `Legislature` وحسمُ «القضاءينِ») مُجدولتانِ في دفعاتٍ تاليةٍ، ولم تُمَسَّ في هذه الدفعةِ خطوةٌ ولا بوّابةٌ ولا نسبةُ إنجازٍ.
   - **حمايةُ الفرعِ لم تُفعَّلْ** لأنّها محجوبةٌ بقرارٍ ماليٍّ لا بعجزٍ تنفيذيٍّ، والضوابطُ التعويضيّةُ القائمةُ (‏تكامُلٌ مستمرٌّ على كلِّ دفعٍ + `CODEOWNERS` + فاحصُ أسرارٍ) **تكشفُ المخالفةَ ولا تمنعُها**، وهذا حدٌّ مُعلَنٌ لا مُخفَّفٌ.
 - **الأثر على المسارات الأخرى:** لا شفرةَ تغيّرتْ ولا اختبارَ ولا بوّابةَ ولا عدّادَ تقدُّمٍ. والأثرُ الحوكميُّ: صارَ لادّعاءاتِ «التكامُلُ أخضرُ» في السجلِّ **سندٌ مُتحقَّقٌ منه بالواجهةِ**، ولحجبِ `M0.06` **سببٌ مقيسٌ وخطوةٌ واحدةٌ مُسمّاةٌ على المالكِ**.
+
 ### [2026-09-12] — WL-130 — تصحيحُ قيدٍ: رَدُّ حقلِ الـcommit في `WL-124` إلى نصِّه، وهاشُ `WL-129`
 
 - **المنفّذ:** Perplexity Computer — تصحيحٌ ذاتيٌّ مُكتَشَفٌ بالمراجعةِ قبلَ الدفعِ
@@ -16416,6 +16971,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `git show 6e388a63 -- docs/roadmap/05-work-log.md` يُظهِرُ السطرَ المُبدَّلَ في `WL-124`، والرَدُّ في هذه الدفعةِ يُعيدُه إلى `__COMMIT__.` حرفاً بحرفٍ
 - **ما لم يتم ولماذا:** لم يُعَدَّلْ نصُّ `WL-124` بكتابةِ هاشِها فيه، لأنّ المادةَ 6 تمنعُ تعديلَ مُدخلةٍ سابقةٍ وتصحيحُها مُقيَّدٌ في مُدخلةٍ لاحقةٍ أصلاً؛ ولم تُبدَّلْ صياغةُ الاستبدالِ في أدواتِ العملِ لأنّها ليست شفرةً في المستودعِ
 - **الأثر على المسارات الأخرى:** لا أثرَ على شفرةٍ ولا اختبارٍ ولا بوّابةٍ؛ والأثرُ الحوكميُّ أنّ سجلَّ الأعمالِ يبقى صادقاً في هاشاتِه.
+
 ### [2026-09-12] — WL-129 — سدادُ الشوطِ الأوّلِ من `D-11`: عقدُ مُوائمِ الاستدلالِ ومُوائمٌ حتميٌّ يُقاسُ عليه
 
 - **المنفّذ:** Perplexity Computer — بتكليفِ مالكِ المشروعِ («ابدأ بالدَينِ التاليِ بعدَ TLS حسبَ خارطةِ الطريقِ»)
@@ -16439,6 +16995,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **لا مطابقةَ لفاتورةِ مزوّدٍ:** العقدُ يفحصُ شكلَ الاستهلاكِ لا صدقَه، ويقينُ الصدقِ يحتاجُ مطابقةً بفاتورةِ المزوّدِ وهي ليست في المستودعِ ولا تُدّعى.
   - **المُوائمُ الحتميُّ ليس نموذجَ لغةٍ:** يُثبِتُ مرورَ الاستدلالِ بالعقباتِ ولا يُفهِمُ كلاماً، وهذا مُعلَنٌ في §5 من وثيقةِ الاستدلالِ.
 - **الأثر على المسارات الأخرى:** ثغرةُ `execute` صارت **سطحَ عقدٍ يُحاكَمُ إليه** لا حقناً مفتوحاً، فأيُّ مُوائمٍ لاحقٍ — مزوّدٌ حقيقيٌّ أو مُختَبَرٌ — يمرُّ بنفسِ الفحصِ. ولم تُمَسَّ بوّاباتُ الحوكمةِ (‏G9/G10/G11) ولا `config/external-review.yaml` ولا نتائجُ المراجعاتِ التاريخيّةُ ولا عدّاداتُ التقدُّمِ، والنتائجُ الأمنيّةُ السبعَ عشرةَ تبقى `open` بقرارِ المالكِ الموثَّقِ. والدَينُ `D-11` **يبقى مفتوحاً** بشوطيهِ الثانيِ والثالثِ.
+
 ### [2026-09-12] — WL-128: تصحيحُ حقلِ الالتزامِ في `WL-127`
 
 - **المنفّذ:** Perplexity Computer.
@@ -16450,6 +17007,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `WL-127` تقولُ `fa357b54`، **وهذا هاشٌ لا وجودَ له في التاريخِ**: كُتِبَ من التزامٍ قبلَ تعديلِه (`--amend`) فتبدَّلَ هاشُه. والهاشُ الصحيحُ لِمُدخلةِ `WL-127` هو **`2fdde08c`**، وهو مدفوعٌ إلى `main`.
 - **ما لم يتم ولماذا:** لم يُعدَّلْ نصُّ `WL-127` ولا هاشُه فيها، لأنّ تعديلَ مُدخلةٍ سابقةٍ ممنوعٌ نصّاً — **وسجلٌّ يُنقَّحُ بعدَ كتابتِه لا يُوثَقُ به**.
 - **الأثر على المسارات الأخرى:** لا أثرَ.
+
 ### [2026-09-12] — WL-127: قيدُ دليلٍ — التكامُلُ المستمرُّ أخضرُ على `d8dfd2d8`، وسببُ حُمرتِه قبلَه كان رقماً في وثيقةٍ لا عِلّةً في الشفرةِ
 
 - **المنفّذ:** Perplexity Computer — استكمالاً لتوجيهِ المالكِ في `WL-126`: «ثم شغّل `npm run validate` وCI».
@@ -16464,6 +17022,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   3. **والسببُ رقمٌ في وثيقةٍ لا عِلّةٌ في الشفرةِ:** `tests/docs/security-docs.test.mjs` يَعُدُّ `git ls-files tests`؛ وكان التحقُّقُ المحلّيُّ يُشغَّلُ **قبلَ إضافةِ ملفِّ الاختبارِ الجديدِ إلى الفهرسِ** فيَعُدُّ أقلَّ بواحدٍ ويُطابِقُ الوثيقةَ، ثمّ يَلتزِمُ الملفَّ فيصيرُ العدُّ في الشجرةِ الملتزَمةِ أكبرَ بواحدٍ من رقمِ الوثيقةِ **فيَفشلُ في التكامُلِ المستمرِّ وحدَه**. وقد صُحِّحَ في `WL-126` بإضافةِ الملفِّ إلى الفهرسِ قبلَ التحقُّقِ، والرقمُ الآنَ `160`.
 - **ما لم يتم ولماذا:** **لم يُعدَّلْ حاجزٌ ولا اختبارٌ ولا بوّابةٌ لأجلِ هذه النتيجةِ.** والاختبارُ كان مُحِقّاً والوثيقةُ كانت مُخطِئةً، فالإصلاحُ في الوثيقةِ وفي ترتيبِ العملِ لا في الحاجزِ — **وتخفيفُ حاجزٍ ليَمُرَّ عملٌ هو نقضُ الحاجزِ**.
 - **الأثر على المسارات الأخرى:** لا أثرَ. والدُروسُ الإجرائيُّ الواحدُ: **يُضافُ كلُّ ملفٍّ جديدٍ إلى الفهرسِ قبلَ `npm run validate`**، وإلا كان التحقُّقُ المحلّيُّ يقيسُ شجرةً غيرَ التي تُلتزَمُ.
+
 ### [2026-09-12] — WL-126: `D-1` (شطرُ التعميةِ) — صارتْ قناةُ الدولةِ مُعمّاةً بتحقُّقٍ لا يُسقَطُ، أو مُصرِّحةً بأنّها نصٌّ
 
 - **المنفّذ:** Perplexity Computer — بتوجيهِ المالكِ الصريحِ: «أكمل الجزء المتبقي من D-1 بإصلاح TLS فقط … مع إبقاء `rejectUnauthorized: true` افتراضياً، ومنع أي fallback غير آمن أو تعطيل للتحقق».
@@ -16498,6 +17057,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **الكتابةُ من الواجهةِ** — الباقي الوحيدُ من `D-1`، وتلزمُها مفاتيحُ توقيعٍ في وحدةِ أمانٍ (`M9.03`) لا يَحملُها متصفِّحٌ. **ولم تُضَفْ في هذه الدفعةِ بنصِّ توجيهِ المالكِ.**
   - **ولا حسابَ بشريٌّ ولا مُوائمُ نموذجٍ** — مراحلُ لاحقةٌ بنصِّ التوجيهِ نفسِه.
 - **الأثر على المسارات الأخرى:** لا أثرَ على حالةِ أيِّ خطوةٍ ولا بوّابةٍ ولا نتيجةِ مراجعةٍ. `D-3` (قناةُ الإبلاغِ) كان جذرُه `D-1`، وقد صارَ الآنَ قابلاً للنقلِ المُعمّى **لكنّه لم يُسَدَّدْ ولا يُقالُ مسدَّداً**. وعددُ الملفّاتِ المُتتبَّعةِ ما زالَ دونَ حدِّ `guard:filecount` (3000).
+
 ### [2026-09-12] — WL-125: `D-1` (الشطرُ الثالثُ) — صارَ للدولةِ مشهدٌ: واجهةٌ قارئةٌ تستهلكُ طبقةَ النقلِ، ومُشغِّلُ تطويرٍ يُعلِنُ حدودَه
 
 - **المنفّذ:** Perplexity Computer — امتداداً لتوجيهِ المالكِ: «الهدفُ إكمالُ المشروعِ بحقٍّ»، و«لا تخترع أي شيء، ابنِ المشروعَ كما هو».
@@ -16529,6 +17089,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **بذرُ القاعدةِ** — المشهدُ يُقرأُ فارغاً لأنّ الجداولَ فارغةٌ. والبذرُ ليس من هذا الشطرِ ولا يُختلَقُ له بيانٌ: `seed/` مُشتقٌّ من وثائقِ المستودعِ بـ`scripts/build-seed.mjs`، ولا مُحمِّلَ مُعلَناً يُدخِلُه في القاعدةِ. **دَينٌ يُقيَّدُ لا يُسَدُّ بالاختراعِ.**
   - **حقلُ الـcommit في `WL-124`** كُتِبَ `__COMMIT__` لأنّ الهاشَ لا يُعرَفُ قبلَ الالتزامِ، والمادةُ 6 تمنعُ تعديلَ مُدخلةٍ سابقةٍ؛ فالتصحيحُ هنا: هو `6516662f`.
 - **الأثر على المسارات الأخرى:** لا أثرَ على حالةِ أيِّ خطوةٍ ولا بوّابةٍ. `web/` مجلَّدٌ جديدٌ خارجَ `src/` ولا يُستورَدُ منه شيءٌ في النواةِ، فالاتّجاهُ واحدٌ: الواجهةُ تستهلكُ النقلَ، والنقلُ يستهلكُ البوابةَ، ولا عكسَ. وعددُ الملفّاتِ المُتتبَّعةِ ما زالَ دونَ حدِّ `guard:filecount` (3000).
+
 ### [2026-09-12] — WL-124: `D-1` (الشطرُ الأوّلُ) — صارَ للدولةِ بابٌ: طبقةُ نقلٍ HTTP مُشتقّةٌ من `config/api.yaml` بلا سلطةٍ زائدةٍ
 
 - **المنفّذ:** Perplexity Computer — امتداداً لتوجيهِ المالكِ: «الهدفُ إكمالُ المشروعِ بحقٍّ»، و«لا تخترع أي شيء، ابنِ المشروعَ كما هو».
@@ -16567,6 +17128,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M9.02` (بوابةُ الواجهةِ الداخليّةِ):** صارَ لها مُستهلِكٌ خارجَ العمليّةِ، فعقباتُها الخمسُ تُقاسُ الآن **على السلكِ** لا في نداءٍ داخليٍّ فقط.
   - **`M9.03` (الديوانُ الملكيُّ):** سُدِّدَ شطرٌ من دَينِه المُعلَنِ، وبقيَ شطرُ الكتابةِ الموقَّعةِ مُعلَناً في `PRODUCT_BUILD_PLAN.md`.
   - **`M11.04`:** النتائجُ الأمنيّةُ مفتوحةٌ كما هي، وبناءُ سطحِ نقلٍ فوقَ نواةٍ فيها نتائجُ مفتوحةٌ **قرارُ المالكِ المُعلَنُ** لا سهوٌ؛ ولذلك ضُيِّقَ السطحُ إلى القراءةِ وحدَها وحُرِسَ بسبعِ قواعدَ.
+
 ### [2026-09-12] — WL-123: تحويلُ الهدفِ من الجاهزيّةِ إلى سدادِ الدُيونِ المُعلَنةِ — و`D-12`: القاعدةُ تُوصَلُ فعلاً بتحقُّقِ TLS كاملٍ لا بإسقاطِه
 
 - **المنفّذ:** Perplexity Computer — بتوجيهٍ صريحٍ من مالكِ المشروعِ نصُّه: «الهدفُ ليس الجاهزةَ، الهدفُ إكمالُ المشروعِ بحقٍّ»، و«لا تخترع أي شيء، ابنِ المشروعَ كما هو».
@@ -16597,6 +17159,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M3`/`M4` (القاعدةُ والهجراتُ):** ما كانَ مقيساً على قاعدةٍ محلّيّةٍ فقط صارَ مقيساً على خدمةٍ مُدارةٍ حقيقيّةٍ بتحقُّقٍ كاملٍ — وهذا أوّلُ دليلٍ في السجلِّ على أنّ المخطَّطَ يقومُ خارجَ بيئةِ التطويرِ.
   - **`M7` (التشفيرُ):** لم تُخفَّفْ سياسةُ النقلِ حرفاً؛ ما تغيَّرَ أنّ التحقُّقَ صارَ **مُمكِناً** حيثُ كان مستحيلاً، فسقطَ العُذرُ الذي يدفعُ إلى `rejectUnauthorized: false`.
   - **`M11.04`:** النتائجُ الأمنيّةُ السبعَ عشرةُ مفتوحةٌ ومُوثَّقةٌ كما هي، وبناءُ المنتجِ فوقَها **قرارُ المالكِ المُعلَنُ** لا سهوٌ.
+
 ### [2026-09-12] — WL-122: قيدُ نتائجِ الجولةِ الرابعةِ في عقدِ المراجعةِ بإذنِ المالكِ — وتشديدُ الحاجزِ لا تخفيفُه، و`M11.04` تبقى ⬜
 
 - **المنفّذ:** Perplexity Computer — بتكليفٍ من مالكِ المشروعِ، وبإذنٍ صريحٍ منه على سؤالٍ مباشرٍ: «نعم، قيِّدْها كما اتّفقَ العضوانِ». وفوَّضَ إليَّ قرارينِ تقنيّينِ بنصِّ «يعود هذا لك».
@@ -16628,6 +17191,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **M11.05/M11.06** بقيتا `awaiting-model-council` و`executedBy: null` بلا مسٍّ، ويحرسُهما الاختبارُ نفسُه.
   - **G11 و«100%»** لا تُعلَنُ، و`M11.09` (القرارُ الملكيُّ) قرارُ مالكٍ لا عملُ منفِّذٍ.
   - **نسبةُ الإنجازِ لم تتغيَّرْ** فلا تحديثَ رقميَّ في `PROJECT_STATUS.md`: لم تُنجَزْ خطوةٌ، وإنّما قُيِّدَ ما قالَه المراجعونَ.
+
 ### [2026-09-11] — WL-121: إطلاقُ الجولةِ الرابعةِ لمجلسِ النماذجِ على `M11.04` بإذنِ المالكِ — تقريرانِ خامّانِ ومصفوفةٌ بلا إغلاقٍ
 
 - **المنفّذ:** الوكيلُ (المنفِّذُ) — مُجهِّزًا ومُطلِقًا ومُقيّدًا لا مُحكِمًا. **والمراجعانِ:** عضوانِ مستقلّانِ — «أ» `kimi_k3` (MOONSHOT) و«ب» `gpt_6_astra` (OPENAI).
@@ -16649,6 +17213,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   4. **انحرافٌ مُعلَنٌ لا مُسكَتٌ عنه:** SoftHSM2 من حزمةِ النِّظامِ `2.6.1-3` (بصمةُ `8453e1bd…438d`) لا مبنيًّا من المصدرِ كما تشترطُ §3 من الخطّةِ؛ والسببُ وحدةُ الصندوقِ المشتركِ، والمحفوظُ استقلالُ التوكنِ والرمزِ ومادةِ المفتاحِ. وكذلك **حزمةُ الإطلاقِ قُيِّدَتْ بعدَ الكوميتِ المُراجَعِ** فلم تكنْ في استنساخِ العضوينِ (أثبتَ العضوُ «أ» غيابَها في حدودِه)، ووقائعُ البيئةِ كلُّها كانتْ في `BRIEF.md` المُسلَّمِ لكلِّ عضوٍ.
   5. **لا قاعدةَ بياناتٍ ولا TPM ولا قناةَ** في بيئةِ العضوينِ — تُخطياتٌ مُعلَنةٌ؛ ومنعُ القاعدةِ مقصودٌ: قاعدةٌ مشتركةٌ بينَ عضوينِ متزامنَينِ تُلوِّثُ أدلّةَ كلِّ واحدٍ بأثرِ الآخرِ فتُبطِلُ العزلَ.
 - **الأثر على المسارات الأخرى:** `M11.04` ما زالتْ محجوبةً، و`M11.05`/`M11.06` لم تُمسّا، و`M11.09` و`G11` لم يُقرَبا. **وفُتِحَ مسارٌ واحدٌ لا غيرُ: قرارُ المالكِ في أربعةِ أمورٍ** — (أ) أيُحسَبُ الإنشاءُ الخامُّ المباشرُ خارجَ المصنعِ الرّسميِّ ثغرةً باقيةً (مناطُ اختلافِ `F01`/`F02`)؟ (ب) أيُقَيَّدُ `UF-16` المتّفَقُ على إغلاقِها؟ (ج) أيُفتَحُ مشروعُ إصلاحٍ للسبعِ الجديدةِ قبلَ جولةٍ خامسةٍ؟ (د) أيُّ خياراتِ `ADR 0006` يُعتمَدُ وقد اختلفَ العضوانِ في كفايةِ الخيارِ 4؟
+
 ### [2026-09-11] — WL-117: سحبُ حدِّ `R10` المعلَن — قياسُ التحميلِ الديناميِّ وردُّ ما لا يُقاس
 
 - **المنفّذ:** الوكيل، بأمرِ المالكِ «راجع البند التالي في خارطة الطريق ونفّذه مع التوثيق والدفع».
@@ -16671,6 +17236,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - لم أمسَّ `config/external-review.yaml`، ولم أُطلِق الجولةَ الرابعة، ولم أُغلِق `R3-A-01`، ولم أُحرِّك بوابةً ولا نسبةً ولا إصداراً، ولم أصِلِ الدفترَ بـ`PersistentEventLog`، ولم ألمسْ `config/royal-decision.yaml`.
   - **لم أُنفِّذ خطوةً من خارطةِ الطريق لأنّه لا خطوةَ أستطيعُها**، لا لأنّي اخترتُ غيرَها. والخمسُ الباقياتُ تنتظرُك.
 - **الأثر على المسارات الأخرى:** `M10.05` دَينُه المُعلَنُ سُحِب. ولا أثرَ على `M0`–`M9` ولا `M11`: الإغلاقُ المقيسُ ثابتٌ على 12 ملفّاً والسطحُ على 2، أي أنّ **لا ملفَّ في المستودعِ الحاليِّ كان يُخفي تحميلاً ديناميّاً** — القاعدةُ الجديدةُ تحرسُ المستقبلَ ولم تكشفْ ماضياً. وبقيَ `bootstrap` بلا تعطيل.
+
 ### [2026-09-11] — توحيدُ اصطلاحِ تسميةِ سلسلةِ الدفترِ، وتسميةُ حدِّ replay بنصِّه (WL-116)
 
 - **المنفّذ:** الوكيل، بأمرِ المالك: «وحّد تسمية الحقول … ولا تترك اختلافاً اصطلاحياً غير موثق»، و«وثّق أن الدفتر … ليس anti-rollback ولا يمنع replay الكامل»، و«لا تعدّل `REMAINING_WORK.md` إلا بإضافة توثيق واضح بأن القرار مؤجل بسبب الدائرية البنيوية».
@@ -16700,6 +17266,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   3. **لم يُوصَل الدفترُ بـ`PersistentEventLog`** بأمرِ المالك ولعلّةٍ بنيويّةٍ موثَّقةٍ الآن في `REMAINING_WORK.md` و`ADR 0008` §٢.
   4. **`R3-A-01` مفتوحةٌ**، ولم تُلمَس بوابةٌ ولا نسبةٌ ولا إصدارٌ ولا `config/external-review.yaml` ولا Round 4 ولا TPM.
 - **الأثر على المسارات الأخرى:** لا شيء. لا تغيُّرَ في سلوكٍ ولا في رمزِ خروجٍ ولا في عددِ اختبارٍ ولا في حاجزٍ؛ التغييرُ أسماءُ حقولٍ داخلَ ملفٍّ غيرِ متعقَّبٍ في `.state/`، وتوثيقٌ. ولا مستهلكَ لهذا الدفترِ خارجَ `scripts/bootstrap.mjs` و`scripts/verify-environment.mjs` و`tests/environment/`.
+
 ### [2026-09-11] — دفترُ أثرِ الإقامةِ: سلسلةٌ ورأسٌ ذرّيٌّ، وفشلٌ مغلَقٌ على الفاحصِ وحدَه (WL-115)
 
 - **المنفّذ:** الوكيل، بقرارٍ صريحٍ من المالك نصُّه: «دفترٌ مستقلٌّ برأسٍ ذرّيٍّ، فشلٌ مغلقٌ لمسارِ التحقّقِ، عدمُ تعطيلِ bootstrap، تجميدُ الملفِّ القديمِ، وتركُ `R3-A-01` مفتوحةً».
@@ -16731,6 +17298,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   5. لا `config/external-review.yaml` ولا Round 4 ولا TPM ولا ADR 0007 ولا خدمةُ Windows ولا `config/readiness-deferrals.yaml`.
   6. **بيانات قاعدةِ Supabase التي قدّمها المالكُ لم تدخل المستودعَ ولا أيَّ ملفٍّ متعقَّبٍ** (المادة 7)؛ والعملُ جرى على PostgreSQL محلّيّةٍ 18.6 وهي نفسُ الإصدارِ الرئيسِ في CI.
 - **الأثر على المسارات الأخرى:** لا شيء. لم تتحرّك خطوةٌ ولا بوابةٌ ولا نسبةٌ ولا حكمُ مراجعة. وأُضيف رمزُ رفضٍ (13 ⇐ 14) وملفُّ اختبارٍ (155 ⇐ 156) وهما مُحدَّثان في `docs/ENVIRONMENT.md` و`docs/ROOT_OF_TRUST.md`. ورمزُ خروجِ `verify:env` على بيئةٍ سليمةٍ **لم يتغيّر**: الإغلاقُ على عطبِ الدفترِ وحدَه.
+
 ### [2026-09-11] — WL-114 — **حضورُ الأداةِ ليس صلاحيتَها: مجسُّ Docker كان يقرأ نجاحَ `--version` قدرةً على العمل، فيُخضِّرُ نفسَه على جهازٍ فيه العميلُ بلا خادم — والآن بُعدٌ ثانٍ مُعلَنٌ `readiness` وقاعدةٌ `R11` تقيسه في الاتجاهين**
 
 - **المنفّذ:** وكيلُ التنفيذ. **المسار والخطوة:** `M10` — تصحيحُ عيبٍ **مقيسٍ حيّاً** في مجسّاتِ الخطوةِ `M10.05`، وسحبُ بُعدٍ ثالثٍ من **دَينِها غيرِ المانعِ** المسجَّلِ في `docs/REMAINING_WORK.md`. **لا بوابةَ تُضاف** (البواباتُ 47 كما هي)، **ولا نسبةَ ولا إصدارَ ولا خطوةَ خارطةِ طريقٍ تتحرّك، والإصدارُ `0.65.0` كما هو.**
@@ -16760,6 +17328,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **لم يُقَس أنّ أمرَ الجاهزيّةِ المُختارَ أصدقُ ما يُقاس به عملُ الأداة.** ذلك حكمٌ هندسيٌّ يُعلَن في `statement` ويُراجَع بالعَين، وحدُّه مكتوبٌ بنصِّه في ترويسةِ الحاجزِ وفي §١٧ — **حاجزٌ يدّعي قياسَه يدّعي ما لا يقدِر**.
   - **لم يُمَسَّ بندُ دفترِ التدقيقِ** في `docs/REMAINING_WORK.md` لأنّه يقتضي قراراً معماريّاً للمالك، ولا `config/external-review.yaml` ولا عملُ TPM ولا الخدمةُ على Windows.
 - **الأثر على المسارات الأخرى:** لا شيء يتحرّك خارج `M10.05`. عددُ البواباتِ 47 كما هو، والإصدارُ `0.65.0`، ونسبةُ الإنجازِ كما هي. و`tests/environment/one-command.test.mjs` غيرُ متأثّرٍ: عقدُه المُصطنَعُ يستبدل المجسّاتِ كلَّها بمجسّاتِ ملفّاتٍ ومجلَّداتٍ فلا يمرُّ بمجسِّ أداةٍ أصلاً. وفي CI يبقى `tool:docker` غيرَ مطلوبٍ في وضعِ `ci`، ودرجتُه `warning`، فلا يتغيّر رمزُ خروجِ أيِّ بوابة.
+
 ### [2026-09-10] — WL-113 — **حصرُ سطحِ استدعاءِ العمليّاتِ في مسارِ البيئةِ صارَ قاعدةً تُقاسُ لا اتفاقاً يُقرأ: القاعدةُ `R10` تحسبُ الإغلاقَ التبعيَّ من مدخلَي المسارِ فتجدُ 10 ملفّاتٍ، مِنها ملفّانِ يُطلِقانِ عمليّةً، وهما عينُ ما تُعلنه الوثيقةُ — في الاتجاهين**
 
 - **المنفّذ:** وكيلُ التنفيذ. **المسار والخطوة:** `M10` — تشديدُ حاجزِ الخطوةِ `M10.05`، سحبُ بندٍ من **دَينِها غيرِ المانعِ** المسجَّلِ في `docs/REMAINING_WORK.md`. **لا بوابةَ تُضاف** (البواباتُ 47 كما هي)، **ولا نسبةَ ولا إصدارَ ولا خطوةَ خارطةِ طريقٍ تتحرّك، والإصدارُ `0.65.0` كما هو.**
@@ -16781,6 +17350,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   4. **بقيّةُ دَينِ `M10.05` باقيةٌ ومسجَّلةٌ:** دفترُ أثرِ الإقامةِ ما زالَ إضافةً سطريّةً بلا ترقيمٍ متسلسلٍ ولا رأسٍ يكشفُ العبثَ، **ولم يُلمَسْ** — وصلُه بـ`PersistentEventLog` يُنشئُ اعتماداً دائريّاً على بيئةٍ لم يُصرَّفْ فيها جذرُ الثقةِ بعد، **وذلك قرارٌ معماريٌّ يُعرَضُ على المالكِ لا يُتّخَذُ اجتهاداً**.
   5. **`config/external-review.yaml` وRound 4 وTPM و`R3-A-01` وخدمةُ Windows: لم تُلمَسْ.** و`R3-A-01` يبقى **خطراً أمنيّاً مفتوحاً موثَّقاً** لا مُغلَقاً بهذه المُدخلة.
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّك. والأثرُ الوحيدُ أنّ ادّعاءً كان يُقرأُ في وثيقةٍ صارَ يُرَدُّ عليه رمزُ خروجٍ.
+
 ### [2026-09-10] — WL-112 — **مسحُ فجواتِ الدليلِ بالمادّة 4: الحزمةُ كاملةً على بيئةٍ حيّةٍ مكتملةٍ ⇒ 0 إخفاقٍ و27 تخطٍّ، وكلُّ الـ27 محجوزةٌ بأمرِ المالكِ لا بعجزِ المستودع**
 
 - **المنفّذ:** وكيلُ التنفيذ. **المسار والخطوة:** لا خطوةَ — **مسحُ تحقّقٍ بالمادّة 4** يعقبُ `WL-111`، بطلبِ المالكِ («مواصلةُ إعادةِ التحقّق»). **لا بوابةَ ولا نسبةَ ولا خطوةَ خارطةِ طريقٍ تتحرّك، والإصدارُ `0.65.0` كما هو.**
@@ -16800,6 +17370,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   3. **لم يُقلَبْ شيءٌ إلى ✅ ولم يُمَسَّ `config/readiness-deferrals.yaml`:** مسحٌ يقيسُ لا يُرقّي، وإغلاقُ بندٍ مؤجَّلٍ بيدِ من أجّلَه.
   4. **`config/external-review.yaml` و`src/` وRound 4 وTPM وخدمةُ Windows: لم تُلمَسْ.**
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّك. والأثرُ الوحيدُ معرفيٌّ: صارَ معلوماً **بالقياسِ لا بالظنّ** أنّ الطريقَ إلى ما بعدَ `0.65.0` لم يعدْ يمرُّ بعملٍ هندسيٍّ داخلَ المستودع، بل بخمسةِ قراراتٍ سياديةٍ وأطرافٍ خارجية.
+
 ### [2026-09-10] — WL-111 — **حفظُ البياناتِ عبرَ الهجرات، مُبرهَناً على قاعدةٍ مأهولةٍ حيّة: 19/19 هجرةً تُقدَّمُ وتُتراجَعُ فتعودُ 54 صفّاً قيمةً قيمة، وخمسُ هجراتٍ ترفضُ المخالفَ رفضاً ذرّياً لا يُتلِفُ صفّاً**
 
 - **المنفّذ:** وكيلُ التنفيذ (البناءُ والتشغيلُ والتوثيق) + المالك (طلبُ البرهانِ وتوفيرُ القاعدةِ التجريبية). **المسار والخطوة:** `M3` — `M3.03` (أداةُ الهجرات)، **إتمامُ الحدِّ الذي أعلنَه `WL-109` على نفسِه**.
@@ -16827,6 +17398,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   5. **لم يُشغَّلْ شيءٌ على قاعدةِ إنتاج:** كلُّ فحصٍ في قاعدةٍ تُنشَأُ وتُسقَط، وقاعدةُ `postgres` ومخطَّطاتُ Supabase لم تُلمَسْ. **وبيانُ المالكِ باقٍ: بياناتُ الوصولِ التي زُوِّدَ بها الوكيلُ يجبُ أن تُدوَّر.**
   6. **`config/external-review.yaml` و`src/` (عدا الملفّاتِ الجديدة) وRound 4 وTPM وخدمةُ Windows: لم تُلمَسْ.**
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّك. البواباتُ 47 كما هي، والنِّسبُ والإصدارُ `0.65.0` كما هما. والأثرُ الوحيدُ محصورٌ في `M3`: صارَ الادّعاءُ «الهجراتُ قابلةٌ للعكس» يعني **البنيةَ والبياناتِ معاً** لا البنيةَ وحدَها، وصارَ لدى المشروعِ ما يكشفُ تراجعاً يُفرِّغُ جدولاً قبلَ أن يكشفَه الإنتاج.
+
 ### [2026-09-10] — WL-110 — **إخفاقُ CI على `WL-109` وسببُه الحقيقيّ: رقمٌ في وثيقةٍ أمنيةٍ لا يعرفُ أنّ ملفَ اختبارٍ جديداً وُلِد — وتصحيحُه، معَ إعلانِ نتيجةِ البرهانِ الفرديِّ على PostgreSQL 18.6**
 
 - **المنفّذ:** وكيلُ التنفيذ. **المسار والخطوة:** `M3.03` — تصحيحٌ تابعٌ لـ`WL-109`. **لا بوابةَ ولا نسبةَ تتغيّر.**
@@ -16839,6 +17411,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الملفات المتأثرة:** `docs/ROOT_OF_TRUST.md` (رقمٌ واحد)، `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `docs/READINESS_REPORT.md` (مُعادُ التوليدِ بأمرِه). **لا غير.**
 - **ما لم يتم ولماذا:** لم يُعدَّلِ الاختبارُ ولا حُذِفَ الرقمُ من الوثيقة — الرقمُ المشتقُّ من القرصِ هو ما يمنعُ الوثيقةَ الأمنيةَ من وصفِ ماضٍ، وإسكاتُه أسهلُ من تصحيحِه وأسوأ.
 - **الأثر على المسارات الأخرى:** لا شيء. الإصدارُ `0.65.0` والنِّسبُ والبواباتُ كما هي.
+
 ### [2026-09-10] — WL-109 — **انعكاسُ كلِّ هجرةٍ على حدة، مُبرهَناً على PostgreSQL 17.6 حيّ: 20/20 هجرةً تُقدَّمُ منفردةً وتُتراجَعُ فيعودُ الكتالوجُ حرفاً بحرف — وأداةٌ واختبارٌ يمنعانِ عودةَ العيب**
 
 - **المنفّذ:** وكيلُ التنفيذ (البناءُ والتشغيلُ والتوثيق) + المالك (توفيرُ قاعدةِ PostgreSQL التجريبية). **المسار والخطوة:** `M3` — `M3.03` (أداةُ الهجرات).
@@ -16864,6 +17437,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   4. **لم تُضَفْ بوابةٌ جديدةٌ إلى `validate`.** `verify:migrations` يحتاجُ قاعدةً حيّةً وصلاحيةَ `CREATE DATABASE`، وإضافتُه إلى `validate` تجعلُ البوابةَ تسقطُ عندَ كلِّ من لا قاعدةَ لديه. الإنفاذُ يجري عبرَ الاختبارِ في CI حيثُ القاعدةُ مُعلَنة.
   5. **`config/external-review.yaml` و`src/` (عدا الملفَّينِ الجديدَينِ) و`M11` وRound 4 وTPM: لم تُلمَسْ.**
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّك. البواباتُ 47 كما هي، والنِّسبُ والإصدارُ `0.65.0` كما هما. الأثرُ الوحيدُ إيجابيٌّ ومحصورٌ في `M3`: صارَ لدى المشروعِ أداةٌ تكشفُ تراجعاً ناقصاً في **هجرةٍ بعينِها** قبلَ أن يكشفَه الإنتاج.
+
 ### [2026-09-10] — WL-108 — **قناةُ TCP عبرَ NAT بينَ WSL2 وWindows: قابليةُ الاتصالِ والتأطيرُ الأساسيُّ مُثبَتانِ بخمسِ رسائلَ ناجحة — ولا شيءَ غيرَ ذلكَ مُثبَت، والجهازُ نظيفٌ على الجهتين**
 
 - **المنفّذ:** المالك (تشغيلُ الطرفينِ على جهازِه) + وكيلُ التنفيذ (التوثيقُ فقط). **المسار:** `M11.04` — تجهيزاتُ تحقّقٍ ومحاكاةٍ غيرِ إنتاجية.
@@ -16893,6 +17467,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** مخرجاتُ `tcp_probe.mjs` (WSL) و`win_responder.ps1` (Windows) كما نقلَها المالك: `messages_ok=5`، اتصالٌ واحد، `rejected` صفريّةٌ في الأصنافِ الأربعة، `rtt_median=8ms`، `rtt_max=333ms`؛ ثم `wsl_cleanup_verify.sh` و`win_cleanup_verify.ps1` ⇒ `clean:true` على الجهتين.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md` (هذه المُدخلة)، `sim/channel/README.md` (مصفوفةُ الأدلة — بندَا TCP فقط). **لا غير.**
 - **الأثر على المسارات الأخرى:** لا شيء. البواباتُ والنِّسبُ و`config/external-review.yaml` و`src/` غيرُ ملموسة. الخطوةُ الرابعةُ (‏TCP‏ Windows→WSL) تبقى غيرَ مُنفَّذةٍ، وأيُّ خطوةٍ تالية — بما فيها تصميمُ المصادقةِ أو اعتمادُ قناةٍ إنتاجية — تحتاجُ **إذناً منفصلاً** من المالك.
+
 ### [2026-09-10] — WL-107 — **تنظيفٌ وتحقّقٌ مستقلّانِ بعدَ مبادلةِ vsock — الجهازُ نظيفٌ على الجهتين، وتوقّفٌ مقصودٌ قبلَ TCP**
 
 - **المنفّذ:** المالك (تشغيلُ أداتيَّ التحقّق) + وكيلُ التنفيذ (التوثيق). **المسار:** `M11.04`. **لا بوابةَ ولا نسبةَ تتغيّر.**
@@ -16901,6 +17476,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **ما لم يتم وسببه:** لا انتقالَ إلى اختبارِ TCP عبرَ الحدِّ — يحتاجُ **إذناً منفصلاً** بنصِّ أمرِ المالك. ولا TPM ولا NV ولا ADR 0007 ولا R3-A-01 ولا `external-review.yaml` ولا Round 4.
 - **الدليل:** مخرجا `win_cleanup_verify.ps1` (`clean:true`) و`wsl_cleanup_verify.sh` (`CLEAN`) بعدَ المبادلةِ مباشرةً.
 - **الملفات المتأثرة:** `docs/roadmap/05-work-log.md` فقط.
+
 ### [2026-09-10] — WL-106 — **مُثبَتٌ فعلياً: مبادلةٌ ثنائيةُ الاتجاهِ كاملةٌ عبرَ حدِّ Windows↔WSL2 على AF_VSOCK/AF_HYPERV — إطارٌ واحدٌ ذهاباً وصدىً مُتحقَّقٌ إياباً**
 
 - **المنفّذ:** وكيلُ التنفيذ (الأدواتُ والإصلاح) + المالك (تشغيلُ الطرفينِ على جهازِه).
@@ -16915,6 +17491,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `CONN_OK counter=1 len=14` (Windows) + `"echo": true, "counter": 1, "len": 31, "rtt_ms": 295.33` (WSL) على الالتزامِ `f0fa49c`، ثم تنظيفٌ وتحقّقٌ مستقلّانِ بعدَها.
 - **الخطوةُ التالية:** تنظيفٌ وتحقّقٌ مستقلّان، ثم **توقّفٌ وانتظارٌ** لإذنٍ منفصلٍ قبلَ اختبارِ TCP عبرَ الحدِّ.
 - **الملفات المتأثرة:** `sim/channel/README.md` (مصفوفةُ الأدلة — نقلُ بندِ vsock من «يحتاجُ Windows↔WSL2» إلى «مُثبَتٌ»)، `docs/roadmap/05-work-log.md`.
+
 ### [2026-09-10] — WL-105 — **سببُ رفضِ الإطارِ مُحدَّدٌ بالبيانات: قصُّ PowerShell لإزاحةِ البايتِ يُصفّرُ دخلَ CRC — إصلاحٌ في ثلاثةِ سكربتاتٍ واختبارُ انحدارٍ يمنعُ عودتَه**
 
 - **المنفّذ:** وكيلُ التنفيذ (التشخيصُ والإصلاح) + المالك (تشغيلُ المستجيبِ والمسبارِ على جهازِه). **المصدر:** متابعةُ WL-104 بالأداةِ المُعلَّمة.
@@ -16928,6 +17505,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **ما لم يتم وسببه:** لم يُدّعَ نجاحُ المبادلةِ بعدُ — الإصلاحُ يحتاجُ تشغيلةَ تأكيدٍ تُظهِرُ `CONN_OK` و`echo:true`. لا TPM ولا NV ولا `.wslconfig` ولا تغييرَ شبكة، ولا انتقالَ تلقائياً إلى TCP/NAT.
 - **الدليل:** `node --test tests/sim/channel-poc.test.mjs` ⇒ 11 اختباراً، 9 ناجحةٌ، 0 فشل، 2 متخطّاةٌ خلفَ `XUUX_CHANNEL_POC=1`؛ وإعادةُ إنتاجِ `0xac9f` حسابياً من فرضيةِ «كلُّ البايتاتِ صفر» وحدها.
 - **الملفات المتأثرة:** `sim/channel/win_hvsock_listener.ps1`، `sim/channel/win_responder.ps1`، `sim/channel/win_tcp_probe.ps1`، `tests/sim/channel-poc.test.mjs`، `docs/roadmap/05-work-log.md`.
+
 ### [2026-09-10] — WL-104 — **أوّلُ اتصالٍ فعليٍّ مثبَتٍ عبر حدِّ Windows↔WSL2 على AF_VSOCK/AF_HYPERV — الاتصالُ نجحَ والإطارُ رُفِضَ MALFORMED — تعليمُ المستجيبِ برفضٍ مُعلَّلٍ وبصمةٍ سداسيّةٍ لتشخيصِ السبب**
 
 - **المنفّذ:** وكيلُ التنفيذ (تجهيزُ الأدواتِ والتحليل) + المالك (تشغيلُ كلِّ أمرٍ على جهازِه). **المصدر:** أمرُ المالك: «نفّذ تحققاً محدوداً فقط من HEAD ووجودِ أدواتِ sim/channel… جهّز اختبارَ مبادلةِ AF_VSOCK/AF_HYPERV الفعليةِ بين Windows وWSL: responder مؤقت، بياناتٌ وهميةٌ فقط، timeout إلزامي، kill switch، تنظيفٌ تلقائي، لا TPM، لا PIN أو OwnerAuth، لا مفتاحَ إنتاجي، لا خدمةَ Windows دائمة، لا Scheduled Task، لا قاعدةَ Firewall دائمة، لا تعديلَ .wslconfig، لا تغييرَ NAT إلى mirrored».
@@ -16944,6 +17522,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `POC_EXIT {"connections":1,"messages_ok":0,"rejected":{"MALFORMED":1,...},"exit_reason":"lifetime"}` بـ`vm_id=AB25DE0E-…`؛ و`PROBE_RESULT` بـ`connect_host.ok=true` و`exchange.sent=30, echo=false, error=NO_VALID_ECHO`؛ و`Test-Path` على مفتاحِ السجلِّ ⇒ `False` بعدَ كلِّ تشغيلة.
 - **الخطوةُ التالية:** تشغيلةٌ واحدةٌ بالمستجيبِ المُعلَّمِ ثم مسبارٌ واحدٌ من WSL، ثم تنظيفٌ وتحققٌ مستقلّان (`win_cleanup_verify.ps1` و`wsl_cleanup_verify.sh`) قبلَ أيِّ خطوةٍ أخرى.
 - **الملفات المتأثرة:** `sim/channel/win_hvsock_listener.ps1`، `sim/channel/vsock_probe_wsl.py`، `docs/roadmap/05-work-log.md` (هذه المُدخلة).
+
 ### [2026-09-10] — WL-103 — **الخيار المُأذن: تجهيزُ PoC تشخيصيٍّ مؤقتٍ غير إنتاجيٍّ للقناتين (AF_VSOCK/hvsock وTCP عبر NAT) — توحيدُ عقدِ TORN/MISMATCH + مصفوفةُ الأدلة + أدواتٌ مُختبَرةٌ في بيئةِ التحضير — بانتظارِ تشغيلِ المالك يدوياً**
 
 - **المنفّذ:** وكيلُ التنفيذ. **المصدر:** أمرُ المالك: «اعتمد WL-102 مرحلةَ محاكاةٍ ناجحةٍ فقط. لا تعتبرْ نتائجَ swtpm دليلاً على TPM الحقيقي أو قناةَ Windows↔WSL2 الفعلية. أمنحك الإذنَ بتحضيرِ PoC تشخيصيٍّ غيرِ إنتاجيٍّ للقناتين… الإذنُ لا يشملُ التنفيذَ على جهازي من جهتك. جهّزِ الأدواتَ واختبرها في بيئتك ثم أعطني أوامرَ محليةً منفصلةً أشغّلها بنفسي، أمراً واحداً في كل مرة»، مع القيود: توصيفُ الأدواتِ بـ«transient, non-production, no-TPM-write diagnostic PoC» لا «read-only»، timeout إلزامي وkill switch وتنظيفٌ تلقائي وحدٌّ أقصى للحجم ورفضُ malformed وrate limiting ومنعُ الاستماع على 0.0.0.0/LAN، ولا خدمةَ دائمة ولا Scheduled Task ولا قاعدةَ Firewall دائمة، ولا تعديلَ .wslconfig ولا تحويلَ NAT إلى mirrored، ولا HMAC/mTLS كحمايةٍ من خصمٍ يملكُ لقطةَ WSL، ولا أوامرَ TPM حقيقية (Clear-Tpm/NV_*/OwnerAuth/PCR)، ولا تنفيذَ ADR 0007 (يبقى proposed) ولا إغلاقَ R3-A-01 ولا تعديلَ external-review.yaml ولا البواباتِ ولا النسبَ ولا Round 4.
@@ -16962,6 +17541,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `node --test tests/sim/channel-poc.test.mjs` = **10/10 (8 ساكنة + 2 حية خلفَ `XUUX_CHANNEL_POC=1`)**؛ validate أخضرُ؛ CI أخضرُ على main. سجلُّ التشغيلِ الحيِّ للمستجيبِ (POC_READY/POC_EXIT مع إحصاءاتِ الرفض) مُدرَجٌ في التقريرِ المُقدَّمِ للمالك.
 - **الخطوةُ التالية:** تُقدَّمُ للمالكِ خطوةً واحدةً في كل مرة: (1) `win_preflight.ps1` على Windows، (2) `vsock_probe_wsl.py` في WSL، (3) مبادلةُ vsock، (4) TCP باتجاهين عبر NAT، ولكلِّ خطوةٍ تنظيفٌ وتحققٌ مستقلّان. **التوقفُ والانتظارُ إلزاميّانِ قبل أيِّ خطوةٍ تالية وبعدَ اكتمالِ PoC — وقبلَ أيِّ GetCapability على TPM الحقيقي.**
 - **الملفات المتأثرة:** `sim/channel/` جديدٌ كليّاً (README.md، bind_policy.mjs، tcp_responder.mjs، tcp_probe.mjs، vsock_lib.py، vsock_probe_wsl.py، vsock_responder.py، win_preflight.ps1، win_responder.ps1، win_tcp_probe.ps1، win_hvsock_listener.ps1، win_cleanup_verify.ps1، wsl_cleanup_verify.sh)، `tests/sim/channel-poc.test.mjs` (جديد)، `tests/sim/tpm-tear-states.test.mjs` (تعليقُ tear 13 ⇒ إحالةٌ للعقد الموثّق)، `sim/tpm/README.md` (قسمُ العقد)، `docs/ROOT_OF_TRUST.md` (151 ملفَ اختبار)، `.gitignore` (‎`sim/channel/__pycache__/`)، و`docs/roadmap/05-work-log.md` (هذه المُدخلة).
+
 ### [2026-09-10] — WL-102 — **اختيارُ الخيار 3: توسعةُ اختباراتِ المحاكي قبلَ أيِّ تعاملٍ مع TPM الحقيقيّ — إعادةُ كاملة، 14 حالةَ تمزّق، attestation سالبة، GetCapability بقائمةِ مسموحاتٍ، وحذفُ وإعادةُ تعريفِ العدّاد بقيمٍ خام — مع إصلاحِ CI الأحمرِ للكوميتِ السابقِ (WL-102)**
 
 - **المنفّذ:** وكيلُ التنفيذ. **المصدر:** أمرُ المالكِ: «اعتمادُ الاتصالِ بـGitHub عبر OAuth… اخترِ الخيارَ 3: وسّعْ اختباراتِ المحاكي قبلَ أيِّ تعاملٍ مع TPM الحقيقي. لا تعتبرْ PoC الحاليَّ دليلاً على نجاحِ TCP/NAT بينَ Windows وWSL2، لأنّه اختبرَ اتصالَ 127.0.0.1 داخلَ البيئةِ المعزولةِ نفسِها. ولا تعتبرْ كودَ AF_VSOCK دليلاً تشغيلياً لأنّه لم ينجحْ في البيئة»، معَ عشرةِ بنودٍ تفصيليّة، ومنعِ لمسِ TPM الحقيقيّ وتعديلِ `.wslconfig` وتخصيصِ NV وإطلاقِ Round 4 وتعديلِ `config/external-review.yaml`، وإبقاءِ ADR 0007 في `proposed` و`R3-A-01` مفتوحة.
@@ -16996,6 +17576,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** تشغيلٌ فعليٌّ لا مُدّعى: `swtpm 0.10.1` حيّ خلف `TPM2TOOLS_TCTI=swtpm:host=127.0.0.1,port=2321` و`XUUX_TPM_SIM=1` ⇒ `node --test tests/sim/` = **64/64 ناجحاً و0 تخطّياً**، معَ القيمِ الخامّ المسجّلةِ في مخرجاتِ الاختبارات (`TPM2_PT_NV_COUNTERS_MAX=0x0`؛ العدّادُ `0x12` قبلَ الحذفِ و`0x13` بعدَ إعادةِ التعريفِ). و`npm run validate` خروجٌ 0 على شجرةٍ مُدرَجةٍ كاملاً (1421/0 معَ 118 تخطّياً مقصوداً)، وحكمُ CI يُقرأُ بعدَ الدفعِ منَ المستودعِ لا يُدّعى.
 - **ما لم يتم ولماذا:** **لم يُلمَسْ TPM الحقيقيّ** — لا تخصيصَ NV ولا أمرَ كتابةٍ على العتادِ، ولا تعديلَ `.wslconfig`، ولا Round 4، ولا تعديلَ `config/external-review.yaml`، وADR 0007 يبقى `proposed` و`R3-A-01` مفتوحة. **والبقيّةُ غيرُ المثبتةِ على Windows/WSL2 الحقيقيّ صريحةٌ:** AF_VSOCK وTCP/NAT بينَ Windows وWSL2 غيرُ مُثبتَينِ تشغيلياً على المضيفِ (كودُ AF_VSOCK موجودٌ لكنه لم يُشغَّلْ بنجاحٍ في البيئة)؛ سلوكُ `TPM2_NV_Certify` الحقيقيّ بإعدادِ EK/AK فعليٍّ خارجُ النطاقِ (عقدُ التحقّقِ هو المُحاكى)؛ وتحمّلُ العتادِ وعمرُ NV الفعليّانِ لا يُحاكيهما swtpm ولا يُدّعى ذلك؛ والسلوكُ المواصفيّ لإعادةِ التعريفِ سندُهُ المواصفةُ والاختبارُ على swtpm، **والقياسُ على عتادِ Infineon SLB9670 الحقيقيّ مؤجَّلٌ حتى إذنِ المالكِ.**
 - **الأثر على المسارات الأخرى:** تجهيزاتُ المحاكاةِ جاهزةٌ كأرضيّةِ تحقّقٍ غيرِ إنتاجيّةٍ لأيِّ قرارٍ لاحقٍ على ADR 0007. **القرارُ التالي للمالكِ حصراً:** إذنٌ (أو منعٌ) لتشغيلِ proof-of-concept للقناتينِ AF_VSOCK وTCP/NAT على مضيفِهِ الحقيقيّ، وإذنٌ منفصلٌ لأيِّ تعاملٍ معَ TPM الحقيقيّ. **ولا شيءَ يتحرّكُ آليّاً، ولا تُطلَقُ جولةٌ رابعة.**
+
 ### [2026-09-09] — WL-101 — **نتائجُ الفحوصِ الأربعةِ للقراءةِ فقط على مُضيفِ Windows: لا موانعَ مكتشَفةٌ على TPM أو Windows، لكنّ لا go للتنفيذِ على TPM الحقيقيِّ — مسجَّلةٌ في ADR 0007 §6، بلا تنفيذٍ ولا جولةٍ رابعةٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ. **المصدر:** أمرُ المالكِ بعدَ WL-100: «تحقَّقْ تحقّقاً محدوداً فقط من وجودِ commit `3f5ee0fe` وADR 0007 وWL-100. لا تعِدْ تحليلَ المشروعِ أو الجولاتِ السابقةَ. لا تنفِّذْ ADR 0007 ولا تطلقْ Round 4 ولا تعدِّلْ `src`/`tests`/`config/external-review.yaml`. لا تملكُ وصولاً إلى مضيفِ Windows — قدّمْ لي الأوامرَ لأشغّلَها بنفسي على PowerShell كمسؤول، أمراً واحداً في كلِّ مرّة. ابدأْ بفحوصِ القراءةِ فقط الأربعةِ»، معَ منعِ كلِّ أمرِ كتابةٍ أو تخصيصٍ أو حذفٍ، ومنعِ طلبِ PIN/OwnerAuth/GitHub Token/أيِّ سرٍّ، وإبقاءِ `R3-A-01` مفتوحةً وعاليةَ الخطورةِ.
@@ -17023,6 +17604,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `npm run validate` خروجٌ 0 على شجرةٍ مُدرَجةٍ كاملاً، وحكمُ CI على `main` مقروءٌ لا مُدَّعىً. والنتائجُ الخامّةُ للفحوصِ الأربعةِ فوقَ في متنِ المُدخلةِ وفي `ADR 0007 §6`.
 - **ما لم يتم ولماذا:** **لا تنفيذَ:** لا خدمةَ Windows، ولا فهرسَ NV، ولا مفتاحَ شهادةٍ، ولا تعديلَ على `src/`/`tests`/`config/external-review.yaml`، ولا تغييرَ `.wslconfig`. **ولم يُلمَسْ TPM الحقيقيُّ** — لم يُخصَّصْ فهرسٌ، ولم يُنفَّذْ أمرُ كتابةٍ أو تخصيصٍ أو حذفٍ واحدٌ. **ولم تُطلَقِ الجولةُ الرابعةُ.** جردُ فهارسِ NV وسعةُ NV مؤجَّلانِ لمساعدِ `GetCapability` يُختبَرُ أوّلاً على محاكيٍّ في بيئةٍ معزولةٍ. **ولا يُعتبرُ وجودُ TPM موافقةً على التنفيذ.**
 - **الأثر على المسارات الأخرى:** القرارُ التالي للمالكِ حصراً: الإذنُ ببناءِ محاكيِ TPM ومساعدِ `GetCapability` في بيئةٍ معزولةٍ، ثمّ اختبارُ proof-of-concept للقناتين `AF_VSOCK` و`TCP/NAT` دونَ لمسِ TPM الحقيقيِّ أو تعديلِ `.wslconfig`، **ثمّ عرضُ النتائجِ ومصدرِ المساعدِ وتدقيقِ أوامرِه قبلَ طلبِ أيِّ إذنٍ للمضيفِ الحقيقيِّ.** **ولا شيءَ يتحرّكُ آليّاً.**
+
 ### [2026-09-09] — WL-100 — **تصميمُ مرساةِ الحداثةِ في عدّادِ TPM NV: وثيقةُ قرارٍ مقترحةٌ (‏`ADR 0007`) بلا سطرِ تنفيذٍ واحدٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ. **المصدر:** أمرُ المالكِ بعدَ تحقُّقِه من مُضيفِ Windows (‏`TpmPresent=True`، `TpmReady=True`، `Specification Version=2.0`، `Manufacturer=IFX`، `LockedOut=False`، `AutoProvisioning=Enabled`): «اعتمدْ الخيارَ 2 مبدئياً… لكن لا تنفّذْ شيئاً على TPM الآن ولا تطلبْ Clear TPM أو تعطيلَ AutoProvisioning أو OwnerAuth أو أيَّ سرٍّ. جهّزْ أوّلاً تصميمَ تكاملٍ آمنٍ يراعي أنّ التطبيقَ يعملُ داخلَ WSL2 وأنّ الوصولَ المباشرَ إلى TPM من WSL2 ليس مفترضاً»، بعشرةِ بنودٍ لازمةٍ، ومنعِ التنفيذِ وإطلاقِ الجولةِ الرابعةِ قبلَ العرضِ والموافقةِ الصريحةِ.
@@ -17043,6 +17625,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `npm run validate` خروجٌ 0 على شجرةٍ مُدرَجةٍ كاملاً، وحكمُ CI على `main` مقروءٌ لا مُدَّعىً. والمصادرُ التقنيّةُ بروابطِها داخلَ الوثيقةِ.
 - **ما لم يتم ولماذا:** **لا تنفيذَ:** لا خدمةَ Windows، ولا فهرسَ NV، ولا مفتاحَ شهادةٍ، ولا تعديلَ على `src/` ولا على `tests/`، ولا متغيّرَ بيئةٍ أُضيفَ بعدُ. **ولا فحصَ على مُضيفِ المالكِ** — الفحوصُ الأربعةُ المطلوبةُ **للقراءةِ فقط** مُدرَجةٌ في §6 بانتظارِ إذنِه. ولا مسَّ لـ`config/external-review.yaml` ولا لبوابةٍ ولا لنسبةٍ ولا لـ`version.json`، ولا إغلاقَ نتيجةٍ، **ولم تُطلَقِ الجولةُ الرابعةُ**.
 - **الأثر على المسارات الأخرى:** القرارُ التالي للمالكِ حصراً: الموافقةُ على التصميمِ وبنودِ نطاقِه الأربعةِ ثمَّ الإذنُ بالفحوصِ ثمَّ بالتنفيذِ، أو قبولُ الحدِّ المتبقّي صراحةً. **ولا شيءَ يتحرّكُ آليّاً.**
+
 ### [2026-09-09] — WL-099 — **قياسُ حدِّ الإعادةِ بالتنفيذِ: استرجاعُ لقطةٍ كاملةٍ متّسقةٍ **ينجحُ**، فلا يُدَّعى اكتمالُ إصلاحِ `R3-A-01` — شاهدٌ مُدرَجٌ ونصوصٌ خامّةٌ على توكنٍ حقيقيٍّ، بلا إغلاقٍ ولا خيارٍ مُنفَّذٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ. **المصدر:** أمرُ المالكِ قبلَ الجولةِ الرابعةِ: «لا تعتبرِ الختمَ المحليَّ anti-rollback كاملاً… اختبرْ صراحةً استعادةَ manifest قديمٍ صحيحِ التوقيعِ معَ جميعِ ملفّاتِ الحالةِ القديمةِ التابعةِ له. إن نجحَ replay فسجِّلْه حدّاً أمنيّاً حقيقيّاً ولا تدَّعِ اكتمالَ إصلاحِ `R3-A-01`؛ وإن فشلَ فأثبِتْ بالضبطِ ما الذي منعَ الاستعادةَ، ولا تنسبِ الفشلَ إلى التوقيعِ وحدَه دونَ دليلٍ»، معَ منعِ اختيارِ أيِّ خيارٍ أو تنفيذِه قبلَ الموافقةِ، ومنعِ عدّادٍ إضافيٍّ على القرصِ نفسِه، ومنعِ شبكةٍ أو عتادٍ.
@@ -17067,6 +17650,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `node --test tests/root-of-trust/replay-limit.test.mjs` ⇒ حالتانِ ناجحتانِ. و`node --test tests/root-of-trust/` بلا توكنٍ ⇒ 402 حالةً، 395 ناجحةً، 0 فاشلةً، 7 متخطّاةً. والمجَسُّ على توكنٍ حقيقيٍّ بنصِّه الخامِّ في ملفِّ الأدلّةِ. و`npm run validate` خروجٌ 0 على شجرةٍ مُدرَجةٍ كاملاً، وحكمُ CI على `main` مقروءٌ لا مُدَّعىً.
 - **ما لم يتم ولماذا:** **لم يُنفَّذْ خيارُ منعِ إعادةٍ** — القرارُ للمالكِ بنصِّ أمرِه، والوكيلُ يوصي ولا يختارُ. **ولم يُغلَقْ شيءٌ**: `R3-A-01` وإخوتُه `open`. **ولم يُمَسَّ `config/external-review.yaml`** ولا بوابةٌ ولا نسبةٌ ولا `version.json`. **ولم تُطلَقِ الجولةُ الرابعةُ.** ولم يُختبَرْ عدّادُ TPM ولا عدّادُ توكنٍ رتيبٌ لأنّ كليهما عتادٌ بلا إذنٍ؛ وحضورُ TPM على مُضيفِ المالكِ **لم يُفحَصْ** ولا يُفترَض.
 - **الأثر على المسارات الأخرى:** القرارُ التالي للمالكِ حصراً: تنفيذُ أحدِ خياراتِ `ADR 0006` الخمسةِ، أو قبولُ الحدِّ المتبقّي صراحةً، ثمَّ الإذنُ بالجولةِ الرابعةِ. **ولا شيءَ يتحرّكُ آليّاً.**
+
 ### [2026-09-09] — WL-098 — **ختمُ بيانِ جذرِ الحالةِ داخلَ التوكنِ وربطُه بالهويةِ والسياقِ والإصدارِ (‏`R3-A-01`)، وتوحيدُ عقدِ `hsm:keygen`/`hsm:verify:f05` بإثباتِ خروجٍ صفرٍ على توكنٍ مؤقّتٍ (‏`UF-16`)، وقرارٌ معماريٌّ مُعلَنٌ لحدِّ منعِ الإعادةِ، وتصحيحُ ادّعاءٍ تاريخيٍّ غيرِ قابلٍ لإعادةِ الإنتاجِ — بلا إغلاقِ نتيجةٍ ولا مسِّ حوكمةٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ. **المصدر:** أمرُ المالكِ بإصلاحِ النتائجِ المفتوحةِ والمتعارضةِ السبعِ (‏`UF-01` و`UF-03` و`UF-07` و`UF-16` و`R3-A-01` و`M11.04-F05` و`M11.04-F07`)، بقيدٍ معماريٍّ ملزِمٍ: **لا يُدَّعى منعُ إعادةٍ لمجرَّدِ توقيعِ بيانٍ، ولا يُصطنَعُ عدّادٌ رتيبٌ في ملفٍّ آخرَ على القرصِ، ولا يُنقَلُ مصدرُ الحقيقةِ ويُسمَّى ذلكَ anti-rollback، ولا اعتمادَ شبكيَّ ولا عتادَ جديدَ بلا إذنٍ**؛ وبقيدِ ألّا يُطلَبَ PIN ولا يُنفَّذَ تدويرٌ أو توليدُ مفاتيحَ على مفاتيحِ المالكِ؛ وبألّا تُعدَّلَ `WL-095` ولا تقاريرُ الجولاتِ السابقةِ ولا `config/external-review.yaml` ولا بوابةٌ ولا نسبةٌ، وألّا تُسجَّلَ حالةُ إغلاقٍ، وألّا تُطلَقَ جولةٌ رابعةٌ.
@@ -17093,6 +17677,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `node --test tests/root-of-trust/` بلا توكنٍ: **400 حالةً، 393 ناجحةً، 0 فاشلةً، 7 متخطّاةً**. وعلى **SoftHSM 2.6.1 حقيقيٍّ** (توكنٌ مؤقّتٌ في `/tmp`، الموديولُ ببصمةِ `d1e30c3f265a8ded9af3ea1b8d7a5b672ad2b7103c5e47c82d4a27767f3e7e23`): **400 حالةً، 400 ناجحةً، 0 فاشلةً، 0 متخطّاةً** — أي أنّ السبعَ المتخطّاةَ محلياً **نُفِّذت فعلاً** على توكنٍ حقيقيٍّ، ومنها `tests/root-of-trust/production-runtime-softhsm.test.mjs` كاملاً. **ولا موفِّرَ مزيَّفاً يُوصَفُ دليلَ SoftHSM**: مجَسّاتُ البيانِ تُصرِّحُ في رأسِ ملفِّها أنّ مصدرَها محقونٌ. ونصوصُ `hsm:keygen`/`hsm:verify:f05` الخامّةُ في ملفِّ الأدلّةِ أعلاه. و`npm run validate` خروجٌ 0 على شجرةٍ مُدرَجةٍ كاملاً، وحكمُ CI على `main` مقروءٌ لا مُدَّعىً.
 - **ما لم يتم ولماذا:** **لم تُسجَّلْ حالةُ إغلاقٍ لأيِّ نتيجةٍ** — لا للسبعِ ولا لغيرِها؛ الإصلاحُ ليس إغلاقاً، ولا يُقرَأُ اخضرارُ CI حكماً. **ولم يُمَسَّ `config/external-review.yaml`** ولا بوابةٌ ولا نسبةُ تقدُّمٍ ولا `version.json`. **ولم تُطلَقِ الجولةُ الرابعةُ** — خطّتُها مُعَدَّةٌ فقط. **ولم يُنفَّذْ منعُ إعادةٍ كاملٌ** لأنّه يقتضي عدّاداً رتيباً في عتادٍ أو مرساةً خارجَ نطاقِ القرصِ، وكلاهما ممنوعٌ بلا إذنٍ صريحٍ؛ فالحدُّ مُعلَنٌ خطراً متبقّياً في `ADR 0006` و§7 من نموذجِ التهديدِ. **ولم يُنشَأْ مسارٌ ولا مرحلةٌ خارجَ الخارطةِ.**
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّكُ آليّاً. القرارُ التالي للمالكِ: إمّا الإذنُ بإطلاقِ الجولةِ الرابعةِ لإعادةِ اختبارِ السبعِ ومجَسّاتِ تزييفِ البيانِ المركَّبةِ و`hsm:verify:f05` تشغيلياً والبنودِ الأربعةِ الأصليةِ، وإمّا حسمُ خيارِ منعِ الإعادةِ من خياراتِ `ADR 0006` الخمسةِ.
+
 ### [2026-09-09] — WL-097 — **إطلاقُ الجولةِ الثالثةِ بعضوينِ مستقلَّينِ من مزوّدينِ مختلفينِ على SoftHSM حقيقيٍّ، وحفظُ تقريرَيهما الخامَّينِ وبناءُ مصفوفةِ مقارنةٍ وفهرسِ أدلّةٍ — بلا إغلاقِ نتيجةٍ ولا مسِّ حوكمةٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ. **المصدر:** إذنُ المالكِ الصريحُ: «أطلقْ Round 3 الآنَ وفقَ الضوابطِ التاليةِ»، بضوابطِ عضوينِ من مزوّدينِ مختلفينِ ووكيلينِ منفصلينِ ونسختَي مستودعٍ مستقلّتَينِ وعزلٍ تامٍّ، وSoftHSM حقيقيٍّ لا مزيَّفٍ، وإعادةِ اختبارِ `UF-01`…`UF-16` والبنودِ الأربعةِ، وحفظِ التقريرَينِ خامَّينِ، وفهرسِ أدلّةٍ جديدٍ، **وبلا إغلاقٍ ولا مسِّ عقدٍ أو بوابةٍ أو نسبةٍ ولا جولةٍ رابعةٍ ولا إعلانِ اعتمادٍ أمنيٍّ**.
@@ -17119,6 +17704,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** التقريرانِ الخامّانِ نفساهُما، وفيهما أوامرُ كلِّ عضوٍ ورموزُ خروجِها؛ ومنها ما خرجَ بغيرِ صفرٍ وسُجِّلَ كما خرجَ: `npm run hsm:verify:f05` خرجَ 1 عندَ العضوينِ (‏`PIN_MISSING` عندَ «أ»، و`FAIL keygen_log_readable` عندَ «ب»)، **ولم يُقرأْ ذلك نجاحاً**. ومسارُ التوكنِ الحقيقيِّ نُفِّذَ عندَ العضوينِ على SoftHSM 2.6.1 لا على موفِّرٍ مزيَّفٍ. و`npm run validate` خروجٌ 0 على شجرةٍ مُدرَجةٍ كاملاً لهذه المُدخلةِ ووثائقِها.
 - **ما لم يتم ولماذا:** **لم تُسجَّلْ حالةُ إغلاقٍ لأيِّ نتيجةٍ** — أربعةَ عشرَ بنداً اتّفقَ العضوانِ على `closed` فيها معروضةٌ **مُقترَحةً** فقط، وتسجيلُ الإغلاقِ موقوفٌ على إذنٍ صريحٍ من المالكِ. **ولم يُمَسَّ `config/external-review.yaml`** ولا حالةُ حكمٍ تاريخيٍّ ولا بوابةٌ ولا نسبةُ تقدُّمٍ. **ولم تُعدَّلْ تقاريرُ الجولةِ الثانيةِ ولا مصفوفتُها.** **ولم تُطلَقْ جولةٌ رابعةٌ.** **ولم يُعلَنِ اعتمادٌ أمنيٌّ نهائيٌّ**، ولا يُقرأُ اخضرارُ CI وحدَه إغلاقاً لنتيجةٍ أمنيّةٍ.
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّكُ آليّاً. القرارُ التالي للمالكِ: إمّا الإذنُ بتسجيلِ إغلاقِ الأربعةَ عشرَ بنداً المُتَّفَقِ عليها، وإمّا توجيهُ إصلاحٍ للنتائجِ السّتِّ المختلَفِ فيها ولـ`R3-A-01`.
+
 ### [2026-09-09] — WL-096 — **تحديثُ حزمةِ الأدلّةِ بعدَ الإصلاحِ، وإعدادُ خطّةِ الجولةِ الثالثةِ بعضوينِ من مزوّدينِ مختلفينِ — مُعَدّةً وغيرَ مُطلَقةٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ. **المصدر:** البندُ التاسعُ من أمرِ الإصلاحِ: «بعدَ إصلاحِ جميعِ `high` و`medium` و`low` حدِّثِ حزمةَ الأدلّةِ وجهِّزْ خطّةَ الجولةِ الثالثةِ بعضوينِ مستقلّينِ من مزوّدينِ مختلفينِ، **لكن لا تطلقْها قبلَ إذني الصريحِ**».
@@ -17130,6 +17716,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `npm run validate` خروجٌ 0 على شجرةٍ مُدرَجةٍ كاملاً — ومنه `tests/docs/external-review-pack.test.mjs` الذي يردُّ أيَّ قيدِ نتيجةٍ أو حالةٍ خارجَ المفردةِ المسموحةِ أو لفظِ اعتمادٍ ذاتيٍّ في الحزمةِ، وأيَّ أمرٍ مذكورٍ فيها لا وجودَ له في `package.json`.
 - **ما لم يتم ولماذا:** **لم تُطلَقِ الجولةُ الثالثةُ** — إذنٌ صريحٌ من المالكِ شرطُ إطلاقِها. **ولم يُمَسَّ `config/external-review.yaml`** ولا حالةُ ارتباطٍ ولا بوابةٌ ولا نسبةٌ، **ولم تُغلَقْ نتيجةٌ**، ولم تُعدَّلْ تقاريرُ الجولةِ الثانيةِ ولا أحكامُها.
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّكُ آليّاً. القرارُ التالي للمالكِ وحدَه: الإذنُ بإطلاقِ الجولةِ الثالثةِ، وحسمُ الحدِّ المعماريِّ «مرساةٌ خارجَ الجهازِ».
+
 ### [2026-09-09] — WL-095 — **إصلاحُ نتائجِ الجولةِ الثانيةِ كلِّها — عاليةً ومتوسطةً ومنخفضةً، منفردةً ومشتركةً: ستَّ عشرةَ نتيجةً مُصلَحةً بأصغرِ إصلاحٍ آمنٍ، و28 حالةَ إعادةِ إنتاجٍ وخصومةٍ وطفرةٍ فشلَ منها 27 قبلَ الإصلاحِ ونجحت كلُّها بعدَه — بلا مسِّ العقدِ ولا إغلاقِ نتيجةٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالكِ في أمرِ الإصلاحِ. **المصدر:** أمرُ المالكِ: «أصلحْ **جميعَ** نتائجِ الجولةِ الثانيةِ ذاتِ الخطورةِ العاليةِ والمتوسطةِ والمنخفضةِ لدى العضوينِ، **وليس المشتركةَ فقط**»، بتسعةِ قيودٍ: التقاريرُ الخامُّ عند `1d40c75e` مصدرَ حقيقةٍ وحيداً بلا إعادةِ مراجعةٍ ولا تدويرِ مفاتيحَ ولا إعدادِ SoftHSM، ومصفوفةٌ موحَّدةٌ لكلِّ النتائجِ، ولكلِّ نتيجةٍ اختبارُ إعادةِ إنتاجٍ **يفشلُ قبلَ الإصلاحِ** ثمَّ أصغرُ إصلاحٍ آمنٍ ثمَّ اختبارٌ خصميٌّ وطفرةٌ عندَ الحاجةِ، وحفظُ الفشلِ المغلقِ ومنعُ السقوطِ البرمجيِّ، **وبلا تخفيفِ اختبارٍ ولا تحريكِ معيارِ إغلاقٍ لتمريرِه**، وتوثيقٌ يربطُ كلَّ نتيجةٍ بالتقريرِ الذي أثبتَها، **وبلا مسِّ `config/external-review.yaml` ولا تعديلِ تقاريرِ الجولةِ الثانيةِ أو أحكامِها ولا إغلاقِ نتيجةٍ ولا تحريكِ بوابةٍ أو نسبةٍ**، وبلا طلبِ PIN أو مفتاحٍ خاصٍّ وبلا `keygen` أو تدويرٍ أو `rollback`.
@@ -17170,6 +17757,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **حدٌّ معماريٌّ باقٍ ومُعلَنٌ:** بيانُ الجذرِ وحدُّ العهدِ وشاهدُ الدفترِ **ملفّاتٌ على القرصِ نفسِه**، فمن يملكُ القرصَ كلَّه ويمحو كلَّ شيءٍ معاً يعيدُ الحالةَ إلى «غيرِ مُهيَّأةٍ». والمُنجَزُ أنّ ذلك **لا يُقرأُ نشأةً مقبولةً بل يُغلِقُ الإقلاعَ**؛ ورفعُ الحدِّ نهائياً يحتاجُ مرساةً خارجَ الجهازِ (عدّادٌ أُحاديُّ الاتجاهِ في التوكنِ أو شاهدٌ شبكيٌّ)، وهو **قرارٌ معماريٌّ لا تحسمُه عقودُ المشروعِ** فعُرِضَ ولم يُنفَّذْ.
 
 - **الأثر على المسارات الأخرى:** لا شيءَ يتحرّكُ آليّاً. النسبةُ والعدّادُ والبواباتُ بحالِها، و`M11.05` و`M11.06` بحالِهما. والقرارُ التالي للمالكِ: إطلاقُ جولةٍ ثالثةٍ بعضوينِ مستقلّينِ من مزوّدينِ مختلفينِ لإعادةِ اختبارِ ما أُصلِحَ، وحسمُ الحدِّ المعماريِّ أعلاه.
+
 ### [2026-09-09] — WL-094 — **مصفوفةٌ موحَّدةٌ لنتائجِ الجولةِ الثانيةِ: ستَّ عشرةَ نتيجةً موحَّدةً من عشرينَ نتيجةً خامّاً، بدمجِ المتطابقِ وبلا إسقاطِ منفردةٍ واحدةٍ**
 
 - **المنفّذ:** وكيلُ التنفيذِ. **المصدر:** البندُ الثاني من أمرِ الإصلاحِ: مصفوفةٌ موحَّدةٌ لجميعِ نتائجِ `high` و`medium` و`low` بأعمدةٍ مُسمّاةٍ في الأمرِ نصّاً، **ودمجُ المتطابقِ دونَ إسقاطِ النتائجِ المنفردةِ**.
@@ -17181,6 +17769,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** المصفوفةُ نفسُها مقروءةً بجانبِ التقريرينِ الخامّينِ: كلُّ صفٍّ يُحيلُ إلى مُعرِّفِ نتيجةٍ موجودٍ في أحدِهما، ومجموعُ الصفوفِ يستوعبُ العشرينَ نتيجةً الخامَّ بلا فاقدٍ. **والمصفوفةُ عرضٌ لا حُجّةٌ**؛ الحُجّةُ التقريرانِ.
 - **ما لم يتم ولماذا:** **لم تُعدَّلْ خطورةٌ ولا حكمٌ ولا صياغةُ نتيجةٍ** — النقلُ نقلٌ، والاختلافُ في الخطورةِ بينَ العضوينِ يُثبَتُ كما هو ولا يُرجَّحُ. **ولم تُغلَقْ نتيجةٌ ولم يُمَسَّ `config/external-review.yaml`.**
 - **الأثر على المسارات الأخرى:** المصفوفةُ مدخلُ الإصلاحِ في `WL-095`، ومدخلُ خطّةِ الجولةِ الثالثةِ حينَ يأذنُ المالكُ بإطلاقِها.
+
 ### [2026-09-09] — WL-093 — **إطلاقُ الجولةِ الثانيةِ لمجلسِ النماذجِ على `M11.04`: عضوانِ مستقلّانِ من مزوّدينِ مختلفينِ، وتقريرانِ خامّانِ على القرصِ، وأربعةُ أحكامٍ `open` من كلٍّ منهما — بلا حكمِ إغلاقٍ من المنفِّذِ وبلا مسِّ العقدِ**
 
 **المنفّذ:** وكيلُ التنفيذِ — **إطلاقاً لا تأليفاً**. **المصدر:** أمرُ المالكِ الصريحُ «أطلقِ الجولةَ الثانيةَ الآنَ»، وقيودُه التسعةُ في الأمرِ نفسِه: تحقّقٌ محدودٌ لا إعادةُ فحصٍ، ولا إعادةُ إصلاحاتِ HSM ولا تدويرٍ ولا اختباراتٍ سابقةٍ، وعضوانِ مستقلّانِ **على الأقلِّ** من نموذجينِ أو مزوّدينِ مختلفينِ **بلا عرضِ تقريرِ أحدِهما على الآخرِ**، وتثبيتُ النموذجِ والوقتِ وSHA والأدلّةِ المنفَّذةِ وحكمٍ مفردٍ لكلِّ بندٍ، **ولا تأليفَ نتائجٍ ولا إصدارَ حكمِ إغلاقٍ من المنفِّذِ**، وحفظُ الخامِّ في `docs/external-review/reports/`، **وعرضُ النتائجِ والتعارضاتِ على المالكِ قبلَ أيِّ مسٍّ لـ`config/external-review.yaml` أو لحالاتِ البوّاباتِ**، ولا طلبَ PIN ولا مفتاحٍ خاصٍّ ولا تنفيذٍ محليٍّ.
@@ -17214,6 +17803,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **حدودٌ مُعلَنةٌ من العضوينِ نفسِهما:** SoftHSM2 توكنٌ برمجيٌّ لا عتاديٌّ، و`npm run hsm:verify:f05` خرجَ 1 عند أحدِهما لنقصِ وسيطِ سجلِّ التوليدِ لا لفشلِ فحصِ كائنٍ (13/14 ناجحةٌ)، ومسارُ SoftHSM في الاختباراتِ احتاجَ توجيهَ الموديولِ لأنّ المسارَ الافتراضيَّ غائبٌ في هذه البيئةِ. وتفصيلُ بقيّةِ الحدودِ في قسمِ الحدودِ من كلِّ تقريرٍ.
 
 **الأثرُ على المساراتِ الأخرى:** لا شيءَ يتحرّكُ آليّاً. **البنودُ الأربعةُ مفتوحةٌ بحكمِ المجلسِ**، والقرارُ التالي للمالكِ: أيُّ النتائجِ يُصلَحُ، وهل يُوسَّعُ عقدُ `config/external-review.yaml` بمفردةِ حالةٍ جديدةٍ بقيدِ سجلٍّ جديدٍ، ثم جولةٌ ثالثةٌ لإعادةِ اختبارِ ما أُصلِحَ. و`M11.05` و`M11.06` بحالِهما.
+
 ### [2026-09-09] — WL-092 — **هجرةُ المساراتِ الإنتاجيّةِ إلى التوكن: سجلٌّ مختومٌ، ودفترٌ موقَّعٌ، وتثبيتٌ وإيقافٌ داخلَ HSM، ومصنعٌ يُلزِمُ البوابةَ بالدفترِ والإيقافِ، والأدواتُ الثلاثُ تعملُ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** رفضُ المالكِ إطلاقَ الجولةِ الثانيةِ لأنّ الحزمةَ (‏`WL-091`) تُصرِّحُ بأنّ المساراتِ الإنتاجيّةَ لم تُهاجَرْ، وأمرُه باثنَي عشرَ بنداً مرقَّماً: ربطُ السجلِّ بالختمِ، ومُجدوِلُ التثبيتِ بالتوكنِ، ودفترُ الأوامرِ بالتوقيعِ، وإلزامُ البوابةِ بالدفترِ والإيقافِ من المصنعِ الإنتاجيِّ، ورفعُ دَينِ الأدواتِ الثلاثِ، ومنعُ السقوطِ إلى `KingIdentity` أو مخزنٍ برمجيٍّ، واختباراتٌ تُثبتُ أنّ المساراتَ **تستدعي** الربطَ، وفصلُ مسارِ SoftHSM الحقيقيِّ محلياً بلا ادّعاءِ اختبارِه في CI، والتحقّقُ على شجرةٍ مُدرَجةٍ ثم الدفعُ وانتظارُ CI، وتحديثُ الحزمةِ، وتصحيحُ نسبةِ التشغيلاتِ إلى الالتزاماتِ، **وبلا مسِّ `config/external-review.yaml` وبلا إطلاقِ الجولةِ وبلا حكمِ إغلاق**.
@@ -17248,6 +17838,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **لم تُضَف بوابةٌ ولا نسبةَ رُفِعت ولا خطوةَ أُغلِقت** — النسبةُ `96` والعدّادُ `100/105` و`M11 = 5/9` والبواباتُ `47` بلا تغيُّرٍ.
 
 **الأثرُ على المساراتِ الأخرى:** عقدُ `PersistentEventLog` و`CommandLedger` و`CrownGateway` تغيَّرَ **في الإنتاجِ وحدَه** (البيئةُ هي الفارقُ)، فمسارُ التطويرِ والاختبارِ بلا كسرٍ — والدليلُ حزمةُ الاختباراتِ كلُّها. ورمزانِ جديدانِ في قوائمِ الرموزِ المثبَّتةِ نصاً، وهي عقدٌ معلَنٌ فحُدِّثتْ قوائمُه.
+
 ### [2026-09-09] — WL-091 — **حزمةُ أدلّةٍ وتقريرُ جاهزيّةٍ لإعادةِ اختبارِ `F05`/`F06`/`F07` وقيدِ الإقلاعِ الإنتاجيِّ — مُدخلٌ للمجلسِ لا حكمٌ، ولم يُطلَقْ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** طلبُ المالكِ إعدادَ حزمةِ الجولةِ الثانيةِ مع منعٍ صريحٍ للإطلاقِ ولمسِّ `config/external-review.yaml` ولإصدارِ حكمِ إغلاقٍ.
@@ -17275,6 +17866,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **لم تُضَف بوابةٌ ولا نسبةَ رُفِعت ولا خطوةَ أُغلِقت** — النسبةُ `96` والعدّادُ `100/105` و`M11 = 5/9` والبواباتُ `47` بلا تغيُّرٍ.
 
 **الأثرُ على المساراتِ الأخرى:** لا شيءَ في الشفرةِ — وثيقتانِ جديدتانِ ومُدخلتانِ في سجلَّي العملِ والقياسِ.
+
 ### [2026-09-09] — WL-090 (تصحيح) — **رقمُ ملفّاتِ الاختبارِ في `docs/ROOT_OF_TRUST.md` بقي 135 بعد `WL-089`، والقرصُ فيه 136 — وجذرُ الانحرافِ أنّ `npm run validate` شُغِّل على شجرةٍ لم يُدرَج فيها الملفُّ الجديدُ بعد**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** حكمُ CI على `705886aa`: التشغيلةُ 34278502766 **فاشلةٌ** بفشلٍ واحدٍ في `tests/docs/security-docs.test.mjs:239` — «الوثيقة تقول 135 والقرص فيه 136».
@@ -17303,6 +17895,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **لم يُمَسَّ `config/external-review.yaml`** ولم يُطلَق مجلسُ النماذجِ (Round 2) ولم يُصدَر حكمُ إغلاقٍ.
 
 **الأثرُ على المساراتِ الأخرى:** لا شيءَ في الشفرةِ: التغييرُ رقمٌ واحدٌ في وثيقةٍ ومُدخلتانِ في سجلَّي العملِ والقياسِ. وقيدُ الإقلاعِ الإنتاجيُّ في `WL-089` لم يُمَسَّ ولم يُخفَّف.
+
 ### [2026-09-08] — WL-089 — **فرضُ HSM عند نقطةِ الإقلاعِ الإنتاجيّة: سدُّ ثلاثةِ أبوابٍ كانت تُتيح تركيبَ جذرِ ثقةٍ برمجيٍّ في الإنتاج**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** طلبُ المالكِ بمتابعةِ العملِ من `3f239e93` وفحصِ نقطةِ الإقلاعِ الإنتاجيّةِ وسدِّ الحدِّ المتبقّي إن ثبتت الحاجةُ إليه.
@@ -17350,6 +17943,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **لم يُفتَح توكنٌ حقيقيٌّ في هذه البيئة** — القيدُ قيدُ **تركيبٍ** يُقاس ببيئةٍ مُحقَنةٍ وصفِ موفّرٍ، لا حرسُ عتادٍ. وأنّ التوكنَ عتاديٌّ وأنّ PIN صحيحٌ وأنّ المفتاحَ هو المقصودُ: ذاك عملُ `pkcs11-provider.mts` عند فتحِ الجلسةِ و`hsm-binding.mts` عند ربطِ الأدوارِ، وقد قِيس في `WL-088` على SoftHSM حقيقيّةٍ.
 
 **الأثرُ على المساراتِ الأخرى:** **خرقُ توافقٍ مقصودٌ ومُعلَنٌ:** بيئةٌ إنتاجيّةٌ كانت تعمل بـ`KING_KEY_*` تفشل الآن فشلاً مغلقاً بدل أن تعمل بمفتاحٍ في الذاكرة — وهذا هو الغرضُ. ولا أثرَ خارجَ الإنتاج: 1318 اختباراً تمرُّ بلا تعديلِ عقدٍ واحدٍ (الاختباراتُ تُشغَّل بلا `NODE_ENV=production`، واختباراتُ `hsm-binding` تُمرِّر بيئتَها **وسيطاً** لا في `process.env` فلا يمسُّها قيدُ المُنشئ). ويُغلق هذا الحدَّ المُعلَنَ في `ADR 0003` فيصير ضمانُ «لا مادةَ خاصةً خارجَ التوكن» **مُلزِماً** بعد أن كان مقصوراً على من اختار مسارَ HSM طوعاً.
+
 ### [2026-09-08] — WL-088 (تصحيح) — **جذرُ فشلِ توقيعِ EdDSA في F06/F07 كان ثابتَ OID خاطئاً (X25519 بدل Ed25519) في شيفرةِ المشروع، لا في SoftHSM — الإصلاحُ موثَّقٌ ومُختبَرٌ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** متابعةُ طلبِ المالكِ بتجهيزِ بناءٍ موثَّقٍ لـSoftHSM2 بخلفيةِ Botan على Ubuntu 26.04 (WSL2) وإثباتِ عملِ توقيعِ EdDSA داخل HSM.
@@ -17373,6 +17967,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **الأثرُ على المساراتِ الأخرى:** لا تغييرُ عقدٍ على واجهاتٍ عامةٍ قائمة. `M11.04`/`M11.05`/`M11.06` تبقى ⬜ `awaiting-model-council`. **لا يُمسُّ `config/external-review.yaml`** — لا يركّبُ المنفّذُ النتائجَ ولا يُصدرُ حكمَ إعادةِ اختبار؛ يُقدِّمُ حزمةَ أدلّةٍ للمجلسِ المستقلِّ. **لا يُعتبرُ هذا الإصلاحُ «نتيجةً مغلقةً».**
 
 **الملفّاتُ المتأثّرة:** `scripts/pkcs11-oids.mjs` (جديد)، `scripts/pkcs11-keygen.mjs` (تصحيحُ OID + مركزتُه + حارسُ `--replace-plan`)، `scripts/pkcs11-eddsa-sign-probe.mjs` (تصحيحُ OID + خروجٌ غيرُ صفريٍّ عند الفشل)، `scripts/pkcs11-backend-probe.mjs` (جديد)، `scripts/pkcs11-existing-eddsa-sign-test.mjs` (جديد)، `src/root-of-trust/pkcs11-provider.mts` (تصحيحُ OID)، `tests/root-of-trust/pkcs11-oid-regression.test.mjs` (جديد)، `docs/adr/0002-hsm-eddsa-oid.md` (جديد)، `docs/HSM_BOTAN_BUILD.md` (جديد)، `docs/HSM_KEYS.md` و`docs/roadmap/05-work-log.md` (تصحيحُ OID).
+
 ### [2026-09-08] — WL-088 — **مفاتيحُ HSM داخل التوكن عبر PKCS#11 (Grok-F05/F06/F07): مولّدٌ آمنٌ + عقدُ موفّرٍ مغلقٌ + فحصُ توقيعِ EdDSA — مادةُ المفاتيحِ الخاصةِ لا تُغادرُ HSM**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** طلبُ المالكِ بعدَ تجهيزِ SoftHSM v2 على WSL2 (Ubuntu 26.04): إنشاءُ مفاتيح Grok-F05 (AES-256-GCM لسجلِّ الأحداث) وGrok-F06 (Ed25519 لتوقيعِ الملك) وGrok-F07 (Ed25519 لسجلِّ الأوامر) داخل التوكنِ عبر PKCS#11، بـ6 مواصفاتٍ لكلِّ مفتاح، دون طلبِ PIN/مفتاحٍ خاصٍّ في المحادثة، مع إثباتِ عدمِ الاستخراجِ وخطةِ النسخِ والتهيئةِ في CI.
@@ -17439,6 +18034,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 ---
 
 > **مُستعادةٌ في `WL-178`** إغلاقاً للدَينِ `DOC-8`: هذه المُدخلةُ كُتِبت في وقتِها وأُضيفت في الكوميتِ `07ba3898`، **ثمّ حُذِفت سهواً** في الكوميتِ `8182c4f1` (كوميتُ `WL-088`) بكتابةِ الملفِّ كاملاً فوقَ سابقِه. **واستُعيدت هنا حرفاً بحرفٍ من تاريخِ Git بلا تعديلِ كلمةٍ** — والمقارنةُ مع نصِّ الكوميتِ الأصليِّ دليلُها.
+
 ### [2026-09-08] — WL-087 — **جولةُ إصلاحِ M11.04 (10 من ن): مفتاحُ عقدةٍ لكلِّ مُقرٍّ وتوقيعُ الإقرارِ فوق (التجزئة، العهد، المعرّف) — إصلاحُ نتيجةِ `GPT-F05` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** `GPT-F05` في تقريرِ مجلسِ النماذجِ (`gpt_5_6_sol`): `confirmHalt(nodeId)` كان يتحقّقُ من وجودِ ملفِّ تسجيلِ الاسمِ وحدَه ثم يكتبُ `process.pid` للمنادي. لا مفتاحَ عقدةٍ ولا توقيعَ، و`pendingConfirmations` يطابقُ على `nodeId` وحدَه. فاستطاعت عمليةٌ واحدةٌ مخترقةٌ أن تُقرَّ باسمِ عقدةٍ أخرى (أو عقدتينِ معاً)، فيُعرضَ الإيقافُ «مؤكداً بالكامل» ويمكنُ للمشغّلِ الملكيِّ الاستئنافُ بينما عقدةٌ أخرى لم تُقرَّ بالتوقّفِ بعدُ.
@@ -17477,6 +18073,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 3. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **لا يُقبلُ إقرارُ إيقافٍ إلّا موقّعاً بمفتاحِ العقدةِ المسجَّلِ فوق (التجزئة، العهد، المعرّف)**، فانتحالُ الإقرارِ باسمِ عقدةٍ أخرى يُكشَفُ، ونسخُ ملفِّ الإقرارِ لا يُحوِّلُه إلى إقرارٍ منسوبٍ إلى غيرِ صاحبِ التوقيعِ. والجسرُ مُمَهَّدُ للنتائجِ الباقيةِ التي تحتاجُ HSM/KMS.
+
 ### [2026-09-08] — WL-086 — **جولةُ إصلاحِ M11.04 (9 من ن): إلزامُ الساعةِ الموثوقةِ في التركيبِ الإنتاجيِّ + فشلٌ مغلقٌ لا سقوطٌ إلى Date.now — إصلاحُ نتيجةِ `Grok-F04` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** `Grok-F04` في تقريرِ مجلسِ النماذجِ (`grok_4_6`): `CrownGateway.nowMs()` كان يُرجعُ `this.clock ? this.clock.now() : Date.now()` — فغيابُ `TrustedClock` في المصنعِ الافتراضيِّ ونواةِ التنفيذِ يعني السقوطَ الصامتَ إلى ساعةِ الجهازِ. وساعةُ الجهازِ يملكُها من يملكُ الجهازَ: رجوعُها يُحيي أمراً ملكياً منتهيَ النافذةِ (لم يُقبل قط فلا معرّفَ له في الدفتر فيتجاوزُ `seenCommands`/`commandLedger`)، وتقديمُها يُعطّلُ الدولةَ كلَّها (`EXPIRED_COMMAND` لكلِّ أمرٍ جديد) — إنكارُ خدمةٍ بتغييرِ إعداد. و`TrustedClock` موجودٌ ويكشفُ الانزياحَ والرجوعَ بينَ تشغيلين، لكنّه **غيرُ موصول** افتراضياً.
@@ -17511,6 +18108,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 6. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **لا يُقبلُ أمرٌ بزمنٍ من ساعةِ جهازٍ في الإنتاج**، وفقدُ الثقةِ بالساعةِ يُغلقُ البوابةَ لا يُنذِرُ صامتاً. والساعةُ المعزولةُ القابلةُ للحقنِ المُمهَّدةُ في `Grok-F03` صارت تُلزَمُ هنا.
+
 ### [2026-09-08] — WL-085 — **جولةُ إصلاحِ M11.04 (8 من ن): دوامُ سحبِ الشهاداتِ على القرصِ + انتهاءُ صلاحيّتِها الموقَّعُ — إصلاحُ نتيجةِ `Grok-F03` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** `Grok-F03` في تقريرِ مجلسِ النماذجِ (`grok_4_6`): `CertificateAuthority.revoked` كانَ `Set` في الذاكرةِ وحدَها، فلا يبقى أثرُ السحبِ بعدَ إعادةِ تشغيلٍ — شهادةٌ سُحبت تعودُ صالحةً لأنّ مجموعةَ السحبِ فارغةٌ في العمليةِ الجديدةِ والتوقيعُ ما زال صحيحاً. وبلا `notAfter` تبقى الشهادةُ المسروقةُ صالحةً إلى الأبد ما لم تُسحب في نفسِ العمليةِ الحيّة. وبوابةُ الهويةِ تعتمدُ على `ca.isValid`، فإذا عادَتْ الشهادةُ صالحةً عادَ الوكيل.
@@ -17544,6 +18142,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 4. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **لا تمرُّ شهادةٌ منتهيةٌ ولا شهادةٌ مسحوبةٌ في قائمةِ سحبٍ دائمةٍ**، والفشلُ مغلقٌ عندَ غيابِ جاهزيّةِ المخزن. والساعةُ معزولةٌ قابلةٌ للحقنِ تمهيداً لـ`Grok-F04`.
+
 ### [2026-09-08] — WL-084 — **جولةُ إصلاحِ M11.04 (7 من ن): ربطُ تذكرةِ التفويضِ بالأمرِ الملكيِّ المقبولِ لا بمعرّفِه وحدَه — إصلاحُ نتيجةِ `GPT-F06` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** `GPT-F06` في تقريرِ مجلسِ النماذجِ (`gpt_5_6_sol`): نقطةُ التفويضِ كانت تُصدِرُ تذكرةً تربطُ الفاعلَ/الفعلَ/الموردَ وحسب، فلا تحملُ معرّفَ الأمرِ الملكيِّ ولا ملخصَه. والنواةُ كانت تَبني الرَّبْطَ نفسَه من الأمرِ الفعليِّ وتُصادقُ على التذكرةِ بلا مقارنةٍ بينَ معرّفِ الأمرِ في التذكرةِ ومعرّفِ الأمرِ الفعليِّ المُنفَّذ. فمن يملكُ تذكرةً صالحةً لأمرٍ ملكيٍّ مُتخيَّلٍ يستطيعُ تنفيذَ أيِّ أمرٍ آخرَ يطابقُ الفاعلَ/الفعلَ/الموردَ — فيمرَّرُ «أمرٌ ملكيٌّ مقبولٌ» مُدّعىً دونَ ربطٍ بمادةِ الأمرِ الفعليِّ، وتُمرَّرُ التذكرةُ إلى المحرّكِ نافذةً.
@@ -17579,6 +18178,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 3. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **لا تُمرَّرُ تذكرةُ تفويضٍ إلى المحرّكِ بلا ربطٍ بالأمرِ الملكيِّ المقبولِ — معرّفاً وملخصاً**، فتبديلُ الأمرِ أو حمولتِه يُكشَفُ قبلَ الاستهلاكِ والتنفيذ. والجسرُ مُمَهَّدُ لنتيجةِ `GPT-F05` (تأكيدُ الإيقافِ).
+
 ### [2026-09-08] — WL-083 — **جولةُ إصلاحِ M11.04 (6 من ن): إعادةُ التحقّقِ من توقيعِ السياسةِ عندَ القراءةِ لا الاعتمادِ وحدَه + تجميدٌ عميقٌ للسياساتِ المعادِ استخدامِها من القاعدةِ — إصلاحُ نتيجةِ `GPT-F02` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** `GPT-F02` في تقريرِ مجلسِ النماذجِ (`gpt_5_6_sol`): `bundleWithOverrides` كانَ يحوّلُ كلَّ صفٍّ `active=true` إلى سياسةٍ نافذةٍ بلا إعادةِ تحقّقٍ من `approval_signature` — فمن يملكُ الكتابةَ المباشرةَ على `state.policy_versions` يستطيعُ تبديلَ الوثيقةِ أو المعتمدِ أو إقحامَ توقيعٍ ملفَّقٍ، فيُمرَّرُ الصفُّ إلى المحرّكِ نافذاً بلا كشفٍ، فتسقطُ ضمانةُ الاعتمادِ الملكيّ. والتوقيعُ كانَ يُفحَصُ عندَ `approve`/`rollback` (طريقُ الكتابةِ) وحدَه، لا عندَ القراءةِ.
@@ -17613,6 +18213,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 4. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **لا تُقرأُ سياسةٌ نافذةٌ من القاعدةِ بلا إعادةِ تحقّقٍ من توقيعِها الملكيِّ**، والسياساتُ المعادُ استخدامُها مجمَّدةٌ تجميداً عميقاً كحزمةِ الملفاتِ. والجسرُ مُمَهَّدٌ لنتيجةِ `GPT-F06` (تذكرةُ التفويضِ والأمرُ الملكيّ).
+
 ### [2026-09-08] — WL-082 — **جولةُ إصلاحِ M11.04 (5 من ن): تجميدٌ عميقٌ لا سطحيٌّ لحزمةِ السياسةِ بعدَ التحميلِ — إصلاحُ نتيجةِ `GPT-F03` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** `GPT-F03` في تقريرِ مجلسِ النماذجِ (`gpt_5_6_sol`): التجميدُ في `loadPolicyBundle()` كان سطحياً — `Object.freeze` على سجلِّ السياسةِ لا يجمّدُ المصفوفاتِ المتداخلةَ (`actions`/`resources`/`actors.roles`)، و`Object.freeze` على `Map`/`Set` لا يمنعُ `Map.prototype.set` و`Set.prototype.add` لأنّهما يكتبانِ في الداخلِ `[[MapData]]`/`[[SetData]]` لا في خاصيّةٍ. فمنحُ `POLICY_NO_MATCH` كان يُحوَّلُ عملياً إلى `POLICY_ALLOW` بعدَ التحقّقِ من YAML بمجرّدِ `p.actions.push('read-audit')` — يتغيّرُ القرارُ الحيُّ بلا لمسِ الإعداداتِ ولا تنبيهِ الحاجز.
@@ -17641,6 +18242,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 3. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **حزمةُ السياسةِ صارت ثابتةً تماماً بعدَ التحميلِ: لا حقنَ فعلٍ ولا دورٍ ولا قدرةٍ ولا تعديلَ قرارٍ بعدَ التحقّقِ.** والجسرُ مُمَهَّدٌ لنتيجةِ `GPT-F02` (توقيعُ السياسةِ عندَ الاستعمالِ) التي تليها في ترتيبِ الإصلاحِ.
+
 ### [2026-09-08] — WL-081 — **جولةُ إصلاحِ M11.04 (4 من ن): منحُ القدرةِ بمانحٍ موثَّقٍ لا بادّعاءٍ من الطالبِ — إصلاحُ نتيجةِ `GPT-F04` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** `GPT-F04` في تقريرِ مجلسِ النماذجِ (`gpt_5_6_sol`): منحُ القدرةِ كانَ يقبلُ `grantedBy`/`grantorRole` كنصٍّ من الطالبِ بلا تحقُّقٍ — فمشغّلٌ غيرُ مُسجَّلٍ يمكنُه انتحالُ دورِ وزيرٍ وتسجيلُ منحٍ باسمِه. الدورُ هنا غيرُ موثَّقٍ ولا قابلٍ للتزوير.
@@ -17669,6 +18271,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 3. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **منحُ القدرةِ صار يقتضي مانحًا موثَّقًا لا ادّعاءً**، والجسرُ مُمَهَّدٌ لبقيةِ الإصلاحاتِ الهيكليّةِ.
+
 ### [2026-09-08] — WL-080 — **جولةُ إصلاحِ M11.04 (3 من ن): تحصينُ إثباتِ الحيازةِ ضدَّ إعادةِ التشغيلِ بينَ الجلساتِ + إصلاحُ عددِ ملفّاتِ الاختبارِ في الوثيقةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** مراجعةٌ داخليةٌ لجودةِ إصلاحِ `WL-079`: الحمولةُ الموقّعةُ لم تكن تضمُّ معرّفَ الجلسةِ، مما يسمحُ نظريًّا بإعادةِ تشغيلِ توقيعِ طلبٍ بينَ جلستَينِ لنفسِ الفاعلِ (دفترُ nonce لكلِّ جلسةٍ). وإصلاحُ عددِ ملفّاتِ الاختبارِ المُوثَّقِ في `docs/ROOT_OF_TRUST.md` الذي أعادَ إخفاقَ CI.
@@ -17699,6 +18302,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 3. **لا `VERIFIED` ولا `APPROVED` ولا `G11` ولا `100%`.**
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **إثباتُ الحيازةِ صار مُحصَّنًا ضدَّ إعادةِ التشغيلِ بينَ الجلساتِ**، والجسرُ مُمَهَّدٌ لبقيةِ إصلاحاتِ `M11.04`.
+
 ### [2026-09-08] — WL-079 — **جولةُ إصلاحِ M11.04 (2 من ن): إثباتُ الحيازةِ (PoP) على فتحِ الجلسةِ وكلِّ طلبٍ — إصلاحُ نتيجتَي `GPT-F01` و`Grok-F02` العاليّتينِ المفتوحتينِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ المالكِ (07 سبتمبر 2026): «اعمل في المشروعِ حسبَ خارطةِ الطريقِ… تأكّدْ من ما تمَّ وما بقيَ». ونتيجةُ `GPT-F01` (انتحالُ الجلسةِ بمعرّفٍ عامٍّ وحدَه) ونتيجةُ `Grok-F02` (المصادقةُ بلا إثباتِ حيازةٍ) تُتركانِ الجلسةَ قابلةً لانتحالِ صاحبِها بمجرّدِ معرفةِ المعرّفِ — وهذا الإصلاحُ جولةُ معالجةٍ لا حكمُ إغلاقٍ (المادةُ 11، ضمانٌ 1).
@@ -17738,6 +18342,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 4. **لا `VERIFIED` ولا `APPROVED` ولا «النظامُ آمنٌ» ولا `G11` ولا `100%`** — لم يُوضَعْ منها شيءٌ. و`M11.09` و`G11` بيدِ المالكِ وحدَه.
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **الجسرُ مُمَهَّدٌ لبقيةِ إصلاحاتِ `M11.04`**: إثباتُ الحيازةِ يُغلقُ بابَ الانتحالِ بالمعرّفِ والرمزِ المسروقِ، ويمدُّ نمطَ «الفشلُ المغلقُ في التركيبِ الرسميِّ» إلى طبقةِ الجلساتِ، ويُمهِّدُ لربطِ مفتاحِ PoP بتسجيلِ الوكيلِ في النتيجةِ التاليةِ.
+
 ### [2026-09-07] — WL-078 — **جولةُ إصلاحِ M11.04 (1 من ن): ربطُ بوابةِ الهويّةِ بمصنعِ الحكمِ الرسميِّ وفشلٌ مغلقٌ عند غيابِها — إصلاحُ نتيجةِ `Grok-F01` العاليةِ المفتوحةِ (ليست حكمَ إغلاقٍ)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ المالكِ (07 سبتمبر 2026): «اعمل في المشروعِ حسبَ خارطةِ الطريقِ… تأكّدْ من ما تمَّ وما بقيَ وما يجبُ أن يتمَّ حتى لا يُعيقَنا شيءٌ وننتقلَ للي بعده — ابدأْ في ذلك». والمراجعةُ المستقلّةُ (`WL-077`) تركتْ نتيجةَ `Grok-F01` العاليةَ مفتوحةً (`requires-closure: true`)، وهذا الإصلاحُ جولةُ معالجةٍ لا حكمُ إغلاقٍ — فحكمُ الإغلاقِ وإعادةُ الاختبارِ يُصدرُهما مجلسُ النماذجِ وحدَه (المادةُ 11، ضمانٌ 1).
@@ -17775,6 +18380,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 3. **لا `VERIFIED` ولا `APPROVED` ولا «النظامُ آمنٌ» ولا `G11` ولا `100%`** — لم يُوضَعْ منها شيءٌ. و`M11.09` و`G11` بيدِ المالكِ وحدَه.
 
 **الأثر على المسارات الأخرى:** لا أثرَ على عدّادٍ أو بوابةٍ أو نسبةٍ. **الجسرُ مُمَهَّدٌ لبقيةِ إصلاحاتِ `M11.04`**: نمطُ «فشلٌ مغلقٌ عندَ غيابِ الضابطِ في المصنعِ الرسميِّ» قابلٌ للتكرارِ في النتائجِ الأخرى (الساعةُ الموثوقةُ، الدفترُ، الإيقافُ) حين تُعالَج.
+
 ### [2026-09-07] — WL-077 — **إجراءُ جولةِ مجلسِ النماذجِ الأولى لـ`M11.04`: تقاريرُ خامَّةٌ مستقلّةٌ على القرصِ — والنتائجُ العاليةُ مفتوحةٌ تنتظرُ الإصلاحَ وإعادةَ الاختبارِ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالكِ. **المصدر:** أمرُ المالكِ (07 سبتمبر 2026): «اعتَمَدتُ الاتصالَ بـGitHub عبر OAuth، اعمل في المشروعِ حسبَ خارطةِ الطريقِ… ستجدُ في خارطةِ الطريقِ ما يُجبرُنا على انتظارِ مراجعةٍ خارجيّةٍ، فلذلك اعتُمدتْ مراجعةٌ بنموذجٍ مستقلٍ (Model Council)… ابدأْ في ذلك، مثلاً تشات جي بي تي وجروك فقط». والمادةُ 11 من القاعدةِ الحاكمةِ (إصدارُ `2.0.0`، `WL-076`) تعتمدُ مجلسَ النماذجِ سلطةَ المراجعةِ المستقلّةِ في `M11.04`–`M11.06`.
@@ -17812,6 +18418,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **حكمُ CI (مقروءٌ لا مُدَّعىً):** يُقرأُ بعدَ الدفعِ إلى `origin/main` — ولم يُدَّعَ بعدُ.
 
 **الحكم:** **لا بندَ أُغلِقَ، ولا نسبةَ رُفِعتْ، ولا حكمَ اعتمادٍ انتُحِلَ.** المُنجَزُ أنّ المجلسَ المستقلَّ — باثنيْنِ من مزوّدينِ مختلفينِ — أُطلِقَ فأنتجَ تقريرينِ خامَّينِ قابلينِ للتدقيقِ على القرصِ، والنتائجُ العاليةُ قُيّدَتْ مفتوحةً تنتظرُ الإصلاحَ وإعادةَ الاختبارِ. و`M11.04` تبقى `awaiting-model-council` و`M11 = 5/9` و`100/105` و`96` بلا تغيُّرٍ. والخطوةُ التاليةُ: تنفيذُ الإصلاحاتِ للنتائجِ العاليةِ (commits تُشيرُ إلى معرّفاتِ النتائجِ الخامّةِ)، ثمّ إعادةُ إطلاقِ المجلسِ لإعادةِ الاختبارِ وإصدارِ سجلّاتِ الإغلاقِ.
+
 ### [2026-09-07] — WL-076 — **تعديلٌ حاكمٌ بقرارِ المالكِ (المادة 10): اعتمادُ مجلسِ النماذجِ المستقلِّ (Model Council) سلطةَ مراجعةٍ مستقلّةً في `M11.04`–`M11.06` بديلاً عن الجهةِ البشريةِ الخارجيّةِ — تعديلُ حوكمةٍ لا إغلاقُ خطوةٍ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** قرارُ المالكِ الصريحُ (07 سبتمبر 2026) باعتمادِ المراجعةِ بنموذجٍ مستقلٍّ (Model Council) بدلاً من انتظارِ مراجعةٍ خارجيّةٍ، مع إجابةٍ صريحةٍ على سؤالِ `M11.06` («يتطلب مراجعة بشرية»): **«اعتماد Model Council»** — أي تعديلَ الحوكمةِ لتقبلَ مجلسَ النماذجِ المستقلَّ بديلاً عن الجهةِ البشريةِ، وتعيينِ النماذجِ الحدوديّةِ الافتراضيّةِ (نموذجانِ حدوديّانِ أو أكثرُ من مزوّدينَ مختلفينَ) للمجلسِ.
@@ -17834,6 +18441,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **ما لم يتم ولماذا:** **لم تُطلَق مراجعةُ Model Council بعدُ ولم تُنتَجْ نتيجةٌ.** هذا تعديلُ حوكمةٍ يُمكِّنُ من المراجعةِ ولا يُنفِّذُها. والخطواتُ `M11.04`–`M11.06` تبقى ⬜ حتى تُنتجَ المراجعةُ مخرجاتٍ مستقلّةً قابلةً للتدقيقِ. و`M11.09` قرارٌ ملكيٌّ موقَّعٌ **لا يُصدِرُه المنفِّذُ ولا يُوقِّعُ نيابةً عن المالكِ**. و`G11` تبقى مؤجَّلةً ولا يُعلَنُ `100%`. وتشغيلُ المجلسِ نفسهُ (المراحلُ B–D: تجهيزُ الحزمةِ، إطلاقُ النماذجِ الحدوديّةِ، إغلاقُ النتائجِ وإعادةُ الاختبارِ) **يأتي بعدَ هذا التعديلِ** كمُدخلاتٍ لاحقةٍ.
 
 **ما لا تقولُه هذه المُدخلةُ:** لا تقولُ إنَّ `M11.04`–`M11.06` صارت `VERIFIED` — تقولُ إنَّ **سلطةَ المراجعةِ المُعتمَدةَ صارتْ مجلسَ النماذجِ المستقلَّ**، وأنّ المراجعةَ **لم تقعْ بعدُ**.
+
 ### [2026-09-07] — WL-075 — **دمجُ PR #36 إلى `main` بقرارٍ سياديٍّ صريحٍ: تصحيحاتُ WL-074 صارت على `main`، وتصحيحُ تناقضِ الإصدارِ الذي ادّعته WL-074 ولم يُطبَّق**
 
 - **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك.
@@ -17847,6 +18455,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الدليل:** `npm run validate` نجح بـ**1252 اختباراً** (1166 ناجحاً، 0 فاشلاً، 86 متخطّىً لقاعدةِ البيانات)؛ `npm run guard:version` نجح (نسخةٌ واحدةٌ `0.62.1` ومُدخلةٌ `WL-075` قائمةٌ في السجلِّ). وحكمُ CI على `main` بعدَ الدمجِ مقروءٌ: التشغيلةُ **34061775956** على `c535f336` **ناجحةٌ** — https://github.com/ovvvog/xuux/actions/runs/34061775956.
 - **ما لم يتم ولماذا:** لا شيءُ في نطاقِ هذه المُدخلةِ. `M11.04`–`M11.06` بانتظارِ طرفٍ ثالثٍ مستقلٍّ، و`M11.09` قرارٌ ملكيٌّ موقَّعٌ لم يُستصدَر، و`PR #22` قديمٌ مبنيٌّ على فرعٍ مُدمَجٍ سابقاً و`M10.08` موجودةٌ ✅ على `main` فلا يلزمُ إجراءً.
 - **الأثر على المسارات الأخرى:** لا أثرَ. لا خطوةَ تُغلَقُ ولا بوابةَ تُفتَحُ ولا نسبةَ تُرفَعُ.
+
 ### [2026-09-06] — WL-074 — **تدقيقُ مصدرِ الحقيقة: تصحيحُ تناقضاتٍ توثيقيّةٍ وتوثيقُ أربعِ تثبيتاتٍ مباشرةٍ على `main` بلا مُدخلةِ سجلِّ أعمال**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (06 سبتمبر 2026) نصُّه: «نفّذ هذه الدفعة بالكامل وبشكل مستقل، اعتماداً حصراً على الحالة الفعلية الحالية للمستودع»، والقيدُ الحاكمُ: «لا تخترع roadmap جديدة. لا تعتبر وجود كود أو test دليلاً على الجاهزية. لا تغيّر: 100/105، M11، G11، version، gates إلا إذا كانت آلية source-of-truth الفعلية تثبت أن التغيير مستحق.»
@@ -17877,6 +18486,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **`PR #22`** لم تُلمَسْ حالتُه.
 
 **ما لا تقولُه هذه المُدخلةُ:** لا تقولُ إنَّ `M6.04`–`M6.09` صارت `VERIFIED` — تقولُ إنَّها **منفَّذةٌ في الشيفرةِ والاختبارات** منذُ `WL-023`/`WL-024`.
+
 ### [2026-09-06] — WL-073 — **إغلاقُ دَينِ القاعدةِ `R6` في البوابةِ 47: الاعتمادُ صارَ مغلقاً على الفشلِ بقيمٍ مسموحةٍ مقروءةٍ من مصادرِها — لا قائمةَ ألفاظٍ ولا مَخرَجَ نفيٍ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (06 سبتمبر 2026) نصُّه: «إزالة الدين الموثق في `docs/REMAINING_WORK.md` والمتعلق بـ`R6` … حوّل `R6` إلى تحقق fail-closed بحيث لا يُعتبر الاعتماد صالحاً إلا إذا طابق صيغة/مجموعة قيم اعتماد معرفة ومسموحاً بها صراحةً»، ومعه القيدُ الحاكمُ نفسُه: «لا تخمّن قائمة اعتماد جديدة. استخرج القيم المسموح بها من المصدر الفعلي الموجود في المستودع»، و«لا تلمس `PR #22` … لا تفتح `G11` … لا تعتبر `M11.09` موقّعة أو مكتملة … لا تنشئ قراراً ملكياً … لا تنتحل دور المراجع الخارجي».
@@ -17923,6 +18533,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **الحدُّ المعلَنُ الباقي (لا يُطوى):** القاعدةُ تمنعُ **الاعتمادَ كقيمةٍ** ورموزَ الادّعاءِ في النصِّ؛ ولا تحكمُ على **صوابِ** القرارِ ولا على كفايةِ أدلّتِه — ذاك للمالكِ وحدَه. وأدنى طولٍ لرمزٍ لاتينيٍّ مقيسٍ **حرفانِ** وهو حدٌّ معلَنٌ في الكودِ لا مضمَرٌ.
 
 **ما لا تقولُه هذه المُدخلةُ:** لا تقولُ إنَّ قراراً ملكيّاً صدرَ، ولا إنَّ `M11.09` صارت مغلقةً أو أقربَ إلى الإغلاقِ، ولا إنَّ الشروطَ السابقةَ استُوفيتْ، ولا إنَّ `G11` صارت قابلةً للفتحِ، ولا إنَّ النظامَ جاهزٌ للإطلاقِ. **سدُّ ثقبٍ في حاجزٍ إحكامُ منعٍ لا اقترابٌ من إذنٍ.**
+
 ### [2026-09-06] — WL-072 — **تجهيزُ حزمةِ القرارِ الملكيِّ لـM11.09 بالبوابةِ 47 `guard:royal-decision`: مُدخلٌ لقرارٍ لم يصدرْ — لا توقيعَ ولا خطوةَ أُغلِقتْ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (06 سبتمبر 2026) نصُّه: «نفّذ الآن مرحلة إزالة الحواجز المتبقية بالكامل وبشكل مستقل … لا تتوقف عند أول blocker»، ومعه القيدُ الحاكمُ نفسُه: «لا توقّع نيابةً عني، ولا تولّد قراراً ملكياً على أنه صادر مني، ولا تعتبر `M11.09` مغلقة».
@@ -17962,6 +18573,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **حكمُ CI على فرعِ هذه المُدخلةِ (مقروءٌ لا مُدَّعىً):** التشغيلةُ **229 ناجحةٌ** على `58c2cb7d` من الفرعِ `feat/wl-072-royal-decision-packet` بحدثِ `pull_request` (‏`PR #33`): https://github.com/ovvvog/xuux/actions/runs/34001622187 — **بسبعٍ وأربعينَ بوابةً على شجرةِ `main`.**
 
 **ما لا تقولُه هذه المُدخلةُ:** لا تقولُ إنَّ قراراً ملكيّاً صدرَ، ولا إنَّ `M11.09` صارت مغلقةً أو أقربَ إلى الإغلاقِ بحكمِ نسبةٍ، ولا إنَّ الشروطَ السابقةَ استُوفيتْ، ولا إنَّ `G11` صارت قابلةً للفتحِ، ولا إنَّ النظامَ جاهزٌ للإطلاقِ. **تجهيزُ حزمةِ قرارٍ إعدادُ مُدخلٍ لصاحبِ السلطةِ لا ممارسةٌ لسلطتِه.**
+
 ### [2026-09-06] — WL-071 — **دمجُ M11 إلى `main` بقرارٍ سياديٍّ صريحٍ: PR #30 و PR #31 مُدمَجانِ بحكمَي CI مقروءَينِ، و PR #22 لم تُلمَسْ حالتُه**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (06 سبتمبر 2026) نصُّه: «هدفك الأول: حل جميع تعارضات الدمج القابلة للحل تقنياً، ثم دمج كل PR يمكن دمجه ضمن صلاحياتك» و«ادمجه بنفسك فوراً إذا كانت صلاحيات GitHub والحوكمة تسمح بذلك. لا تنتظر موافقة مني. لا تطلب مني تنفيذ merge يدوياً»، ومعه القيدُ نفسُه: «لا تغلق PR #22 … اتركه مفتوحاً حتى لو كان superseded».
@@ -17999,6 +18611,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **حكمُ CI على فرعِ هذه المُدخلةِ (مقروءٌ لا مُدَّعىً):** التشغيلةُ **226 ناجحةٌ** على `083231e2` من الفرعِ `docs/wl-071-merge-m11-prs` بحدثِ `pull_request` (‏`PR #32`): https://github.com/ovvvog/xuux/actions/runs/33999763053
 
 **ما لا تقولُه هذه المُدخلةُ:** لا تقولُ إنّ `M11` اكتملَ (‏`5/9`)، ولا إنّ `G11` صارت قابلةً للفتحِ، ولا إنّ النظامَ جاهزٌ للإطلاقِ، ولا إنّ مراجعةً مستقلّةً وقعتْ، ولا إنّ النسبةَ تحرّكتْ. **الدمجُ نقلُ موضعِ عملٍ لا رفعُ درجتِه.**
+
 ### [2026-09-05] — WL-070 — **تجهيزُ حزمةِ المراجعةِ الخارجيّةِ المستقلّةِ (M11.04–M11.06): نطاقٌ ومعيارٌ وأدلّةٌ بلا حكمٍ منتحلٍ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (05 سبتمبر 2026): «جهِّزْ نطاقَ المراجعةِ ومعاييرَها ونموذجَ التهديدِ وقائمةَ الاعتمادِ وخططَ الاختبارِ»، و«لا تعتبرِ المراجعةَ مستقلّةً إذا نفّذتَها أنتَ. ولا تضعْ `VERIFIED` أو `APPROVED` أو ما يعادلَها نيابةً عن الجهةِ المستقلّةِ. ولا تختلقْ نتيجةً لمراجعةٍ أو اختبارٍ لم يحدثْ»، و«لا تتوقّفْ إلا عندما لا يبقى أيُّ عملٍ مستقلٍّ قابلٍ للتنفيذِ».
@@ -18032,6 +18645,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **حكمُ CI (مقروءٌ لا مُدَّعىً):** **ناجحٌ** — التشغيلةُ `222` (‏`33969872873`) على `f781907e` من الفرعِ `feat/m11-07-emergency-drill` (‏`PR #31`): https://github.com/ovvvog/xuux/actions/runs/33969872873 . وأُطلِقَ المسارُ بـ`workflow_dispatch` لأنّ أساسَ الطلبِ فرعُ `PR #30` لا `main` — الشجرةُ نفسُها والسلسلةُ نفسُها بستٍّ وأربعينَ بوابةً، بلا تعديلِ مُشغِّلٍ ولا تخفيفِ خطوةٍ.
 
 **الحكم:** **لا بندَ أُغلِقَ، ولا نسبةَ رُفِعتْ، ولا حكمَ انتُحِلَ.** المُنجَزُ أنّ الجهةَ المستقلّةَ — إذا تعاقدَ المالكُ معها — تجدُ نطاقاً ومعياراً وأدلّةً وأمرَ تشغيلٍ، فلا يذهبُ وقتُها في استخراجِ ما كان يجبُ أن يكونَ مكتوباً. و`M11 = 5/9`: الأربعةُ الباقيةُ كلُّها بيدِ جهةٍ مستقلّةٍ أو بيدِ المالكِ.
+
 ### [2026-09-05] — WL-069 — **M11.08: تقريرُ جاهزيّةٍ مُولَّدٌ يُقابِلُ كلَّ بندٍ بدليلٍ أو بتأجيلٍ مُصرَّحٍ — واسترجاعُ المُدخلاتِ WL-001–WL-011 المحذوفةِ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (05 سبتمبر 2026): «اعتبر `M11` هو المسارُ التالي»، و«جهِّزْ نطاقَ المراجعةِ ومعاييرَها … ولا تعتبرِ المراجعةَ مستقلّةً إذا نفّذتَها أنتَ»، و«لا تختلقْ حالةً ولا نسبةً ولا نتيجةَ مراجعةٍ»، و«لا تتوقّفْ إلا عندما لا يبقى أيُّ عملٍ مستقلٍّ قابلٍ للتنفيذِ». و`M11.08` **البندُ الوحيدُ المتبقّي في `M11` القابلُ للتنفيذِ بلا جهةٍ خارجيّةٍ** بعدَ `M11.01`–`M11.03` و`M11.07` (‏`M11.04`–`M11.06` مراجعاتٌ مستقلّةٌ خارجيّةٌ، و`M11.09` قرارٌ ملكيٌّ موقَّعٌ).
@@ -18079,6 +18693,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **حكمُ CI (مقروءٌ لا مُدَّعىً):** **ناجحٌ** — التشغيلةُ `221` (‏`33969186014`) على `9f654a9a` من الفرعِ `feat/m11-07-emergency-drill` (‏`PR #31`): https://github.com/ovvvog/xuux/actions/runs/33969186014 . وأُطلِقَ المسارُ بـ`workflow_dispatch` لأنّ أساسَ الطلبِ فرعُ `PR #30` لا `main` ومُشغِّلاتُ `ci.yml` تقتصر على `push`/`pull_request` نحوَ `main` — **الشجرةُ نفسُها والسلسلةُ نفسُها بستٍّ وأربعينَ بوابةً**، بلا تعديلِ مُشغِّلٍ ولا تخفيفِ خطوةٍ. **ولا فشلَ مُخفىً في هذه المُدخلةِ:** الإخفاقانِ المحليّانِ اللذانِ سبقا (‏`R8` ورمزُ الرفضِ الغائبُ عن المخرَجِ) مُقيَّدانِ أعلاهُ بسببِهما وإصلاحِ سببِهما لا بإخفائِهما.
 
 **الحكم:** حكمُ CI هو المرجعُ، والأخضرُ المحليُّ ليس بديلاً عنهُ. **ولا `VERIFIED` ولا `APPROVED` ولا اعتمادٌ ولا جاهزيّةٌ مُعلَنةٌ ولا `G11` ولا `100%`:** التقريرُ يقولُ **ما له دليلٌ وما هو مؤجَّلٌ ولماذا**، ويقولُ صراحةً **ما لا يقولُه**. و`M11 = 5/9`: أربعةُ بنودٍ باقيةٌ كلُّها بيدِ جهةٍ مستقلّةٍ أو بيدِ المالكِ، لا بيدِ المنفِّذِ.
+
 ### [2026-09-05] — WL-068 — **M11.07: تمرينُ طوارئٍ كاملٌ يمشي بأمرٍ واحدٍ — خمسةُ أطوارٍ لكلٍّ زمنٌ مقيسٌ وإنفاذٌ يجب أن يقع فعلاً**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (05 سبتمبر 2026): «اعتبر `M11` هو المسارُ التالي»، و«إذا كان بندٌ واحدٌ محجوباً لا تعتبرِ المشروعَ محجوباً بالكاملِ»، و«لا تتوقّفْ إلا عندما لا يبقى أيُّ عملٍ مستقلٍّ قابلٍ للتنفيذِ». و`M11.07` **البندُ الوحيدُ في `M11` القابلُ للتنفيذِ بلا جهةٍ خارجيّةٍ** بعدَ `M11.01`–`M11.03`.
@@ -18137,6 +18752,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **ملاحظةٌ على أساسِ الطلبِ:** أساسُ `PR #31` هو فرعُ `PR #30` لا `main` (عملُ `WL-067` لم يُدمَجْ بعدُ، والدمجُ قرارٌ سياديٌّ). ومُشغِّلاتُ `ci.yml` تقتصر على `push`/`pull_request` نحوَ `main`، **فأُطلِقَ المسارُ نفسُه** على الفرعِ بـ`workflow_dispatch` بلا تعديلِ الملفِّ ولا إضافةِ مُشغِّلٍ ولا تخفيفِ خطوةٍ: **الشجرةُ نفسُها والسلسلةُ نفسُها بخمسٍ وأربعينَ بوابةً**.
 
 **الحكم:** حكمُ CI هو المرجعُ، والأخضرُ المحليُّ ليس بديلاً عنهُ. **ولا `VERIFIED` ولا اعتمادٌ ولا جاهزيّةٌ مُعلَنةٌ ولا `G11`:** `emergency:ready` حكمُ آلةٍ على سلسلةِ طوارئٍ آليّةٍ، لا شهادةُ سلامةٍ ولا مراجعةٌ مستقلّةٌ ولا إذنٌ بإطلاق.
+
 ### [2026-09-05] — WL-067 — **إغلاقُ M11.01 ✅ بعدَ تغطيةِ الفئاتِ الستِّ كلِّها، وتوثيقُ M11.02 وM11.03 المُدمَجتَينِ في main بلا سجلٍّ (تصحيحُ خرقٍ للمادةِ 1)**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ تنفيذٍ سياديٌّ (05 سبتمبر 2026): «ابدأ من الحالةِ الفعليةِ للمستودعِ»، و«لا تفترضْ أنّ أيَّ تقريرٍ سابقٍ من أيِّ وكيلٍ ما زالَ صحيحاً»، و«إذا تعارضَ تقريرٌ سابقٌ مع الحالةِ الفعليةِ فالحالةُ الفعليةُ هي المرجعُ، ولا تمحُ السجلَّ التاريخيَّ لمجرّدِ وجودِ التعارضِ».
@@ -18180,6 +18796,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **حكمُ CI (مقروءٌ لا مُدَّعىً):** **ناجحٌ** — التشغيلةُ `33965006325` على `1fd89927` من الفرعِ `feat/m11-01-threat-model-v2` (‏`PR #30`): https://github.com/ovvvog/xuux/actions/runs/33965006325 — والحكمانِ كلاهما `SUCCESS`: «فحص الجودة الكامل» و«تقرير البوابتين G0 و G1».
 
 **الحكم:** حكمُ CI أعلاهُ هو المرجعُ، والأخضرُ المحليُّ ليس بديلاً عنهُ. والأخضرُ المحليُّ ليس بديلاً عن CI. **ولم يُخفَّفْ اختبارٌ ولا حاجزٌ ولا معيارُ قبولٍ**: التغييرُ الوحيدُ في اختبارٍ قائمٍ **تشديدٌ**. **ولا يُدَّعى أنّ النظامَ آمنٌ أو مُعتمَدٌ**: `M11.01`–`M11.03` ✅ تعني أنّ لكلِّ فئةٍ ضابطاً ودليلاً يُشغَّلانِ، لا أكثرَ.
+
 ### [2026-09-05] — WL-066 — **M11.01: تحديثُ نموذجِ التهديدِ على النظامِ النهائيِّ — أربعُ فئاتٍ بضوابطَ، واثنتانِ مُعلَنٌ نقصُهما بانتظارِ M11.02/M11.03**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدر:** أمرُ المالكِ بفتحِ `G10` وبدءِ `M11` «وفقَ خارطةِ الطريقِ الأصليةِ»؛ ومعيارُ قبولِ `M11.01`: «كلُّ تهديدٍ له ضابطٌ + اختبارٌ يُثبتهُ».
@@ -18210,6 +18827,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - `docs/roadmap/02-baseline-audit.md` — مُدخلةُ `WL-066` في `§2.9.1`.
 
 **الحكم:** **حكمُ CI مقروءٌ لا مُدَّعى** — يُقرأُ بعدَ الدفعِ وفتحِ PR. لا يُدَّعى اكتمالُ `M11.01` بضوابطَ للفئتينِ الناقصتينِ — `M11.02` و`M11.03` مطلوبتانِ لذلك.
+
 ### [2026-09-05] — WL-065 — **فتحُ G10 لبدءِ M11 وحدَه بقرارٍ سياديٍّ من المالكِ، وتحديثُ حالةِ M0.06 بعدَ النقلِ إلى Organizationِ `ovvvog`**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك. **المصدرُ:** أمرُ تنفيذٍ سياديٌّ من المالكِ (05 سبتمبر 2026): «أعلن فتحَ G10 لغرضِ البدءِ في M11 فقط بعدَ التحقّقِ من الحالةِ الفعليةِ لـ M10 ونتائجِ CI»، و«اعتبر البنيةَ والتنظيمَ الخاصَّين بـ M0.06 منفذين، لا تعتبر الإنفاذَ الكاملَ مكتملًا طالما أنَّ GitHub لا يسمحُ بتطبيقَه فعليّاً».
@@ -18240,6 +18858,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - `docs/REMAINING_WORK.md` — حجزُ نطاقِ `WL-065`.
 
 **الحكم:** **حكمُ CI مقروءٌ لا مُدَّعى** — `PR #26` (فرعُ `feat/wl065-open-g10-and-m0-06-status`)، تشغيلُ `#33929747501`: **نجاحٌ** (`فحصُ الجودةِ الكامل` pass خلال 3m53s، و`تقريرُ البوابتين G0 وG1` pass). الحالةُ `CLEAN`/`MERGEABLE`/`OPEN`. لا يُعدُّ فتحُ `G10` `VERIFIED` بدمجٍ — الدمجُ إلى `main` قرارٌ سياديٌّ للمالكِ. **ولا `G11` ولا إطلاقٌ ولا `100%` ولا اعتمادٌ نهائيٌّ** — كلُّها مؤجَّلةٌ، ووجودُها لا يمنعُ تطبيقَ القرارِ السياديِّ بفتحِ `G10` (المادة 8: «لا تجعل وجودَ حاجزٍ واحدٍ سبباً للتوقّفِ عن المشروعِ كلِّه»).
+
 ### [2026-09-04] — WL-064 — **تصحيحٌ وثائقِيٌّ بعد دمج PR #24: فصلُ G10 (تشغيليّة) عن M11/G11 (اعتمادٌ وإطلاق) وإحالةٌ تصحيحيّةٌ لسردٍ تاريخيٍّ متروك**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتمادِ نفسُها). **المصدر:** مراجعةٌ مستقلّةٌ (Manus AI) — «الكشفُ السياديُّ ودفترُ القراراتِ الملكيةِ» — قُدّمت للمالكِ فأحالَها للوكيل. أُوثّق هنا أنّ المُدخلةَ مصدرُها مراجعةٌ مستقلّةٌ لا تنفيذٌ ابتداءً من الوكيل، وأنّها لا تدّعي `VERIFIED` ولا افتتاحَ بوابةٍ ولا قراراً ملكيّاً — هي تصحيحٌ وثائقِيٌّ.
@@ -18269,6 +18888,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - `scripts/guard-progress.mjs` — إصلاحُ سببٍ جذريٍّ في `extractSection291` (إحالةُ عنوانِ القسمِ بدلَ أوّلِ ظهورٍ نثريٍّ).
 
 **الحكم:** **حكمُ CI مقروءٌ لا مُدَّعى** — `PR #25` (فرعُ `fix/wl064-g10-g11-separation-and-stale-narrative`)، تشغيلُ `#33819937930`: **نجاحٌ** (`فحصُ الجودةِ الكامل` pass خلال 6m31s، و`تقريرُ البوابتين G0 وG1` pass). الحالةُ `CLEAN`/`MERGEABLE`/`OPEN`. لا يُعدُّ هذا `VERIFIED` بدمجٍ — الدمجُ إلى `main` قرارٌ سياديٌّ للمالكِ (لا تُدمَجُ إلى `main` إذا كانت صلاحيّةُ الدمجِ محجوبةً). **ولا فتحَ `G10` ولا إغلاقَ `PR #22` ولا خطوةً في `M11` ولا معالجةَ `M0.06`** — كلُّها قراراتٌ سياديّةٌ/خارجيّةٌ مسجَّلةٌ أعلاهُ، ووجودُها لا يمنعُ تنفيذَ التصحيحِ الوثائقِيِّ المتاحِ (المادة 8: «لا تجعل وجودَ حاجزٍ واحدٍ سبباً للتوقّفِ عن المشروعِ كلِّه»).
+
 ### [2026-09-04] — WL-063 — **تصحيحُ قياسٍ للمادةِ 8: لا نسبةَ تُقدَّرُ تقديراً ولا عدّادٌ ينحرفُ يدوّاً — حارسُ التقدّمِ يحسبُ النسبةَ آليّاً من الصيغةِ المُعمَّمةِ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتمادِ نفسُها: «تابع تنفيذَ المشروعِ من الحالةِ الفعليّةِ الحاليةِ للمستودعِ وفق خارطةِ الطريقِ والحوكمةِ والتبعياتِ وآلاتِ الحالاتِ الموجودةِ فيهِ… احجز وسجّل نطاقَ العملِ والقيدَ أو البندَ المطلوبَ بالطريقةِ التي تفرضُها الحوكمةُ والخارطةُ. لا تنفِذ عملاً خارجَ النطاقِ المحجوزِ… عند ظهورِ عطبٍ أو فشلٍ، أصلحِ السببَ الجذريَّ لا العرضَ… صدقِ القياسَ أولاً ثم أقلَّ تعقيدٍ… لا تُختلَقُ أيُّ حقيقةٍ أو قيدٍ أو تاريخٍ أو نتيجةٍ أو حكمِ CI»).
@@ -18299,6 +18919,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **الحكم:** **القياسُ المحليُّ مقروءٌ لا مُدَّعىً:** `npm run validate` خروجٌ **0** — 1147 اختباراً، 1061 ناجحاً، 0 فاشلاً، 86 متخطّىً (PostgreSQL غيرُ متوفّرٍ محليّاً)، **86.0 ثانيةً**. **والبوابةُ الثالثةُ والأربعون `npm run guard:progress` مُشغَّلةٌ في السلسلةِ ومرّت** وقالت «النتيجةُ: ممتازةٌ — العدّادُ والنسبةُ واللوحةُ والـlast_entry متّسقةٌ»، و**العدّادُ المحسوبُ `95/105` والنسبةُ `92.472%` (≈92%)**.
 
 **حكمُ CI الفعليُّ (مقروءٌ لا مُدَّعىً):** التشغيلةُ **#33814079771** على الفرعِ `fix/article8-automate-progress-counter` (رأسُه `69e1323a`) **ناجحةٌ** — <https://github.com/soaav-svg/xuux/actions/runs/33814079771> — `2026-09-03T22:39:18Z` ⇐ `22:46:41Z` (7د23ث) — وخطوةُ «حاجزُ التقدّمِ (WL-063)» **نُفِّذت فيها ومرّت** باسمِها المعلَنِ، وطلبُ الدمجِ **#24** — <https://github.com/soaav-svg/xuux/pull/24>. **وسابقُه فشلٌ من سببٍ واحدٍ مُصلَحٌ من جذرِه لا من عَرَضِه:** التشغيلةُ `#33812939911` أخفقت لأنّ إضافةَ ملفِّ اختبارٍ رفعتْ عددَ ملفّاتِ `*.test.mjs` من `112` إلى `113` فأصبحَ الرقمُ المُصرَّحُ به في `docs/ROOT_OF_TRUTH.md` (`# 112 ملف اختبار`) متروكاً — والعقدُ هناك يقولُ «الرقمُ إمّا صحيحٌ أو أنّه يُحذَف»، فلم يُحذَف بل صُحِّحَ إلى `113`، وصُحِّحَ عددُ البواباتِ من «اثنتان وأربعون» إلى «ثلاث وأربعون» في الوثيقةِ نفسِها. **ولم تُخفَّف بوابةٌ ولا أُسكِتَ تحذيرٌ ولا نُقلَتِ المشكلةُ إلى طبقةٍ أخرى:** بل زادَ الحارسُ صرامةً بسيطرةٍ خامسةٍ (R4) على «النسبةُ المعتمدةُ الآن» في `§2.1` لم تكن في المسودةِ الأولى. **والأخضرُ المحليُّ ليس حكماً (المادةُ 2)** — وهذا الحكمُ مقروءٌ من GitHub لا مُستنبَطٌ.
+
 ### [2026-09-03] — WL-062 — **`M10.09` اختباراتُ الفوضى: لا عطبَ يُحاكى بعلَمٍ، ولا فرضيّةَ بلا قياسٍ، ولا انحرافَ يُقيَّد بلا إصلاحٍ لسببِه**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتماد: «تابع تنفيذ المشروع من الحالة الحالية وفق جميع التبعيات والقيود الحاكمة فيها… لا تُخضِر بوابةً بتعطيلها أو تخفيفها أو إسكاتها أو نقل المشكلة إلى مكان آخر… عند ظهور عطب أو فشل، أصلح السبب الجذري لا العرض، ثم أعد القياس… ولا تعتبر الأخضر المحلي بديلًا عن حكم CI»).
@@ -18337,6 +18958,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **معدَّلة (9):** `src/recovery/schedule.mjs` (**إصلاحُ سببِ `DEV-CHAOS-CLOCK-SKEW`**) · `scripts/lib/region-facts.mjs` (**إصلاحُ سببِ `DEV-CHAOS-DISK-FULL`**) · `package.json` · `.github/workflows/ci.yml` · `version.json` · `PROJECT_STATUS.md` · `docs/ROOT_OF_TRUST.md` · `docs/REMAINING_WORK.md` · `docs/roadmap/03-roadmap-to-100.md` — وهذا السجل.
 
 **الحكم:** **القياسُ المحليُّ مقروءٌ لا مُدَّعىً:** `npm run validate` خروجٌ **0** بـ**1143 اختباراً** (‏**1057 ناجحاً و0 فاشلاً و86 متخطّىً** لغيابِ PostgreSQL في هذه البيئةِ) في **84.18 ثانيةً**، و**البوابةُ الثانيةُ والأربعون `npm run guard:chaos` مُشغَّلةٌ في السلسلةِ نفسِها ومرّت**، و**معيارُ القبولِ مقيسٌ بأمرِه:** `npm run chaos:drill -- --json` خروجٌ **0** وحكمٌ `chaos:resilient` و**التجاربُ الخمسُ كلُّها `injected: true` و`upheld: true`**. **والأخضرُ المحليُّ ليس حكماً (المادة 2)،** **وحكمُ CI الفعليُّ (مقروءٌ لا مُدَّعىً):** التشغيلةُ **#184** على الفرعِ `feat/m10-09-chaos` (‏`696999c5`) **ناجحةٌ** — `2026-09-03T12:04:05Z` ⇐ `12:08:32Z` — <https://github.com/soaav-svg/xuux/actions/runs/33753124562> — وخطوةُ الاختباراتِ فيها على **PostgreSQL حقيقيّةٍ**: **1143 اختباراً، 1138 ناجحاً، 0 فاشلاً، 5 متخطّاة** في **138.54 ثانيةً** (المتخطّى محليّاً 86 لغيابِ القاعدةِ، وفي CI خمسةٌ فقط)، و**خطوةُ «حاجز عقد اختبارات الفوضى (M10.09) — لا عطب يُحاكى بعلَم ولا فرضيّة بلا قياس ولا انحراف يُقيَّد بلا إصلاح لسببه» نُفِّذت فيها ومرّت** باسمِها المعلَنِ (**الخطوةُ 50** من 56)، وطلبُ الدمجِ **#23** — <https://github.com/soaav-svg/xuux/pull/23>. **وسبقَ صدورَ هذا الحكمِ حاجزٌ لم يكن في العملِ نفسِه بل في الشجرةِ:** طلبُ الدمجِ **#23** خرج `mergeable_state: dirty` لأنّ `main` تقدّم بالتزامِ `fbfe25c8` (تقييدُ حكمِ CI 176 و177 في `WL-059` بطلبِ الدمج **#20**) في الملفّاتِ الثلاثةِ نفسِها، **ومسارُ CI هنا يُطلَق بحادثةِ `pull_request` وحدَها ولا يُنشئ GitHub التزامَ الدمجِ لطلبٍ متعارضٍ فلا تُطلَق التشغيلةُ أصلاً** — فلم يُعالَج العرضُ بإعادةِ إطلاقٍ ولا بتعطيلِ شرطٍ، بل دُمج رأسُ `main` في الفرعِ بالتزامِ الدمجِ `696999c5`، **وقُوبِلت الملفّاتُ الثلاثةُ نصّاً بنسخِ `main` فتبيّن أنّ نسخَ الفرعِ تحتوي دليلَ `main` كلَّه وتزيد عليه** (رابطا التشغيلتين `33695733605` و`33696090221` وسطرُ `الـ commit: 7b6957ba` في `WL-059` حاضرةٌ بنصِّها)، **فلم يُمحَ سطرُ إثباتٍ واحدٌ، ولم تُعدَّل شفرةٌ ولا عقدٌ ولا حاجزٌ ولا اختبارٌ في التزامِ الدمجِ.** **والأخضرُ المحليُّ ليس حكماً (المادة 2). ولا `VERIFIED` بلا مراجعةٍ مستقلّةٍ من غيرِ المُنفِّذ، والدمجُ قرارٌ سياديٌّ للمالكِ وحدَه.**
+
 ### [2026-09-03] — WL-061 — **`M10.08` تجاربُ التعافي الدوريّةُ: لا زمنَ تعافٍ يُقال بعبارةٍ بدلَ رقمٍ، ولا استعادةَ فوقَ حالةٍ باقيةٍ، ولا نجاحَ يُقرأ من غيابِ خطأٍ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتماد: «تابع تنفيذ المشروع من الحالة الحالية وفق جميع التبعيات والقيود الحاكمة فيها، واعتبر هذا تفويضًا تنفيذيًا كاملًا لك… لا تُخضِر بوابةً بتعطيلها أو تخفيفها أو إسكاتها… ولا تعتبر الأخضر المحلي بديلًا عن حكم CI»).
@@ -18372,6 +18994,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **معدَّلة (8):** `package.json` (`guard:recovery` و`recovery:drill` و`validate` و`0.54.0`) · `.github/workflows/ci.yml` · `version.json` · `PROJECT_STATUS.md` · `docs/ROOT_OF_TRUST.md` · `docs/REMAINING_WORK.md` · `docs/roadmap/02-baseline-audit.md` · `docs/roadmap/03-roadmap-to-100.md`.
 
 **الحكم:** `npm run validate` محليّاً خروجٌ **0** بـ**1128 اختباراً** (‏**1042 ناجحاً و0 فاشلاً و86 متخطّىً** لعدمِ وجودِ PostgreSQL في هذه البيئة) في **81.1 ثانيةً**، والملفّاتُ المتعقَّبةُ **673** من حدِّ 3000، وملفّاتُ الاختبارِ **110**. **والأخضرُ المحليُّ ليس حكماً (المادة 2):** وحكمُ CI الفعليُّ **مقروءٌ لا مُدَّعىً:** التشغيلةُ **#181** على الفرعِ `feat/m10-08-recovery` (‏`855c79c6`) **ناجحةٌ** — `2026-09-03T01:23:01Z` ⇐ `01:27:06Z` — <https://github.com/soaav-svg/xuux/actions/runs/33703406557> — وخطوةُ الاختباراتِ فيها على **PostgreSQL حقيقيّةٍ**: **1128 اختباراً، 1123 ناجحاً، 0 فاشلاً، 5 متخطّاة** في 135.4 ثانيةً، و**خطوةُ «حاجز عقد تجارب التعافي الدوريّة (M10.08)» نُفِّذت فيها ومرّت** باسمِها المعلَنِ (الخطوةُ 49)، وطلبُ الدمجِ **#22** — <https://github.com/soaav-svg/xuux/pull/22>. **ولا `VERIFIED` بلا مراجعةٍ مستقلّةٍ من غيرِ المُنفِّذ، والدمجُ قرارٌ سياديٌّ للمالكِ وحدَه.**
+
 ### [2026-09-03] — WL-060 — **`M10.07` تعدّدُ الأقاليمِ وتجاوزُ الفشلِ: لا كاتبَ ثانٍ، ولا صمتَ يُقرأ سلامةً، ولا استمرارَ يُقال بعبارةٍ بدلَ رقمٍ**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتماد: «تابع تنفيذ المشروع من الحالة الحالية وفق جميع التبعيات والقيود الحاكمة فيها، واعتبر هذا تفويضًا تنفيذيًا كاملًا لك… لا تُخضِر بوابةً بتعطيلها أو تخفيفها أو إسكاتها… ولا تعتبر الأخضر المحلي بديلًا عن حكم CI»).
@@ -18405,6 +19028,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **معدَّلة (7):** `package.json` (`region:drill` و`guard:regions` و`validate` و`0.53.0`) · `.github/workflows/ci.yml` (خطوةٌ مسمّاةٌ للبوابةِ الأربعين) · `version.json` · `PROJECT_STATUS.md` · `docs/ROOT_OF_TRUST.md` · `docs/REMAINING_WORK.md` · `docs/roadmap/03-roadmap-to-100.md` و`docs/roadmap/02-baseline-audit.md` و`docs/roadmap/05-work-log.md`.
 
 **الحكم:** `npm run validate` محليّاً خروجٌ **0** بـ**1101 اختباراً** (‏**1015 ناجحاً و0 فاشلاً و86 متخطّىً** لعدمِ وجودِ PostgreSQL في هذه البيئة) في **77.2 ثانيةً**، والملفّاتُ المتعقَّبةُ **658** وملفّاتُ الاختبارِ **108** — **والأخضرُ المحليُّ ليس حكماً**. **مقروءٌ لا مُدَّعىً:** التشغيلةُ **#179** على الفرعِ `feat/m10-07-regions` (‏`4a06ee2e`) **ناجحةٌ** — `2026-09-03T00:35:56Z` ⇐ `00:39:55Z` — <https://github.com/soaav-svg/xuux/actions/runs/33700184386> — وخطوةُ الاختباراتِ فيها على **PostgreSQL حقيقيّةٍ**: **1101 اختباراً، 1096 ناجحاً، 0 فاشلاً، 5 متخطّاة** في 127.7 ثانيةً، و**خطوةُ «حاجز عقد الأقاليم وتجاوز الفشل (M10.07)» نُفِّذت فيها ومرّت** باسمِها المعلَنِ (الخطوةُ 48). **والفرعُ لم يُدمَج: الدمجُ في `main` قرارٌ سياديٌّ للمالكِ وحدَه، ولا `VERIFIED` بلا مراجعةٍ مستقلّةٍ من غيرِ المُنفِّذ**. **وحكمُ CI على `main` بعد الدمجِ لم يُقرأ بعدُ لأنّ الدمجَ لم يقع**، ومتى وقع يُقيَّد بمُدخلةٍ لاحقةٍ كما قُيِّد في `WL-059`.
+
 ### [2026-09-03] — WL-059 — **`M10.06` نشرٌ قابلٌ للتراجع: لا موجةَ نشرٍ بلا بوابةٍ من عهدٍ مقيسٍ، ولا تراجعَ ينتظر إذناً، ولا صمتَ يُقرأ نجاحاً**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتماد: «تابع تنفيذ المشروع من الحالة الحالية وفق جميع التبعيات والقيود الحاكمة فيها، واعتبر هذا تفويضًا تنفيذيًا كاملًا لك… لا تنتظر مني موافقة على أي عمل تنفيذي أو فني… نقطة البداية لا تفترض أن ما ورد في تقاريري السابقة ما زال صحيحًا؛ أعد قراءة الحالة الفعلية من المستودع والخارطة قبل أول إجراء»). **والدمجُ لم يقع بيدِ المنفِّذ ولا يقع: هو قرارٌ سياديٌّ للمالكِ وحدَه.**
@@ -18438,6 +19062,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **معدَّلة (7):** `package.json` (`deploy` و`guard:deployment` و`validate` و`0.52.0`) · `.github/workflows/ci.yml` (خطوةٌ مسمّاةٌ للبوابة) · `version.json` · `PROJECT_STATUS.md` · `docs/ROOT_OF_TRUST.md` · `docs/REMAINING_WORK.md` · `docs/roadmap/03-roadmap-to-100.md` · `docs/roadmap/02-baseline-audit.md` · `docs/roadmap/05-work-log.md` (هذه المُدخلة)
 
 **الـ commit:** `7b6957ba` — `feat(deployment): نشر قابل للتراجع بموجات وبوابات وتراجع آلي` — على الفرعِ `feat/m10-06-deployment` **من رأسِ `main` `7efe47e2`** — وكان الالتزامُ الأوّلُ مبنيّاً على `c1936048` فلمّا دُمج التزامُ الحجزِ `e15f85e0` في `main` بطلبِ الدمج **#18** أُعيد بناءُ الفرعِ على الرأسِ الجديدِ **بلا تعارضٍ ولا محوِ سطرٍ** — وطلبُ الدمجِ **#19**. **وحكمُ CI الفعليُّ (مقروءٌ لا مُفترَض):** التشغيلةُ **#176** على الفرعِ `feat/m10-06-deployment` (‏`7b6957ba`) **ناجحةٌ** — `2026-09-02T23:34:58Z` ⇐ `23:38:45Z` — <https://github.com/soaav-svg/xuux/actions/runs/33695733605> — وخطوةُ الاختباراتِ فيها على **PostgreSQL حقيقيّةٍ**: **1073 اختباراً، 1068 ناجحاً، 0 فاشلاً، 5 متخطّاة** في 123.5 ثانيةً، و**خطوةُ «حاجز عقد النشر القابل للتراجع (M10.06)» نُفِّذت فيها ومرّت** باسمِها المعلَنِ. **وقد دُمج طلبُ الدمجِ #19 بيدِ المالكِ بعد قراءةِ هذا الحكمِ** (‏`2026-09-02T23:39:26Z`، التزامُ الدمجِ `fe2a7cf7`)، **وحكمُ CI على `main` بعد الدمجِ مقروءٌ كذلك: التشغيلةُ #177 (`fe2a7cf7`) ناجحةٌ** — <https://github.com/soaav-svg/xuux/actions/runs/33696090221> — `2026-09-02T23:39:32Z` ⇐ `23:48:36Z`. **ولا يُعَدُّ البندُ `VERIFIED` بذلك: شرطُه مراجعةٌ مستقلّةٌ من غيرِ المُنفِّذ، ولم تقع.** **ولم يُدمَج ولا يُدمَج بيدِ المنفِّذ: الدمجُ قرارٌ سياديٌّ للمالكِ وحدَه، ولا `VERIFIED` بلا مراجعةٍ مستقلّةٍ.**
+
 ### [2026-09-02] — WL-058 — **`M10.05` إقامةُ البيئةِ بأمرٍ واحدٍ وفحصُ صلاحِها: لا بيئةَ بلا عقدٍ معلَنٍ، ولا إقامةَ بأكثرَ من أمرٍ، ولا صلاحَ بلا حكمٍ يُقاس**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتماد: «تم دمج PR #16 في main. تابع الآن مباشرةً إلى **M10.05** … اقرأ متطلبات M10.05 ومعايير قبولها من الـroadmap الحالية قبل التنفيذ … نفّذ M10.05 بالكامل، مع الاختبارات والحواجز والتوثيق المطلوبة … عند الوصول إلى حاجز دمج main، توقف واطلب قرار الدمج»).
@@ -18469,6 +19094,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **معدَّلة (8):** `package.json` (`bootstrap` و`verify:env` و`guard:environment` و`validate` و`0.51.0`) · `.github/workflows/ci.yml` (خطوةٌ مسمّاةٌ للبوابة) · `README.md` (قسمُ «التشغيل») · `docs/ROOT_OF_TRUST.md` · `version.json` · `docs/roadmap/03-roadmap-to-100.md` · `docs/roadmap/02-baseline-audit.md` · `docs/REMAINING_WORK.md` · `PROJECT_STATUS.md` · `docs/roadmap/05-work-log.md`
 
 **الـ commit:** `f779e918` — `feat(environment): إقامة البيئة بأمر واحد وفحصها` — على الفرعِ `feat/m10-05-environment` من رأسِ `main` `ff67b0f4`، والدفعُ عبر واجهةِ بياناتِ Git لأن `codeload.github.com` محجوبٌ في هذه البيئة؛ وطلبُ الدمجِ **#17** — <https://github.com/soaav-svg/xuux/pull/17>. والمقيسُ محليّاً قبل الدفعِ: `npm run validate` **خروجٌ 0** بـ**1053 اختباراً و967 ناجحاً و0 فاشلاً و86 متخطّىً** في **75.4 ثانيةً**، والملفّاتُ المتعقَّبةُ **630**. **وحكمُ CI مقروءٌ لا مُدَّعىً:** التشغيلةُ **#171** على الفرعِ `feat/m10-05-environment` (‏`f779e918`) **ناجحةٌ** — `2026-09-02T11:25:47Z` ⇐ `11:29:35Z` — <https://github.com/soaav-svg/xuux/actions/runs/33624536840> — وخطوةُ الاختباراتِ فيها على **PostgreSQL حقيقيّةٍ**: **1053 اختباراً و1048 ناجحاً و0 فاشلاً و5 متخطّاة** (المتخطّى محليّاً 86 لغيابِ القاعدةِ، وفي CI خمسةٌ فقط)، **وخطوةُ البوابةِ الثامنةِ والثلاثين `npm run guard:environment` نُفِّذت فيها ومرّت**. **والفرعُ لم يُدمَج: الدمجُ في `main` قرارٌ سياديٌّ للمالكِ وحدَه.**
+
 ### [2026-09-02] — WL-057 — **`M10.04` تتبّعُ التكلفةِ والسعةِ: لا عملَ بلا ثمنٍ معلَن، ولا ثمنَ بلا صاحبٍ، ولا صاحبَ بلا سقفٍ يُقاس عليه قبل بلوغِه**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتماد: «بعد ثبوتِ الدمجِ وCI الأخضرِ، انتقل مباشرةً إلى **M10.04 — تتبّع التكلفة والسعة** … اقرأ متطلباتِ الخطوةِ ومعاييرَ قبولِها أولاً، ثم نفّذها، اختبرها، ووثّقها، وأنشئ PR»).
@@ -18525,6 +19151,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **`config/quotas.yaml`:** كلُّ بندِ كلفةٍ **مربوطٌ بمعرّفِ موردٍ فيها** بتقابلٍ يفحصُه الحاجزُ، **ولم يُعدَّل ملفُّ الحصصِ ولا وُسِّعت مواردُه**.
 - **`G10`:** خطوةٌ رابعةٌ من تسعٍ اكتملت، **والبوابةُ لم تُفتح** — خمسٌ ⬜ بعدها.
 - **`G9`:** لم تُمَسّ ولم تُغلَق، وقرارُ إغلاقِها محجوزٌ للمالك.
+
 ### [2026-09-02] — WL-056 — **حُمرةُ `main` بعد دمجِ `M10.03`: «الاختبارُ المتقلِّبُ زمنيّاً» لم يكن متقلِّباً — سباقٌ يقتل عمليةَ عقدةٍ، وأُصلح في الجذر**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ الاعتماد: «PR #14 مُصرَّح بدمجه في `main` … تحقق من أن CI على `main` أخضر»).
@@ -18561,6 +19188,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **لم تُراجَع سائرُ الدَّينِ المُعلَنِ ولا وُسِّع النطاق** — نطاقُ هذه المُدخلةِ سببُ حُمرةِ 165 وحدَه، عملاً بأمرِ المالك «لا تُدخل تعديلات تحسين غير لازمة».
 - **لم يُمَسَّ `src/`** — العطبُ كان في مساعدِ اختبارٍ لا في `HaltSwitch`؛ ورفضُ `HALT_NOT_HALTED` **سلوكٌ صحيحٌ** لا يُلمَس: من أقرَّ بتوقفٍ لم يعد قائماً يُرَدُّ.
 - **لم يُغيَّر العدّادُ ولا النسبةُ** — إصلاحٌ لا خطوةَ خارطة.
+
 ### [2026-09-02] — WL-055 — **`M10.03` مسارُ الاستجابةِ للحوادث: لا هدفَ بلا قاعدةِ تنبيهٍ، ولا لحظةَ بلا مستجيبٍ، ولا حادثةَ تُغلَق بلا مراجعة**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ التفويض: «ابدأ الآن من `M10.03` حسب خارطة الطريق الموجودة في المستودع … نفّذ `M10.03` بالكامل، مع الاختبارات والحواجز المطلوبة … لا تعتبر الخطوة VERIFIED لمجرد نجاح الاختبارات المحلية»).
@@ -18618,6 +19246,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **لا إسنادَ للحادثةِ إلى مسارٍ ولا فاعلٍ** — حدُّ `M10.02` بنصِّه، والوسومُ مسجَّلةٌ تحت المقاييسِ ولا تُقرأ في القاعدة.
 - **أتمتةُ عدِّ النسبةِ (المادة 8) ما زالت غيرَ منفَّذةٍ** — رُفع العدّادُ وحُسبت النسبةُ بالقاعدةِ المعلَنةِ **بيدٍ**، ويبقى ديناً معلَناً منذ `WL-005` ومكرَّراً في `WL-030` و`WL-052`.
 - **`tests/root-of-trust/halt-switch.test.mjs` ما زال متقلِّباً زمنيّاً** (انتهاءُ مهلةٍ) — **لم يُخفَّف ولم يُسكَت ولم يُنقَل**، ويبقى ديناً مقروءاً حتى يُصلَح سببُه الجذريّ.
+
 ### [2026-09-02] — WL-054 — **`M10.02` مستوياتُ الخدمةِ وميزانيةُ الأخطاء: لا رقمَ بلا هدفٍ يُقاس عليه، ولا صفرَ أحداثٍ يُقرأ التزاماً تامّاً**
 
 **المنفّذ:** وكيلُ التنفيذِ بتفويضٍ تنفيذيٍّ كاملٍ من المالك (رسالةُ التفويض: «تابع تنفيذ المشروع من الحالة الحالية … ولا تطلب تأكيداً»).
@@ -18677,6 +19306,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **على `M9.05`:** لا تغييرَ — المركزُ خمسُ لوحاتٍ كما هو، واللوحةُ الجديدةُ تُقرأ من الوحدةِ لا من المركز.
 - **على `M10.03`:** مُدخَلٌ جاهزٌ — الأهدافُ والحكمُ وميزانيةُ الأخطاءِ صارت أرقاماً معلَنةً يُبنى عليها التنبيهُ، **وبقيَ أن يُوصَل بها مسارُ الحوادث**.
 - **على `M11`:** لا تبعيةَ جديدةً أُضيفت، فأمنُ سلسلةِ التوريدِ (`M11.02`) لم يتغيّر سطحُه.
+
 ### [2026-09-01] — WL-053 — **`M10.01` القياسُ الموحَّد: لا أثرَ بلا معرّفِ ارتباطٍ واحدٍ، ولا اسمَ يُخترَع خارجَ الوثيقة**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -18736,6 +19366,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **`G9` لم تُمَسّ:** تحفّظاتُها المعلَنةُ في الخارطةِ وفي `version.json` باقيةٌ بنصِّها، ولم يُنقَص منها حرفٌ ولم تُعلَن مغلقةً — وقرارُ إغلاقِها محجوزٌ للمالك. و**دَينُ طبقةِ النقلِ المُسنَدُ إلى `M10` لم يُستوفَ بهذه الخطوةِ** فلا يُطوى تحفُّظُه.
 - **`M10.02`–`M10.03` صار لهما مَعينٌ مقيسٌ:** مقاييسُ المدّةِ والعددِ والرفضِ الخمسةُ هي مادةُ مؤشراتِ الخدمةِ وأهدافِها، فلا تُبنى الأهدافُ على تقديرٍ.
 - **لا تغييرَ في عقدِ أيِّ طبقةٍ سابقةٍ:** البوابةُ والمراقبةُ تعملان بلا قياسٍ كما كانتا، ومقيسٌ ذلك باختبارٍ.
+
 ### [2026-09-01] — WL-052 — **`M9.07` عارضُ سجلِّ التدقيق: لا مشهدَ بلا حكمِ سلامةٍ، ولا قراءةَ بلا قيدٍ يسبقها**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -18806,6 +19437,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **`M9.02`** — لم يُعدَّل فيها حرفٌ، وبقيت طبقتُها **مُغلَقةَ العقدِ** فلم يُضَف مسارُ عارضٍ إليها؛ والوصلُ قرارُ حَوْكمةٍ محجوزٌ للمالك.
 - **`M9.06`** — قيودُ الغرفةِ الستُّ (‏`crisis.drill.opened` … `crisis.drill.closed`) تُقرأ اليومَ من مشهدِ التسلسلِ الزمنيِّ بلا مصدرٍ جديدٍ، كما وُعِد في `WL-051`.
 - **`M11` الأمنُ والاعتمادُ** — مشهدُ السلامةِ صار موضعاً جاهزاً لأيِّ تدقيقٍ خارجيٍّ يُطلَب هناك، ولم يُنفَّذ منه شيءٌ هنا.
+
 ### [2026-08-31] — WL-051 — **`M9.06` غرفةُ الأزمات: إجراءان بعشرِ خطواتٍ مُرتَّبةٍ لا يُتجاوَز ترتيبُها، وحجْرٌ له أسنانٌ عند طبقةِ الواجهةِ، وإقرارٌ بشريٌّ داخلَ مهلةٍ مقيسة**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -18866,6 +19498,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **`M9.03`/`M9.04`** — صارتا المسارَ **الوحيدَ** لأثرِ الأزمةِ؛ فتضييقُ أوامرِ الديوانِ أو اشتراطاتِ المصادقةِ يُرَدُّ إلى الغرفةِ بـ`CRISIS_COMMAND_REFUSED` حاملاً رمزَه لا صامتاً.
 - **`M9.05`** — مركزُ العملياتِ صار مُقيِّدَ حوادثِ الأزمةِ؛ وسقفُ حوادثِه يَرُدّ فتحَ تمرينٍ بـ`CRISIS_INCIDENT_REFUSED` لا يُطوى.
 - **`M10`** — أربعةُ ديونٍ مُعلَنةٍ مُسنَدةٍ إليه (مخزنُ جلساتٍ مشتركٌ، طبقةُ نقلٍ وواجهةٌ رسوميةٌ، قناةُ إبلاغٍ خارجيةٌ، تعافٍ وإعادةُ تشغيل)، ولم تُعالَج هنا.
+
 ### [2026-08-31] — WL-050 — **`M9.05` مركزُ العمليات: خمسُ لوحاتٍ بمصادرَ معلَنةٍ ومهلةُ ظهورِ حادثةٍ تُقاس على ساعةٍ مُقادةٍ لا على ساعةِ النظام**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -18921,6 +19554,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **`M9.07`** (عارضُ سجلِّ التدقيق) سيقرأ الأحداثَ الأربعةَ التي يكتبها المركزُ ضمن ما يعرض.
 - **`G9` لم تُفتح ولا يُزعَم فتحُها** — شرطُها `M9.06` و`M9.07` معاً؛ والخطوةُ الخامسةُ لا تفتح بوابةً بنفسِها.
 - **`M10`** يورَث منها ثلاثةُ دُيونٍ مُعلَنةٍ: مخزنُ حوادثَ مشتركٌ، وطبقةُ نقلٍ، وكتالوجُ مسابرِ صحةٍ.
+
 ### [2026-08-31] — WL-049 — **إصلاحُ إفسادٍ فعليٍّ على `main`: ثمانيةُ ملفّاتٍ من `M9.04` دُفِعت أغلفةَ JSON من واجهةِ GitHub بدل نصِّها ودُمِجت، فأُعيد تأليفُ تعديلاتِها وقيسَ ذلك من جديد**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -18981,6 +19615,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   3. **لم يُبنَ حاجزٌ يمنع تكرارَ الإفساد** (مثلَ فحصٍ يرفض ملفاً يبدأ بغلافِ blob قبل الدفع): ذلك عملُ أدواتٍ خارجَ الخارطةِ الحاكمة، ويُسجَّل دَيناً هنا لا يُنفَّذ في هذه الجلسةِ ولا يمنع `M9.05`.
   4. **لم تُعدَّل أرقامُ `WL-048`** ولو خالفَها القياسُ الجديد — والمادة 6/3 تمنع تعديلَ مُدخلةٍ قديمة.
 - **الأثر على المسارات الأخرى:** `M9.05` (مركزُ العمليات) صارت قابلةً للبناءِ على تركيبٍ يعمل؛ ولا أثرَ على `M10` ولا على ديونِ `REMAINING_WORK` وكلُّها باقيةٌ مسجَّلةً كما هي.
+
 ### [2026-08-30] — WL-048 — **مصادقةُ الملكِ القوية: كان مفتاحُ التوقيعِ وحدَه يوقف الدولةَ، فصار الأمرُ السياديُّ مشروطاً بعاملٍ ثانٍ وجهازٍ موثوقٍ وجلسةٍ قصيرةٍ تُقاس قبل التوقيعِ لا بعده**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19035,6 +19670,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   5. **دَينُ ترقيمٍ في نصوصِ حواجزَ شقيقةٍ لم يُصلَح:** نصوصُ عدّةِ حواجزَ تُعلن رتبةً أعلى بواحدٍ من موضعِها الحقيقيِّ في سلسلةِ `validate` (‏`guard:console` موضعُه السابعُ والعشرون ويقول «الثامنةُ والعشرون»)؛ ونصُّ الحاجزِ الجديدِ **لا يذكر رتبةً كاذبةً** بل موضعَه بين شقيقيه، وهذا الدَينُ مسجَّلٌ هنا لا مطويّاً ولا مُصلَحاً بتعديلِ سجلٍّ قديمٍ (المادة 6/‏3).
   6. **الدَينُ الزمنيُّ باقٍ:** `tests/root-of-trust/halt-switch.test.mjs` مُتقلِّبٌ زمنيّاً، سابقٌ لهذه الخطوةِ ولم يُعالَج.
 - **الأثر على المسارات الأخرى:** `M9` من 3/7 إلى **4/7**، والعدّاد 82/105 ⇒ **83/105**، وعددُ البوابات 29 ⇒ **30**. و**`G9` لم تُفتح ولا يُزعَم فتحُها** — شرطُها `M9.05`–`M9.07`. ولا تُمَسّ بوابةٌ أخرى: تحفّظُ `G3` على سجلِّ الأحداثِ في الذاكرةِ قائمٌ في مسارِ المشاهدِ، وأما أدلةُ هذه الخطوةِ فمقيسةٌ على سجلٍّ دائمٍ على القرص.
+
 ### [2026-08-30] — WL-047 — **بوابةٌ كانت تعيش في `ci.yml` وحدَها: أخفق الطلب `#3` بعد أن خرجت `validate` محلّياً صفراً — فصار تطابقُ الإصدارِ حاجزاً مُسمّىً يُقاس في الموضعين بالنصِّ نفسِه**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19075,6 +19711,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   3. **الدَينُ الزمنيُّ باقٍ:** `tests/root-of-trust/halt-switch.test.mjs` مُتقلِّبٌ زمنيّاً، ولم يُعالَج هنا.
   4. **حدودُ `M9.03` كلُّها كما أُعلنت في `WL-046`** ولم يُغيّرها هذا التصحيح: لا طبقةَ نقلٍ ولا TLS (دَينُ `M10`)، والنقضُ في الذاكرة، وفعلاه خارجَ العتبةِ السياديةِ (قرارٌ محجوزٌ للمالك)، و`createPostgresRegistries` لا تُمرِّر التاجَ ولا الإيقافَ ولا هويةَ الملك.
 - **الأثر على المسارات الأخرى:** لا تتحرّك بوابةٌ ولا يرتفع عدّادٌ بهذه المُدخلة — عددُ البواباتِ فقط صار **29** وكلُّها مُشغَّلةٌ في الموضعين. و`G9` لا تُفتح قبل `M9.04`–`M9.07`.
+
 ### [2026-08-30] — WL-046 — **الديوانُ الملكيُّ: صارت السلطةُ الملكيةُ تُمارَس من موضعٍ محكومٍ لا تُنادى من داخلِ الكود — ومسارُ تعافٍ منفصلٌ لأن بوابةَ التاجِ تُوقِف نفسَها**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19132,6 +19769,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   7. **مستودعاتُ اختبارِ المشاهدِ في الذاكرة** وسجلُّ أحداثِ ذلك المسارِ في الذاكرةِ (تحفّظُ `G3` قائم)؛ وأما معيارُ القبولِ فمقيسٌ على سجلٍّ دائمٍ على القرص.
   8. **الدَينُ الزمنيُّ السابقُ باقٍ:** `tests/root-of-trust/halt-switch.test.mjs` مُتقلِّبٌ زمنيّاً، مسجَّلٌ في [`docs/REMAINING_WORK.md`](../REMAINING_WORK.md) ولم يُعالَج في هذه الخطوة.
 - **الأثر على المسارات الأخرى:** فُتحت `M9.04` (مصادقةٌ قويةٌ للملك: عاملٌ ثانٍ إلزاميٌّ وأجهزةٌ موثوقةٌ وجلساتٌ قصيرة) — وهي تبني على جلسةِ `M9.02` وعلى مِقبضِ الأمرِ في هذا الديوان. وبوابةُ `G9` لا تُغلق قبل `M9.04`–`M9.07`. و`M10` استلمت دَيناً مُسمّىً: محوِّلُ نقلٍ (HTTP/TLS) فوق طبقةِ الواجهةِ والديوان.
+
 ### [2026-08-30] — WL-045 — **تصحيحٌ حاكم: مسارُ التكامل المستمر لم يكن أخضرَ قطُّ، وسبعةَ عشرَ حاجزاً مُعلَناً لم يكن يُشغِّلها أحد — وبتشغيل PostgreSQL حقيقيّاً سقطت ثلاثةُ عيوبِ هجرةٍ وعيبُ إنتاجٍ يمنع تنشيطَ النماذج**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19192,6 +19830,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **حدُّ المعدَّلِ لكلِّ عمليةٍ (تحفّظُ `G6`) وسجلُّ الأحداثِ في الذاكرة (تحفّظُ `G3`) لم يُغلَقا** هنا: ليسا من هذا العمل، وخلطُهما به يُضيّع أثرَ كلٍّ منهما.
 - **`tests/root-of-trust/halt-switch.test.mjs` متقلّبٌ زمنيّاً** ولم يُعالَج: دَينٌ مسجَّلٌ سابقاً، ولا تُخلط خطوةٌ بإصلاحٍ غيرِ تابعٍ لها.
 - **لم تُشغَّل الاختباراتُ على أكثرَ من إصدارِ PostgreSQL واحد:** ما قِيس هو 18.6 — إصدارُ CI؛ ولا يُزعَم تشغيلٌ على غيره.
+
 ### [2026-08-30] — WL-044 — الخطوة M9.02: **قراءةُ حالِ الدولةِ صارت مدخلاً واحداً بمصادقةٍ وحدِّ معدَّلٍ وتفويضٍ مركزيٍّ وتدقيقٍ لكلِّ نداء — والمرفوضُ يُكلِّف صاحبَه (‏`M9` 2/7)**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19246,6 +19885,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **التدقيقُ في سجلِّ الأحداثِ في الذاكرة:** تحفّظُ `G3` قائمٌ ولم يتغيّر في هذه الخطوة.
 - **اختبارٌ مُتقلِّبٌ زمنيّاً باقٍ:** `tests/root-of-trust/halt-switch.test.mjs` — سابقٌ لهذه الخطوةِ ومسجَّلٌ في `docs/REMAINING_WORK.md`، ولم يُعالَج هنا كي لا تُخلط خطوةٌ بإصلاحٍ غيرِ تابعٍ لها.
 - **الهجراتُ `0005`–`0018` لم تُشغَّل على PostgreSQL** في هذه البيئة، فـ86 اختبارَ قاعدةٍ متخطّىً — تحفّظٌ قائمٌ من `WL-032` ولم يتغيّر.
+
 ### [2026-08-29] — WL-043 — الخطوة M9.01: **قراءةُ حالِ الدولةِ صارت مساراً واحداً مُدقَّقاً بلا سلطةِ كتابة — والرفضُ بغيابِ الاسمِ لا بفحصِه، وبها فُتح المسار M9 (‏1/7)**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19289,6 +19929,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **ولم تُمَسّ حالُ أيِّ بوابة:** لم أُعلن `G9` ولا عدّلتُ نصَّ `G8`، ولم أُنشئ ولم أُعدّل أيَّ مادةٍ في `docs/GOVERNANCE_RULE.md` — تلك للمالكِ وحدَه (المادتان 5 و10).
 
 **الأثر على المسارات الأخرى:** `M9.02` صار له **مصدرُ قراءةٍ واحدٌ مُدقَّقٌ** تُبنى عليه نقاطُ النهايةِ القارئةُ بلا منحِ سطحٍ كاتبٍ لطبقةِ الواجهة، و`M9.05` (مركزُ العمليات) و`M9.07` (عارضُ سجلِّ التدقيق) يقرآن منه لا من المستودعاتِ مباشرةً. و`M10` عليها ثلاثةُ ديونٍ معلَنةٍ من هذه الخطوة: قناةُ أحداثٍ للمراقبة، وتصعيدُ ما تكشفه، وإدخالُ أفعالِها في كتالوجِ الأفعالِ المحكومة. ولا أثرَ على `M8`: لم تُغيَّر وحدةٌ واحدةٌ فيه، و`composition.mjs` أُضيف إليها تركيبٌ جديدٌ بلا تغييرِ توقيعٍ قائم، فكلُّ الاختباراتِ السابقةِ خضراءُ بلا تعديلِ واحدٍ منها.
+
 ### [2026-08-29] — WL-042 — الخطوة M8.09: **التقريرُ الملكيُّ مُولَّدٌ من صفوفِ الدولةِ لا من تقدير، ومُراجَعٌ بهويةٍ بشريةٍ مقروءةٍ من السجل، ولا يُنشر إلا بأمرٍ ملكيٍّ وإعادةِ قياسٍ تُطابق البصمة — وبها اكتمل المسار M8 (‏9/9)**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19330,6 +19971,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **اختبارُ `tests/root-of-trust/halt-switch.test.mjs` مُتقلِّبٌ زمنيّاً** (انتهاءُ مهلةٍ نحوَ مرّةٍ في ثلاثِ تشغيلات) — سابقٌ لهذه الخطوةِ ومسجَّلٌ في `docs/REMAINING_WORK.md`، ولم يُعالَج هنا لأنه خارجُ نطاقِ الخطوةِ ولا يُصلَح بتمديدِ مهلةٍ يُخفي سببَه.
 
 **الأثر على المسارات الأخرى:** `M9` (الواجهاتُ السيادية) صار له **مصدرُ حقيقةٍ واحدٌ لحالةِ الدولة** يقرأُه وكيلُ المراقبةِ للقراءةِ فقط (`M9.01`) ومركزُ العملياتِ (`M9.05`) بدل استعلاماتٍ متفرّقةٍ لكلِّ واجهة، وعدّادُ وحداتِ الحسابِ في `M9` يُبدِّل الحقلَ التقديريَّ الوحيدَ مقيساً. و`M10` عليها ثلاثةُ ديونٍ معلَنةٍ من هذه الخطوة: جدولةُ التوليدِ الدورية، ونشرُ التقريرِ في مجرى الأحداث، والتصعيدُ الآليُّ لما يكشفه.
+
 ### [2026-08-29] — WL-041 — الخطوة M8.08: **التفويضُ وسحبُه أمرٌ ملكيٌّ ببوابةِ التاج، وسجلُّ تفويضاتٍ نافذةٍ بمهلةِ سحبٍ معلَنةٍ ومقيسة**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19369,6 +20011,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **اختبارُ `tests/root-of-trust/halt-switch.test.mjs` مُتقلِّبٌ زمنيّاً** (انتهاءُ مهلةٍ نحوَ مرّةٍ في ثلاثِ تشغيلات) — سابقٌ لهذه الخطوةِ ومسجَّلٌ ولم يُمَسّ.
 
 **الأثر على المسارات الأخرى:** `M8.09` (التقاريرُ الملكيةُ الدورية) صار له **مصدرُ حقيقةٍ للسيادة**: سجلُّ التفويضاتِ النافذةِ ومدّاتُ نفاذِ السحبِ وحوادثُ التجاوزِ مادّةٌ مقيسةٌ تُقرأ في التقرير بلا حقولٍ تقديرية. والبوابةُ G8 ما زالت **مغلقة** (شروطُها الستّةُ يستوفيها المسارُ كلُّه لا خطوةٌ منه). ولم يُمَسّ مسارٌ آخر.
+
 ### [2026-08-29] — WL-040 — الخطوة M8.07: **إقليمٌ واحدٌ معزولٌ يعمل بصلاحياتٍ مفوَّضةٍ صريحة، وسحبُ التفويضِ يُوقفه في اللحظة نفسِها**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19401,6 +20044,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **ما لم يتم ولماذا:** **التفعيلُ والسحبُ لا يمرّان ببوابة التاج** ولا يُكتبان أمراً ملكيّاً موقَّعاً في سجلِّ تفويضاتٍ نافذةٍ بمهلةٍ مُعلَنةٍ ومقيسة — وذاك **نصُّ `M8.08`** صريحاً لا دَينٌ مُهمَل، وما هنا **أثرُ** التفويضِ وسحبِه مقيساً في صفوف. **ولا أدوارَ ترابيةً في `config/roles.yaml`** (ستةُ أدوارٍ لا أكثر) فالولايةُ تعمل بـ`role:operator` والبلديةُ بـ`role:agent` — أدوارٌ عامّةٌ في الدولة، والذي يحصر كلَّ واحدةٍ في ترابها **مفتاحُ صفِّ تفويضها** لا دورُها. **وإقليمٌ واحدٌ فقط** والمخطَّطُ يُلزم بثلاثةِ مستوياتٍ لا أكثر، فتعميمُ النموذجِ على شجرةِ البذرةِ يحتاج تحميلاً مولَّداً منها لا وثيقةً مكتوبةً بالمفاتيح (موضعُه ما بعد `M8.08`). **والهجرة `0016` لم تُشغَّل على PostgreSQL** (لا `DATABASE_URL` ولا `docker` في البيئة): جداولُها وقيودُها ومفتاحُها الفريدُ ومُطلِقُ نزولها مقروءةٌ **بمواضعِها نصّاً** في الحاجزِ ومقابَلةٌ بالثوابت، والمستودعاتُ المقيسةُ مستودعاتُ ذاكرة — وهذا أضعفُ من تشغيلٍ فعليٍّ ولا يُقدَّم بديلاً عنه. **والرفضُ يُسجَّل ولا يُصعَّد ولا يُعاقَب عليه**: لا جهةَ مساءلةٍ ولا حدَّ لمعدّلِ المحاولات المرفوضة (أخو دَينِ «لا تصعيدَ آليّاً» من `M8.06`، وموضعُه `M8.09`). **وأفعالُ التفويضِ خارج كتالوج الأفعال المحكومة** ولا تمرّ بـ`EnforcementPoint` — دَينُ `M8.05` و`M8.06` مُمتدّاً إلى ثلاثةِ أفعالٍ جديدة. **واختبارٌ مُتقلِّبٌ مسجَّل** في `tests/root-of-trust/halt-switch.test.mjs` سابقٌ لهذه الخطوة ومصنَّفٌ ثانويّاً، **ولا يُقرأ `npm test` أخضرَ دائماً بناءً على تشغيلةٍ واحدة**.
 
 **الأثر على المسارات الأخرى:** `M8.08` (التفويضُ وسحبُه كأمرٍ ملكيٍّ عبر بوابة التاج) صار له **محلٌّ قائمٌ يُنقل إليه**: صفُّ التفويضِ وحالُه وسلسلةُ أسلافه ورموزُ رفضِه موجودةٌ ومقيسة، فالخطوةُ التالية **تُلبِس الفعلَ أمراً موقَّعاً وسجلَّ تفويضاتٍ نافذةً بمهلةٍ مُقاسة** لا تُنشئ مفهوماً جديداً. و`M8.09` (التقاريرُ الملكية) صار له **مادّةٌ ثالثةٌ تُقرأ**: أفعالُ الأقاليمِ ورفوضُها في جدولين إلى جانب دوراتِ المؤسساتِ ومخالفاتها. وقناةُ `federation` صارت القناةَ **الثانيةَ والعشرين** في `config/events.yaml` (116 عقداً مقابلَ 118 موضعَ نشرٍ مقيسةً في `guard:events`). ودَينُ «الأفعالُ خارج كتالوج السياسات» صار يمسّ **ثلاثةَ مساراتٍ محكومةٍ** (المؤسساتُ والنماذجُ والفدرالية)، وهو مسجَّلٌ في `docs/REMAINING_WORK.md`.
+
 ### [2026-08-28] — WL-039 — الخطوة M8.06: **حدُّ المؤسسة صار بياناتٍ محكومة** — اختصاصٌ يُمنع تجاوزُه ويُسجَّل صفّاً منسوباً إلى جهةِ مساءلته، وصلاحياتٌ مسمّاةٌ لكلِّ نوعِ مهمّة، وسقفُ صرفٍ في مدّةٍ معلومة، وتقريرٌ دوريٌّ تأخُّرُه يوقف العمل
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19437,6 +20081,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **ما لم يتم ولماذا:** **الهجرة `0015` لم تُشغَّل على PostgreSQL** (لا `DATABASE_URL` ولا `docker` في البيئة): قيودُها ومفتاحُها الفريدُ ومُطلِقُ نزولها مقروءةٌ **بمواضعِها نصّاً** في الحاجزِ ومقابَلةٌ بالثوابت، والمستودعاتُ المقيسةُ مستودعاتُ ذاكرة — وهذا أضعفُ من تشغيلٍ فعليٍّ ولا يُقدَّم بديلاً عنه. **وسقفُ المدّةِ ليس دفتراً ذرّيّاً**: يُجمَع من أوقاتِ القيد، فمحاولتان متزامنتان قد تقرآن المجموعَ نفسَه فتتجاوزان السقفَ بكلفةِ مهمّةٍ واحدة — امتدادُ دَينِ «مصدرَي الحقيقة» من `M8.05`، والذرّيةُ المضمونةُ ذرّيةُ المُخصَّصِ الكلّيِّ وحدَها. **و`enact`/`closeCycle` خارج كتالوج الأفعال المحكومة** ولا تمرّان بـ`EnforcementPoint` — دَينُ `M8.05` مُمتدّاً إلى فعلين جديدين، ولا يُغلقه نصُّ هذه الخطوة. **ولا تصعيدَ آليّاً للمخالفة**: `escalateTo` حقلٌ في الصفّ لا مسارُ إشعارٍ ولا مهلةُ استجابة (موضعُه `M8.09`). **ولا جدولةَ لإغلاق الدورة** (‏`M10`). **والتفويضُ وسحبُه والإقليمُ ليسا هنا** بقصدٍ: نصُّهما `M8.07` و`M8.08`. **واختبارٌ مُتقلِّبٌ مسجَّل** في `tests/root-of-trust/halt-switch.test.mjs` (إخفاقٌ زمنيٌّ نحوَ مرّةٍ في ثلاثِ تشغيلات) سابقٌ لهذه الخطوة ومصنَّفٌ ثانويّاً، **ولا يُقرأ `npm test` أخضرَ دائماً بناءً على تشغيلةٍ واحدة**.
 
 **الأثر على المسارات الأخرى:** `M8.07` (الإقليمُ المعزول) و`M8.08` (التفويضُ وسحبُه) صار لهما **سابقةٌ بياناتية**: الاختصاصُ والصلاحياتُ صارت شكلاً محكوماً يُنفَذ في صفٍّ ويُمنع تجاوزُه ويُسجَّل، فالتفويضُ في `M8.08` نقلُ اختصاصٍ **قائمٍ مُعلَنٍ** لا اختراعُ مفهومٍ جديد. و`M8.09` (التقاريرُ الملكيةُ الدورية) صار له **مادّةٌ تُقرأ**: دوراتُ التقرير ومخالفاتُها في جدولين لا في نصّ. ودَينُ توحيدِ الميزانيةِ مع `state.quotas` صار **أثقلَ** بمصدرٍ ثالثٍ للقياس (سقفُ المدّة)، وهو مسجَّلٌ في `docs/REMAINING_WORK.md`.
+
 ### [2026-08-28] — WL-038 — تصحيحُ عيبٍ في أداة الدفع كان يُبقي **ثمانيةَ عشرَ ملفاً** على الفرع البعيد بمحتوًى قديمٍ مع تقريرِ نجاحٍ كامل
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer).
@@ -19459,6 +20104,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **ما لم يتم ولماذا:** **الأداةُ نفسُها لا تُقاس بحاجز** لأنها خارجُ المستودع (ملفٌّ في مساحة العمل لا في `scripts/`)، فالحمايةُ الآن **إجراءٌ إلزاميٌّ لا كود**: تُقاس الشجرةُ البعيدةُ بعد كلِّ دفعةٍ ولا يُقبل تقريرُ الأداة وحدَه. ولا تُصحَّح التزاماتٌ ماضيةٌ في التاريخ (‏م3: التصحيحُ بمدخلةٍ جديدة لا بتعديل قديم)، فتاريخُ `M8.04` يبقى كما وقع **ومُعلَنٌ خطؤه هنا**.
 
 **الأثر على المسارات الأخرى:** الفرعُ `main` صار **مساوياً للعاملة المحلية ملفاً بملف**، فأيُّ قياسٍ لاحقٍ لحالة المشروع من المستودع البعيد صحيحٌ من هذه النقطة.
+
 ### [2026-08-28] — WL-037 — الخطوة M8.05: **مؤسستان تشتغلان فعلاً** — تستقبلان مهاماً وتُسندانها إلى وكلاءَ من سجلِّ الهويات وتُقيَّد عليهما الميزانيةُ **قبل** التنفيذ ويُقاس الأثرُ ببصمتين، وتُنتجان تقريراً مشتقّاً من الصفوف
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19510,6 +20156,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **`M8.06` مهيَّأة:** العهدُ والمواصفاتُ والقناةُ والحاجزُ موضعٌ جاهزٌ لإضافة الاختصاص والمساءلة كبياناتٍ لا كنصّ.
 - **G8 ما زالت مغلقة** — شروطُها يستوفيها المسارُ `M8` كلُّه لا خطوةٌ منه.
 - **`tests/root-of-trust/halt-switch.test.mjs` ما زال مُتقلِّباً زمنيّاً** (سابقٌ لهذه الخطوة، مسجَّل).
+
 ### [2026-08-28] — WL-036 — الخطوة M8.04: فصلُ المصالح صار **مقروءاً من الجدول**، والحكمُ الحسّاسُ لا ينفُذ إلا بمراجعةٍ **بشريةٍ تُقرأ بشريتُها من سجلِّ الهويات**
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19562,6 +20209,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **خطأٌ ارتكبتُه:** كتبتُ R11 في الحاجز بمقايسةِ **وجودِ الكلمة** `agents` داخل كتلةِ `new Judiciary({…})`. ثم شغّلتُ مسبارَ التزييف — نزعتُ الحقلَ `agents,` — **فمرَّ الحاجزُ بخروج 0**: الكلمةُ موجودةٌ في الكتلة نفسِها ضمن `createAgentSuspensionExecutor({ agents })`، فكان شرطي يتحقّق بلا معنى. فأُعيدت كتابتُه ليقرأ الحقلَ (`agents,` أو `agents:`) وأُعيد المسبارُ فأخفق الحاجزَ كما يجب. **وهذا هو عينُ خطأ `WL-035` في R6 مرتكباً ثانيةً بصورةٍ أخرى: مقايسةُ وجودِ نصٍّ بدلاً من مقايسةِ المعنى في موضعه.** والدرسُ المُكرَّر: لا تُقرأ قاعدةُ حاجزٍ خضراءَ حتى يُشغَّل عليها مسبارُ تزييفٍ يُخفقها.
 
 **الأثر على المسارات الأخرى:** `M6` (سجلُّ الهويات) صار **منبعَ حقيقةٍ قضائيّاً**: الملكيةُ ونوعُ الهويةِ وحالُها تُقرأ في كلِّ سماعٍ وكلِّ مراجعة، فتغييرُ `AGENT_SPEC` صار يمسّ القضاء. و`M7.07` (قنوات الأحداث): قناةُ `court` نالت ثلاثةَ عقودٍ جديدة و`role:auditor` منتجاً. و**تقلّبٌ مسجَّلٌ لا مكتوم:** اختبارُ `tests/root-of-trust/halt-switch.test.mjs` («عدة عمليات، إيقاف واحد…») أخفق **مرّةً في ثلاث تشغيلاتٍ كاملة** بانتهاء مهلةٍ زمنيّةٍ (46 ثانية) لا بخطأٍ منطقيّ، ولا علاقةَ له بهذه الخطوة؛ سُجِّل في `docs/REMAINING_WORK.md` تقلّباً زمنيّاً لا يُقرأ نجاحاً دائماً.
+
 ### [2026-08-28] — WL-035 — الخطوة M8.03: القضاءُ صار **مساراً يقع** — من الدعوى إلى حكمٍ مُسبَّبٍ إلى **تنفيذٍ يُقاس بأثره** إلى استئنافٍ إلى تراجعٍ يُقاس رجوعُه، بأمرٍ ملكيٍّ موقَّعٍ على القضيةِ بعينها
 
 - **المنفّذ:** وكيل هندسي (Perplexity Computer) بتكليف المالك.
@@ -19606,6 +20254,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **خطأٌ ارتكبتُه:** كتبتُ القاعدةَ R6 في الحاجز بمقايسةِ **وجودِ نصٍّ** (`migrations.includes('60')`) بدلاً من مقايسةِ الحدِّ **في موضعِه من القيد**. فحين شغّلتُ مسبارَ التزوير — تغييرُ `length(btrim(reason)) >= 60` إلى `40` في الهجرة — **مرَّ الحاجزُ بخروج 0**، أي أنّ قاعدتي كانت تعطي طمأنينةً كاذبةً: الرقمُ `60` موجودٌ في مواضعَ أخرى من الملف فتحقّق الشرطُ بلا معنى. فأُعيدت كتابتُها بتعبيراتٍ منتظمةٍ مُسنَدةٍ إلى العمودِ والعامل، وأُعيد المسبارُ ثلاثَ مرّاتٍ فأخفقَ الحاجزُ في كلِّها كما يجب. **والدرسُ:** حاجزٌ لم يُشغَّل عليه مسبارُ تزويرٍ يُفترَض أنه لا يحرس شيئاً. وثانياً: قرأتُ «اخضراراً» قبل `git add` ثم بان أنّ حرساً يقيس بـ`git ls-files` كان يعطي نتيجةً مختلفةً بعد التعقُّب — فلا يُقرأ اخضرارٌ قبل تعقُّبِ الملفات اخضراراً.
 
 **الأثر على المسارات الأخرى:** `M8.02` **أُثبتت تكاملاً جزئياً** — نفاذُ القانون في اختبار القضاء يمرّ بـ`Legislature.enact` الحقيقية، فثبتَ أنّ النفاذَ لا يُلفَّق؛ وفي المقابل ثبتَ أنّها **غيرُ موصولةٍ بالتركيب** وهذا نقصٌ سُجِّل ولم يُخفَ. و`M6` (هويةُ الوكيل) صارت لها مستهلكٌ سياديٌّ جديد: حكمُ المحكمة يُعلّق الوكيلَ عبر `AgentRegistry.transition`. و`M7.07` (قنوات الأحداث): قناةُ `court` نالت ثلاثةَ أنواعٍ جديدة، وأربعةٌ من أنواعها القديمة صارت حقولُها الزائدةُ مُعلَنةً `optional`. والبوابةُ G3: قضايا المحكمة خرجت من الذاكرة إلى مستودعٍ دائم — **والتحفُّظ باقٍ** لأنّ الهجرةَ لم تُشغَّل، وسجلُّ الأحداث ما زال في الذاكرة.
+
 ### [2026-08-27] — WL-034 — الخطوة M8.02: القانونُ النافذُ صار **مربوطاً** — مادةٌ تسنده وسياسةٌ مُفعَّلةٌ تُنفِّذه وأمرٌ ملكيٌّ موقَّعٌ يُصدره، ومحرّكُ تعارضٍ **يمنع الإنفاذَ في المسار الواقع** حتى يُقاس زوالُ التعارض
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «تابع إلى M8.02 حسب خارطة الطريق»، وعلى القاعدة الحاكمة: **كل عمل — فحصٌ أو تعديلٌ أو إصلاحٌ أو إضافةٌ أو بناء — يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19634,6 +20283,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **القضاءُ لم يُمَسّ:** `src/state/court.mjs` في الذاكرة، والتناقضُ بين `Court.file` (لا مرجعَ قانونٍ فيها) وهجرةِ `0001` (شرطُ `law_id` في `state.cases`) قائمٌ كما هو — نصُّه `M8.03`.
 - **خطأٌ ارتكبتُه في هذه المُدخلة:** كتبتُ القاعدةَ R2 في الحاجز أوّلَ مرّةٍ تشترط **حضورَ نصِّ الرمز حرفيّاً** في وحدة إنفاذه، فرفضت **عشرةَ بنودٍ صحيحة** — لأنّ الكودَ يرمي الرموزَ عبر `LEGISLATION_ERRORS.<KEY>` وهي إحالةٌ سليمةٌ لا تكرار. وكان الحلُّ الخاطئُ المُغرِي أن أنسخ النصوصَ في الكود لأُرضي الحاجز؛ **فصحّحتُ القاعدةَ لا الكودَ**: صارت تقبل الرمزَ نصّاً **أو** بمفتاحه في `LEGISLATION_ERRORS`، وأمّا أنواعُ التعارض فتُقاس **بنصِّ اسمِ النوع** (`'shared-policy'`) لأنّ الرمزَ يأتي من الوثيقةِ نفسِها فحضورُه لا يبرهن شيئاً. **والدرس:** حاجزٌ يقيس المظهرَ لا الأثرَ يدفع إلى تشويه الكود لإرضائه. وخطأٌ ثانٍ: أضفتُ لازمةَ الربطِ إلى `LawRegistry.transition` **ولم أتوقّع** أنّها ستكسر اختبارين قائمين في `tests/governance/law-system.test.mjs` (‏`law requires crown for enactment and is versioned` و`repealed law cannot be changed`) — فأُضيف مساعدُ `bind()` فيهما. وخطأٌ ثالث: عدّلتُ `config/constitution.yaml` **ونسيتُ أنّ تجزئةَ المادة تتغيّر**، فأسقط حاجزُ الدستور (R7) البناءَ حتى شغّلتُ `node scripts/render-constitution-docs.mjs` — وهو دليلٌ مُشغَّلٌ ثانٍ على أنّ حواجزَ `M8.01` تحرس ما بعدها.
 - **الأثر على المسارات الأخرى:** **`M8.03` (القضاء) صار له ما يقاضي به:** القانونُ النافذُ صار له مادةٌ ومعرّفاتُ سياساتٍ، فحُكمُ المحكمة يمكن أن يُسنَد إلى نصٍّ نافذٍ لا إلى معرّفٍ مجرّد — والتناقضُ في `state.cases` باقٍ لتلك الخطوة. **وكلُّ خطوةٍ تُصدر قانوناً بعد اليوم صارت محكومةً بالبوابة 19 وبقيد الهجرة `0011`**: نفاذٌ بلا ربطٍ يُسقط `validate` أو يُرفض في القاعدة — قيدٌ جديدٌ مقصودٌ على كل من يعمل بعد اليوم. و`M8.06` (المؤسسات) صار يجد نموذجَ «فعلٌ معلَنٌ في موضعين + حاجزٌ يقايسهما» جاهزاً للاقتباس. ولم تُمَسّ `src/state/court.mjs` ولا محرّكُ السياسات في جوهره: الإضافةُ **حاجزٌ يُقرأ قبل التقييم** لا تغييرُ منطقِ القرار.
+
 ### [2026-08-27] — WL-033 — الخطوة M8.01: الدستور — نصٌّ محكومٌ بمخطَّط، ومخزنٌ يُكشف العبثُ به، ومسارُ تعديلٍ ملكيٌّ من أربع خطوات؛ **وثمانيةُ مراجعِ قانونٍ معلَّقةٍ في `config/` صارت موادَّ يحرسها حاجز**
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «تابع إلى M8 حسب خارطة الطريق»، وعلى القاعدة الحاكمة: **كل عمل — فحصٌ أو تعديلٌ أو إصلاحٌ أو إضافةٌ أو بناء — يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19662,6 +20312,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`LawRegistry` لم يُعَد توصيلُه بالدستور:** إصدارُ قانونٍ عاديٍّ لم يصر مشروطاً بمادّةٍ دستورية — موضعُه `M8.02`.
 - **خطأٌ ارتكبتُه في هذه المُدخلة:** أعلنتُ الفعلين السياديّين في `config/royal-authority.yaml` **وحدَه** وظننتُ ذلك كافياً، فأسقط حاجزُ التفويض البناءَ لأنّ العتبةَ تشير إلى فعلٍ غيرِ معلَنٍ في كتالوج `config/policies.yaml`. **والدرس:** الفعلُ في هذا المستودع **معلَنٌ في موضعين لا موضعٍ واحد** (سلطةُ التاج، وكتالوجُ الأفعال)، والحاجزُ هو من كشف الفرق لا القراءة. وخطأٌ ثانٍ: كتبتُ عقودَ قناةِ الأحداث **من ذاكرتي عن الحِمْل** فخالفت ما تنشره الشيفرةُ في ثلاثة عقود — والصوابُ أن تُكتب العقودُ **بعد** قراءة مواضع النشر أو أن يُقرأ مخرَجُ الحاجز قبل الادّعاء.
 - **الأثر على المسارات الأخرى:** `M8.02` صار له **أرضٌ يقف عليها**: 11 مادّةً بمعرّفاتٍ ثابتةٍ تُسنَد إليها السياسات، ومحرّكُ التعارض يقيس عليها. و`M8.03` (القضاء) صار مقيَّداً بمادّةٍ منصوصةٍ (`art:11`) تسمّي مواضعَ إنفاذه. و**كلُّ خطوةٍ لاحقةٍ تُضيف `lawRef` صارت محكومةً بالبوابة 18**: مرجعٌ معلَّقٌ يُسقط `validate` — وهذا قيدٌ جديدٌ على كل من يعمل بعد اليوم، مقصودٌ لا عَرَضي. ولم تُمَسّ `src/state/court.mjs` ولا `src/state/law-registry.mjs` في هذه الخطوة.
+
 ### [2026-08-27] — WL-032 — الخطوة M7.08: معاييرُ المعرفة صارت **رفضاً يقع** — سجلُّ تجاربَ يُسجَّل فيه قبل الإجراء، ودرجةُ تقييمٍ بلا سندٍ مسجَّلٍ مرفوضةٌ في المسار الذي يُنشِّط النماذج
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «تابع إلى M7.08 حسب خارطة الطريق»، وعلى القاعدة الحاكمة: **كل عمل — فحصٌ أو تعديلٌ أو إصلاحٌ أو إضافةٌ أو بناء — يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19688,6 +20339,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **ثلاثةُ أنواعِ تجاربَ بلا ربطٍ بالشيفرة** (‏`inference-benchmark` · `policy-simulation` · `data-quality`): لا مواضعَ إنفاذٍ لها في المستودع بعد، فأُعلن ذلك `null` بسببٍ مكتوبٍ **يحرسه الحاجز** بدلاً من ربطٍ صوريّ.
 - **خطأٌ ارتكبتُه:** بنيتُ سجلَّ التجارب أوّلاً ثم وصلتُه بالتقييم، فسقط **أحدَ عشرَ خطأً في TypeScript الصارم** وخطأُ ESLint واحد (`no-unsafe-optional-chaining`) دفعةً واحدة عند أول `validate` — كان أقصرَ لو كتبتُ المساعدَ المُوَحَّد لمواضع الاستدعاء **قبل** تعديل التوقيع لا بعده. **وخطأٌ ثانٍ أخصُّ منه:** كتبتُ في `WL-031` أنّ الملفات المتعقَّبة **411**، والقياسُ اليومَ على `git ls-tree HEAD~1` يقول إنها كانت **423** — فرقمُ `WL-031` كان **منقولاً من مُدخلةٍ أقدمَ لا مقيساً**، وهو تكرارُ عيبِ العدّادِ اليدويِّ الذي حُذِّر منه في `WL-005` و`WL-030`. والرقمُ في هذه المُدخلة (**435**) مقيسٌ بالأمر لا منقول.
 - **الأثر على المسارات الأخرى:** **البوابة G7 صارت مفتوحةً بتحفّظاتها الأربعة**، فالشرطُ المسبق لـ`M8` مستوفىً. و`M8` (القانون والقضاء) يستفيد من قناة `knowledge` ومن نمطِ «البندُ يحمل رمزَ رفضه» في بناء نصوصٍ قانونيةٍ نافذة. و`M10` يلزمه تشغيلُ الهجرات `0005`…`0010` على PostgreSQL حقيقيّ وجدولةُ `relay` ودورةِ الاحتفاظ. ودَينُ `M6.08` (نقلُ سجلَّي التقييم والتجارب إلى القاعدة) **قائمٌ ومُسمّى**.
+
 ### [2026-08-27] — WL-031 — الخطوة M7.07: قنوات الأحداث صارت **تدفقاتٍ حقيقية** بعقودٍ محكومةٍ بمخطَّط وتسلسلٍ وسلسلةِ تجزئةٍ لكل قناة وموضعِ قراءةٍ مثبَّتٍ لكل مستهلك وتخليصٍ يُقاس قبل التسليم — وفيها تصحيحُ عددٍ موروث: القنواتُ **18** لا 16
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «تابع حسب خارطة الطريق»، وعلى القاعدة الحاكمة: **كل عمل — فحصٌ أو تعديلٌ أو إصلاحٌ أو إضافةٌ أو بناء — يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19719,6 +20371,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   7. **نوعٌ يُنشَر من موضعِ قالبٍ (`` `model.${state}` ``) ومن موضعٍ صريحٍ معاً يُنسَب إلى الصريحِ وحدَه** في الحاجز، والقالبُ لا يُوسَّع إلا مقطعاً واحداً — فباعثٌ بقالبٍ متعدّدِ المقاطع لا يُجرَد كاملاً.
 - **خطأٌ ارتكبتُه في هذه الخطوة:** كتبتُ اختبارَ القبول قبل تشغيله، فسقط في خمسٍ من أربعة عشر — ومنها **عيبٌ حقيقيٌّ في الشيفرة لا في الاختبار**: `#offsetRow` كان يُرشِّح مواضعَ القراءة بحقل `id`، والمستودعُ **يرفض الترشيح بحقلٍ لم يُعلَن قابلاً له** («ترشيحٌ بلا فهرس مسحٌ كاملٌ يُخفي كلفته») — ومنعُه صائبٌ وكانت غلطتي أنا؛ فصار الترشيحُ بـ`group`+`channel` وهما المُعلَنان. ومنها ثانيةً: كان المعرّفُ يُركَّب نصّاً `offset:${group}:${channel}` وأسماءُ المجموعات تأتي من خارج فتخالف `ID_PATTERN`، فصار **تجزئةً حتميّة** والاسمُ محفوظٌ كاملاً في عموده فلا تُفقد قراءتُه. ومنها ثالثةً: سمّيتُ عمودَ الوقت `updatedAt` بنوع `timestamp` وأنا أكتب فيه نصّاً — فصُحّح إلى `committedAt` نصّاً بالمعنى الصحيح. **والدرس: الاختبارُ لم يكشف عيباً في نفسه بل في الناقل، وهذا هو الغرضُ من أن يُشغَّل قبل أن يُدَّعى.**
 - **الأثر على المسارات الأخرى:** `M7.08` (التالية) تستفيد من الناقل لبثّ أحداث سجل التجارب. و`M10` يحتاج جدولةَ النقل ووصلَ الباعثين (الحدّ 2) وضمانَ «مرّةً بالضبط» (الحدّ 6). و**G7 لم تُفتح** وشرطُها الباقي `M7.08`.
+
 ### [2026-08-27] — WL-030 — الخطوة M7.06: المحوُ صار **مشهوداً** بدورةٍ مرتَّبة — الذاكرةُ ثم عقدُها، وتوابعُ العقد تُشهد قبل زوالها، وشاهدٌ في سلسلةٍ متّصلة لكل ما مُحي — وبها استُوفي شطرُ «**وتُسجَّل**» الذي لم يكن مستوفىً أصلاً
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «استورد المستودع ثم ابدأ المرحلة التالية في خارطة الطريق، وإن كانت السابقة غير مكتملة فأكملها»، والقاعدة الحاكمة: **كل عمل — فحصٌ أو تعديلٌ أو إصلاحٌ أو إضافةٌ أو بناء — يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19757,6 +20410,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M3.08`/`docs/RETENTION.md`:** أداةُ `scripts/retention.mjs` باقيةٌ كما هي **ولم تُحوَّل** إلى الدورة (تغييرُ عقدِ أداةٍ قائمة خارج معيار هذه الخطوة)، فصار في المستودع مسارانِ للمحو: القديمُ يحذف بلا شاهد، والجديدُ يشهد. **وهذا حدٌّ معلَن يجب أن يُغلق** بتحويل الأداة إلى `RetentionCycle` أو بتقييد القديم على الجداول التي لا تُشهد — والمكتوبُ في `docs/RETENTION.md` يُبيّن الفرقَ صراحةً كي لا يُستعمل القديمُ ظنّاً أنه يسجّل.
   - **`M8`** (القانون والقضاء): شهادةُ التوابع تُعطي القضاءَ ما يُسأل عنه بعد المحو («كم صفَّ نسبٍ زال مع هذا الأصل، وما رأسُ سلسلته آنذاك؟») بلا حفظِ المادّة — وهو الشكلُ الذي يجب أن تُبنى عليه أدلّةُ المحو في الإجراءات المؤسسية.
   - **الاعتمادات (`state.classification_approvals`):** صارت **تابعاً يُشهد عليه ويُمحى** مع أصله، فمن كان يقرأ اعتماداتٍ لأصلٍ زائل يجب أن يقرأ الشاهدَ لا الجدول.
+
 ### [2026-08-25] — WL-029 — الخطوة M7.05: ذاكرةُ الوكلاء صارت **محتواةً بحدودٍ مفروضة**: حصّةٌ لكل وكيل لا للمخزن، وانتهاءٌ يُكتب فعلاً، ومالكٌ يُشتقّ من الفاعل — وبها أُغلق أن العزل كان **رهنَ أدب المنادي**
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «ابدأ M7.05 حسب خارطة الطريق»، والقاعدة الحاكمة: **كل عمل يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19789,6 +20443,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M7.07`** (القنوات) يجد قناةَ `memory.*` بأحداثٍ حقيقية تُنشر: `memory.listed` و`memory.expired` و`memory.isolation.refused`.
   - **`M8.06`** (المؤسسات المحكومة) يجد موضعَ فرضٍ للحصص المؤسسية: الأرقامُ بياناتٌ في `config/memory.yaml` لا ثوابتُ كود، فتفريقُها بالمؤسسة تغييرُ بيانٍ ومحمِّلٍ لا تغييرُ منطق.
   - **`M9`** (الواجهات) لا يستطيع كشفَ تصفّحِ الذاكرة إلا عبر `list` المحكوم: لا مسارَ إلى المستودع خارج الحاملين الثلاثة، ويحرسه `guard:memory`.
+
 ### [2026-08-25] — WL-028 — الخطوة M7.04: نسبُ البيانات صار **قيداً محقَّقاً** لا مصفوفةً حرّة في الطلب — وبها أُغلق ثالثُ مواضع «الادّعاء في الطلب»، وصار «من قرأه» سؤالاً له جواب
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «تابع إلى M7.04 حسب خارطة الطريق»، والقاعدة الحاكمة: **كل عمل يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19823,6 +20478,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M7.08`** (المعرفة) لا يدخل شيءٌ في `knowledge/` بلا مصدرٍ مسجَّل: صار للشرط موضعُ فرضٍ لا نصيحة.
   - **`M8`** (الحوكمة الدستورية) يملك الآن أثرَ نسبٍ يُستشهد به في مراجعة القرار: `owner: crown` في `config/lineage.yaml`.
   - **`M7.01`** (سلّم التصنيف) صار قيدُه رتيباً على طول سلسلة الاشتقاق لا على الصفّ الواحد — والفارقُ أنّ الغسلَ بالتحويل كان مساراً مفتوحاً وأُغلق.
+
 ### [2026-08-25] — WL-027 — الخطوة M7.03: المادةُ تُخزَّن **مغلَّفة** ومفتاحُها من مزوّدٍ لا من الكود — وبها أُغلق أنّ الحماية كانت في **المسار** لا في **المادة**، ومعها انفكَّ شرطُ TLS عن **اسم البيئة**
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «تابع العمل على المشروع وإكماله حسب خارطة الطريق»، والقاعدة الحاكمة: **كل عمل يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19855,6 +20511,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M7.06`** (الاحتفاظ والمحو) يصير أرخص: **محوُ مفتاح المرتبة يمحو كل ما غُلِّف به** (‏crypto-shredding)، وهو محوٌ لا يحتاج مسحَ كل صفّ — والقرارُ فيه لتلك الخطوة لا هنا.
   - **`M8`** (الحوكمة الدستورية) يملك الآن موضعاً حقيقياً لسلطة المفاتيح: `owner: crown` في `config/encryption.yaml`، والتدويرُ فعلٌ محكومٌ ينتظر إعلانه في كتالوج السياسات.
   - **`M2.04`** (تدوير مفتاح الملك) صار له نظيرٌ ناقص: بنيةُ التدوير موجودة للملك ولا مثيل لها لمفاتيح البيانات — والفارقُ مُعلَن لا مسكوتٌ عنه.
+
 ### [2026-08-24] — WL-026 — الخطوة M7.02: بوابةُ وصولٍ **واحدة** تفرض التخليص على كل قراءة وكتابة — وبها أُغلق مسارٌ كان يقرأ أعلى تصنيفٍ لمن **يزعم** تخليصه في الطلب
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «من خلال خارطة الطريق ابدأ المرحلة التالية، وإن كانت السابقة مكتملة، أو أكمل السابقة ثم انتقل»، والقاعدة الحاكمة: **كل عمل يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19884,6 +20541,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M7.04`** (النسب) يقرأ `data.access.granted` و`data.write.committed` كمصدرِ «من قرأ ومن حوّل»: الأحداثُ مكتوبةٌ بالغرض والفاعل والتصنيف من الآن.
   - **`M7.05`** (حدود الذاكرة وعزلها) صار معيارُه «وكيل لا يقرأ ذاكرة وكيل آخر بأي مسار» مُستوفىً جزئياً هنا (الملكيةُ بالفاعل)، والمتبقي السعةُ والانتهاء والذاكرةُ المشتركة.
   - **`M9`** (الواجهات السيادية) لا تحتاج قراراً خاصاً بها: كلُّ قراءةٍ من واجهةٍ تمرّ بنفس البوابة بفاعلها المُفوَّض.
+
 ### [2026-08-24] — WL-025 — الخطوة M7.01: سلّمُ تصنيفٍ **واحد** بياناً محكوماً يُسقط انحرافه التحميل، واعتمادُ التخفيض **صفٌّ مسجَّل** لا حقلٌ يُمرَّر — ومعه إصلاحُ تسريبٍ حقيقي كان يكتب نصّ أعلى تصنيفٍ في سجل التدقيق
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «من خلال خارطة الطريق ابدأ المرحلة التالية، وإن كانت السابقة مكتملة، أو أكمل السابقة ثم انتقل»، والقاعدة الحاكمة: **كل عمل يُوثَّق في خارطة الطريق عند الدفع**.
@@ -19913,6 +20571,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M7.03`** (التشفير) يقرأ `redactInLogs`/`sealed` كمعيارٍ لما يجب تشفيره، فلا يُخترع سلّمٌ ثالث.
   - **`M8`** يورث مسؤوليةً مُعلنة: **إنزال المرتبة المختومة** إجراءٌ دستوري لا يملكه مُشغّل.
   - **`M6`/بوابة الاستدلال**: صارت تعتمد على `config/classification.yaml`؛ فحذفُ الملفّ أو إفسادُه يُسقط تركيبَ البوابة — وهو فشلٌ **مغلق** مقصود.
+
 ### [2026-08-24] — WL-024 — الخطوات M6.04 و M6.07 و M6.08: عزلٌ حقيقي بمساحات أسماء Linux يفشل فيه الهروب فعلاً، وبوابة استدلال تُوقف الطلبات عند الميزانية، وتقييمٌ إلزامي قبل التنشيط مع تراجعٍ بأمرٍ واحد — **والبوابة G6 تُفتح بثلاثة تحفّظات معلَنة**
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع: «من خلال خارطة الطريق ابدأ المرحلة التالية، وإن كانت السابقة غير مكتملة فأكملها ثم انتقل»، والقاعدة الحاكمة: كل عمل يُوثَّق في خارطة الطريق عند الدفع.
@@ -19944,6 +20603,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **M6.09 (الحجر):** صار للإشارة `budget-exceeded` **مُنتِجٌ حقيقي** هو بوابة الاستدلال، بعد أن كانت معلَنةً بلا مُنتِج في `WL-023`.
   - **M10 (التشغيل):** وصلُ `runIsolated` بالعامل، وجذرُ `.state/model-evaluations.json` (أو `MODEL_EVALUATIONS_FILE`) يجب أن يُعلَن على وحدة تخزينٍ دائمة — **وإلا فُقدت نتائج التقييم فامتنع كلُّ تنشيط**، وهو فشلٌ مغلق لا ثغرة، لكنه توقّفُ خدمة.
   - **M7 (البيانات):** إدامةُ عدّادات المعدّل والميزانية وسجلِّ التقييم على المستودعات الدائمة تُنجَز طبيعياً مع خطواته.
+
 ### [2026-08-24] — WL-023 — الخطوات M6.05 و M6.06 و M6.09: بوابة الخروج الخارجي، ومخزن أوزانٍ معنوَنٌ بالمحتوى يمنع التنشيط عند تبديل بايت، والحجْر التلقائي بعتباتٍ معلَنة
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («تابع العمل على المشروع وإكماله حسب خارطة الطريق»، وكل عمل يُوثَّق عند الدفع).
@@ -19969,6 +20629,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **M4 (السياسات):** لم يُعدَّل المحرّك ولا الحزمة. البوابة الجديدة **مستهلِكٌ** لهما، وهذا مقصود: لو احتاج كل مستهلكٍ تعديلَ المحرّك لصار المحرّك مجمعَ استثناءات.
   - **M6.07:** إشارةُ `budget-exceeded` معلَنةٌ في `ANOMALY_KINDS` بعتبتها، **ولا مُنتِج لها اليوم** — سيُنتجها بوابةُ الاستدلال. فمن رآها فلا يقرأها إنفاذَ ميزانية.
   - **M10 (التشغيل):** جذرُ مخزن الأوزان يُقرأ من `WEIGHTS_DIR` وافتراضه `.state/weights` (مُستبعَدٌ من المستودع). فأيُّ نشرٍ حقيقي يجب أن يُعلن هذا المسار على وحدة تخزينٍ دائمة، **وإلا فُقدت الأوزان فامتنع التنشيط** — وهو فشلٌ مغلق لا ثغرة، لكنه توقّفُ خدمة.
+
 ### [2026-08-24] — WL-022 — إصلاح إخفاق التكامل المستمر المستمرّ من التشغيل 98: `pg_dump 16` يرفض خادم `postgres 18.6` — والإصلاح بجذره لا بتثبيت نسخة الخادم
 
 - **المنفّذ:** Perplexity Computer — إتماماً للعيب الذي أُعلن مفتوحاً في `WL-021`.
@@ -19989,6 +20650,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **البوابة G0:** إن اخضرّ التشغيل التالي فشرطُها يُستوفى فعلياً لا محلياً وحده — **ويُقرأ ذلك برقم التشغيل، ولا يُكتب `✅` قبل قراءته.**
   - **`M3.07`:** دليلها المحلي قائم، وتمرينُها في بيئةٍ نظيفة كان أحمر منذ `98`؛ فإن اخضرّ صار الدليلان متوافقين.
   - **`M10` (التعافي):** الفحصُ الاستباقي لنسخة الأداة قبل التشغيل ينفع كل عملية استعادة، لا CI وحده.
+
 ### [2026-08-24] — WL-021 — تصحيح: مسار التكامل المستمر **أحمر منذ التشغيل 98**، وادّعاء «16 فحصاً خضراء» في ملف الحالة كان كاذباً
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع (القاعدة الحاكمة: أي فحصٍ أو اكتشافٍ يجب توثيقه عند الدفع).
@@ -20010,6 +20672,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **البوابة G0:** شرطها «‏`validate` أخضر على كل دفع» **غير مستوفى فعلياً على المسار** ولو استُوفي محلياً؛ فالبوابة **أضيق مما كانت تُقرأ**، وهذا مسجَّل الآن.
   - **`M3.07` (النسخ والاستعادة):** الخطوة `✅` بدليلها المحلي، لكن **تمرينها في CI أحمر** — فلا تُقرأ على أنها مُثبَتة في بيئة نظيفة حتى يُصلَح.
   - **`M6` وما بعده:** أي دعوى «CI أخضر» في مُدخلة قادمة يجب أن تستشهد **برقم تشغيلٍ وتاريخه**، لا برابطٍ قديم.
+
 ### [2026-08-24] — WL-020 — الخطوات M6.01–M6.03: هوية الوكيل النافدة، والقدرات المؤقتة، والمحرَّمات بياناً لا كوداً — وإصلاح `.gitignore` الذي كان يُخفي ثلاثة ملفات مصدرية
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («أكمل السابقة إن كانت ناقصة ثم انتقل للتالية، وكل عمل يجب توثيقه في خارطة الطريق عند الدفع»).
@@ -20045,6 +20708,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M4` (السياسات):** `DecisionCode` توسّع برمزٍ واحد (`IDENTITY_UNVERIFIED`) والباقي بلا مساس؛ وكل اختبارات المسار السابقة خضراء بلا تعديل واحدٍ منها لأن الوصلة اختيارية.
   - **`M0.06`:** يبقى البند **مفتوحاً** في السجل، ويُغلق فور رفع القيد؛ وحتى ذلك الحين كل دفعٍ إلى `main` مباشرٌ بلا حماية — وهو مسجَّل لا مُتجاوَز.
   - **خط الأساس كله:** إصلاح `.gitignore` أدخل مجلد `src/data/` تحت البوابات، فأي عملٍ لاحق فيه يُفحص بـ`eslint` و`prettier` والاختبارات — وهو ما لم يكن يحدث.
+
 ### [2026-08-24] — WL-019 — المسار M5 كاملاً: النواة التشغيلية الموزّعة — طابور دائم وحدود موارد وميزانية وإيقاف شامل وسعة مقيسة
 
 - **المنفّذ:** الوكيل (Perplexity Computer) بأمر المالك. **ولا وكيل فرعي في هذه الدفعة:** أُطلق وكيلان فرعيان فأخفقا بنفاد الأرصدة **بلا كتابة ملف واحد**، فأُلغيت الاستعانة بهما وأُنجز العمل كله في الوكيل الرئيس — وهذا مذكور لأن إخفاقاً صامتاً لا يُعلن يُقرأ نجاحاً.
@@ -20112,6 +20776,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **النواة في الذاكرة والطابور في القاعدة مسارانِ متجاوران لا واحد:** `submit` لا تُدرج في `state.tasks`. توحيدُهما قرار مالك لم يُطلب.
 - **العامل لا يحرس نفسه من الموت** (لا `systemd` ولا مشرف عمليات)، و**أرقام السعة لهذا الجهاز وحده** لا تُعمَّم.
 - **حدود قائمة تبقى من قبل:** `docker compose up` لم يُشغَّل قطّ (لا Docker في بيئة التنفيذ) · قضايا المحكمة وسجل الأحداث في الذاكرة والأخير غير معامَلاتي · البذور ملفات موقَّعة لا جداول · **عدّاد النسبة يدوي** في `§2.9.1` · العتبة السيادية تتحقّق من **وجود** الأمر الملكي لا من توقيعه · والحصص لا تدوم بلا مجمّع قاعدة موصول · وتبقى **مفارقة وزن M1** (‏5% مقابل 8%) بلا حسم، والقرار فيها للمالك.
+
 ### [2026-08-24] — WL-018 — المسار M4 كاملاً: محرّك السياسات ونقطة التفويض الواحدة والعتبة السيادية والحصص النافذة
 
 - **المنفّذ:** الوكيل (Perplexity Computer) بأمر المالك، ومعه وكيلان فرعيان بعقد ملكية ملفات صريح (‏`M4.06`+`M4.08` لأحدهما، `M4.07` للآخر).
@@ -20169,6 +20834,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 - **الحصّة تُخصم عند التفويض لا عند النجاح**، فلا رد عند فشل التنفيذ — قرارٌ متحفّظ يمنع التجاوز ويكلّف حصّةً على فعلٍ لم يتمّ.
 - **لا شروط زمنية** في المحرّك بعد (نوافذ عمل، صلاحية مؤقّتة).
 - **حدود قائمة تبقى من قبل:** `docker compose up` لم يُشغَّل قطّ في بيئة التنفيذ (لا Docker فيها) · قضايا المحكمة (`state.cases`) وسجل الأحداث ما زالا في الذاكرة، والأخير غير معامَلاتي · البذور ملفات JSON/YAML موقَّعة لا جداول · **عدّاد النسبة يدوي** في `§2.9.1` لا محسوب آلياً · وتبقى **مفارقة وزن M1** (‏5% في الجدول الأول مقابل 8% في الدفتر) بلا حسم، والقرار فيها للمالك (المادة 10).
+
 ### [2026-08-24] — WL-017 — الخطوات M3.05–M3.08: إتمام طبقة الاستمرارية، والهجرة 0002 التي أصلحت عيب M3.02
 
 - **المنفّذ:** الوكيل (Perplexity Computer) بأمر المالك.
@@ -20222,6 +20888,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 3. **`docker compose up` لم يُشغَّل** — لا Docker في بيئة التنفيذ؛ الدليل من قاعدة PostgreSQL 18.6 مثبَّتة محلياً ومن خدمة postgres في CI. (حدٌّ متوارث من `WL-016`.)
 4. **قاعدة البذور ما زالت ملفات JSON مُوقَّعة** — لم يُطلب نقلها في خطوات `M3`، و`validate:seed` يعمل عليها كما هو.
 5. **عدّاد النسبة ما زال يدوياً** — أتمتته دينٌ مُعلن من `WL-005`، ولم تُنفَّذ هنا لأنها خارج نطاق `M3`؛ وتعارضُ وزن `M1` بين لوحة التقدم (5%) ودفتر النسبة (8%) تُرك كما هو لأن تصحيحه يُغيّر نسبةً مُعلنة، وذاك قرار مالك.
+
 ### [2026-08-23] — WL-016 — إصلاح إخفاق في خط الأساس، ثم الخطوات M3.01–M3.04: طبقة الاستمرارية
 
 - **المنفّذ:** الوكيل (Perplexity Computer) بأمر المالك.
@@ -20268,6 +20935,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **تعارضٌ في الأوزان أُثبت ولم يُصلَح بصمت:** لوحة التقدم تقول وزن `M1 = 5%`، ودفتر النسبة في `§2.9.1` يحسب مساهمة M1 على `8%` (سطر `WL-003`). وأحدهما خطأ، وتصحيحُ أيٍّ منهما يُحرّك كل نسبةٍ بعده — وذاك قرار مالكٍ لا قرار منفّذ (المادة 10)، فأُثبت هنا ليُقرأ، وحسبةُ هذه المُدخلة مشتقّة من أرقام الدفتر القائمة كي لا تُخلَط الأخطاء.
 
 **خطأ ارتكبتُه:** في اختبار العقد ولّدتُ بصمة النموذج بحشو نصّ الوسم وإبدال ما ليس ستّ عشرياً بصفر، فصارت أوسامٌ مختلفة تُنتج **البصمة نفسها**، فأخفقت ثلاثة اختبارات بتعارض تفرّدٍ لا علاقة له بما تقيسه. والأخطر أنها بدت إخفاقاً في المستودع لا في العيّنة، ولو صدّقتُها لطاردتُ عيباً غير موجود. صارت البصمة تجزئةَ `sha256` للوسم. الدرس: عيّنةُ الاختبار نفسها تحتاج ضمان تفرّدٍ صريحاً، لا نمطَ توليدٍ «يبدو» فريداً.
+
 ### [2026-08-23] — WL-015 — الخطوة M2.11: إصلاح العيوب D1–D4، ونهاية المسار M2
 
 - **المنفّذ:** الوكيل (Perplexity Computer) بأمر المالك.
@@ -20317,6 +20985,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **خطأ ارتكبتُه:** كتبتُ في اختبار العيب `D3` قراءةَ نوع الحدث بـ`e.kind` والحقل اسمه `type` في `EventRecord`، فأخفق الاختبار بسبب **خطأ في الاختبار لا في الإصلاح**. الأخطر أن الفشل بدا كفشل ميزة: «لا حدث إسقاط» — ولو صدّقتُه لطاردتُ عيباً غير موجود. الدرس: قبل نسبة الفشل إلى الكود المُصلَح، تُقرأ **بنية البيانات التي يقيس عليها الاختبار** من مصدرها. وقد كان `tsc` سيمسكها لو شُغِّل الفحص النوعي قبل التشغيل المفرد، وهذا يُقدَّم في الخطوات القادمة على التشغيل المباشر.
 
 **الأثر على المسارات الأخرى:** `snapshot` صارت العقد الافتراضي لكل ما يُرجَع من أي سجل — كل سجل جديد في `M3` يستعملها ولا يُعيد `Object.freeze({ ...x })`، والانحراف عنها يُفشل `tests/core/immutability-gates.test.mjs` عند توسيعه. و**بانتهاء `M2` وفتح `G2`** يُصبح المسار `M3` (الاستمرارية) مسموحاً بالبدء، وأول عمله تثبيت السجلات التي أعلنت هذه المُدخلة أنها ما زالت في الذاكرة، وقائمةُ السحب (`T14`) في مقدّمتها.
+
 ### [2026-08-23] — WL-014 — الخطوة M2.10: وثائق أمنية حقيقية، وحرسٌ يُفشل البوابة إن كذبت
 
 - **المنفّذ:** الوكيل (Perplexity Computer) بأمر المالك.
@@ -20404,6 +21073,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   بوابته** حتى يُصلح الوثيقة معه — فصارت الوثائق الأمنية جزءاً من الشيفرة لا ملحقاً
   بها. و`M2.11` (آخر خطوات M2) ستُغلق `T30` وتُحوّل صفّه من «مفتوح» إلى ضابط بمساره،
   وبعدها تُقيَّم بوابة `G2`.
+
 ### [2026-08-23] — WL-013 — الخطوة M2.09: اختبارات الفشل الستّ، وثلاثة عيوب كشفتها
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («تابع وابدأ تنفيذ M2.09»، وقبله: «كل عمل يجب توثيقه في خارطة الطريق عند الدفع»).
@@ -20439,6 +21109,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M2.11` (إصلاح D1–D4):** صار لها ثلاثة إصلاحات منجزة في المسار نفسه (استهلاك المعرّف، المرحلتان في الدفتر، تحقق الشهادة) فلا تُحسب لها ثانياً.
   - **`M5` (النواة الموزَّعة):** وصلُ الساعة الموثوقة بنواة التنفيذ وبالإيقاف الشامل عملٌ مفتوح، وعقدُه جاهز (`TrustedClock` بواجهتين: `now` و`assertTrusted`).
   - **`M3` (التخزين الدائم):** أنماطُ فشل التخزين المُختبرة هنا (مجلد غير قابل للكتابة، سطرٌ تالف، فشلُ إلحاق في الوسط) هي نفسها التي يجب أن تُقاس على كل مخزن جديد يُضاف في M3.
+
 ### [2026-08-23] — WL-012 — الخطوة M2.08: الإيقاف الشامل القابل للتحقق
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («ابدأ المرحلة التالية في خارطة الطريق، وكل عمل يجب توثيقه عند الدفع»).
@@ -20486,6 +21157,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
 **كيف اسْتُرجعت:** نصّاً حرفياً من `git show 588745a2^:docs/roadmap/05-work-log.md` — **لا كتابةً من الذاكرةِ ولا إعادةَ صياغةٍ**. ولم يُعدَّلْ حرفٌ في المُستَرجَعِ، ولم يُحذَفْ شيءٌ من الملفِّ الحاليِّ، ولم يُلمَسْ تاريخُ git.
 
 **الحدُّ المعلَن:** استرجاعُ نصٍّ يُصلِح **غيابَ السجلِّ** لا يُصلِح **أرقامَ ذلك الوقتِ**: ما في هذه المُدخلاتِ من نسبٍ وأعدادِ اختباراتٍ وأسماءِ مستودعٍ (`soaav-svg/xuux`) **صحيحٌ لتاريخِه ومتجاوَزٌ اليومَ**، ويُقرأ سرداً تاريخياً لا حالةً راهنةً. والحالةُ الراهنةُ في `PROJECT_STATUS.md` واللوحةِ وحدَهما.
+
 ### [2026-08-23] — WL-011 — الخطوة M2.07: منع إعادة الإرسال ذرياً عبر العمليات
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («ابدأ بتنفيذ M2.07 مع توثيق كل خطوة»).
@@ -20521,6 +21193,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M2.10` (وثائق الأمن):** يجب أن تُذكر ثلاثة قيود تشغيلية أنشأتها هذه الخطوة: (أ) نظام ملفات يضمن `O_EXCL`/`link` شرطُ صحة لا تفصيل نشر؛ (ب) مجلد الحجوزات جزءٌ من حالة الأمان فلا يُنظَّف بسكربت صيانة؛ (ج) الحالة الغامضة تحتاج **إجراء طوارئ بشرياً** موصوفاً، لأن رفضاً دائماً بلا إجراء يعني تعليقاً دائماً.
   - **M3 (سجلات دائمة):** أي سجل قرارات آخر يحتاج نفس التمييز بين «قُرِّر» و«وقع الأثر»، فلا يُنسخ منع الإعادة على أنه مجرد مجموعة معرّفات.
   - **بوابة التاج:** لا تغيير في عقدها ولا في اختباراتها القائمة — وهو مقصود: خطوةٌ تُصلح أساساً لا يجوز أن تُحرّك واجهةً معه، وإلا امتزج إصلاحُ العيب بخرق التوافق.
+
 ### [2026-08-23] — WL-010 — الخطوة M2.06: تثبيت دوري موقَّع يُثبت عدم العبث
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («ابدأ بتنفيذ M2.06 مع توثيق كل خطوة»).
@@ -20557,6 +21230,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M2.10`**: الوثيقة يجب أن تنصّ على أن **موضع مخزن التثبيتات قرار أمني** لا تفصيل نشر، وعلى دورة التثبيت، وعلى ترتيب التثبيت قبل الإبطال.
   - **M4/M5** (الخدمات والتشغيل): يلزم وصل `npm run anchor:log -- anchor` بمُجدول، ومراقبة رمز خروجه، وحفظ المخزن على وسط آخر — وبلا ذلك تبقى القدرة موجودة والإثبات غائباً.
   - **البوابة G2** ضُيّقت مرة أخرى ولم تُفتح: صار سجل الأحداث دائماً **ومُثبَتاً**، وبقية الدولة في الذاكرة.
+
 ### [2026-08-23] — WL-009 — الخطوة M2.05: سجل أحداث دائم يصمد أمام الانقطاع ويكشف العبث
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («ابدأ بتنفيذ M2.05 مع توثيق كل خطوة»).
@@ -20592,6 +21266,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M3`** (التخزين الدائم): بقية السجلات تحتاج نفس المعالجة؛ ويُفضَّل عقدٌ مشترك للكتابة الذرية بدل تكراره في كل سجل.
   - **`M4`/`M5`** (الخدمات والتشغيل): نقطة الإقلاع تفتح السجل مرة واحدة وتُغلقه عند الإيقاف، وتتعامل مع `LOG_ALREADY_LOCKED` كإشارة «هناك نسخة تعمل» لا كخطأ عابر.
   - **البوابة G2** ضُيّقت ولم تُفتح: مطالبها استمرارية الدولة كلها وسجلٌ يكشف العبث وإيقافٌ شامل مُختبر — تحقق منها هنا سجل الأحداث وحده.
+
 ### [2026-08-23] — WL-008 — الخطوة M2.04: تدوير مفتاح الملك بإصدارات وفترة تعايش وإبطال وإعادة توقيع
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («ابدأ»، متابعةً للقاعدة الحاكمة: أنجِز التالية في الخارطة ووثّقها).
@@ -20627,6 +21302,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M4`/`M5`** (الخدمات والتشغيل): نقطة الإقلاع تستعمل `loadKingKeySet` لا `loadKingIdentity`، وإلا لم يُقبل توقيع الإصدار المتعايش. وأتمتة عمر المفتاح ومراقبته من عمل M5.
   - **`M6`** (النماذج والوكلاء): نفس نمط الإصدارات والتعايش يخدم مفاتيح مزوّدي النماذج.
   - **البوابة G2** لم تُفتح: مطالبها استمرارية وسجل يكشف العبث وإيقاف شامل مُختبر، ولم يُنفَّذ منها شيء هنا.
+
 ### [2026-08-23] — WL-007 — الخطوة M2.03: ربط مفتاح الملك بمخزن خارجي وفاحص آلي يمنع إقامة مادة مفتاح خاص في أي مسار
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («ابدأ بتنفيذ M2.03 مع توثيق كل خطوة»).
@@ -20665,6 +21341,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M6`** (النماذج والوكلاء): نفس النمط يخدم مفاتيح مزوّدي النماذج بدل متغيّرات بيئة متفرقة.
   - **كل المسارات:** صار في البوابة فاحصٌ يفحص **قرص الخدمة** لا المستودع وحده، وهو النمط المطلوب في `M2.05` (استمرارية السجل) و`M3` (التخزين) حيث يصير للقرص محتوى يجب حراسته.
   - **البوابة G2** لم تُفتح: مطالبها استمرارية وسجل يكشف العبث وإيقاف شامل مُختبر، ولم يُنفَّذ منها شيء في هذه الخطوة.
+
 ### [2026-08-23] — WL-006 — الخطوة M2.02: تجريد إدارة المفاتيح خلف عقد `KeyProvider` بتطبيقين واختبار عقد يوازنهما
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع («ابدأ بتنفيذ M2.02 مع توثيق كل خطوة»).
@@ -20697,6 +21374,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M6`** (النماذج والوكلاء) يستفيد من نفس العقد لمفاتيح مزوّدي النماذج بدل مفاتيح في متغيرات بيئة متفرقة.
   - **كل المسارات:** صار في المشروع نمط مُختبر لاختبار العقد على تطبيقات متعددة (سجلّ نتائج مُطبَّع يُوازن)، وهو النمط نفسه المطلوب في `M3` (طبقة الاستمرارية) حيث سيكون للتخزين تطبيقان أيضاً.
   - **البوابة G2** لم تُفتح ولم تقترب: مطالبها استمرارية وسجل يكشف العبث وإيقاف شامل مُختبر، ولم يُنفَّذ منها شيء في هذه الخطوة.
+
 ### [2026-08-23] — WL-005 — الخطوة M2.01: نقل جذر الثقة إلى TypeScript أصلي مع خطوة بناء تُخرج في الموضع
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع (الأمر: «ابدأ المرحلة التالية في المشروع إن كانت السابقة مكتملة… وكل عمل يجب توثيقه في خارطة الطريق عند الدفع»).
@@ -20727,6 +21405,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M2.11` خطوة جديدة** في المسار: إصلاح D1–D4. المسار صار 12 خطوة، ومقام حساب النسبة تغيّر معه (§2.9.1).
   - **كل المسارات:** صار في المشروع **خطوة بناء** بعد أن كان يعمل بلا تصريف. أي كود جديد في جذر الثقة يُكتب `.mts` ويُبنى قبل الاختبار، ومن نسي البناء لا يتأذّى لأن `pretest` يبنيه له. والناتج المولَّد لا يُلتزم — من رأى `.mjs` هناك في فرق التغييرات فهو خطأ إعداد لا مصدر.
   - **البوابة G1** صارت تُقاس بما يتعقّبه Git فعلاً، فلا يُنفخ عدّها بناتج بناء ولا يُخفَّض بملف مُتجاهَل.
+
 ### [2026-08-23] — WL-004 — الخطوة M2.00: تصفير الدين النوعي (240 خطأً → صفر) وتفعيل الفحص الصارم
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع (الأمر: «ابدأ M2.00 وصفّر أخطاء الأنواع الـ239»).
@@ -20753,6 +21432,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`M2.01`** يبدأ بأربعة أخطاء منطقية موصَّفة (D1–D4) قبل أي نقل إلى TypeScript، وتوصيف الأنواع القائم يجعل النقل ترجمة صيغة لا استكشاف عقود.
   - **كل المسارات** مقيَّدة الآن ببوابة عاشرة فعلية: أي كود جديد بلا أنواع يُفشل `npm run typecheck` في CI. لم تكن هذه البوابة تعمل قبل اليوم ولو كانت مُعلَنة.
   - **`M4` وما بعده** (الواجهات والعقود) يبنيان على أنواع موجودة في الوحدات المالكة، فلا يحتاجان استنباط شكل العقود من الكود.
+
 ### [2026-08-23] — WL-003 — تنفيذ المسار M1: تصفية الحقيقة وتحويل الشجرة إلى بيانات (8 خطوات من 8)
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع (الأمر: «ابدأ M1 — تصفية الحقيقة وتحويل الشجرة إلى بيانات»)، وبإقرار صريح منه على نطاق الحذف بتاريخ 2026-08-23.
@@ -20782,6 +21462,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **M4.02** كان يفترض ملفات `config/*.yaml` قالبية جاهزة للتعبئة — حُذفت، فتُنشأ من الصفر بمخطَّط على نمط `seed/schemas/`.
   - **كل المسارات** مقيَّدة الآن بحاجزَي القوالب وعدد الملفات: أي عقدة فارغة جديدة تُفشل البناء.
   - **قيد قائم من M0:** `M0.06` (حماية الفرع) ما زالت محجوبة — تتطلب GitHub Pro أو نقل المستودع إلى Organization. ولذلك كل كوميتات M1 دُفعت إلى `main` مباشرة، وهو ما ستمنعه حماية الفرع حين تُفتح.
+
 ### [2026-08-23] — WL-002 — تنفيذ المسار M0: البنية الهندسية الأساسية (8 خطوات من 9)
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع (الأمر: «ابدأ بتنفيذ المسار M0 من الخطوة M0.01»)
@@ -20810,6 +21491,7 @@ npm run validate                             # 1850 اختباراً · 1729 ن�
   - **`vitest` لم يُثبَّت (‏⏸️ قرار مؤجَّل موثَّق).** الاختبارات القائمة كلها `.mjs` على `node:test` المدمج؛ فإضافته الآن تبعية كبيرة بلا مستفيد وتخالف مبدأ «التبعيات الدنيا» في نصّ الخطوة نفسها. يُعاد النظر في `M2.01` عند تحويل النواة إلى TypeScript.
   - `.prettierignore` يستثني حالياً شجرة القوالب كلها (‏125 مجالاً و13 ألف ملف YAML وغيرها) من فحص التنسيق. هذا **مؤقّت مُعلن** لا إغفال: تلك الملفات تعليقات بلا منطق، وفحص تنسيقها ضجيج بلا قيمة. يُرفع الاستثناء عند `M1` حين تتحوّل الشجرة إلى بيانات مقروءة بمُخطَّط.
 - **الأثر على المسارات الأخرى:** أرضية البناء صارت قائمة: كل كود يُكتب من الآن يمرّ على خمسة فحوص آلية قبل الاندماج، وأي تسريب مفتاح يُوقف الدفع، وأي تعارض إصدار يُوقف CI. **البوابة G0 مفتوحة جزئياً** بشرطين مستوفيين بدليل وشرط ثالث محجوب خارجياً ⇒ **يُسمح ببدء M1** مع بقاء بند الحماية مفتوحاً حتى يرفع المالك القيد. نسبة الإنجاز المعتمدة انتقلت من ≈4% إلى **≈9%**، بحساب مُعلن لا تقدير: وزن M0 خمس نقاط، والمُحقّق منه ثمانية أتساع (‏88.9%) ⇒ مساهمة 4.44 نقطة بدل 0.25 ⇒ الإجمالي `4.97 − 0.25 + 4.44 = 9.16%` يُقرَّب نزولاً إلى **9%**. الجدول المُحدَّث في [تدقيق خط الأساس §2.9.1](02-baseline-audit.md).
+
 ### [2026-08-23] — WL-001 — استيراد المستودع وتدقيقه وتأسيس حزمة خارطة الطريق والقاعدة الحاكمة
 
 - **المنفّذ:** Perplexity Computer — بتكليف من مالك المشروع
