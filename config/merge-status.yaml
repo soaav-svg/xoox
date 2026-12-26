@@ -923,3 +923,15 @@ merges:
     branch: wl-730-live90-egressgate-internal-throws
     merge_commit: b2bcadfe43160e2f0c9cb12062c74fefab79f2f5
     merged_at: 2026-12-25
+  - wl: WL-761
+    pr: 29
+    repo: soaav-svg/xoox
+    branch: wl-761-handoff-nonscope
+    merge_commit: 4e3d223c302b65d677e48f57bd59ab1aaf16f7f3
+    merged_at: 2026-12-26
+  - wl: WL-762
+    pr: 31
+    repo: soaav-svg/xoox
+    branch: wl-762-m006-batch1-records
+    merge_commit: aebc45cc519524b5791048458b34ee26ee4a6cc0
+    merged_at: 2026-12-26
