@@ -2186,3 +2186,99 @@ test('DOC-32/WL-649 — D1/D2/D5: HTML بادئ، وبريدٌ لا يُقطَع
   assert.equal(visibleNormalized('`a\\|b`', { cell: true }), 'a|b');
   assert.equal(visibleNormalized('`a\\|b`'), 'a\\|b');
 });
+
+// ── XV2-11 — حقولُ المادة 6 تحتَ `history_amendments`: الإعلانُ دعوى يُثبِتُها الحارسُ (‏`PS16`). ──
+// المُدخلةُ WL-001 على الأساسِ كُتِبَت بلا حقلَي «الـ commit» و«الأثر على المسارات الأخرى»،
+// فتُضافُ الحقولُ بإعلانِ `amend` تملكُه مُدخلةٌ جديدةٌ — وإلّا فرسبَ `PS12`. وما يُعلَنُ يجبُ أن
+// يوجدَ، ونصُّ الأساسِ يجبُ أن يبقى، ولا سطرَ يُضافُ خارجَ الحقولِ المُعلَنة.
+
+const ARTICLE6_ADDED = ['الـ commit', 'الأثر على المسارات الأخرى'];
+
+/**
+ * يُضيفُ حقلَي المادة 6 إلى `WL-001` ويُعلِنُ `amend` بمُدخلةٍ جديدةٍ مالكةٍ (‏`WL-002`)، ويُضيفُها.
+ *
+ * @param {string} root
+ * @param {{ add?: string[], declare?: string[], mutate?: (log: string) => string }} [spec]
+ */
+function amendArticle6(root, spec = {}) {
+  const add = spec.add ?? ARTICLE6_ADDED;
+  const declare = spec.declare ?? add;
+  const log = readFileSync(path.join(root, LOG), 'utf8');
+  const added = add.map((f) => `- **${f}:** قيمةٌ مقيسةٌ`).join('\n');
+  const next = log.replace('`src/app.mjs`', `\`src/app.mjs\`\n\n${added}`);
+  assert.notEqual(next, log, 'شرطُ الاستنساخ: مُدخلةُ الأساسِ تحملُ `src/app.mjs`.');
+  write(root, LOG, spec.mutate === undefined ? next : spec.mutate(next));
+  write(
+    root,
+    'config/work-log-ids.yaml',
+    `gaps: []\nhistory_amendments:\n  - id: WL-001\n    action: amend\n    by: WL-002\n    fields:\n${declare
+      .map((f) => `      - ${f}`)
+      .join('\n')}\n    reason: إضافةُ حقلَي المادة 6 إلى WL-001 بإعلانٍ مملوكٍ ومالكٍ صريحٍ (‏XV2-11).\n`,
+  );
+  addEntry(root, {
+    id: 'WL-002',
+    title: 'إعلانُ تعديلِ WL-001',
+    files: ['src/app.mjs', 'config/work-log-ids.yaml', 'PROJECT_STATUS.md'],
+  });
+  write(root, 'src/app.mjs', 'export const v = 2;\n');
+  regenerateHandoff(root);
+  commit(root, 'WL-002: amend WL-001 with Article-6 fields');
+  return root;
+}
+
+test('XV2-11 — إعلانُ `amend` بالحقلَينِ المُعلَنَينِ يمرُّ حينَ يُضافانِ فعلاً (‏PS16)', () => {
+  const root = amendArticle6(fixture());
+  const r = runGuard(root);
+  assert.equal(r.status, 0, r.out);
+  assert.match(r.out, /تعديلٌ مُعلَنٌ: WL-001/u);
+  assert.doesNotMatch(r.out, /PS16\//u);
+});
+
+for (const missing of ARTICLE6_ADDED) {
+  test(`XV2-11 — غيابُ حقل «${missing}» المُعلَنِ يُرَدُّ (‏PS16/AMEND-FIELD-MISSING)`, () => {
+    // يُعلَنُ الحقلانِ ويُضافُ واحدٌ وحدَه: الإعلانُ دعوى لا تُثبِتُها الشجرةُ.
+    const root = amendArticle6(fixture(), {
+      add: ARTICLE6_ADDED.filter((f) => f !== missing),
+      declare: ARTICLE6_ADDED,
+    });
+    const r = runGuard(root);
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /PS16\/AMEND-FIELD-MISSING/u);
+    // الحارسُ يطبِّعُ الحقلَ قبلَ طباعتِه (بلا تطويلٍ ولا علامةِ اتّجاه).
+    const normalized = missing.replace(/[\u0640\u200E\u200F]/gu, '');
+    assert.ok(r.out.includes(`يُعلِنُ حقل \`${normalized}\``), r.out);
+  });
+}
+
+test('XV2-11 — طفرةٌ: حذفُ سطرِ أحدِ الحقلَينِ من نسخةٍ ناجحةٍ يُرسِبُ الحارسَ (‏PS16)', () => {
+  const root = amendArticle6(fixture());
+  assert.equal(runGuard(root).status, 0, 'الشرطُ: النسخةُ قبلَ الطفرةِ ناجحةٌ.');
+  const log = readFileSync(path.join(root, LOG), 'utf8');
+  const target = `- **${ARTICLE6_ADDED[0]}:** قيمةٌ مقيسةٌ`;
+  assert.ok(log.includes(target), 'شرطُ الطفرةِ: السطرُ موجودٌ ليُحذَف.');
+  write(root, LOG, log.replace(`${target}\n`, ''));
+  regenerateHandoff(root);
+  commit(root, 'mutation: delete the commit field');
+  const r = runGuard(root);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /PS16\/AMEND-FIELD-MISSING/u);
+});
+
+test('XV2-11 — إعلانُ `amend` لا يُمرِّرُ سطراً خارجَ الحقولِ المُعلَنةِ (‏PS16/AMEND-UNDECLARED-EDIT)', () => {
+  const root = amendArticle6(fixture(), {
+    mutate: (log) =>
+      log.replace('- **الـ commit:** قيمةٌ مقيسةٌ', '- **الـ commit:** قيمةٌ مقيسةٌ\n- سطرٌ مُهاجِمٌ لم يُعلَنْ'),
+  });
+  const r = runGuard(root);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /PS16\/AMEND-UNDECLARED-EDIT/u);
+});
+
+test('XV2-11 — إعلانُ `amend` لا يمحو سطراً من نصِّ الأساسِ ولو أُعلِنَ حقلٌ (‏PS16/AMEND-UNDECLARED-EDIT)', () => {
+  const root = amendArticle6(fixture(), {
+    mutate: (log) => log.replace('**المنفِّذُ:** اختبار · ', ''),
+  });
+  const r = runGuard(root);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /PS16\/AMEND-UNDECLARED-EDIT/u);
+});

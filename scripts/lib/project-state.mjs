@@ -508,6 +508,69 @@ export function verifyRestorations(input) {
 }
 
 /**
+ * حقولُ قالبِ المادة 6 التي يُسمَحُ بإعلانِها في `history_amendments` (‏`PS16`) — بصيغتِها المُطبَّعةِ
+ * كما تُقارَنُ بها نصوصُ المُدخلاتِ (‏`normalizeArabic`)، فلا تنكسرُ المطابقةُ بتشكيلٍ أو تطويل.
+ *
+ * @type {readonly string[]}
+ */
+export const ARTICLE6_FIELDS = [
+  'المنفِّذ',
+  'المسار والخطوة',
+  'الحالة بعد العمل',
+  'ما تمَّ فعلاً',
+  'الملفات المتأثرة',
+  'الـ commit',
+  'الدليل',
+  'ما لم يتم ولماذا',
+  'الأثر على المسارات الأخرى',
+].map((label) => normalizeArabic(label));
+
+/**
+ * نمطُ سطرِ حقلٍ من قالبِ المادة 6: «- **الحقل:** …» أو «**الحقل:** …».
+ *
+ * @param {string} label حقلٌ مُطبَّعٌ بـ`normalizeArabic`
+ * @returns {RegExp}
+ */
+export function fieldLinePattern(label) {
+  const escaped = label.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  return new RegExp(`^\\s*(?:[-*]\\s+)?\\*\\*\\s*${escaped}\\s*[:：]?`, 'u');
+}
+
+/**
+ * أسطرُ نصِّ مُدخلةٍ بعد التطبيعِ، بلا أسطرٍ فارغة — وحدةُ المقارنةِ في `PS16`.
+ *
+ * @param {string} text
+ * @returns {string[]}
+ */
+export function entryLines(text) {
+  return normalizeArabic(text)
+    .split('\n')
+    .map((line) => line.replace(/\s+$/u, ''))
+    .filter((line) => line.trim() !== '');
+}
+
+/**
+ * هل تبقى أسطرُ الأساسِ في المرشَّحِ حرفاً وترتيباً؟ ويُعاد ما زادَ عن الأساسِ.
+ *
+ * @param {readonly string[]} base
+ * @param {readonly string[]} head
+ * @returns {{ ok: boolean, extra: string[] }}
+ */
+export function preservesOrder(base, head) {
+  let i = 0;
+  /** @type {string[]} */
+  const extra = [];
+  for (const line of head) {
+    if (i < base.length && line === base[i]) {
+      i += 1;
+      continue;
+    }
+    extra.push(line);
+  }
+  return { ok: i === base.length, extra };
+}
+
+/**
  * **عدمُ فقدانِ التاريخِ** (‏`WL-334`، `DOC-24`): كلُّ مُدخلةِ سجلٍّ — **بأيِّ صيغةِ عنوانٍ** (‏`WL-335`) —
  * وكلُّ سطرِ «آخر تحديث» على **الأساسِ** يجبُ أن يبقى في **المرشَّحِ** (‏بعدَ إهمالِ الذيلِ وحدَه).
  *
@@ -518,6 +581,13 @@ export function verifyRestorations(input) {
  * **الإعفاءُ:** إعلانٌ في `history_amendments` (‏`id` · `action: remove|amend` · `by` · `reason`)
  * **جديدٌ في هذه الحزمةِ** و`by` مُدخلةٌ جديدةٌ فيها؛ أو استعادةٌ مُتحقَّقةٌ لنصٍّ سابقٍ
  * (‏`restoredRewrites` من `verifyRestorations`) تُعفي من `PS12` وحدَها.
+ *
+ * **والإعلانُ دعوى تُقاسُ لا رخصةٌ عامّةٌ** (‏`WL-765`، `PS16`): إعلانُ `amend` الذي يُسمّي
+ * `fields` يجبُ أن يحملَ المُدخلةُ كلَّ حقلٍ منها (‏`PS16/AMEND-FIELD-MISSING`)، وأن يكونَ
+ * الحقلُ من حقولِ المادة 6 (‏`PS16/AMENDMENT-FIELD-UNKNOWN`)، وألّا يكونَ `fields` فارغاً
+ * (‏`PS16/AMENDMENT-FIELDS-EMPTY`)، وأن يبقى نصُّ الأساسِ حرفاً وترتيباً وألّا يُضافَ سطرٌ
+ * خارجَ الحقولِ المُعلَنة (‏`PS16/AMEND-UNDECLARED-EDIT`). فلا يمرُّ تحتَ اسمِ التعديلِ
+ * محوٌ ولا تعديلٌ غيرُ مُعلَنٍ.
  *
  * @param {{
  *   baseWorkLog: string,
@@ -544,8 +614,10 @@ export function verifyHistoryPreserved(input) {
   const inherited = new Set(input.baseAmendments.map(key));
   /** @type {Map<string, Set<string>>} */
   const allowed = new Map();
+  /** @type {Array<{ id: string, by: string, fields: string[] }>} */
+  const fieldAmendments = [];
   for (const raw of input.headAmendments) {
-    const item = /** @type {{ id?: unknown, action?: unknown, by?: unknown, reason?: unknown }} */ (
+    const item = /** @type {{ id?: unknown, action?: unknown, by?: unknown, reason?: unknown, fields?: unknown }} */ (
       raw ?? {}
     );
     const id = String(item.id ?? '');
@@ -576,6 +648,26 @@ export function verifyHistoryPreserved(input) {
     set.add(action);
     if (action === 'remove') set.add('amend');
     allowed.set(id, set);
+    if (action === 'amend' && item.fields !== undefined && item.fields !== null) {
+      const declared = Array.isArray(item.fields)
+        ? item.fields.map((f) => normalizeArabic(String(f)).trim()).filter((f) => f !== '')
+        : [];
+      if (declared.length === 0) {
+        violations.push({
+          code: 'PS16/AMENDMENT-FIELDS-EMPTY',
+          message: `إعلانُ \`amend\` لـ\`${id}\` يُعلِنُ \`fields\` بلا أيِّ حقلٍ — الحقلُ المُعلَنُ شرطٌ لإثباتِ التعديلِ لا لتمكينِه.`,
+        });
+      } else {
+        const unknown = declared.filter((f) => !ARTICLE6_FIELDS.includes(f));
+        for (const f of unknown) {
+          violations.push({
+            code: 'PS16/AMENDMENT-FIELD-UNKNOWN',
+            message: `إعلانُ \`amend\` لـ\`${id}\` يُعلِنُ حقل \`${f}\` وليسَ من حقولِ المادة 6 (‏${ARTICLE6_FIELDS.join(' · ')}).`,
+          });
+        }
+        fieldAmendments.push({ id, by, fields: declared.filter((f) => ARTICLE6_FIELDS.includes(f)) });
+      }
+    }
   }
 
   const headTexts = fingerprintsById(headEntries);
@@ -605,6 +697,56 @@ export function verifyHistoryPreserved(input) {
         `مُدخلةُ \`${e.id}\` أُعيدَت كتابتُها (‏نصُّها على الأساسِ ليس في المرشَّحِ) — ` +
         'المادة 6: التصحيحُ بمُدخلةٍ جديدةٍ، أو إعلانُ `amend` في `history_amendments`، أو استعادةُ نصِّها السابقِ حرفيّاً في `restored_entries`.',
     });
+  }
+
+  for (const ea of fieldAmendments) {
+    const targets = headEntries.filter((e) => e.id === ea.id);
+    if (targets.length === 0) continue; // غيابُها حُكِمَ عليه فقداً أعلاه.
+    const baseForId = baseEntries.filter((e) => e.id === ea.id);
+    for (const label of ea.fields) {
+      const pattern = fieldLinePattern(label);
+      const hit = targets.some((e) =>
+        normalizeArabic(e.text)
+          .split('\n')
+          .some((line) => pattern.test(line)),
+      );
+      if (!hit) {
+        violations.push({
+          code: 'PS16/AMEND-FIELD-MISSING',
+          message:
+            `إعلانُ \`amend\` لـ\`${ea.id}\` (‏من \`${ea.by}\`) يُعلِنُ حقل \`${label}\` وهو غائبٌ عن المُدخلةِ في المرشَّحِ — ` +
+            'الإعلانُ دعوى، والحقلُ المُعلَنُ يجبُ أن يكونَ في نصِّها.',
+        });
+        continue;
+      }
+    }
+    // **لا تعديلَ غيرُ مُعلَن:** نصُّ الأساسِ يبقى، والمُضافُ هو الحقولُ المُعلَنةُ وحدَها.
+    for (const before of baseForId) {
+      const baseLines = entryLines(before.text);
+      const fits = targets.filter((e) => preservesOrder(baseLines, entryLines(e.text)).ok);
+      if (fits.length === 0) {
+        violations.push({
+          code: 'PS16/AMEND-UNDECLARED-EDIT',
+          message:
+            `إعلانُ \`amend\` لـ\`${ea.id}\` لا يحفَظُ نصَّ المُدخلةِ على الأساسِ حرفاً وترتيباً — ` +
+            'التعديلُ المُعلَنُ إضافةُ حقولٍ، لا إعادةُ كتابةٍ ولا حذف.',
+        });
+        continue;
+      }
+      for (const e of fits) {
+        const added = preservesOrder(baseLines, entryLines(e.text)).extra;
+        for (const line of added) {
+          if (ea.fields.some((label) => fieldLinePattern(label).test(line))) continue;
+          if (/^\s{2,}\S/u.test(line)) continue; // امتدادُ حقلٍ مُعلَنٍ على سطرٍ مُزاح.
+          violations.push({
+            code: 'PS16/AMEND-UNDECLARED-EDIT',
+            message:
+              `إعلانُ \`amend\` لـ\`${ea.id}\` يُضيفُ سطراً لا يخصُّ حقلَاً مُعلَناً: «${line.slice(0, 90)}…» — ` +
+              'كلُّ تعديلٍ يُعلَنُ بحقلِه.',
+          });
+        }
+      }
+    }
   }
 
   const headLines = new Set(statusRecords(input.headStatus).map((r) => r.line));
