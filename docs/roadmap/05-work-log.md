@@ -12,7 +12,7 @@
 - **ما لم يتم ولماذا:** **الـ commit لهذه المُدخلةِ نفسِها لا يُثبَتُ قبلَ إنشائِه** — يُقرَأُ بـ`git rev-parse HEAD` بعدَ الدفعِ، ولا يُختلَقُ قيمةً. ولم أُعلِنْ حقلَينِ لمُدخلةٍ غيرِ `WL-761` و`WL-762`، ولم أُعِدْ كتابةَ نصِّهما ولا تاريخَهما.
 - **الديون:** لا يُغلَقُ دَين. `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ ولا قدرةً تتحرّك.
-- **الملفات المتأثرة:** `AGENTS.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/HANDOFF.md`، `docs/roadmap/05-work-log.md`، `scripts/lib/project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`
+- **الملفات المتأثرة:** `AGENTS.md`، `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/HANDOFF.md`، `docs/roadmap/05-work-log.md`، `scripts/guard-project-state.mjs`، `scripts/lib/project-state.mjs`، `tests/tooling/guard-project-state.test.mjs`
 - **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` في الدفعِ نفسِه، ولا يُختلَقُ قيمةً.
 - **الأثر على المسارات الأخرى:** الشيفرةُ والاختباراتُ في نطاقِ القياسِ، فهذه الدفعةُ تُحرِّكُ بصمةَ النطاقِ وتحتاجُ قياساً بعدَ دمجِها — أثرٌ مُعلَنٌ لا مُستَرٌ. ولا مسَّ لسيرِ عملٍ ولا لسياسةٍ ولا لملفٍّ محميٍّ.
 
