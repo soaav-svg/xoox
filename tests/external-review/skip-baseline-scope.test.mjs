@@ -6,7 +6,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
@@ -41,6 +41,8 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
  */
 const REPO_EXCLUSIONS = [
   'PROJECT_STATUS.md',
+  // ‏`WL-761` (‏قرارُ المالكِ 2026-12-26): ملخّصُ التسليمِ المولَّدُ — يحرسُهُ `PS9` و`و١٦`.
+  'docs/HANDOFF.md',
   'docs/READINESS_REPORT.md',
   'docs/external-review/M11.05-round-1-plan.md',
   'docs/external-review/M11.06-round-2-plan.md',
@@ -227,7 +229,7 @@ test('و١٠ — `scopeDiff` يُسمّي ما اختلفَ: هذا ما يُط�
   );
 });
 
-test('و١١ — المستودَعُ الحقيقيُّ: الإعلانُ المُقيَّدُ ملفّاتُ المُحاسَبةِ السبعةُ وحدَها', () => {
+test('و١١ — المستودَعُ الحقيقيُّ: الإعلانُ المُقيَّدُ ملفّاتُ المُحاسَبةِ الثمانيةُ وحدَها', () => {
   // قياسٌ على المستودَعِ نفسِهِ لا على جذرٍ مصنوعٍ: كلُّ مسارٍ يُضافُ إلى
   // الاستثناءِ بقعةٌ عمياءُ، فالتوسيعُ يجبُ أن يُسقِطَ اختباراً لا أن يَمُرَّ.
   assert.deepEqual(loadScopeExclusions(REPO_ROOT), REPO_EXCLUSIONS);
@@ -269,7 +271,7 @@ test('و١٣ — معيارُ الإغلاقِ: تغييرُ وثيقةٍ تَق
       `${rel} وثيقةٌ لا سجلٌّ — تغييرُها يجبُ أن يُبدِّلَ البصمةَ، وإلا فهيَ البقعةُ العمياءُ نفسُها.`,
     );
   }
-  // وكلُّ ملفّاتِ المُحاسَبةِ السبعةِ معاً لا تُبدِّلُها — وإلا دارَ الأثرُ على نفسِهِ.
+  // وكلُّ ملفّاتِ المُحاسَبةِ الثمانيةِ معاً لا تُبدِّلُها — وإلا دارَ الأثرُ على نفسِهِ.
   const after = commitFiles(
     dir,
     Object.fromEntries(REPO_EXCLUSIONS.map((rel) => [rel, `مُحاسَبةٌ بعدَ الدفعةِ: ${rel}\n`])),
@@ -321,4 +323,54 @@ test('و١٥ — بصمةُ كوميتٍ دالّةٌ فيه وحدَهُ: تُ�
   initFixtureRepo(bare);
   const noConfig = removeAndCommit(bare, SCOPE_CONFIG);
   assert.throws(() => loadScopeExclusionsAt(bare, noConfig), /SCOPE_CONFIG_MISSING/);
+});
+
+// ── `WL-761` · `OPS-1/R7-COST`: `docs/HANDOFF.md` مستثنىً لأنّه مولَّدٌ — ومصادرُه في النطاقِ باقيةٌ ──
+
+test('و١٦ — HANDOFF مستثنىً بشرطِ أنّه مولَّدٌ محروسٌ: مُعلَنٌ `handoff` و`selfRecords`، ومصادرُه غيرُ المستثناةِ تُبدِّلُ البصمة', () => {
+  // (١) الاستثناءُ مشروطٌ بالتوليدِ: لو كفَّ الملفُّ عن أن يكونَ مخرجَ `handoff:report`
+  //     المحروسَ بـ`PS9/HANDOFF-STALE` لَصارَ استثناؤه بقعةً عمياءَ لمحتوىً يدويّ.
+  const manifest = readFileSync(path.join(REPO_ROOT, 'config', 'project-state.yaml'), 'utf8');
+  assert.match(
+    manifest,
+    /^handoff: docs\/HANDOFF\.md$/mu,
+    'HANDOFF لم يعُد مخرجَ المولِّدِ المُعلَن',
+  );
+  assert.match(
+    manifest,
+    /^selfRecords:\n(?: {2}- .+\n)* {2}- docs\/HANDOFF\.md$/mu,
+    'HANDOFF خرجَ من selfRecords',
+  );
+  const pkg = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
+  assert.equal(
+    pkg.scripts['handoff:report'],
+    'node scripts/guard-project-state.mjs --write-handoff',
+  );
+  const guardSrc = readFileSync(path.join(REPO_ROOT, 'scripts', 'guard-project-state.mjs'), 'utf8');
+  assert.match(guardSrc, /PS9\/HANDOFF-STALE/u, 'حارسُ المطابقةِ البايتيّةِ غائب');
+
+  // (٢) وتغييرُ HANDOFF وحدَه لا يُبدِّلُ البصمةَ، وتغييرُ مصدرٍ له في النطاقِ يُبدِّلُها.
+  const inScopeSources = [
+    'config/merge-status.yaml',
+    'config/external-review.yaml',
+    'version.json',
+  ];
+  const d = makeRoot();
+  const base = initFixtureRepo(d, {
+    extraFiles: {
+      'docs/HANDOFF.md': '# ملخّصُ التسليم\n',
+      ...Object.fromEntries(inScopeSources.map((rel) => [rel, `# ${rel}\n`])),
+    },
+  });
+  const handoffOnly = commitFiles(d, { 'docs/HANDOFF.md': '# ملخّصُ التسليم — مُجدَّد\n' });
+  assert.equal(computeScopeDigest(d, base), computeScopeDigest(d, handoffOnly));
+  for (const rel of inScopeSources) {
+    const before = computeScopeDigest(d, 'HEAD');
+    const after = commitFiles(d, { [rel]: `# ${rel} — مُعدَّلٌ\n` });
+    assert.notEqual(
+      before,
+      computeScopeDigest(d, after),
+      `${rel} مصدرٌ لـHANDOFF في النطاقِ — لو لم يُبدِّل البصمةَ لَأخفى استثناءُ HANDOFF تغييراً`,
+    );
+  }
 });
