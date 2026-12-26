@@ -526,14 +526,20 @@ export const ARTICLE6_FIELDS = [
 ].map((label) => normalizeArabic(label));
 
 /**
- * نمطُ سطرِ حقلٍ من قالبِ المادة 6: «- **الحقل:** …» أو «**الحقل:** …».
+ * نمطُ سطرِ حقلٍ من قالبِ المادة 6: «- **الحقل:** …» أو «**الحقل:** …» — **صارماً وبلا إزاحة**.
+ *
+ * **لماذا بلا إزاحةٍ ولا استمرار** (‏`XV2-19`، `WL-766`): كانَ النمطُ يَقبَلُ `^\s*`، وكانَ الحارسُ
+ * يُعفى كلَّ سطرٍ يبدأُ بمسافتَين أو أكثر — فأيُّ ادعاءِ حالةٍ مُزاحٍ («  ✅ مُغلَقٌ نهائياً») يمرُّ
+ * داخلَ مُدخلةٍ مدموجةٍ تحتَ اسمِ التعديل. والمسافةُ غيرُ القابلةِ للكسرِ (`\u00A0`) و`\t` داخلتانِ في
+ * `\s` في JavaScript، فكانتا ثغرتَين أيضاً. الآن: سطرُ الحقلِ يبدأُ بـ`-` أو `*` أو `**` من العمودِ
+ * الأوّلِ وحدَه، ويحملُ قيمةً غيرَ فارغة، ولا سطرَ استمرارٍ مُزاحٍ يُقبَلُ في التعديلِ ألبتّة.
  *
  * @param {string} label حقلٌ مُطبَّعٌ بـ`normalizeArabic`
  * @returns {RegExp}
  */
 export function fieldLinePattern(label) {
   const escaped = label.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
-  return new RegExp(`^\\s*(?:[-*]\\s+)?\\*\\*\\s*${escaped}\\s*[:：]?`, 'u');
+  return new RegExp(`^(?:[-*][ \\t]+)?\\*\\*[ \\t]*${escaped}[ \\t]*:[ \\t]*\\*\\*[ \\t]*\\S`, 'u');
 }
 
 /**
@@ -582,12 +588,16 @@ export function preservesOrder(base, head) {
  * **جديدٌ في هذه الحزمةِ** و`by` مُدخلةٌ جديدةٌ فيها؛ أو استعادةٌ مُتحقَّقةٌ لنصٍّ سابقٍ
  * (‏`restoredRewrites` من `verifyRestorations`) تُعفي من `PS12` وحدَها.
  *
- * **والإعلانُ دعوى تُقاسُ لا رخصةٌ عامّةٌ** (‏`WL-765`، `PS16`): إعلانُ `amend` الذي يُسمّي
- * `fields` يجبُ أن يحملَ المُدخلةُ كلَّ حقلٍ منها (‏`PS16/AMEND-FIELD-MISSING`)، وأن يكونَ
- * الحقلُ من حقولِ المادة 6 (‏`PS16/AMENDMENT-FIELD-UNKNOWN`)، وألّا يكونَ `fields` فارغاً
- * (‏`PS16/AMENDMENT-FIELDS-EMPTY`)، وأن يبقى نصُّ الأساسِ حرفاً وترتيباً وألّا يُضافَ سطرٌ
- * خارجَ الحقولِ المُعلَنة (‏`PS16/AMEND-UNDECLARED-EDIT`). فلا يمرُّ تحتَ اسمِ التعديلِ
- * محوٌ ولا تعديلٌ غيرُ مُعلَنٍ.
+ * **والإعلانُ دعوى تُقاسُ لا رخصةٌ عامّةٌ** (‏`WL-765`، ثمّ `WL-766` بعدَ مراجعةِ المالكِ العدائيةِ
+ * التي كشفت ثلاثَ ثغراتٍ في النسخةِ الأولى، `XV2-19`–`XV2-21`): إعلانُ `amend` **بلا `fields` يُرَدُّ**
+ * (‏`PS16/AMENDMENT-FIELDS-REQUIRED`)، و`fields` الفارغةُ تُرَدُّ (‏`PS16/AMENDMENT-FIELDS-EMPTY`)،
+ * والحقلُ يجبُ أن يكونَ من حقولِ المادة 6 (‏`PS16/AMENDMENT-FIELD-UNKNOWN`)، وألّا يُكرَّرَ في الإعلانِ
+ * (‏`PS16/AMENDMENT-FIELD-DUPLICATE`)، وألّا يكونَ **موجوداً سلفاً** في المُدخلةِ (‏`PS16/AMENDMENT-FIELD-PRESENT`)
+ * — وإلّا فالإعلانُ لا يُثبِتُ إضافةً ويُتيحُ حقلَاً مكرَّراً. ويجبُ أن يحملَ المُدخلةُ كلَّ حقلٍ مُعلَنٍ
+ * (‏`PS16/AMEND-FIELD-MISSING`) **مرّةً واحدةً** (‏`PS16/AMEND-FIELD-DUPLICATED`)، وأن يبقى نصُّ الأساسِ
+ * حرفاً وترتيباً، وألّا يُضافَ سطرٌ خارجَ الحقولِ المُعلَنة (‏`PS16/AMEND-UNDECLARED-EDIT`). **ولا سطرَ
+ * مُزاحٌ يُقبَلُ ألبتّة** — مسافتَينِ أو `\t` أو `\u00A0` كانت ممرّاً لادعاءِ حالةٍ في تاريخٍ مدموج
+ * (‏`XV2-19`). فلا يمرُّ تحتَ اسمِ التعديلِ محوٌ ولا تعديلٌ غيرُ مُعلَنٍ.
  *
  * @param {{
  *   baseWorkLog: string,
@@ -666,12 +676,34 @@ export function verifyHistoryPreserved(input) {
             message: `إعلانُ \`amend\` لـ\`${id}\` يُعلِنُ حقل \`${f}\` وليسَ من حقولِ المادة 6 (‏${ARTICLE6_FIELDS.join(' · ')}).`,
           });
         }
+        /** @type {Set<string>} */
+        const seen = new Set();
+        for (const f of declared) {
+          if (seen.has(f)) {
+            violations.push({
+              code: 'PS16/AMENDMENT-FIELD-DUPLICATE',
+              message:
+                `إعلانُ \`amend\` لـ\`${id}\` يُكرِّرُ الحقل \`${f}\` — ` +
+                'إعلانُ الحقلِ مرّةً واحدةً (‏XV2-21): التكرارُ يُتيحُ إضافةَ سطرٍ ثانٍ لحقلٍ واحد.',
+            });
+          }
+          seen.add(f);
+        }
         fieldAmendments.push({
           id,
           by,
-          fields: declared.filter((f) => ARTICLE6_FIELDS.includes(f)),
+          fields: [...new Set(declared.filter((f) => ARTICLE6_FIELDS.includes(f)))],
         });
       }
+    } else if (action === 'amend') {
+      // **إعلانُ تعديلٍ بلا حقولٍ مُسمّاةٍ ليسَ رخصةَ إعادةِ كتابة** (‏`XV2-20`، `WL-766`):
+      // كانَ يُمرِّرُ استبدالَ نصِّ المُدخلةِ كاملةً فلا يُثبِتُ الحارسُ شيئاً. الآنَ يُرَدُّ.
+      violations.push({
+        code: 'PS16/AMENDMENT-FIELDS-REQUIRED',
+        message:
+          `إعلانُ \`amend\` لـ\`${id}\` (‏من \`${by}\`) بلا \`fields\`: ` +
+          'التعديلُ يُعلَنُ بحقلِه المُسمّى من حقولِ المادة 6، وإعلانٌ عامٌّ رخصةُ إعادةِ كتابةٍ لا تُقبَل (‏XV2-20).',
+      });
     }
   }
 
@@ -710,6 +742,22 @@ export function verifyHistoryPreserved(input) {
     const baseForId = baseEntries.filter((e) => e.id === ea.id);
     for (const label of ea.fields) {
       const pattern = fieldLinePattern(label);
+      const inBase = baseForId.some((e) =>
+        normalizeArabic(e.text)
+          .split('\n')
+          .some((line) => pattern.test(line)),
+      );
+      if (inBase) {
+        // **إعلانُ حقلٍ موجودٍ سلفاً ليسَ تعديلاً** (‏`XV2-21`، `WL-766`): كانَ يمرُّ فيُتيحُ
+        // إضافةَ سطرٍ ثانٍ للحقلِ نفسِه، وهذا تكرارُ حقلٍ في مُدخلةٍ واحدةٍ باسمِ التعديل.
+        violations.push({
+          code: 'PS16/AMENDMENT-FIELD-PRESENT',
+          message:
+            `إعلانُ \`amend\` لـ\`${ea.id}\` (‏من \`${ea.by}\`) يُعلِنُ حقل \`${label}\` وهو موجودٌ في المُدخلةِ على الأساسِ — ` +
+            'التحقُّقُ من وجودِه لا يُثبِتُ إضافةَ شيء، ويُفتَحُ به بابُ حقلٍ مكرَّرٍ (‏XV2-21).',
+        });
+        continue;
+      }
       const hit = targets.some((e) =>
         normalizeArabic(e.text)
           .split('\n')
@@ -740,15 +788,32 @@ export function verifyHistoryPreserved(input) {
       }
       for (const e of fits) {
         const added = preservesOrder(baseLines, entryLines(e.text)).extra;
+        /** @type {Map<string, number>} */
+        const perField = new Map();
         for (const line of added) {
-          if (ea.fields.some((label) => fieldLinePattern(label).test(line))) continue;
-          if (/^\s{2,}\S/u.test(line)) continue; // امتدادُ حقلٍ مُعلَنٍ على سطرٍ مُزاح.
-          violations.push({
-            code: 'PS16/AMEND-UNDECLARED-EDIT',
-            message:
-              `إعلانُ \`amend\` لـ\`${ea.id}\` يُضيفُ سطراً لا يخصُّ حقلَاً مُعلَناً: «${line.slice(0, 90)}…» — ` +
-              'كلُّ تعديلٍ يُعلَنُ بحقلِه.',
-          });
+          const matched = ea.fields.filter((label) => fieldLinePattern(label).test(line));
+          if (matched.length === 0) {
+            // **لا استثناءَ لسطرٍ مُزاح** (‏`XV2-19`، `WL-766`): كانَ `^\s{2,}\S` يُعفى فيمرُّ
+            // ادعاءُ حالةٍ مُزاحٌ (بمسافتَين أو `\t` أو `\u00A0`) في تاريخٍ مدموجٍ تحتَ اسمِ التعديل.
+            violations.push({
+              code: 'PS16/AMEND-UNDECLARED-EDIT',
+              message:
+                `إعلانُ \`amend\` لـ\`${ea.id}\` يُضيفُ سطراً لا يخصُّ حقلَاً مُعلَناً: «${line.slice(0, 90)}…» — ` +
+                'كلُّ تعديلٍ يُعلَنُ بحقلِه، وسطرُ الحقلِ يبدأُ من العمودِ الأوّلِ بلا إزاحةٍ ولا استمرار.',
+            });
+            continue;
+          }
+          for (const label of matched) perField.set(label, (perField.get(label) ?? 0) + 1);
+        }
+        for (const [label, n] of perField) {
+          if (n > 1) {
+            violations.push({
+              code: 'PS16/AMEND-FIELD-DUPLICATED',
+              message:
+                `إعلانُ \`amend\` لـ\`${ea.id}\` يُضيفُ الحقل \`${label}\` ${n} مرّاتٍ — ` +
+                'الحقلُ المُعلَنُ يُضافُ مرّةً واحدةً (‏XV2-21)، فلا يُدسُّ ادعاءٌ ثانٍ تحتَ الاسمِ نفسِه.',
+            });
+          }
         }
       }
     }
