@@ -33,7 +33,15 @@ const TYPE_BY_EXTENSION = Object.freeze({
  * @returns {{ file: string, type: string } | null}
  */
 export function resolveStaticFile(root, pathname) {
-  const rootReal = path.resolve(root);
+  // `realpath` للجذرِ لا `resolve` وحدَه: `resolve` يُطبّعُ النصَّ ولا يحلُّ
+  // رابطاً رمزياً، فجذرٌ نفسُه قد يكونُ رابطاً إلى مكانٍ آخر.
+  /** @type {string} */
+  let rootReal;
+  try {
+    rootReal = fs.realpathSync(path.resolve(root));
+  } catch {
+    return null;
+  }
   const requested = pathname === '/' ? '/index.html' : pathname;
   // `decodeURIComponent` قبلَ التحقيقِ لا بعدَه: ترميزٌ مثلُ `%2e%2e` يُفَكُّ هنا
   // فيراهُ التحقيقُ صعوداً، ولو فُكَّ بعدَ التحقيقِ لعبرَ.
@@ -48,15 +56,25 @@ export function resolveStaticFile(root, pathname) {
   const candidate = path.resolve(rootReal, `.${path.posix.normalize(decoded)}`);
   // التحقُّقُ بعدَ التحقيقِ: يجبُ أن يكونَ الناتجُ الجذرَ نفسَه أو تحتَه بفاصلٍ.
   if (candidate !== rootReal && !candidate.startsWith(rootReal + path.sep)) return null;
+  // ثمّ الحلُّ الفعليُّ للمرشَّحِ: رابطٌ رمزيٌّ داخلَ الجذرِ قد يُشيرُ إلى خارجِه،
+  // والتحقُّقُ النصّيُّ وحدَه لا يراه. فما لا يكونُ تحتَ الجذرِ بعدَ الحلِّ لا يُخدَم.
+  /** @type {string} */
+  let realCandidate;
+  try {
+    realCandidate = fs.realpathSync(candidate);
+  } catch {
+    return null;
+  }
+  if (realCandidate !== rootReal && !realCandidate.startsWith(rootReal + path.sep)) return null;
   const types = /** @type {Readonly<Record<string, string>>} */ (TYPE_BY_EXTENSION);
-  const type = types[path.extname(candidate).toLowerCase()];
+  const type = types[path.extname(realCandidate).toLowerCase()];
   if (type === undefined) return null;
   let stat;
   try {
-    stat = fs.statSync(candidate);
+    stat = fs.statSync(realCandidate);
   } catch {
     return null;
   }
   if (!stat.isFile()) return null;
-  return { file: candidate, type };
+  return { file: realCandidate, type };
 }
