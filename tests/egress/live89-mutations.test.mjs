@@ -74,8 +74,8 @@ const MUTANTS = [
     expect: ['L89-5'],
     edits: [
       [
-        /typeof desc\.value === 'string' &&\s*KNOWN_VERIFY_CODES\.has\(desc\.value\)/u,
-        "typeof desc.value === 'string'",
+        'const code = closedCode(KNOWN_VERIFY_CODES, KNOWN_VERIFY_CANON, desc.value);',
+        "const code = typeof desc.value === 'string' ? desc.value : null;",
       ],
     ],
   },
@@ -89,7 +89,12 @@ const MUTANTS = [
     name: 'القائمةُ المغلقةُ تُستبدَلُ بنمطِ رمز (‏N-2 من مراجعةِ `#716`)',
     file: GATE,
     expect: ['L89-5'],
-    edits: [[/KNOWN_VERIFY_CODES\.has\(desc\.value\)/u, '/^[A-Z][A-Z0-9_]*$/u.test(desc.value)']],
+    edits: [
+      [
+        'const code = closedCode(KNOWN_VERIFY_CODES, KNOWN_VERIFY_CANON, desc.value);',
+        "const code = typeof desc.value === 'string' && /^[A-Z][A-Z0-9_]*$/u.test(desc.value) ? desc.value : null;",
+      ],
+    ],
   },
   {
     name: 'رمزُ `verify` يُقرأُ بالمُحصِّلِ لا بالوصفِ الذاتيّ (‏N-3 من مراجعةِ `#716`)',

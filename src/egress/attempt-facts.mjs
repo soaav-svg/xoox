@@ -21,15 +21,19 @@ import { EGRESS_ERRORS, EgressError } from './egress-gate.mjs';
  * كانت تُوسَّعُ فيُقرأُ رفضٌ قبلَ النقلِ «ربّما وصل»). المصدَّرُ مصفوفةٌ مجمَّدةٌ للقراءة، ودالّةُ فحصٍ بـ`has` مأسور.
  */
 const AFTER_ATTEMPT = new Set([EGRESS_ERRORS.TRANSPORT_FAILED, EGRESS_ERRORS.OUTCOME_LOG_FAILED]);
-/** `Set.prototype.has` و`RegExp.prototype.test` و`Reflect.apply` مأسورةٌ عندَ التحميل (‏مراجعةُ `#2` الخامسة). */
+/** `Set.prototype.has` و`Reflect.apply` مأسورانِ عندَ التحميل (‏مراجعةُ `#2` الخامسة). */
 const setHas = Set.prototype.has;
-const regexpTest = RegExp.prototype.test;
 const apply = Reflect.apply;
 /**
  * شكلُ `attemptId` المقبولُ وحدَه (‏مراجعةُ `#6` الحاجبة): البوابةُ تولِّدُه بـ`randomUUID()`، فما ليس UUID بأحرفٍ
  * صغيرةٍ — سرٌّ أو سطرٌ جديدٌ أو نصٌّ حرٌّ — لا يُنسخُ إلى سببِ الفشلِ ولا إلى سجلِّ التدقيق، ويُقرأُ `null`.
+ *
+ * **XR-05 (‏مراجعةُ `#2` على `1c09f9a8`):** `RegExp.prototype.test` المأسورُ يستدعي `exec` **الديناميكيّةَ** من
+ * `RegExp.prototype` وقتَ النداء، فتسميمُها بعدَ التحميلِ كانَ يُمرِّرُ أيَّ نصّ. الفحصُ الآنَ بلا أيِّ intrinsic
+ * يُقرأُ وقتَ النداء: `typeof` وطولُ النصِّ الأوّليِّ وفهرستُه (‏خاصّيّاتٌ ذاتيّةٌ للنصِّ الأوّليّ لا تُسمَّم) ومقارنةُ
+ * محارفَ بعواملِ اللغة.
  */
-const ATTEMPT_ID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UUID_LENGTH = 36;
 /** نسخةٌ للقراءة: مصفوفةٌ مجمَّدة. */
 export const AFTER_ATTEMPT_CODES = Object.freeze([...AFTER_ATTEMPT]);
 
@@ -48,7 +52,16 @@ export function isAfterAttemptCode(code) {
  * @returns {value is string}
  */
 export function isAttemptIdShape(value) {
-  return typeof value === 'string' && apply(regexpTest, ATTEMPT_ID_SHAPE, [value]) === true;
+  if (typeof value !== 'string' || value.length !== UUID_LENGTH) return false;
+  for (let i = 0; i < UUID_LENGTH; i++) {
+    const c = /** @type {string} */ (value[i]);
+    if (i === 8 || i === 13 || i === 18 || i === 23) {
+      if (c !== '-') return false;
+    } else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
+      return false;
+    }
+  }
+  return true;
 }
 
 /**

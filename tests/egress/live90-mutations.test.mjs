@@ -42,7 +42,7 @@ const MUTANTS = [
   {
     name: 'فحصُ القائمةِ المُدرَجةِ بـ`.has` غيرِ مأسور',
     file: path.join('src', 'egress', 'attempt-facts.mjs'),
-    expect: ['V90-28'],
+    expect: ['V90-32'],
     edits: [
       ['apply(setHas, LISTED_EGRESS_CODES, [code]) === true', 'LISTED_EGRESS_CODES.has(code)'],
     ],
@@ -50,7 +50,7 @@ const MUTANTS = [
   {
     name: 'فحصُ القائمةِ المُدرَجةِ بـ`Reflect.apply` غيرِ مأسور',
     file: path.join('src', 'egress', 'attempt-facts.mjs'),
-    expect: ['V90-28'],
+    expect: ['V90-32'],
     edits: [
       [
         'apply(setHas, LISTED_EGRESS_CODES, [code]) === true',

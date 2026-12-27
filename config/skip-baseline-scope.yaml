@@ -54,6 +54,19 @@
 # `.github/` فعلاً، فاستثناؤهُ بقعةٌ عمياءُ **قابلةٌ للإثباتِ**. فأُبقيَ في
 # النطاقِ — وكلفتُهُ إعادةُ قياسٍ عندَ تعديلِ سيرِ عملٍ، وهيَ نادرةٌ.
 #
+# ── والثامنُ `docs/HANDOFF.md` (‏`WL-761` · قرارُ المالكِ 2026-12-26 · `OPS-1/R7-COST`) ──
+#
+# **مولَّدٌ لا مكتوبٌ:** يكتبُهُ `npm run handoff:report` ويُقارِنُهُ `guard:project-state`
+# بايتاً ببايتٍ (‏`PS9/HANDOFF-STALE`)، ومُعلَنٌ في `selfRecords` من `config/project-state.yaml`.
+# **ومصادرُهُ:** ثلاثةٌ مستثناةٌ هنا أصلاً (‏`05-work-log.md` · `PROJECT_STATUS.md` ·
+# `06-debt-register.md`)، وما سواها **باقٍ في النطاقِ** (‏`config/external-review.yaml` ·
+# `version.json` · `config/merge-status.yaml` · `config/project-state.yaml` · المولِّدُ في
+# `scripts/`). فكلُّ تغييرٍ فيهِ لا تُحرِّكُهُ تلكَ إلا وقد حرَّكَهُ مستثنىً — **فلا بقعةَ
+# جديدةً إلا ما سُمّيَ:** اختبارُ `DOC-31` في `tests/tooling/guard-project-state.test.mjs` يقرأُهُ،
+# وهوَ دالّةٌ في سجلِّ الديونِ المستثنى نفسِهِ. **والثمنُ الذي يُزيلُهُ مقيسٌ:** كلُّ مُدخلةِ سجلٍّ
+# تُجدِّدُهُ فتُطلِقُ دورةَ قياسٍ (‏9 من 72 دورةً في `docs/decisions/WL-514-production-blockers.md`
+# البند 9؛ وقِيسَ ثانيةً في `WL-761`: `396faa7e`→`f19a2539` والفرقُ `~ docs/HANDOFF.md` وحدَهُ).
+#
 # ── ولا يُوسَّعُ هذا الاستثناءُ بغيرِ قرارِ مالكٍ ──
 #
 # كلُّ مسارٍ يُضافُ هنا يُنشئُ بقعةً عمياءَ جديدةً في عقدِ الهويّةِ، ويَحرُسُ
@@ -63,6 +76,7 @@ version: 1
 
 nonScope:
   - PROJECT_STATUS.md
+  - docs/HANDOFF.md
   - docs/READINESS_REPORT.md
   - docs/external-review/M11.05-round-1-plan.md
   - docs/external-review/M11.06-round-2-plan.md

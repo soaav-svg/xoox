@@ -26,6 +26,8 @@ import {
   EgressError,
   createEgressGate,
   isKnownDecisionCode,
+  transportFailureDiagnostic,
+  verifyRefusalCode,
 } from '../../src/egress/egress-gate.mjs';
 import {
   AFTER_ATTEMPT_CODES,
@@ -685,4 +687,252 @@ test('W730-25 (‏مراجعةُ `#2` الخامسة): قيدُ `egress.refused`
   assert.ok(!String(/** @type {Error} */ (error).message).includes(SECRET));
   assert.equal(seen.length, 0, `رفضٌ غيرُ معالَج: ${seen.map(String).join(' | ')}`);
   assert.equal(calls.count, 0);
+});
+
+/**
+ * مراجعةُ `#2` (‏الدورةُ الثالثة، البند 3؛ أمرُ الدورةِ الخامسة 4): الكتلتانِ `catch` في `#refuse` لا تبتلعانِ أثرَ العطل —
+ * تشخيصٌ آمنٌ من `transportFailureDiagnostic` (‏صنفٌ ورمزٌ من قائمتَين مغلقتَين وبصمةُ `HMAC` للنصّ) **لا يحملُ
+ * `error.message` الخامَّ ولا السرّ**.
+ * @param {unknown} diagnostic
+ */
+function assertSafeDiagnostic(diagnostic) {
+  assert.ok(diagnostic && typeof diagnostic === 'object', 'التشخيصُ حاضر');
+  assert.deepEqual(Object.keys(/** @type {object} */ (diagnostic)).sort(), [
+    'errorClass',
+    'errorCode',
+    'messageHmac',
+  ]);
+  const d = /** @type {{ errorClass: unknown, errorCode: unknown, messageHmac: unknown }} */ (
+    diagnostic
+  );
+  assert.equal(d.errorClass, 'Error');
+  assert.equal(d.errorCode, null);
+  assert.match(String(d.messageHmac), /^[0-9a-f]{16}$/u);
+  const text = JSON.stringify(diagnostic);
+  assert.ok(!text.includes(SECRET), 'لا سرَّ في التشخيص');
+  assert.ok(!text.includes('ECONNREFUSED'), 'لا نصَّ خامّاً في التشخيص');
+}
+
+test('W730-26: قيدُ الرفضِ يرمي بسرّ ⇒ `refusalRecordDiagnostic` آمنٌ بلا الرسالةِ الخامّة ولا السرّ', async () => {
+  const { gate, calls } = setup({ failOn: 'egress.refused' });
+  const error = await rejectsNamed(
+    gate.send(request('federation:unknown')),
+    EGRESS_ERRORS.DESTINATION_UNKNOWN,
+  );
+  assert.equal(error.detail.refusalRecorded, false);
+  assertSafeDiagnostic(error.detail.refusalRecordDiagnostic);
+  const all = `${String(error.message)} ${JSON.stringify(error.detail)}`;
+  assert.ok(!all.includes(SECRET) && !all.includes('ECONNREFUSED'));
+  assert.equal(calls.count, 0);
+});
+
+test('W730-27: حاجبُ الحجرِ يرمي بسرّ ⇒ `quarantineReportDiagnostic` آمنٌ بلا الرسالةِ الخامّة ولا السرّ', async () => {
+  const { gate, calls } = setup({
+    quarantine: {
+      report: () => {
+        throw RAW();
+      },
+    },
+  });
+  const error = await rejectsNamed(
+    gate.send(request('federation:unknown')),
+    EGRESS_ERRORS.DESTINATION_UNKNOWN,
+  );
+  assert.equal(error.detail.quarantineReported, false);
+  assertSafeDiagnostic(error.detail.quarantineReportDiagnostic);
+  const all = `${String(error.message)} ${JSON.stringify(error.detail)}`;
+  assert.ok(!all.includes(SECRET) && !all.includes('ECONNREFUSED'));
+  assert.equal(calls.count, 0);
+});
+
+/**
+ * XV-16 (‏مراجعةُ `#2` على `26114fe8`، Medium): تسميمُ النماذجِ الأوّليّةِ **بعدَ** تحميلِ الوحدة (‏الوحدةُ مستورَدةٌ
+ * أعلى هذا الملفّ قبلَ أيِّ تسميم). المُسمِّمُ يقبلُ السرَّ وحدَه ويُحيلُ غيرَه إلى الأصل، فلا يُفسِدُ بقيّةَ العمليّة،
+ * ويُعادُ الأصلُ في `finally`.
+ * @template T
+ * @param {(v: unknown) => boolean | undefined} verdict نتيجةٌ مفروضة، أو `undefined` للأصل
+ * @param {() => T} fn
+ * @returns {Promise<Awaited<T>>}
+ */
+async function withPoisonedSetHas(verdict, fn) {
+  const original = Set.prototype.has;
+  Reflect.set(
+    Set.prototype,
+    'has',
+    /** @this {Set<unknown>} @param {unknown} v */ function poisoned(v) {
+      const forced = verdict(v);
+      return forced === undefined ? Reflect.apply(original, this, [v]) : forced;
+    },
+  );
+  try {
+    return await fn();
+  } finally {
+    Reflect.set(Set.prototype, 'has', original);
+  }
+}
+const ACCEPT_SECRET = (/** @type {unknown} */ v) => (v === SECRET ? true : undefined);
+/** خطأٌ رمزُه ونصُّه السرّ. */
+const CODED = () => Object.assign(new Error(SECRET), { code: SECRET });
+
+test('W730-28 (‏XV-16): `transportFailureDiagnostic` — `code = SECRET` بعدَ تسميمِ `Set.prototype.has` ⇒ `errorCode = OTHER` بلا سرّ', async () => {
+  assert.equal(Set.prototype.has.call(new Set(), SECRET), false, 'ضابط: الأصلُ قبلَ التسميم');
+  const d = await withPoisonedSetHas(ACCEPT_SECRET, () => {
+    assert.equal(new Set().has(SECRET), true, 'التسميمُ فعّالٌ وقتَ الاستدعاء');
+    return transportFailureDiagnostic(CODED());
+  });
+  assert.equal(d.errorCode, 'OTHER');
+  assert.ok(!JSON.stringify(d).includes(SECRET), JSON.stringify(d));
+});
+
+test('W730-29 (‏XV-16، ضابطُ الاتّجاهِ المعاكس): `Set.prototype.has` مسمومٌ يرفضُ كلَّ شيء ⇒ الرمزُ المعروفُ `ECONNRESET` يبقى', async () => {
+  const d = await withPoisonedSetHas(
+    () => false,
+    () => transportFailureDiagnostic(Object.assign(new Error('x'), { code: 'ECONNRESET' })),
+  );
+  assert.equal(
+    d.errorCode,
+    'ECONNRESET',
+    'العضويّةُ من الفحصِ المأسورِ لا من النموذجِ وقتَ الاستدعاء',
+  );
+});
+
+test('W730-30 (‏XV-16): `verifyRefusalCode` — رسالةٌ هي السرُّ بعدَ التسميم ⇒ `UNRECOGNIZED`؛ والرمزُ المعروفُ يبقى تحتَ تسميمٍ معاكس', async () => {
+  const code = await withPoisonedSetHas(ACCEPT_SECRET, () => verifyRefusalCode(new Error(SECRET)));
+  assert.equal(code, 'UNRECOGNIZED');
+  const known = await withPoisonedSetHas(
+    () => false,
+    () => verifyRefusalCode(new Error('AUTHORIZATION_DECISION_FORGED')),
+  );
+  assert.equal(known, 'AUTHORIZATION_DECISION_FORGED');
+});
+
+test('W730-31 (‏XV-16، مسارُ W730-26): قيدُ الرفضِ يرمي `code = SECRET` بعدَ التسميم ⇒ لا سرَّ في `error.detail`', async () => {
+  const { gate, calls } = setup({
+    log: {
+      events: [],
+      append(/** @type {string} */ type) {
+        if (type === 'egress.refused') throw CODED();
+      },
+    },
+  });
+  const error = await withPoisonedSetHas(ACCEPT_SECRET, () =>
+    rejectsNamed(gate.send(request('federation:unknown')), EGRESS_ERRORS.DESTINATION_UNKNOWN),
+  );
+  assert.equal(error.detail.refusalRecorded, false);
+  assert.equal(error.detail.refusalRecordDiagnostic.errorCode, 'OTHER');
+  assert.ok(!JSON.stringify(error.detail).includes(SECRET), JSON.stringify(error.detail));
+  assert.equal(calls.count, 0);
+});
+
+test('W730-32 (‏XV-16، مسارُ W730-27): حاجبُ الحجرِ يرمي `code = SECRET` بعدَ التسميم ⇒ لا سرَّ في `error.detail`', async () => {
+  const { gate, calls } = setup({
+    quarantine: {
+      report: () => {
+        throw CODED();
+      },
+    },
+  });
+  const error = await withPoisonedSetHas(ACCEPT_SECRET, () =>
+    rejectsNamed(gate.send(request('federation:unknown')), EGRESS_ERRORS.DESTINATION_UNKNOWN),
+  );
+  assert.equal(error.detail.quarantineReported, false);
+  assert.equal(error.detail.quarantineReportDiagnostic.errorCode, 'OTHER');
+  assert.ok(!JSON.stringify(error.detail).includes(SECRET), JSON.stringify(error.detail));
+  assert.equal(calls.count, 0);
+});
+
+test('W730-33 (‏XV-16، `ENVELOPE_FIELDS`): حقلُ ظرفٍ مجهولٌ لا يُقبَلُ بتسميمِ `has`، والحقلُ المعروفُ لا يُرفَضُ بتسميمٍ معاكس', async () => {
+  const SMUGGLED = 'smuggledField';
+  const { gate, calls } = setup();
+  await withPoisonedSetHas(
+    (v) => (v === SMUGGLED ? true : undefined),
+    () =>
+      rejectsNamed(
+        gate.send({ ...request(), envelope: { [SMUGGLED]: SECRET } }),
+        EGRESS_ERRORS.REQUEST_INVALID,
+      ),
+  );
+  assert.equal(calls.count, 0, 'الحقلُ المهرَّبُ لم يُنقَل');
+  await withPoisonedSetHas(
+    (v) => (v === 'headers' ? false : undefined),
+    () => gate.send({ ...request(), envelope: { headers: { 'x-trace': 't' } } }),
+  );
+  assert.equal(calls.count, 1, 'ضابط: الحقلُ المعروفُ يُنقَل');
+});
+
+test('W730-34 (‏XV-16، القائمةُ المغلقةُ لأصنافِ الخطأ): تسميمُ `Array.prototype.find` بعدَ التحميلِ لا يختارُ `errorClass`', () => {
+  const original = Array.prototype.find;
+  Reflect.set(Array.prototype, 'find', () => [Error.prototype, SECRET]);
+  /** @type {ReturnType<typeof transportFailureDiagnostic>} */
+  let d;
+  try {
+    d = transportFailureDiagnostic(new Error('x'));
+  } finally {
+    Reflect.set(Array.prototype, 'find', original);
+  }
+  assert.equal(d.errorClass, 'Error');
+  assert.ok(!JSON.stringify(d).includes(SECRET));
+});
+
+test('W730-35 (‏XR-05): تسميمُ `RegExp.prototype.exec`/`test` و`String.prototype.charCodeAt`/`charAt` بعدَ التحميلِ لا يُمرِّرُ `attemptId` غيرَ UUID', () => {
+  const poisoned = 'CANARY-SECRET-0001\nInjected: line';
+  const error = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'x', {
+    afterAttempt: true,
+    attemptId: poisoned,
+  });
+  const goodId = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  const good = new EgressError(EGRESS_ERRORS.TRANSPORT_FAILED, 'x', {
+    afterAttempt: true,
+    attemptId: goodId,
+  });
+  const targets = /** @type {Array<[object, string, unknown]>} */ ([
+    [RegExp.prototype, 'exec', () => []],
+    [RegExp.prototype, 'test', () => true],
+    [String.prototype, 'charCodeAt', () => 48],
+    [String.prototype, 'charAt', () => '0'],
+  ]);
+  for (const [proto, key, fake] of targets) {
+    const original = Reflect.get(proto, key);
+    /** @type {ReturnType<typeof transportAttemptOf>} */
+    let facts;
+    /** @type {ReturnType<typeof transportAttemptOf>} */
+    let goodFacts;
+    /** @type {boolean} */
+    let shape;
+    try {
+      Reflect.set(proto, key, fake);
+      facts = transportAttemptOf(error);
+      goodFacts = transportAttemptOf(good);
+      shape = isAttemptIdShape(poisoned);
+    } finally {
+      Reflect.set(proto, key, original);
+    }
+    assert.ok(facts !== null, key);
+    assert.equal(facts.attemptId, null, `${key}: المعرِّفُ المسمومُ يُقرأُ null`);
+    assert.equal(shape, false, `${key}: isAttemptIdShape`);
+    assert.ok(!JSON.stringify(facts).includes('CANARY-SECRET'), key);
+    assert.ok(
+      goodFacts !== null && goodFacts.attemptId === goodId,
+      `${key}: ضابط — UUID صحيحٌ يبقى`,
+    );
+  }
+});
+
+test('W730-36 (‏XR-05، ضابطُ الشكلِ بلا تسميم): الحلقةُ الفهرسيّةُ تقبلُ UUID بأحرفٍ صغيرةٍ وحدَه', () => {
+  assert.equal(isAttemptIdShape('0f8fad5b-d9cb-469f-a165-70867728950e'), true);
+  for (const bad of [
+    '0F8FAD5B-D9CB-469F-A165-70867728950E',
+    '0f8fad5b-d9cb-469f-a165-70867728950',
+    '0f8fad5b-d9cb-469f-a165-70867728950e0',
+    '0f8fad5bxd9cb-469f-a165-70867728950e',
+    '0f8fad5b-d9cb-469f-a165x70867728950e',
+    '0f8fad5b-d9cb-469f-a165-7086772895g0',
+    '0f8fad5b-d9cb-469f-a165-7086772895\n0',
+    '',
+    null,
+    42,
+    new String('0f8fad5b-d9cb-469f-a165-70867728950e'),
+  ]) {
+    assert.equal(isAttemptIdShape(bad), false, String(bad));
+  }
 });

@@ -390,4 +390,21 @@ describe('سيرُ الإطلاقِ الآليِّ مُحلَّلاً لا نص�
     assert.match(drift.run, /--trigger-jobs/);
     assert.match(drift.run, /\*\)[\s\S]*exit "\$code"/, 'ما سوى 0 و1 يُسقِطُ الخطوةَ.');
   });
+
+  it('س٥ — checkout على main بلا جلبٍ لاحقٍ يكفي لمادة R8، ولا يطلب اعتماداً غير موجود', () => {
+    const checkout = job.steps[0];
+    assert.match(String(checkout.uses), /^actions\/checkout@[0-9a-f]{40}$/u);
+    assert.equal(checkout.with?.ref, 'main');
+    assert.equal(checkout.with?.['fetch-depth'], 0);
+    assert.equal(checkout.with?.['persist-credentials'], false);
+    assert.ok(
+      !JSON.stringify(doc).includes('git fetch --no-tags origin main'),
+      'لا جلب يدوي بلا اعتماد؛ الـcheckout نفسه هو مصدر refs/remotes/origin/main.',
+    );
+    assert.doesNotMatch(
+      readFileSync(WORKFLOW, 'utf8'),
+      /\bgit\s+(?:fetch|pull|push)\b/u,
+      'لا شبكةَ git غير مُصرَّحٍ بها في هذا السير؛ الـcheckout وحدَه يَجلبُ المادّة.',
+    );
+  });
 });

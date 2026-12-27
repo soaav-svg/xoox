@@ -22,6 +22,56 @@ const GATE = path.join('src', 'egress', 'egress-gate.mjs');
  */
 const MUTANTS = [
   {
+    name: 'XV-16: رمزُ الناقلِ بـ`.has` المباشرِ ويُعادُ `desc.value` (‏الرأسُ `26114fe8`)',
+    expect: ['W730-28', 'W730-29', 'W730-31', 'W730-32'],
+    edits: [
+      [
+        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
+        "errorCode = typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value) ? desc.value : 'OTHER';",
+      ],
+    ],
+  },
+  {
+    name: 'XV-16: رمزُ الناقلِ بـ`.has` المباشرِ وحدَه (‏والقيمةُ من الجدولِ القانونيّ)',
+    expect: ['W730-29'],
+    edits: [
+      [
+        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
+        "errorCode = (typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value) && Object.hasOwn(KNOWN_TRANSPORT_CANON, desc.value) ? KNOWN_TRANSPORT_CANON[desc.value] : null) ?? 'OTHER';",
+      ],
+    ],
+  },
+  {
+    name: 'XV-16: رمزُ `verify` بـ`.has` المباشرِ ويُعادُ `desc.value` (‏الرأسُ `26114fe8`)',
+    expect: ['W730-30'],
+    edits: [
+      [
+        'const code = closedCode(KNOWN_VERIFY_CODES, KNOWN_VERIFY_CANON, desc.value);',
+        "const code = typeof desc.value === 'string' && KNOWN_VERIFY_CODES.has(desc.value) ? desc.value : null;",
+      ],
+    ],
+  },
+  {
+    name: 'XV-16: `closedCode` يفحصُ بـ`.has` المباشرِ لا المأسور',
+    expect: ['W730-29', 'W730-30'],
+    edits: [['capturedSetHas(set, value) !== true', 'set.has(value) !== true']],
+  },
+  {
+    name: 'XV-16: حقولُ الظرفِ بـ`.has` المباشر',
+    expect: ['W730-33'],
+    edits: [['capturedSetHas(ENVELOPE_FIELDS, key) !== true', '!ENVELOPE_FIELDS.has(key)']],
+  },
+  {
+    name: 'XV-16: صنفُ الخطأِ بـ`Array.prototype.find` وقتَ الاستدعاء',
+    expect: ['W730-34'],
+    edits: [
+      [
+        '        /** @type {[object, string] | null} */\n        let hit = null;\n        for (let i = 0; i < BUILTIN_ERROR_CLASSES.length; i++) {\n          const entry = /** @type {[object, string]} */ (BUILTIN_ERROR_CLASSES[i]);\n          if (entry[0] === proto) {\n            hit = entry;\n            break;\n          }\n        }',
+        '        const hit = BUILTIN_ERROR_CLASSES.find(([p]) => p === proto) ?? null;',
+      ],
+    ],
+  },
+  {
     name: 'رميُ المصنِّفِ يُعادُ خامّاً',
     expect: ['W730-1'],
     edits: [['classifierThrew = true;\n        classifierError = error;', 'throw error;']],
@@ -66,8 +116,8 @@ const MUTANTS = [
     expect: ['W730-7'],
     edits: [
       [
-        '    } catch {\n      outcome.refusalRecorded = false;\n    }',
-        '    } catch (e) {\n      throw e;\n    }',
+        '    } catch (recordError) {\n      outcome.refusalRecorded = false;',
+        '    } catch (recordError) {\n      throw recordError;',
       ],
     ],
   },
@@ -76,8 +126,33 @@ const MUTANTS = [
     expect: ['W730-8'],
     edits: [
       [
-        '      } catch {\n        outcome.quarantineReported = false;\n      }',
-        '      } catch (e) {\n        throw e;\n      }',
+        '      } catch (reportError) {\n        outcome.quarantineReported = false;',
+        '      } catch (reportError) {\n        throw reportError;',
+      ],
+    ],
+  },
+  {
+    name: 'تشخيصُ عطلِ قيدِ الرفضِ يحملُ الرسالةَ الخامّة',
+    expect: ['W730-26'],
+    edits: [
+      [
+        'outcome.refusalRecordDiagnostic = transportFailureDiagnostic(recordError);',
+        'outcome.refusalRecordDiagnostic = { ...transportFailureDiagnostic(recordError), message: String(/** @type {any} */ (recordError)?.message) };',
+      ],
+    ],
+  },
+  {
+    name: 'تشخيصُ عطلِ قيدِ الرفضِ يُحذَف',
+    expect: ['W730-26'],
+    edits: [['outcome.refusalRecordDiagnostic = transportFailureDiagnostic(recordError);', '']],
+  },
+  {
+    name: 'تشخيصُ عطلِ حاجبِ الحجرِ يحملُ الرسالةَ الخامّة',
+    expect: ['W730-27'],
+    edits: [
+      [
+        'outcome.quarantineReportDiagnostic = transportFailureDiagnostic(reportError);',
+        'outcome.quarantineReportDiagnostic = { ...transportFailureDiagnostic(reportError), message: String(/** @type {any} */ (reportError)?.message) };',
       ],
     ],
   },
@@ -233,6 +308,32 @@ const MUTANTS = [
     ],
   },
   {
+    name: 'XR-05: فحصُ شكلِ `attemptId` بـ`RegExp.prototype.test` المأسورِ (‏يستدعي `exec` الديناميكيّة، الرأسُ `1c09f9a8`)',
+    expect: ['W730-35'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        "  if (typeof value !== 'string' || value.length !== UUID_LENGTH) return false;",
+        "  return typeof value === 'string' && Reflect.apply(XR05_TEST, XR05_SHAPE, [value]) === true;\n  // eslint-disable-next-line no-unreachable\n  if (typeof value !== 'string' || value.length !== UUID_LENGTH) return false;",
+      ],
+      [
+        'const UUID_LENGTH = 36;',
+        'const UUID_LENGTH = 36;\nconst XR05_TEST = RegExp.prototype.test;\nconst XR05_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;',
+      ],
+    ],
+  },
+  {
+    name: 'XR-05: موضعُ شرطةٍ لا يُفحَص (‏الموضعُ 23)',
+    expect: ['W730-36'],
+    file: 'src/egress/attempt-facts.mjs',
+    edits: [
+      [
+        'if (i === 8 || i === 13 || i === 18 || i === 23) {',
+        'if (i === 8 || i === 13 || i === 18) {',
+      ],
+    ],
+  },
+  {
     name: 'قيدُ `egress.sent` لا يُنتظَر',
     expect: ['W730-24'],
     edits: [["await this.#log.append('egress.sent'", "this.#log.append('egress.sent'"]],
@@ -269,10 +370,10 @@ function runTarget(dir) {
 /** @param {string} s */
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 
-test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
+test('W730-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة (‏36 بعدَ W730-35/36، XR-05)', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 25$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 36$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

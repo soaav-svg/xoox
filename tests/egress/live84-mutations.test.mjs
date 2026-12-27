@@ -64,8 +64,8 @@ const MUTANTS = [
     expect: ['L84-1', 'L84-1ب', 'L84-4ج'],
     edits: [
       [
-        "typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)",
-        "typeof desc.value === 'string'",
+        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
+        "errorCode = typeof desc.value === 'string' ? desc.value : 'OTHER';",
       ],
     ],
   },
@@ -129,8 +129,8 @@ const MUTANTS = [
     expect: ['L84-4ج'],
     edits: [
       [
-        "typeof desc.value === 'string' && KNOWN_TRANSPORT_CODES.has(desc.value)",
-        "typeof desc.value === 'string' && /^(?:E[A-Z]+|ERR_[A-Z0-9_]{1,60})$/u.test(desc.value)",
+        "errorCode = closedCode(KNOWN_TRANSPORT_CODES, KNOWN_TRANSPORT_CANON, desc.value) ?? 'OTHER';",
+        "errorCode = typeof desc.value === 'string' && /^(?:E[A-Z]+|ERR_[A-Z0-9_]{1,60})$/u.test(desc.value) ? desc.value : 'OTHER';",
       ],
     ],
   },
