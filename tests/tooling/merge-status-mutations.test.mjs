@@ -77,8 +77,8 @@ const MUTANTS = [
     expect: ['MS-3'],
     edits: [
       [
-        'const wl = header?.[1] ?? ids[ids.length - 1]?.[0];',
-        'const wl = ids[ids.length - 1]?.[0];',
+        'const wl = header?.[1] ?? objectOf?.[1] ?? ids[ids.length - 1]?.[0];',
+        'const wl = objectOf?.[1] ?? ids[ids.length - 1]?.[0];',
       ],
     ],
   },
