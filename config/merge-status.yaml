@@ -965,3 +965,21 @@ merges:
     branch: wl-759-phase2-truth-tools
     merge_commit: 4d1fb127d58a9ef8aab798716933dd609173f49f
     merged_at: 2026-12-26
+  - wl: WL-732
+    pr: 6
+    repo: soaav-svg/xoox
+    branch: wl-732-live90-channel-named-text
+    merge_commit: 2eac5339b70543f48de9ce4cb9e3d7388f581c91
+    merged_at: 2026-12-27
+  - wl: WL-737
+    pr: 6
+    repo: soaav-svg/xoox
+    branch: wl-732-live90-channel-named-text
+    merge_commit: 2eac5339b70543f48de9ce4cb9e3d7388f581c91
+    merged_at: 2026-12-27
+  - wl: WL-767
+    pr: 6
+    repo: soaav-svg/xoox
+    branch: wl-732-live90-channel-named-text
+    merge_commit: 2eac5339b70543f48de9ce4cb9e3d7388f581c91
+    merged_at: 2026-12-27
