@@ -35,6 +35,13 @@ const MUTANTS = [
     expect: ['XR004-5'],
     edits: [['rootReal = fs.realpathSync(path.resolve(root));', 'rootReal = path.resolve(root);']],
   },
+  {
+    name: 'فحصُ البادئةِ بلا فاصلِ مسارٍ (‏مجلدٌ شقيقٌ يشتركُ في البادئة)',
+    expect: ['XR004-7'],
+    edits: [
+      ['!realCandidate.startsWith(rootReal + path.sep)', '!realCandidate.startsWith(rootReal)'],
+    ],
+  },
 ];
 
 /** @returns {string} */
@@ -62,7 +69,7 @@ function runTarget(dir) {
 test('XR004-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 6$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 7$/mu, r.out.slice(-800));
 });
 
 for (const mutant of MUTANTS) {

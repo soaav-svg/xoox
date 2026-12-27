@@ -78,6 +78,23 @@ test('XR004-4: ترميزُ صعودٍ لا يعبرُ الجذر', () => {
   }
 });
 
+test('XR004-7: مجلدٌ شقيقٌ يشتركُ مع الجذرِ في البادئةِ لا يُخدَمُ عبرَ رابطٍ رمزيّ', () => {
+  const { base, root } = fixture();
+  const sibling = path.join(base, 'web-evil');
+  fs.mkdirSync(sibling);
+  fs.writeFileSync(path.join(sibling, 'x.js'), 'SECRET');
+  fs.symlinkSync(path.join('..', 'web-evil', 'x.js'), path.join(root, 'alias.js'));
+  try {
+    assert.equal(
+      resolveStaticFile(root, '/alias.js'),
+      null,
+      'خُدِمَ ملفٌّ من مجلدٍ شقيقٍ يشتركُ في البادئةِ — فحصُ الفاصلِ غائب',
+    );
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true });
+  }
+});
+
 test('XR004-5: جذرٌ نفسُه رابطٌ رمزيٌّ يُخدَمُ منه بعدَ حلِّه', () => {
   const base = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xr004-root-')));
   const realRoot = path.join(base, 'real-web');
