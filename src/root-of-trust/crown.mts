@@ -309,8 +309,10 @@ export class CrownGateway {
     // يحكم بمطالبةٍ لا بتفويض.
     if (command.certificate && !this.ca.isValid(command.certificate))
       throw new Error('FORGED_CERTIFICATE');
-    if (this.policy && command.certificate)
-      this.policy.authorize(command.certificate, command.action);
+    // السياسة تُطبَّقُ متى رُكِّبت، ولو غابتِ الشهادة: اشتراطُ وجودِها كانَ
+    // يُسقطُ الحكمَ كلَّه عندَ غيابِها، فيصيرُ غيابُ الشهادةِ طريقاً لتجاوزِ
+    // السياسةِ بدلَ أن يكونَ سبباً لرفضِ الأمرِ (‏`MISSING_CERTIFICATE`).
+    if (this.policy) this.policy.authorize(command.certificate, command.action);
     const accepted: AcceptedRoyalCommand = {
       ...command,
       acceptedAt: new Date(nowMs).toISOString(),
