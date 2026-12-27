@@ -58,8 +58,8 @@ const MUTANTS = [
     expect: ['TG-4'],
     edits: [
       [
-        'return `EGRESS_REFUSED (${named.code}): ${named.text}`;',
-        'return `EGRESS_REFUSED: ${named.text}`;',
+        'return `EGRESS_REFUSED (${listedEgressCode(named.code)}): ${NAMED_TEXT_WITHHELD}`;',
+        'return `EGRESS_REFUSED: ${NAMED_TEXT_WITHHELD}`;',
       ],
     ],
   },

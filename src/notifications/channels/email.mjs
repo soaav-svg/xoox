@@ -45,7 +45,12 @@
 
 import { createNotificationResult } from '../dispatcher.mjs';
 import { EgressError } from '../../egress/egress-gate.mjs';
-import { formatTransportAttempt, transportAttemptOf } from '../../egress/attempt-facts.mjs';
+import {
+  NAMED_TEXT_WITHHELD,
+  formatTransportAttempt,
+  listedEgressCode,
+  transportAttemptOf,
+} from '../../egress/attempt-facts.mjs';
 
 /**
  * موصلُ البريد — يُرسِلُ رسالةً عبرَ SMTP باستخدام وحدات Node.js المدمجة.
@@ -153,7 +158,9 @@ export function EmailChannel(deps) {
           const code = named?.code ?? '';
           // ‏`WL-730` (‏مراجعةُ `#2` الحاجبة): «بعدَ المحاولة» من القائمةِ المغلقةِ في `attempt-facts` — فشلُ قيدِ الخاتمةِ
           // بعدَ نقلٍ تمَّ (‏`EGRESS_OUTCOME_LOG_FAILED`) ليس رفضاً «لم يخرج» يُعادُ إرسالُه أعمى.
-          const isRefusal = code.startsWith('EGRESS_') && transportAttemptOf(error) === null;
+          // مراجعةُ `#6` الخامسة: الرفضُ كلُّ مسمّىً ليس «بعدَ المحاولة» — كقناةِ Telegram — لا ما بدأ رمزُه بـ`EGRESS_`:
+          // رمزٌ مسمّى بلا البادئةِ كانَ يُقرأُ «فشلَ نقل» هنا و«رفضاً» هناك لِلخطأِ نفسِه.
+          const isRefusal = named !== null && transportAttemptOf(error) === null;
           // الرفضُ يبقى برمزِهِ المستقرِّ (`EGRESS_REFUSED`) معَ ظهورِ رمزِ البوابةِ
           // المحدَّدِ في الرسالةِ — لا رمزًا مُلَفَّقًا يُخفي سببَ الرفضِ.
           const prefix = isRefusal ? 'EGRESS_REFUSED' : 'EGRESS_TRANSPORT_FAILED';
@@ -162,7 +169,7 @@ export function EmailChannel(deps) {
           const attempt = transportAttemptOf(error);
           const detail =
             isRefusal && code
-              ? ` (${code})`
+              ? ` (${listedEgressCode(code)})`
               : attempt !== null
                 ? ` ${formatTransportAttempt(attempt)}`
                 : '';
@@ -172,7 +179,8 @@ export function EmailChannel(deps) {
             maskedDestination: maskEmail(destination),
             state: 'failed',
             attemptedAtMs: message.sentAtMs,
-            failureReason: `${prefix}${detail}: ${named?.text ?? 'خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)'}`,
+            // `WL-732`: نصُّ المسمّى محجوبٌ كغيرِ المسمّى — مُنشئُ `EgressError` مُصدَّرٌ فالاسمُ لا يُثبِتُ مصدرَ النصّ.
+            failureReason: `${prefix}${detail}: ${named === null ? 'خطأٌ غيرُ مسمّى (‏نصُّه محجوبٌ، LIVE-90)' : NAMED_TEXT_WITHHELD}`,
           });
         }
       }
