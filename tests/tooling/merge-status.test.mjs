@@ -177,10 +177,7 @@ test('MS-9: `PS15` — موضوعُ العبارةِ مفعولُ «غير مد�
     merge_commit: SHA_D,
     merged_at: '2026-12-25',
   };
-  const LOG_BOTH = [
-    '### [2026-12-26] — WL-763 — x\n',
-    '### [2026-12-25] — WL-730 — y\n',
-  ].join('');
+  const LOG_BOTH = ['### [2026-12-26] — WL-763 — x\n', '### [2026-12-25] — WL-730 — y\n'].join('');
   const header = '| المعرّف | الوصف | المعيار | المالك |\n| --- | --- | --- | --- |\n';
   /** @param {object[]} merges @param {string} body */
   const verifyWith = (merges, body) =>
@@ -216,13 +213,17 @@ test('MS-9: `PS15` — موضوعُ العبارةِ مفعولُ «غير مد�
   assert.deepEqual(
     verifyWith(
       [claimC, claimD],
-      '| `LIVE-90` | مبنيٌّ على `WL-763`؛ غيرُ مدموجةٍ من `WL-730` مدموجٌ في ' + `\`${fpD}\`. | م | منفذ |`,
+      '| `LIVE-90` | مبنيٌّ على `WL-763`؛ غيرُ مدموجةٍ من `WL-730` مدموجٌ في ' +
+        `\`${fpD}\`. | م | منفذ |`,
     ),
     [],
   );
   // (د) لا ترويسةَ ولا مفعولَ «من»: يبقى السقوطُ إلى أقربِ مُدخلةٍ قبلَها كما كان (‏`WL-763`).
   assert.deepEqual(
-    verifyWith([claimC, claimD], '| `LIVE-9` | منفَّذ في `WL-763` بانتظار الدمج بلا بصمة. | م | منفذ |'),
+    verifyWith(
+      [claimC, claimD],
+      '| `LIVE-9` | منفَّذ في `WL-763` بانتظار الدمج بلا بصمة. | م | منفذ |',
+    ),
     ['PS15/MERGE-STALE-DEBT'],
   );
 });
