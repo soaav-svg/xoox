@@ -29,17 +29,52 @@ import { registerTmpRoot } from './tmp-roots.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(HERE, '..', '..');
 
+/** النسخُ الأقدمُ من هذا تُكنَسُ عندَ إنشاءِ نسخةٍ جديدةٍ بالبادئةِ نفسِها — بقايا `SIGKILL` (‏مراجعةُ `#40`، الدورة 6). */
+export const STALE_COPY_MS = 60 * 60 * 1000;
+
+/**
+ * يمحو من `os.tmpdir()` كلَّ مجلدٍ يبدأُ بـ`prefix` أقدمَ من `STALE_COPY_MS` — لا يمسُّ الأحدثَ (‏قد تكونُ نسخةَ تشغيلٍ
+ * متزامنٍ قائم). البادئةُ يجبُ أن تبدأَ بـ`xuux-` فلا يُكنَسُ ما ليسَ لنا.
+ *
+ * @param {string} prefix
+ * @param {number} [now]
+ * @returns {string[]} ما مُحي
+ */
+export function sweepStaleCopies(prefix, now = Date.now()) {
+  if (!/^xuux-[\w-]+-$/u.test(prefix)) throw new Error(`بادئةٌ لا تُكنَس: ${prefix}`);
+  const tmp = os.tmpdir();
+  /** @type {string[]} */
+  const removed = [];
+  for (const name of fs.readdirSync(tmp)) {
+    if (!name.startsWith(prefix)) continue;
+    const abs = path.join(tmp, name);
+    try {
+      const st = fs.lstatSync(abs);
+      if (!st.isDirectory() || now - st.mtimeMs <= STALE_COPY_MS) continue;
+      fs.rmSync(abs, { recursive: true, force: true });
+      removed.push(abs);
+    } catch {
+      // مُحيَ بيدٍ أخرى بينَ القراءةِ والمحو — لا شيءَ يُفعَل.
+    }
+  }
+  return removed;
+}
+
 /**
  * @param {string} [prefix]
+ * @param {{ source?: string }} [options] `source`: جذرُ المستودعِ المنسوخ (افتراضاً هذا المستودع) — اختباراتُ
+ *   المساعدِ نفسِه تمرّرُ مستودعاً مؤقّتاً، فانحدارُه لا يكتبُ في الشجرةِ الحقيقيّة.
  * @returns {{ root: string, writeInCopy: (rel: string, content: string | Buffer) => void,
  *   removeInCopy: (rel: string) => void, run: (script: string, args?: string[]) => { status: number | null, out: string },
  *   dispose: () => void }}
  */
-export function makeRepoCopy(prefix = 'xuux-repo-copy-') {
+export function makeRepoCopy(prefix = 'xuux-repo-copy-', options = {}) {
+  const source = path.resolve(options.source ?? REPO_ROOT);
+  sweepStaleCopies(prefix);
   const root = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
   let linkable = true;
-  for (const rel of listTrackedFiles({ cwd: REPO_ROOT })) {
-    const src = path.join(REPO_ROOT, rel);
+  for (const rel of listTrackedFiles({ cwd: source })) {
+    const src = path.join(source, rel);
     const dst = path.join(root, rel);
     /** @type {fs.Stats} */
     let st;
@@ -65,8 +100,10 @@ export function makeRepoCopy(prefix = 'xuux-repo-copy-') {
     }
     fs.copyFileSync(src, dst);
   }
-  fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(root, 'node_modules'), 'dir');
-  fs.writeFileSync(path.join(root, '.git'), `gitdir: ${path.join(REPO_ROOT, '.git')}\n`);
+  if (fs.existsSync(path.join(source, 'node_modules'))) {
+    fs.symlinkSync(path.join(source, 'node_modules'), path.join(root, 'node_modules'), 'dir');
+  }
+  fs.writeFileSync(path.join(root, '.git'), `gitdir: ${path.join(source, '.git')}\n`);
 
   /** @param {string} rel */
   const inside = (rel) => {
