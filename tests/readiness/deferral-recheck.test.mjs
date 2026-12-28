@@ -193,6 +193,10 @@ test('مُطفَرةٌ في السجلِّ: حذفُ موعدِ تأجيلٍ ي�
     assert.match(guarded.out, /R12/u);
   } finally {
     copy.dispose();
-    assert.equal(fs.readFileSync(DEFERRALS, 'utf8'), original, 'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه');
+    assert.equal(
+      fs.readFileSync(DEFERRALS, 'utf8'),
+      original,
+      'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه',
+    );
   }
 });

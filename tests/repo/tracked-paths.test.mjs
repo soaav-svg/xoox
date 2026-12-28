@@ -113,7 +113,11 @@ test('حاجزُ القوالبِ يسقُطُ على إذنٍ نائمٍ — م
   const original = fs.readFileSync(ALLOWLIST);
   const rel = 'docs/audit/template-allowlist.txt';
   const probes = [
-    { line: 'civilization/001-domain/لا-وجودَ-له.md', needle: 'لا وجودَ له على القرصِ', file: false },
+    {
+      line: 'civilization/001-domain/لا-وجودَ-له.md',
+      needle: 'لا وجودَ له على القرصِ',
+      file: false,
+    },
     {
       line: 'civilization/001-domain/probe-doc11-untracked.md',
       needle: 'موجودٌ وغيرُ متعقَّبٍ في Git',
@@ -126,7 +130,11 @@ test('حاجزُ القوالبِ يسقُطُ على إذنٍ نائمٍ — م
     const copy = makeRepoCopy('xuux-wl776-allowlist-');
     try {
       // ضابط: النسخةُ غيرُ المطفَّرةِ تمرُّ — فالرسوبُ بعدَها من الطفرةِ لا من النسخ.
-      assert.equal(copy.run('scripts/guard-templates.mjs').status, 0, 'النسخةُ غيرُ المطفَّرةِ رُفِضَت');
+      assert.equal(
+        copy.run('scripts/guard-templates.mjs').status,
+        0,
+        'النسخةُ غيرُ المطفَّرةِ رُفِضَت',
+      );
       if (probe.file) copy.writeInCopy(probe.line, 'مِجَسٌّ مؤقّتٌ.\n');
       copy.writeInCopy(rel, `${original.toString('utf8')}${probe.line}\n`);
       const { status, out } = copy.run('scripts/guard-templates.mjs');
@@ -138,7 +146,11 @@ test('حاجزُ القوالبِ يسقُطُ على إذنٍ نائمٍ — م
     }
   }
 
-  assert.deepEqual(fs.readFileSync(ALLOWLIST), original, 'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه.');
+  assert.deepEqual(
+    fs.readFileSync(ALLOWLIST),
+    original,
+    'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه.',
+  );
   assert.equal(fs.existsSync(untracked), false, 'المِجَسُّ ظهرَ في الشجرةِ الحقيقيّة.');
   const after = execFileSync('node', ['scripts/guard-templates.mjs'], {
     cwd: ROOT,

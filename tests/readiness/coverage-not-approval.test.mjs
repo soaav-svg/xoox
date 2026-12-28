@@ -31,7 +31,6 @@ import {
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const REPORT = path.join(ROOT, 'docs/READINESS_REPORT.md');
-const GUARD = path.join(ROOT, 'scripts/guard-readiness.mjs');
 const GENERATOR = path.join(ROOT, 'scripts/readiness-report.mjs');
 
 /**
@@ -71,7 +70,11 @@ function guardAfterMutation(mutate) {
     return { status: r.status, stdout: r.out, stderr: r.out };
   } finally {
     copy.dispose();
-    assert.equal(fs.readFileSync(REPORT, 'utf8'), original, 'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه');
+    assert.equal(
+      fs.readFileSync(REPORT, 'utf8'),
+      original,
+      'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه',
+    );
   }
 }
 
