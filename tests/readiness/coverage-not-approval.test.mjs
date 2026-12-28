@@ -19,6 +19,7 @@ import path from 'node:path';
 import process from 'node:process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { makeRepoCopy } from '../helpers/repo-copy.mjs';
 
 import { loadReadinessContract } from '../../src/readiness/contract.mjs';
 import {
@@ -53,21 +54,24 @@ function run(script, args = []) {
 }
 
 /**
- * يُصطنَع الإخلالُ في التقريرِ المُقيَّدِ ثمّ يُردُّ الأصلُ حتماً.
+ * يُصطنَع الإخلالُ في **نسخةٍ مؤقّتةٍ** من الشجرةِ ويُشغَّلُ حاجزُها هي، والأصلُ لا يُلمَس (‏`WL-776`،
+ * `TEST-INPLACE-MUTATION`: كانت الطفرةُ تُكتَبُ في `docs/READINESS_REPORT.md` الحقيقيِّ ثمّ تُعادُ في `finally`).
  *
  * @param {(text: string) => string} mutate
  * @returns {{ status: number | null, stdout: string, stderr: string }}
  */
 function guardAfterMutation(mutate) {
   const original = fs.readFileSync(REPORT, 'utf8');
+  const copy = makeRepoCopy('xuux-wl776-report-');
   try {
     const mutated = mutate(original);
     assert.notEqual(mutated, original, 'الإخلالُ المُصطنَعُ لم يُغيِّر شيئاً فلا يُقاس رفضٌ');
-    fs.writeFileSync(REPORT, mutated, 'utf8');
-    return run(GUARD);
+    copy.writeInCopy('docs/READINESS_REPORT.md', mutated);
+    const r = copy.run('scripts/guard-readiness.mjs');
+    return { status: r.status, stdout: r.out, stderr: r.out };
   } finally {
-    fs.writeFileSync(REPORT, original, 'utf8');
-    assert.equal(fs.readFileSync(REPORT, 'utf8'), original, 'الأصلُ لم يُردَّ بعدَ الإخلالِ');
+    copy.dispose();
+    assert.equal(fs.readFileSync(REPORT, 'utf8'), original, 'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه');
   }
 }
 
