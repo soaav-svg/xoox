@@ -7,9 +7,7 @@
 
 # جذر الثقة — أعلى حساسية في المستودع، لا يُمسّ بلا مراجعة
 /src/root-of-trust/     @soaav-svg
-/src/crown/             @soaav-svg
 /src/identity/          @soaav-svg
-/src/security/          @soaav-svg
 
 # المرجعية التوثيقية الملزمة
 /GOVERNANCE_RULE.md     @soaav-svg
