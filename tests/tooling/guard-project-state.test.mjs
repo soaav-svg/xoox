@@ -500,6 +500,14 @@ test('WL774-3 — وتغييرُه بلا تسميتِه يبقى مرفوضاً
   assert.match(r.out, /PS4\/UNRECORDED-FILE: `CODEOWNERS`/u);
 });
 
+// ‏مراجعةُ `xuuux-voox` لـ`#38` (‏الدورة 4): طفرةُ «مطابقةُ الاسمِ الأخيرِ» (‏`f.split('/').pop() === token`) كانت
+// تنجو من `WL774-1..3` ومن الملفِّ كاملاً — فعقدُ «لا يتّسعُ الغطاء» لم يكن مُثبَتاً للمسارِ المتداخل.
+test('WL774-4 — الاسمُ العاري لا يغطّي ملفّاً متداخلاً بالاسمِ نفسِه (‏`LICENSE` ≠ `docs/LICENSE`)', () => {
+  assert.deepEqual(declaredPaths('- `LICENSE`', ['docs/LICENSE']), []);
+  assert.deepEqual(declaredPaths('- `CODEOWNERS`', ['.github/CODEOWNERS']), []);
+  assert.deepEqual(declaredPaths('- `CODEOWNERS`', ['CODEOWNERS']), ['CODEOWNERS']);
+});
+
 test('المستودعُ نفسُه: العقدُ يُقرأ، ونقطةُ الدخولِ وملخّصُ التسليمِ موجودان، والخطّافُ يُشغِّلُ الحاجز', () => {
   assert.equal(manifest.entryPoint, 'AGENTS.md');
   const agents = readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
