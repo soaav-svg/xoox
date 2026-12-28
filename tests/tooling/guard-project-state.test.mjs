@@ -457,6 +457,49 @@ test('المساراتُ المُعلَنةُ: بادئاتٌ وأنماطٌ و�
   );
 });
 
+// ═══ ملفٌّ جذريٌّ بلا امتداد (‏`WL-774`) ═══
+//
+// الحادثةُ: `#37` (‏`XR-007`) غيّرَ `CODEOWNERS` وسمّاه في «الملفات المتأثرة»، فرفضَه الحاجزُ بـ`PS4`
+// (‏تشغيل `52202917033`) لأنّ `declaredPaths` لا يعُدُّ رمزاً بلا `/` ولا امتدادٍ مساراً — فلا طلبَ
+// يمسُّ ملفّاً جذريّاً بلا امتدادٍ يمرُّ أبداً.
+
+test('WL774-1 — رمزٌ عارٍ يُقبَلُ مساراً إن طابقَ ملفّاً في الفرقِ حرفيّاً وحدَه', () => {
+  const section = '`CODEOWNERS` · `LICENSE` · `main` · `RISK-0054` · `src/a.mjs`';
+  assert.deepEqual(declaredPaths(section, ['CODEOWNERS', 'src/a.mjs']), [
+    'CODEOWNERS',
+    'src/a.mjs',
+  ]);
+  // بلا قائمةِ الفرقِ يبقى السلوكُ القديمُ حرفاً.
+  assert.deepEqual(declaredPaths(section), ['src/a.mjs']);
+  // لا يطابقُ إلّا نفسَه: لا بادئةَ ولا حالةَ أحرفٍ أخرى.
+  assert.deepEqual(declaredPaths('`codeowners` · `CODE`', ['CODEOWNERS']), []);
+});
+
+test('WL774-2 — تغييرُ `CODEOWNERS` مع تسميتِه في المُدخلةِ يمرُّ (‏كانَ PS4 أبداً)', () => {
+  const root = fixture();
+  write(root, 'CODEOWNERS', '/src/ @owner\n');
+  addEntry(root, { files: ['CODEOWNERS', 'PROJECT_STATUS.md'] });
+  regenerateHandoff(root);
+  commit(root, 'codeowners + memory');
+  const r = runGuard(root);
+  assert.equal(r.status, 0, r.out);
+  assert.doesNotMatch(r.out, /PS4\/UNRECORDED-FILE/u);
+});
+
+test('WL774-3 — وتغييرُه بلا تسميتِه يبقى مرفوضاً بـPS4 (‏لا يتّسعُ الغطاء)', () => {
+  const root = fixture();
+  write(root, 'CODEOWNERS', '/src/ @owner\n');
+  addEntry(root, {
+    files: ['PROJECT_STATUS.md'],
+    extra: '- `CODEOWNERS` يُذكَرُ هنا خارجَ القسم.\n',
+  });
+  regenerateHandoff(root);
+  commit(root, 'codeowners unnamed');
+  const r = runGuard(root);
+  assert.equal(r.status, 1, r.out);
+  assert.match(r.out, /PS4\/UNRECORDED-FILE: `CODEOWNERS`/u);
+});
+
 test('المستودعُ نفسُه: العقدُ يُقرأ، ونقطةُ الدخولِ وملخّصُ التسليمِ موجودان، والخطّافُ يُشغِّلُ الحاجز', () => {
   assert.equal(manifest.entryPoint, 'AGENTS.md');
   const agents = readFileSync(path.join(REPO, 'AGENTS.md'), 'utf8');
