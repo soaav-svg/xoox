@@ -61,3 +61,13 @@ test('XR005-4: السياسةُ تُطبَّقُ على غيرِ الحسّاس�
   const cmd = createRoyalCommand('inspect', 'state');
   assert.throws(() => crown.command(cmd, king.sign(cmd)), /MISSING_CERTIFICATE/u);
 });
+
+test('XR005-5: شهادةٌ صحيحةٌ تملكُ القدرةَ تُقبَلُ (السياسةُ لا تُغلقُ المسارَ المشروع)', () => {
+  const { king, ca, crown } = gatewayWithPolicy();
+  const cmd = {
+    ...createRoyalCommand('inspect', 'state'),
+    certificate: ca.issue('agent:one', 'observer', ['action:inspect']),
+  };
+  const accepted = crown.command(cmd, king.sign(cmd));
+  assert.equal(accepted.id, cmd.id);
+});

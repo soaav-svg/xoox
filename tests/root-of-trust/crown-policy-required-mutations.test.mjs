@@ -43,7 +43,7 @@ function runTarget(dir) {
 test('XR005-M0: الشجرةُ غيرُ المطفَّرةِ تنجحُ في النسخة', () => {
   const r = runTarget(copyTree());
   assert.equal(r.status, 0, r.out.slice(-2000));
-  assert.match(r.out, /^# pass 4$/mu, r.out.slice(-800));
+  assert.match(r.out, /^# pass 5$/mu, r.out.slice(-800));
 });
 
 test('XR005-M1: إعادةُ الشرطِ المعيبِ (السياسةُ مشروطةٌ بالشهادة) ⇒ يرسبُ XR005-1', () => {
