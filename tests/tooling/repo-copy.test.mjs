@@ -121,3 +121,65 @@ test('WL776-4: نسخةٌ أقدمُ من العتبةِ بالبادئةِ نف
     for (const d of [old, fresh, foreign, source]) fs.rmSync(d, { recursive: true, force: true });
   }
 });
+
+test('WL776-5 (‏XR-012): لا كتابةَ ولا محوَ عبرَ رابطٍ رمزيّ — `node_modules` الأصليُّ ورابطٌ متعقَّبٌ إلى الخارج', () => {
+  const source = scratchRepo();
+  const outside = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xuux-wl776-out-')));
+  const pkg = path.join(source, 'node_modules', 'pkg', 'package.json');
+  fs.mkdirSync(path.dirname(pkg), { recursive: true });
+  fs.writeFileSync(pkg, '{}\n');
+  fs.symlinkSync(outside, path.join(source, 'docs', 'ext'));
+  execFileSync('git', ['add', 'docs/ext'], { cwd: source });
+  const copy = makeRepoCopy('xuux-wl776-unit-', { source });
+  try {
+    // ضابط: الرابطانِ في النسخةِ رابطانِ فعلاً، وإلّا فالحالةُ لا تقيسُ شيئاً.
+    assert.ok(fs.lstatSync(path.join(copy.root, 'node_modules')).isSymbolicLink());
+    assert.ok(fs.lstatSync(path.join(copy.root, 'docs', 'ext')).isSymbolicLink());
+    assert.throws(() => copy.writeInCopy('node_modules/.probe-wl776', 'x'), /خارجَ النسخة/u);
+    assert.throws(() => copy.writeInCopy('node_modules/pkg/new/deep.txt', 'x'), /خارجَ النسخة/u);
+    assert.throws(() => copy.removeInCopy('node_modules/pkg/package.json'), /خارجَ النسخة/u);
+    assert.throws(() => copy.writeInCopy('docs/ext/f', 'x'), /خارجَ النسخة/u);
+    assert.equal(fs.existsSync(path.join(source, 'node_modules', '.probe-wl776')), false);
+    assert.equal(fs.existsSync(path.join(source, 'node_modules', 'pkg', 'new')), false);
+    assert.equal(fs.readFileSync(pkg, 'utf8'), '{}\n');
+    assert.deepEqual(fs.readdirSync(outside), []);
+    // والكتابةُ داخلَ النسخةِ ما زالت تعمل، والقراءةُ عبرَ الرابطِ مقصودة.
+    copy.writeInCopy('docs/new-wl776.txt', 'y');
+    assert.equal(
+      fs.readFileSync(path.join(copy.root, 'node_modules', 'pkg', 'package.json'), 'utf8'),
+      '{}\n',
+    );
+  } finally {
+    copy.dispose();
+    for (const d of [outside, source]) fs.rmSync(d, { recursive: true, force: true });
+  }
+});
+
+test('WL776-6 (‏XR-013): النسخُ من `git worktree` — `.git` في المصدرِ ملفٌّ، و`git ls-files` في النسخةِ يساوي المصدر', () => {
+  const main = scratchRepo();
+  const wt = path.join(
+    registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xuux-wl776-wt-'))),
+    'w',
+  );
+  const git = (/** @type {string} */ cwd, /** @type {string[]} */ args) =>
+    execFileSync('git', args, { cwd, encoding: 'utf8' });
+  try {
+    git(main, ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-q', '-m', 'init']);
+    git(main, ['worktree', 'add', '-q', '-b', 'wl776-wt', wt]);
+    fs.writeFileSync(path.join(wt, 'docs', 'wt-only.txt'), 'w\n');
+    git(wt, ['add', 'docs/wt-only.txt']);
+    assert.ok(fs.lstatSync(path.join(wt, '.git')).isFile(), 'ضابط: `.git` في الـworktree ملفّ');
+    const copy = makeRepoCopy('xuux-wl776-unit-', { source: wt });
+    try {
+      const ls = (/** @type {string} */ cwd) =>
+        git(cwd, ['ls-files', '-z']).split('\0').filter(Boolean);
+      assert.deepEqual(ls(copy.root), [REL, 'docs/wt-only.txt']);
+      assert.deepEqual(ls(copy.root), ls(wt));
+    } finally {
+      copy.dispose();
+    }
+  } finally {
+    fs.rmSync(path.dirname(wt), { recursive: true, force: true });
+    fs.rmSync(main, { recursive: true, force: true });
+  }
+});

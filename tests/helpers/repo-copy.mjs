@@ -13,10 +13,14 @@
  * **حدٌّ مُعلَن:** النسخةُ تحملُ الملفّاتِ المتعقَّبةَ وحدَها؛ وحاجزٌ يكتبُ في فهرسِ Git (‏`git add`/`status` مُحدِّثاً)
  * يكتبُ في فهرسِ الأصل — والحواجزُ المستعمَلةُ هنا تقرأُ بـ`ls-files` فقط.
  *
+ * **الحدُّ بالمسارِ الحقيقيّ (‏`XR-012`، مراجعةُ الدورة 7):** `writeInCopy`/`removeInCopy` ترفضانِ مساراً أقربُ أبٍ موجودٍ
+ * له يقعُ بـ`realpath` خارجَ النسخة — فلا كتابةَ ولا محوَ في `node_modules` الأصليِّ ولا عبرَ رابطٍ رمزيٍّ متعقَّب.
+ * والقراءةُ عبرَ تلكَ الروابطِ (‏تشغيلُ الحواجز) مقصودةٌ ولا تُقيَّد.
+ *
  * @module tests/helpers/repo-copy
  */
 
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -103,12 +107,26 @@ export function makeRepoCopy(prefix = 'xuux-repo-copy-', options = {}) {
   if (fs.existsSync(path.join(source, 'node_modules'))) {
     fs.symlinkSync(path.join(source, 'node_modules'), path.join(root, 'node_modules'), 'dir');
   }
-  fs.writeFileSync(path.join(root, '.git'), `gitdir: ${path.join(source, '.git')}\n`);
+  // ‏`XR-013`: في `git worktree` يكونُ `<source>/.git` ملفّاً لا مجلداً — فالمرجعُ مجلدُ Git الحقيقيُّ كما يحلُّه Git.
+  const gitDir = execFileSync('git', ['-C', source, 'rev-parse', '--absolute-git-dir'], {
+    encoding: 'utf8',
+  }).trim();
+  fs.writeFileSync(path.join(root, '.git'), `gitdir: ${gitDir}\n`);
+  const realRoot = fs.realpathSync(root);
 
   /** @param {string} rel */
   const inside = (rel) => {
     const abs = path.resolve(root, rel);
     if (!abs.startsWith(`${root}${path.sep}`)) throw new Error(`مسارٌ خارجَ النسخة: ${rel}`);
+    // ‏`XR-012`: الحدُّ النصّيُّ لا يكفي — أبٌ رابطٌ رمزيٌّ (‏`node_modules` أو أيُّ رابطٍ متعقَّبٍ منسوخٍ كما هو)
+    // يُخرِجُ الكتابةَ إلى الأصل. فالمقياسُ `realpath` لأقربِ أبٍ موجودٍ للمسار؛ والورقةُ نفسُها إن كانت رابطاً
+    // تُفَكُّ بـ`rmSync` (‏يمحو الرابطَ لا هدفَه) قبلَ الكتابة.
+    let parent = path.dirname(abs);
+    while (!fs.existsSync(parent)) parent = path.dirname(parent);
+    const realParent = fs.realpathSync(parent);
+    if (realParent !== realRoot && !realParent.startsWith(`${realRoot}${path.sep}`)) {
+      throw new Error(`مسارٌ خارجَ النسخة: ${rel}`);
+    }
     return abs;
   };
   return {
