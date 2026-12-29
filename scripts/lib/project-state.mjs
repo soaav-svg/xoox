@@ -863,14 +863,26 @@ export function affectedFilesSection(body) {
  * يستخرجُ المساراتِ المُعلَنةَ في قسمٍ: كلُّ رمزٍ بينَ علامتَيْ كودٍ يُشبِهُ مساراً
  * (‏فيه `/` أو امتدادٌ، بلا فراغٍ) — بادئةُ مجلّدٍ إن انتهى بـ`/`، ونمطٌ إن حوى `*`.
  *
+ * **ملفٌّ جذريٌّ بلا امتداد (‏`WL-774`):** رمزٌ عارٍ بلا `/` ولا امتدادٍ (‏`CODEOWNERS`، `LICENSE`)
+ * لا يُشبِهُ مساراً بهذا التعريف، فكانَ الطلبُ الذي يمسُّه مرفوضاً بـ`PS4` أبداً وإن سمّاه
+ * (‏انكشفَ في `#37`، تشغيل `52202917033`). فيُقبَلُ مساراً **إن طابقَ حرفيّاً** ملفّاً في
+ * `exactFiles` (‏ملفّاتُ الفرق) وحدَه — فلا يغطّي إلّا نفسَه، ولا يصيرُ ذكرُ `main` أو `RISK-0054`
+ * ادّعاءً. **حدٌّ معلَن:** تسميةُ ملفٍّ جذريٍّ بلا امتدادٍ لم يتغيَّرْ لا تُلتقَطُ `PS5` (‏كما قبلُ).
+ *
  * @param {string} section
+ * @param {Iterable<string>} [exactFiles]
  * @returns {string[]}
  */
-export function declaredPaths(section) {
+export function declaredPaths(section, exactFiles = []) {
+  const exact = new Set(exactFiles);
   /** @type {string[]} */
   const out = [];
   for (const match of String(section).matchAll(/`([^`\s]+)`/gu)) {
     const token = String(match[1]);
+    if (/^[\w.-]+$/u.test(token) && !token.includes('/') && exact.has(token)) {
+      out.push(token);
+      continue;
+    }
     if (
       /^[\w.*-][\w./*@+-]*$/u.test(token) &&
       (token.includes('/') || /\.[A-Za-z][A-Za-z0-9]*$/u.test(token))
@@ -1129,7 +1141,12 @@ export function evaluateProjectState(input) {
         });
         continue;
       }
-      declared.push(...declaredPaths(section));
+      declared.push(
+        ...declaredPaths(
+          section,
+          changed.map((f) => f.path),
+        ),
+      );
     }
 
     const mustCover = [...executive, ...memoryBeyondRecords];
