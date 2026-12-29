@@ -1669,8 +1669,16 @@ export function verifyMergeStatus(input) {
       const headerStart = before.lastIndexOf('**[');
       const header =
         headerStart === -1 ? null : /^\*\*\[`?(WL-\d{3})`?/u.exec(before.slice(headerStart));
+      // ‏موضوعُ العبارةِ بلا ترويسةِ تحديث: مفعولُ «غير مدموج من `WL-N`» هو `WL-N` نفسُه،
+      // ‏لا «أقربُ مُعرّفٍ يسبقُها» — إذ قد يكونُ ذلك المُعرّفُ مؤلِّفَ تصحيحٍ مؤرَّخٍ
+      // ‏(‏`**[تصحيح مؤرخ … `WL-X`:]**`) لا موضوعَ الحكم. النسبُ إلى المؤلِّفِ يُطالِبُ
+      // ‏ببصمةِ دمجٍ لا تخصُّ العبارةَ (‏`WL-763` مؤلِّفٌ، و`WL-730` موضوعٌ في `LIVE-90`).
+      const objectOf =
+        header === null
+          ? /^\s*ة?\s*من\s+`?(WL-\d{3})`?/u.exec(text.slice(at + phrase[0].length))
+          : null;
       const ids = [...before.matchAll(/WL-\d{3}/gu)];
-      const wl = header?.[1] ?? ids[ids.length - 1]?.[0];
+      const wl = header?.[1] ?? objectOf?.[1] ?? ids[ids.length - 1]?.[0];
       if (wl === undefined) continue;
       const claims = merged.get(wl);
       if (claims === undefined) continue;

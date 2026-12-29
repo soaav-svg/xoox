@@ -153,6 +153,81 @@ test('MS-3: PS15: صفٌّ غيرُ مُغلَقٍ يقولُ «غيرُ مدم�
   );
 });
 
+test('MS-9: `PS15` — موضوعُ العبارةِ مفعولُ «غير مدموج من `WL-N`» لا مؤلِّفُ تصحيحٍ مؤرَّخٍ يسبقُها (‏`LIVE-90`: `WL-730` موضوعٌ، `WL-763` مؤلِّفٌ)', () => {
+  const SHA_C = 'c'.repeat(40); // WL-763 ⇐ #27
+  const SHA_D = 'd'.repeat(40); // WL-730 ⇐ #2
+  const fpD = SHA_D.slice(0, 8);
+  const ancestorsBoth = new Map([
+    [SHA_C, 'Merge pull request #27 from soaav-svg/wl-759-phase2-truth-tools'],
+    [SHA_D, 'Merge pull request #2 from soaav-svg/wl-730-live90-egressgate-internal-throws'],
+  ]);
+  const claimC = {
+    wl: 'WL-763',
+    pr: 27,
+    repo: 'soaav-svg/xoox',
+    branch: 'wl-759-phase2-truth-tools',
+    merge_commit: SHA_C,
+    merged_at: '2026-12-26',
+  };
+  const claimD = {
+    wl: 'WL-730',
+    pr: 2,
+    repo: 'soaav-svg/xoox',
+    branch: 'wl-730-live90-egressgate-internal-throws',
+    merge_commit: SHA_D,
+    merged_at: '2026-12-25',
+  };
+  const LOG_BOTH = ['### [2026-12-26] — WL-763 — x\n', '### [2026-12-25] — WL-730 — y\n'].join('');
+  const header = '| المعرّف | الوصف | المعيار | المالك |\n| --- | --- | --- | --- |\n';
+  /** @param {object[]} merges @param {string} body */
+  const verifyWith = (merges, body) =>
+    projectState
+      .verifyMergeStatus({
+        raw: { version: 1, merges },
+        workLogIds: new Set(['WL-763', 'WL-730']),
+        ancestors: ancestorsBoth,
+        exists: () => true,
+        workLogAt: () => LOG_BOTH,
+        commitDay: (/** @type {string} */ sha) => (sha === SHA_C ? '2026-12-26' : '2026-12-25'),
+        debtRegister: `# س\n\n${header}${body}\n`,
+      })
+      .violations.map((v) => v.code);
+  // (أ) الحالةُ الواقعيّةُ المشخَّصة (‏`LIVE-90`): عبارةٌ عن `WL-730` وبصمةُ `#2` بعدَها.
+  //     النسبُ الصحيحُ إلى مفعولِ «من» يجدُ البصمةَ ⇒ لا مخالفة. أمّا النسبُ إلى المؤلِّفِ `WL-763`
+  //     (السلوكُ القديم) فيطالبُ بـ`cccccccc` فيُسقِطُ — فالاختبارُ نفسه يسقطُ على السلوكِ القديم.
+  const liveFeigned =
+    '| `LIVE-90` | **[تصحيح مؤرخ 2026-12-26، `WL-763`:]** ما وصف أعلاه غير مدموج من `WL-730` دمج في `#2` ' +
+    `\`${fpD}\`؛ والمعيار باق والصف مفتوح. | م | منفذ |`;
+  assert.deepEqual(verifyWith([claimC, claimD], liveFeigned), []);
+  // (ب) البرهانُ الحاسمُ أنّ العبارةَ تُنسَبُ للمفعولِ لا للمؤلِّف: `WL-730` غيرُ مُعلَنٍ مدموجاً،
+  //     و`WL-763` مُعلَنٌ. النسبُ إلى الموضوعِ `WL-730` ⇒ لا مطالبة (بلا دمجٍ مُعلَنٍ له). أمّا
+  //     النسبُ إلى المؤلِّفِ المعلَنِ `WL-763` فيُسقِطُ — فالاختبارُ يكشفُ عودةَ الخللِ لا يزيّنُها.
+  assert.deepEqual(
+    verifyWith(
+      [claimC],
+      '| `LIVE-90` | **[تصحيح مؤرخ 2026-12-26، `WL-763`:]** ما وصف أعلاه غير مدموج من `WL-730`؛ بلا بصمة. | م | منفذ |',
+    ),
+    [],
+  );
+  // (ج) المؤنَّثُ «غير مدموجة من `WL-730`» يُنسَبُ لمفعولِه كذلك، والبصمةُ اللاحقةُ تُبرئ.
+  assert.deepEqual(
+    verifyWith(
+      [claimC, claimD],
+      '| `LIVE-90` | مبنيٌّ على `WL-763`؛ غيرُ مدموجةٍ من `WL-730` مدموجٌ في ' +
+        `\`${fpD}\`. | م | منفذ |`,
+    ),
+    [],
+  );
+  // (د) لا ترويسةَ ولا مفعولَ «من»: يبقى السقوطُ إلى أقربِ مُدخلةٍ قبلَها كما كان (‏`WL-763`).
+  assert.deepEqual(
+    verifyWith(
+      [claimC, claimD],
+      '| `LIVE-9` | منفَّذ في `WL-763` بانتظار الدمج بلا بصمة. | م | منفذ |',
+    ),
+    ['PS15/MERGE-STALE-DEBT'],
+  );
+});
+
 /**
  * @param {string} cwd
  * @param {string[]} args
