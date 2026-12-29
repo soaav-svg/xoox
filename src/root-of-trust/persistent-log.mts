@@ -54,7 +54,6 @@ import {
   renameSync,
   rmSync,
   truncateSync,
-  writeFileSync,
   writeSync,
 } from 'node:fs';
 import { randomUUID } from 'node:crypto';
@@ -865,14 +864,27 @@ export class PersistentEventLog extends EventLog {
     // سابق يُكتب فوقه ولا يتكاثر في المجلد.
     const temp = `${this.headFile}.tmp`;
     beforeDurableWrite(this.headFile, 'replace');
-    writeFileSync(temp, JSON.stringify(head) + '\n', { encoding: 'utf8', mode: 0o600 });
-    if (this.#fsync) {
-      const fd = openSync(temp, 'r+');
+    // `XLOG-001`: المؤقّتُ يُنشَأُ حصرياً (`wx`) فلا يُكتَبُ فوقَ اسمٍ قائمٍ ولا عبرَ وصلةٍ
+    // رمزيّة. كان `writeFileSync` يتبع وصلةً مزرُوعةً على هذا الاسمِ فيُفرِغُ ملفّاً خارجياً،
+    // ثمّ تنقلُ `rename` الوصلةَ نفسَها إلى مسارِ الرأسِ فيصيرُ الرأسُ مرآةً لملفِّ المهاجم.
+    const writeTemporary = (): void => {
+      const fd = openSync(temp, 'wx', 0o600);
       try {
-        fsyncSync(fd);
+        writeSync(fd, JSON.stringify(head) + '\n');
+        if (this.#fsync) fsyncSync(fd);
       } finally {
         closeSync(fd);
       }
+    };
+    try {
+      writeTemporary();
+    } catch (error) {
+      if ((error as { code?: string }).code !== 'EEXIST') throw error;
+      // مؤقّتٌ يتيمٌ من تعطُّلٍ سابق، أو اسمٌ زُرِعَ ليُتبَع: يُزالُ الاسمُ نفسُه لا ما يشيرُ
+      // إليه (إزالةُ وصلةٍ رمزيّةٍ تُزيلُ الوصلةَ وحدَها)، ثمّ يُعادُ الإنشاءُ الحصريُّ مرّةً.
+      // ولو عاد الاسمُ فوراً فالإضرابُ يرمي `EEXIST` فيُغلَقُ البابُ ولا يُكتَبُ بايت.
+      rmSync(temp, { force: true });
+      writeTemporary();
     }
     renameSync(temp, this.headFile);
   }
