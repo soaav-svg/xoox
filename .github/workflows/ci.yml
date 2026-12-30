@@ -375,6 +375,7 @@ jobs:
         run: npm run fetch:reviewed-commits
 
       - name: جرد /tmp قبل الاختبارات (مرجعُ المقايسة)
+        id: tmp-before
         run: ls -A /tmp | LC_ALL=C sort > /tmp/.xuux-tmp-before.txt && wc -l < /tmp/.xuux-tmp-before.txt
 
       # مصدرُ الأعدادِ (‏`LIVE-17` / `WL-257`): مُخرَجُ TAP يُنسَخُ إلى ملفٍّ
@@ -395,8 +396,12 @@ jobs:
       # الواحدةُ عدَّت `runc-process*` (‏مواصفةُ `runc exec` لفحصِ صحّةِ حاويتَي `postgres` كلَّ 5 ث،
       # تُكتَبُ في `/tmp` المضيفِ وتُمحى فوراً) باقياً فأسقطَت التشغيلة `48979903490`. ولا استثناءَ لاسمٍ:
       # الجذرُ المتسرِّبُ يبقى فيُرى في اللقطتَين بأيِّ اسم (‏`tests/tooling/ci-tmp-inventory.test.mjs`).
+      # **`XVR-004` (‏`WL-777`):** المقايسةُ مشروطةٌ بنجاحِ الجردِ قبلَها. فخطوةٌ سابقةٌ ساقطةٌ تَحجُبُ
+      # الجرد، و`always()` وحدَه كانَ يُشغِّلُ المقايسةَ بلا ملفِّ مرجعٍ فتسقطُ بـ`ENOENT` سقوطاً ثانياً
+      # يحجبُ السببَ الأوّل (‏`#41`، التشغيلة `52619504641`). والشرطُ لا يُسكِتُ شيئاً: الجردُ لا يُتخطّى
+      # إلّا والوظيفةُ ساقطةٌ سلفاً، وسقوطُه هو نفسُه يُسقِطُها.
       - name: مقايسة /tmp بعد الاختبارات (WL-219) — لا جذرٌ يَبقى بأيِّ اسمٍ
-        if: always()
+        if: always() && steps.tmp-before.outcome == 'success'
         run: |
           df -h /tmp | sed "s/^/  /"
           node scripts/ci-tmp-inventory.mjs --before /tmp/.xuux-tmp-before.txt --dir /tmp --settle-ms 3000
