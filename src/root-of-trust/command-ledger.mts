@@ -51,7 +51,7 @@ import {
   rmSync,
   writeSync,
 } from 'node:fs';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { ledgerEntryBody } from './hsm-binding.mjs';
 import { isProductionRuntime } from './production-boot.mjs';
 import { basename, dirname, join } from 'node:path';
@@ -80,6 +80,10 @@ export const CommandLedgerErrorCodes = [
   'LEDGER_AHEAD_OF_WITNESS',
   // `UF-13`: مجلَّدُ الحجوزاتِ مفقودٌ — خطأٌ مُسمَّى لا `ENOENT` خامٌ.
   'LEDGER_STATE_ROOT_MISSING',
+  // `XLOG-002`: إلغاءُ حجزٍ لا يملكُه المُتّصلُ — الملكيّةُ تُبرهَنُ برمزِ الحجزِ لا تُدَّعى.
+  'CLAIM_NOT_OWNED',
+  // `XLOG-002`: قفلُ الحجزِ مشغولٌ بصاحبٍ حيٍّ — رفضٌ صريحٌ قابلٌ لإعادةِ المحاولةِ لا انتظارٌ صامت.
+  'LEDGER_CLAIMS_LOCKED',
 ] as const;
 
 export type CommandLedgerErrorCode = (typeof CommandLedgerErrorCodes)[number];
@@ -242,6 +246,18 @@ interface ClaimFile {
   id: string;
   pid: number;
   at: string;
+  /**
+   * `XLOG-003`: لحظةُ بدءِ العمليةِ بنبضاتِ النواةِ (الحقلُ ٢٢ من `/proc/<pid>/stat`)،
+   * أو `null` حيث لا `/proc`. بها يُفرَّق الحاجزُ الحيّ عن رقمِ عمليةٍ أُعيدَ استعمالُه.
+   * غيابُها (حجزٌ قديم) يُقرأ قرينةً وحده، لا هويّةً موثوقة.
+   */
+  startTicks?: number | null;
+  /**
+   * `XLOG-002`: رمزُ ملكيّةٍ عشوائيٌّ يُولَّدُ عندَ الحجزِ ويُكتَبُ في ملفِّ الحجزِ.
+   * مَن حازَهُ أبرهَنَ على الملكيّةِ عبرَ العملياتِ كلِّها — فالملكيّةُ قدرةٌ على القرصِ
+   * لا متغيّرٌ في ذاكرةِ كائنٍ واحد.
+   */
+  token?: string;
 }
 
 export class CommandLedger {
@@ -253,6 +269,12 @@ export class CommandLedger {
   recovery: LedgerRecovery = { droppedTailBytes: 0 };
 
   #aborted: Set<string> = new Set();
+  /**
+   * `XLOG-002`: رموزُ ملكيّةِ الحجوزاتِ التي حجزَها **هذا** الكائن. الرمزُ نفسُه مكتوبٌ
+   * في ملفِّ الحجزِ، فالتحقّقُ يُقرأُ من القرصِ لا من هذه الذاكرة؛ وهذه الذاكرةُ إنّما
+   * تحملُ ما نملكُه لنُبرهِنَ به، لا ما يُستدلُّ به على ملكيّةِ غيرِنا.
+   */
+  #claimTokens: Map<string, string> = new Map();
   #fsync: boolean;
   readonly #signer: LedgerDecisionSigner | null;
   readonly #witness: LedgerWitness | null;
@@ -386,7 +408,7 @@ export class CommandLedger {
     if (this.#aborted.has(id)) return 'aborted';
     const claim = this.#readClaim(id);
     if (claim === null) return 'unknown';
-    return this.#pidAlive(claim.pid) ? 'in-flight' : 'indeterminate';
+    return this.#pidAlive(claim.pid, claim.startTicks) ? 'in-flight' : 'indeterminate';
   }
 
   /**
@@ -408,7 +430,14 @@ export class CommandLedger {
       this.#rejectExistingClaim(id);
       throw new CommandLedgerError('REPLAYED_COMMAND', { id });
     }
-    const claim: ClaimFile = { id, pid: process.pid, at: new Date().toISOString() };
+    const token = randomBytes(32).toString('hex');
+    const claim: ClaimFile = {
+      id,
+      pid: process.pid,
+      at: new Date().toISOString(),
+      startTicks: this.#processStartTicks(process.pid),
+      token,
+    };
     // الترتيب مقصود: **يُكتب المحتوى كاملاً ويُزامَن ثم يُنشر الاسم** بوصلة صلبة.
     // ولو أُنشئ الاسم أولاً ثم كُتب فيه (وهو ما فعلتُه أولاً) لرأى المتسابقُ ملفاً
     // موجوداً فارغاً فسمّى الحالة غامضة ظُلماً وأوقف أمراً مشروعاً.
@@ -433,6 +462,9 @@ export class CommandLedger {
       rmSync(temporary, { force: true });
     }
     this.#fsyncDir();
+    // `XLOG-002`: الرمزُ لا يُحفَظُ لنا إلّا بعدَ نشرِ الحجز: حجزٌ لم يُنشَرْ ليس لنا،
+    // ولو خُزِّنَ قبلَ النشرِ لأبرهَنّا على حجزٍ لم نَملِكْهُ قطُّ.
+    this.#claimTokens.set(id, token);
     return process.pid;
   }
 
@@ -448,7 +480,15 @@ export class CommandLedger {
     if (!existsSync(this.#claimPath(id))) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
     this.load();
     if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
-    this.#appendEntry(id, 'committed', reason);
+    // `XC2-001`: التثبيتُ يُبرهِنُ على الملكيّةِ كالإلغاء — كانت نسخةٌ لا تملكُ الحجزَ تُثبِّتُ
+    // أمراً حجزَه غيرُها وهو حيٌّ ينفّذُه. والحجزُ يبقى شاهدَ قبرٍ بعدَ التثبيت.
+    this.#withClaimLock(id, () => {
+      const claim = this.#readClaimFile(this.#claimPath(id));
+      if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+      this.#assertClaimOwned(id, claim);
+      this.#appendEntry(id, 'committed', reason);
+    });
+    this.#claimTokens.delete(id);
   }
 
   /**
@@ -462,8 +502,11 @@ export class CommandLedger {
     const id = this.#assertId(command);
     this.load();
     if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
-    this.#appendEntry(id, 'aborted', reason);
-    rmSync(this.#claimPath(id), { force: true });
+    // `XLOG-002`: الإلغاءُ هو المسارُ الوحيدُ الذي يمحو شاهدَ القبر، فصار يُبرهِنُ على
+    // الملكيّةِ برمزِ الحجزِ المكتوبِ على القرصِ — لا بنيّةِ المُتّصل — ويقعُ التحقّقُ
+    // والحذفُ في مقطعٍ واحدٍ يحرسُه قفلُ المعرّف، فلا نافذةَ زمنيّةً بينهما.
+    this.#mutateClaim(id, 'owner', () => this.#appendEntry(id, 'aborted', reason));
+    this.#claimTokens.delete(id);
     this.#fsyncDir();
   }
 
@@ -490,8 +533,25 @@ export class CommandLedger {
     if (current !== 'indeterminate') {
       throw new CommandLedgerError('UNKNOWN_COMMAND', { id, detail: `الحالة ${current}` });
     }
-    if (decision.executed) this.#appendEntry(id, 'committed', decision.reason);
-    else this.abort({ id }, decision.reason);
+    if (decision.executed) {
+      // تحتَ القفلِ وبعدَ التحقّقِ من موتِ الصاحب، كالفرعِ الآخر — والحجزُ يبقى شاهدَ قبر.
+      this.#withClaimLock(id, () => {
+        const claim = this.#readClaimFile(this.#claimPath(id));
+        if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+        if (this.#pidAlive(claim.pid, claim.startTicks)) {
+          throw new CommandLedgerError('COMMAND_IN_FLIGHT', { id, pid: claim.pid });
+        }
+        this.#appendEntry(id, 'committed', decision.reason);
+      });
+      this.#claimTokens.delete(id);
+    } else {
+      // `XLOG-002`: فصلُ الغامضِ ليس إلغاءً عابراً بلا رمز؛ لكنّه مشروعٌ لأنّه قرارٌ
+      // صريحٌ مُعلَّل، ولأنّه يُعادُ فيه تحتَ القفلِ التحقّقُ من أنّ صاحبَ الحجزِ ميتٌ فعلاً
+      // — فلا يُفصَلُ حجزٌ حيٌّ بقرارٍ مُتسرِّع.
+      this.#mutateClaim(id, 'resolve', () => this.#appendEntry(id, 'aborted', decision.reason));
+      this.#claimTokens.delete(id);
+      this.#fsyncDir();
+    }
   }
 
   /** أسماء الأوامر المحجوزة التي لم تُفصل بعد — للتدقيق التشغيلي. */
@@ -506,7 +566,7 @@ export class CommandLedger {
       const claim = this.#readClaimFile(join(this.claimsDir, name));
       if (claim === null) continue;
       if (this.ids.has(claim.id)) continue;
-      pending.push({ ...claim, alive: this.#pidAlive(claim.pid) });
+      pending.push({ ...claim, alive: this.#pidAlive(claim.pid, claim.startTicks) });
     }
     return pending.sort((left, right) => left.at.localeCompare(right.at));
   }
@@ -562,7 +622,15 @@ export class CommandLedger {
     if (!existsSync(this.#claimPath(id))) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
     this.load();
     if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
-    return this.#appendSignedEntry(signer, id, 'committed', reason);
+    // `XC2-001`: نظيرُ التثبيتِ المتزامنِ — الملكيّةُ تُبرهَنُ تحتَ القفلِ قبلَ التوقيع.
+    const entry = await this.#withClaimLockAsync(id, async () => {
+      const claim = this.#readClaimFile(this.#claimPath(id));
+      if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+      this.#assertClaimOwned(id, claim);
+      return this.#appendSignedEntry(signer, id, 'committed', reason);
+    });
+    this.#claimTokens.delete(id);
+    return entry;
   }
 
   /**
@@ -586,9 +654,19 @@ export class CommandLedger {
     const id = this.#assertId(command);
     this.load();
     if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
-    const entry = await this.#appendSignedEntry(signer, id, 'aborted', reason);
-    beforeDurableWrite(this.#claimPath(id), 'replace');
-    rmSync(this.#claimPath(id), { force: true });
+    // `XLOG-002`: نظيرُ الإلغاءِ المتزامنِ نفسُه — والتحقّقُ يسبقُ الكتابةَ كي لا يُسجَّلَ
+    // «ملغى» لحجزٍ لا نملكُه، والقفلُ يبقى ممسوكاً عبرَ الانتظارِ حتّى الحذف.
+    const path = this.#claimPath(id);
+    const entry = await this.#withClaimLockAsync(id, async () => {
+      const claim = this.#readClaimFile(path);
+      if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+      this.#assertClaimOwned(id, claim);
+      const written = await this.#appendSignedEntry(signer, id, 'aborted', reason);
+      beforeDurableWrite(path, 'replace');
+      rmSync(path, { force: true });
+      return written;
+    });
+    this.#claimTokens.delete(id);
     this.#fsyncDir();
     return entry;
   }
@@ -620,10 +698,31 @@ export class CommandLedger {
     if (current !== 'indeterminate') {
       throw new CommandLedgerError('UNKNOWN_COMMAND', { id, detail: `الحالة ${current}` });
     }
-    if (decision.executed) {
-      return this.#appendSignedEntry(signer, id, 'committed', decision.reason);
-    }
-    return this.abortSigned({ id }, decision.reason);
+    // `XC2-007`: فصلُ الغامضِ لا يمرُّ بالملكيّة — الغامضُ حجزٌ مات صاحبُه، فلا يحملُ رمزَه
+    // أحد، وكانَ مرورُه بـ`abortSigned` يُرجِعُ `CLAIM_NOT_OWNED` أبداً فيبقى الأمرُ معلَّقاً.
+    // بدلاً منه يُعادُ تحتَ القفلِ التحقّقُ من موتِ الصاحبِ (‏`startTicks`)، كالمسارِ المتزامن.
+    return this.transactAsync('ledger.resolve', async () => {
+      const path = this.#claimPath(id);
+      const entry = await this.#withClaimLockAsync(id, async () => {
+        const claim = this.#readClaimFile(path);
+        if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+        if (this.#pidAlive(claim.pid, claim.startTicks)) {
+          throw new CommandLedgerError('COMMAND_IN_FLIGHT', { id, pid: claim.pid });
+        }
+        this.load();
+        if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
+        if (decision.executed) {
+          return this.#appendSignedEntry(signer, id, 'committed', decision.reason);
+        }
+        const written = await this.#appendSignedEntry(signer, id, 'aborted', decision.reason);
+        beforeDurableWrite(path, 'replace');
+        rmSync(path, { force: true });
+        return written;
+      });
+      this.#claimTokens.delete(id);
+      if (!decision.executed) this.#fsyncDir();
+      return entry;
+    });
   }
 
   /**
@@ -764,7 +863,7 @@ export class CommandLedger {
     if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
     const claim = this.#readClaim(id);
     if (claim === null) return;
-    if (this.#pidAlive(claim.pid)) {
+    if (this.#pidAlive(claim.pid, claim.startTicks)) {
       throw new CommandLedgerError('COMMAND_IN_FLIGHT', { id, pid: claim.pid });
     }
     // `WL-326`: صاحبُ الحجزِ ربّما ثبّتَ ثمَّ خرجَ بينَ قراءتِنا للدفترِ وفحصِنا لحياته —
@@ -872,7 +971,13 @@ export class CommandLedger {
     try {
       const parsed = JSON.parse(raw) as Partial<ClaimFile>;
       if (typeof parsed.id === 'string' && typeof parsed.pid === 'number') {
-        return { id: parsed.id, pid: parsed.pid, at: parsed.at ?? '' };
+        const claim: ClaimFile = { id: parsed.id, pid: parsed.pid, at: parsed.at ?? '' };
+        // `XLOG-003`: بصمةُ البدءِ تُقرأُ إن وُجدت، وغيابُها يبقى غياباً لا صفراً.
+        if (typeof parsed.startTicks === 'number') claim.startTicks = parsed.startTicks;
+        else if (parsed.startTicks === null) claim.startTicks = null;
+        // `XLOG-002`: رمزُ الملكيّةِ يُقرأُ ليُقارَنَ بما نحملُه، لا ليُصدَّقَ مجرَّدُ وجودِه.
+        if (typeof parsed.token === 'string') claim.token = parsed.token;
+        return claim;
       }
     } catch {
       // يقع هنا حجزٌ لم تكتمل كتابته: يُنسب إلى عملية غير موجودة كي يُسمّى غامضاً.
@@ -885,14 +990,211 @@ export class CommandLedger {
    * @param pid - رقم العملية
    * @returns حياتها
    */
-  #pidAlive(pid: number): boolean {
+  #pidAlive(pid: number, startTicks?: number | null): boolean {
     if (!Number.isInteger(pid) || pid <= 0) return false;
+    let alive: boolean;
     try {
       process.kill(pid, 0);
-      return true;
+      alive = true;
     } catch (error) {
-      return (error as { code?: string }).code === 'EPERM';
+      alive = (error as { code?: string }).code === 'EPERM';
     }
+    if (!alive) return false;
+    // `XLOG-003`: الحياةُ بالرقمِ وحدَه لا تكفي — رقمُ العمليةِ يُعادُ استعمالُه، فيبدو
+    // حاجزٌ ميتٌ حيّاً إلى الأبد. فحيثُ عُرِفت بصمةُ البدءِ تُقارَن، ومخالفتُها موتٌ.
+    if (typeof startTicks === 'number') {
+      const current = this.#processStartTicks(pid);
+      if (current !== null && current !== startTicks) return false;
+    }
+    return true;
+  }
+
+  /**
+   * `XLOG-003`: لحظةُ بدءِ عمليةٍ بنبضاتِ النواةِ (الحقلُ ٢٢ من `/proc/<pid>/stat`)، أو
+   * `null` حيث لا `/proc` أو تعذّرت القراءة. القرينةُ نفسُها التي يحصّنُ بها السجلُّ الدائمُ.
+   * @param pid - رقمُ العملية
+   * @returns البصمةُ أو `null`
+   */
+  #processStartTicks(pid: number): number | null {
+    if (!Number.isInteger(pid) || pid <= 0) return null;
+    try {
+      const stat = readFileSync(`/proc/${String(pid)}/stat`, 'utf8');
+      // اسمُ العمليةِ قد يحوي مسافاتٍ وأقواساً، فالحقولُ تُقرأُ بعدَ آخرِ قوسٍ مُغلَق.
+      const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+      const ticks = Number(fields[19]); // الحقلُ ٢٢ (‏starttime) = الفهرسُ ١٩ بعدَ الاسم
+      return Number.isFinite(ticks) ? ticks : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * `XLOG-002`: يبرهِنُ على ملكيّةِ حجزٍ بالرمزِ المكتوبِ في ملفِّ الحجزِ نفسِه. الملكيّةُ
+   * قدرةٌ على القرصِ لا صفةٌ في ذاكرةِ كائن، فالتحقّقُ يقرأُ الرمزَ ويقارنُه بما نحملُه —
+   * ولا يفترضُ أنّ المُتّصلَ صاحبُ الحجزِ لأنّه نادانا.
+   * @param id - معرّف الأمر
+   * @param claim - الحجزُ كما قُرِئَ من القرص
+   */
+  #assertClaimOwned(id: string, claim: ClaimFile): void {
+    const mine = this.#claimTokens.get(id);
+    if (mine === undefined) {
+      throw new CommandLedgerError('CLAIM_NOT_OWNED', {
+        id,
+        pid: claim.pid,
+        detail: 'المُتّصلُ لا يحملُ رمزَ هذا الحجز',
+      });
+    }
+    const theirs = typeof claim.token === 'string' ? claim.token : null;
+    if (theirs === null) {
+      throw new CommandLedgerError('CLAIM_NOT_OWNED', {
+        id,
+        pid: claim.pid,
+        detail: 'الحجزُ بلا رمزِ ملكيّة',
+      });
+    }
+    const left = Buffer.from(mine, 'hex');
+    const right = Buffer.from(theirs, 'hex');
+    if (left.length === 0 || left.length !== right.length || !timingSafeEqual(left, right)) {
+      throw new CommandLedgerError('CLAIM_NOT_OWNED', {
+        id,
+        pid: claim.pid,
+        detail: 'الرمزُ لا يطابقُ رمزَ الحجز',
+      });
+    }
+  }
+
+  /** مسارُ قفلِ الحجزِ: لكلِّ معرّفٍ قفلُه، فلا يتزاحمُ أمرانِ لا علاقةَ بينهما. */
+  #claimLockPath(id: string): string {
+    return join(this.claimsDir, `.lock-${createHash('sha256').update(id).digest('hex')}`);
+  }
+
+  /**
+   * يقرأ صاحبَ القفل.
+   * @param path - مسارُ ملفِّ القفل
+   * @returns صاحبَه، أو `null` إن لم يوجد، أو `'unknown'` إن وُجد ولا يُقرأ
+   */
+  #readLockHolder(path: string): { pid: number; startTicks: number | null } | 'unknown' | null {
+    if (!existsSync(path)) return null;
+    try {
+      const parsed = JSON.parse(readFileSync(path, 'utf8')) as {
+        pid?: unknown;
+        startTicks?: unknown;
+      };
+      if (typeof parsed.pid === 'number') {
+        return {
+          pid: parsed.pid,
+          startTicks: typeof parsed.startTicks === 'number' ? parsed.startTicks : null,
+        };
+      }
+    } catch {
+      return 'unknown';
+    }
+    return 'unknown';
+  }
+
+  /**
+   * يقفلُ معرّفاً واحداً عبرَ العمليات، ويُعيدُ مُحرِّرَه. القفلُ يُبنى بمؤقّتٍ ثمّ يُنشَرُ
+   * بوصلةٍ صلبة، فلا يُرى فارغاً قطُّ فيُسرَقَ من صاحبٍ حيٍّ، ولا يُستعادُ إلّا من ميت.
+   * @param id - معرّف الأمر
+   * @returns دالّةُ التحرير
+   */
+  #acquireClaimLock(id: string): () => void {
+    this.#assertClaimsDir();
+    const lockPath = this.#claimLockPath(id);
+    const holder = {
+      id: `lock:${id}`,
+      pid: process.pid,
+      at: new Date().toISOString(),
+      startTicks: this.#processStartTicks(process.pid),
+    };
+    const temporary = join(this.claimsDir, `.locking-${process.pid}-${randomUUID()}`);
+    const fd = openSync(temporary, 'wx', 0o600);
+    try {
+      this.#writeAll(fd, JSON.stringify(holder) + '\n');
+      if (this.#fsync) fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+    let acquired = false;
+    try {
+      for (let attempt = 0; attempt < 3 && !acquired; attempt += 1) {
+        try {
+          linkSync(temporary, lockPath);
+          acquired = true;
+        } catch (error) {
+          if ((error as { code?: string }).code !== 'EEXIST') throw error;
+          const current = this.#readLockHolder(lockPath);
+          if (current === null) continue; // زالَ بينَ المحاولتين، فأعِد
+          // قفلٌ لا يُقرَأُ صاحبُه يُعامَلُ حيّاً: الشكُّ يُغلِقُ البابَ لا يفتحُه.
+          if (current === 'unknown' || this.#pidAlive(current.pid, current.startTicks)) {
+            const extra: { id: string; pid?: number } = { id };
+            if (current !== 'unknown') extra.pid = current.pid;
+            throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', extra);
+          }
+          rmSync(lockPath, { force: true });
+        }
+      }
+      if (!acquired) throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', { id });
+      return () => {
+        rmSync(lockPath, { force: true });
+      };
+    } finally {
+      rmSync(temporary, { force: true });
+    }
+  }
+
+  /**
+   * يُنفّذُ فعلاً داخلَ قفلِ المعرّف (متزامناً).
+   * @param id - معرّف الأمر
+   * @param fn - الفعل
+   * @returns نتيجتُه
+   */
+  #withClaimLock<T>(id: string, fn: () => T): T {
+    const release = this.#acquireClaimLock(id);
+    try {
+      return fn();
+    } finally {
+      release();
+    }
+  }
+
+  /**
+   * يُنفّذُ فعلاً داخلَ قفلِ المعرّف ويبقى ممسوكاً عبرَ الانتظار — للمسارِ الموقَّع.
+   * @param id - معرّف الأمر
+   * @param fn - الفعلُ غيرُ المتزامن
+   * @returns نتيجتُه
+   */
+  async #withClaimLockAsync<T>(id: string, fn: () => Promise<T>): Promise<T> {
+    const release = this.#acquireClaimLock(id);
+    try {
+      return await fn();
+    } finally {
+      release();
+    }
+  }
+
+  /**
+   * `XLOG-002`: تحقّقٌ وحذفٌ في مقطعٍ واحدٍ محروسٍ بقفلِ المعرّف، فلا نافذةَ بينهما.
+   * في وضعِ `owner` تُشترَطُ الملكيّةُ بالرمز؛ وفي وضعِ `resolve` يُشترَطُ موتُ الصاحبِ
+   * فعلاً — فلا يُفصَلُ حجزٌ حيٌّ بقرارٍ مُتسرِّع.
+   * @param id - معرّف الأمر
+   * @param mode - مَن يُباحُ له المحو
+   * @param write - الكتابةُ التي تُسجَّلُ قبلَ المحو
+   */
+  #mutateClaim(id: string, mode: 'owner' | 'resolve', write: () => void): void {
+    this.#withClaimLock(id, () => {
+      const path = this.#claimPath(id);
+      const claim = this.#readClaimFile(path);
+      if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+      if (mode === 'owner') this.#assertClaimOwned(id, claim);
+      else if (this.#pidAlive(claim.pid, claim.startTicks)) {
+        throw new CommandLedgerError('COMMAND_IN_FLIGHT', { id, pid: claim.pid });
+      }
+      write();
+      // ولا حاجزَ التزامٍ هنا: الإلغاءُ المتزامنُ لم يكن يمرُّ به قبلَ الإصلاح، فلا أُدخل
+      // مسارَ فشلٍ جديداً؛ والمسارُ الموقَّعُ يُبقيه كما كان.
+      rmSync(path, { force: true });
+    });
   }
 
   /**

@@ -309,8 +309,10 @@ export class CrownGateway {
     // يحكم بمطالبةٍ لا بتفويض.
     if (command.certificate && !this.ca.isValid(command.certificate))
       throw new Error('FORGED_CERTIFICATE');
-    if (this.policy && command.certificate)
-      this.policy.authorize(command.certificate, command.action);
+    // السياسة تُطبَّقُ متى رُكِّبت، ولو غابتِ الشهادة: اشتراطُ وجودِها كانَ
+    // يُسقطُ الحكمَ كلَّه عندَ غيابِها، فيصيرُ غيابُ الشهادةِ طريقاً لتجاوزِ
+    // السياسةِ بدلَ أن يكونَ سبباً لرفضِ الأمرِ (‏`MISSING_CERTIFICATE`).
+    if (this.policy) this.policy.authorize(command.certificate, command.action);
     const accepted: AcceptedRoyalCommand = {
       ...command,
       acceptedAt: new Date(nowMs).toISOString(),
@@ -386,6 +388,13 @@ export class CrownGateway {
     accepted: AcceptedRoyalCommand,
     raw: unknown = null,
   ): Promise<AcceptedRoyalCommand> {
+    // `XVR-001`: الفحصُ الأوّلُ في `precheck` سبقَ `await flush()` وانتظارَ حاجزِ المعاملة،
+    // والإيقافُ أو النقضُ قد يقعانِ بينهما. فيُعادُ الفحصُ هنا — داخلَ المعاملةِ وقبلَ
+    // الحجز — فأمرٌ يصادفُ دولةً موقوفةً يُرفَضُ بلا قيدٍ مختومٍ ولا معرّفٍ محروق، ويجوزُ
+    // إصدارُه بعدَ الاستئناف. ونقطةُ اللاعودةِ هي ختمُ القبولِ بعدَ هذا السطر.
+    this.haltSwitch?.assertOperational();
+    if (this.stopped) throw new Error('CROWN_STOPPED');
+    this.veto.assertOpen();
     const ledger = this.commandLedger;
     const signedLedger = ledger !== null && ledger.signed;
     const sealed = (raw ?? this.log) as unknown as {
