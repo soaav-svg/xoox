@@ -1,3 +1,22 @@
+### [2026-12-30] — WL-778 — **إصلاحُ `XVR-001`: إعادةُ فحصِ الإيقافِ والنقضِ داخلَ معاملةِ `commandAsync` بعدَ `flush`، مجموعاً في رأسٍ واحدٍ مع `#36` (‏`XR-005`) و`#41` وإصلاحِ `XC2-001` (‏التثبيت) و`XC2-007`**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتوجيهِ المراجعِ المستقلِّ للدورة 1 (‏ت1)، وبتكليفِ المالك. لا مراجعةَ مستقلّةَ على هذا الرأسِ بعد.
+- **المسار والخطوة:** فرعُ `wl-778-xvr001-crown-halt-recheck` من `main@5242bd70`، دُمِجَ فيه `#36` (‏`7c1c5687`) و`#41` (‏`49b4c721`) بكوميتاتِ دمجٍ عاديّةٍ بلا rebase، لأنّ الملفّاتِ المحميّةَ واحدةٌ والبصمةَ تُطلَبُ مرّةً واحدة.
+- **الحالةُ بعدَ العمل:** 🟨 مصلحٌ ومقيسٌ محلّيّاً، غيرُ مدموج، لم يُراجَع. **ويمسُّ ملفَّينِ محميَّينِ بقرارِ `WL-429`** (‏`src/root-of-trust/crown.mts` و`src/root-of-trust/command-ledger.mts`) على فرعٍ غيرِ مدموجٍ فقط؛ ولا استثناءَ مطلوباً بعدُ ولا ممنوحاً، وبصمةُ الحراسةِ في `tests/sim/tpm-ceremony-guard.test.mjs` لم تُعدَّل، فاختبارُها يرسبُ على هذا الرأسِ كما يرسبُ على `#41`.
+- **ما تمَّ فعلاً:**
+  1. **`XVR-001`:** `#commandBody` يُعيدُ `haltSwitch.assertOperational()` و`stopped` و`veto.assertOpen()` قبلَ الحجز — أي بعدَ `await flush()` وداخلَ `transactAsync` وقبلَ الختمِ والتثبيت. ونقطةُ اللاعودةِ ختمُ القبول.
+  2. **`XC2-001` (‏التثبيت):** `commit` و`commitSigned` يُبرهِنانِ على الملكيّةِ بالرمزِ تحتَ قفلِ المعرّف، كما يفعلُ الإلغاءُ منذ `#41`.
+  3. **`XC2-007`:** `resolveIndeterminateSigned` لا يمرُّ بـ`abortSigned`؛ يتحقّقُ تحتَ القفلِ من موتِ الصاحبِ (‏`startTicks`) ثمّ يكتبُ القرارَ الموقَّع. وفرعُ `executed` في `resolveIndeterminate` المتزامنِ صارَ تحتَ القفلِ نفسِه.
+  4. **الاختبارات:** `crown-halt-recheck.test.mjs` (٤) و`command-ledger-claim-ownership.test.mjs` (٥): قبلَ الإصلاحِ **٦ راسبة من ٩** والضوابطُ الثلاثةُ ناجحة؛ بعدَه **٩/٩** في ثلاثِ تشغيلات. و`crown-halt-recheck-mutations.test.mjs`: **٧/٧** — ستُّ طفراتٍ كلٌّ منها تُسقِطُ اختبارَها باسمِه، وضابطُ النسخة.
+  5. **المسابر:** مسبارُ المراجعِ `xvr-001-crown-halt-toctou.mjs` ⇒ `SOVEREIGN_HALT` و`ledgerHas=false` و`reissueAfterResume=ACCEPTED` ٣/٣؛ ومسبارُ `xc2-007-recheck.mjs` ⇒ `OK:aborted` و`CLAIM_NOT_OWNED` مرّتَين ٣/٣.
+  6. **الانحدار:** `tests/root-of-trust/ tests/console/ tests/royal/ tests/execution/ tests/governance/` ⇒ ٩٧٣ اختباراً، ٨٨٠ ناجحاً، **٠ راسب**، ٩٣ متخطّى (‏بيئيّ).
+- **ما لم يتم ولماذا:** لم يُطلَبِ الاستثناءُ بعد؛ يُطلَبُ بعدَ المراجعةِ وCI بالمسارِ وSHA-256. ومسابرُ المستهلكينَ الستّةِ (‏المرحلة 2) خارجَ هذا الطلب.
+- **الديون:** لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** `src/root-of-trust/crown.mts`، `src/root-of-trust/command-ledger.mts`، `tests/root-of-trust/crown-halt-recheck.test.mjs`، `tests/root-of-trust/crown-halt-recheck-mutations.test.mjs`، `tests/root-of-trust/command-ledger-claim-ownership.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md` (‏عدُّ ملفّاتِ الاختبارِ ٣٥٩ ← ٣٦٢). ووصلَ بدمجِ `#41` بلا مُدخلةٍ في فرعِه، فيُسمّى هنا: `src/root-of-trust/persistent-log.mts`، `tests/root-of-trust/command-ledger.test.mjs`، `tests/root-of-trust/persistent-log.test.mjs`.
+- **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
+- **الأثر على المسارات الأخرى:** كلُّ مستهلكٍ لـ`commandAsync` يرى رفضاً بدلَ قبولٍ حينَ يقعُ الإيقافُ أثناءَ `flush`؛ وكلُّ نسخةٍ لا تملكُ حجزاً تُرفَضُ عندَ التثبيت. وحجوزاتُ `WL-773`…`WL-777` أُضيفت، وأُزيلَ استثناءُ `WL-768` لأنّه صارَ له عنوانٌ في `main`.
+
 ### [2026-12-28] — WL-772 — **إضافةُ اختبارِ قبولِ الشهادةِ الصحيحةِ (`XR005-5`) على طلبِ `XR-005`، فلا يُغلَقُ المسارُ المشروعُ باسمِ سدِّ الفشلِ المفتوح**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ (الدورةُ الثالثة، 2026-12-28). لا مراجعةَ مستقلّةَ على هذا الرأسِ بعد.

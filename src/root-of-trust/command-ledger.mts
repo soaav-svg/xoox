@@ -480,7 +480,15 @@ export class CommandLedger {
     if (!existsSync(this.#claimPath(id))) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
     this.load();
     if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
-    this.#appendEntry(id, 'committed', reason);
+    // `XC2-001`: التثبيتُ يُبرهِنُ على الملكيّةِ كالإلغاء — كانت نسخةٌ لا تملكُ الحجزَ تُثبِّتُ
+    // أمراً حجزَه غيرُها وهو حيٌّ ينفّذُه. والحجزُ يبقى شاهدَ قبرٍ بعدَ التثبيت.
+    this.#withClaimLock(id, () => {
+      const claim = this.#readClaimFile(this.#claimPath(id));
+      if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+      this.#assertClaimOwned(id, claim);
+      this.#appendEntry(id, 'committed', reason);
+    });
+    this.#claimTokens.delete(id);
   }
 
   /**
@@ -525,8 +533,18 @@ export class CommandLedger {
     if (current !== 'indeterminate') {
       throw new CommandLedgerError('UNKNOWN_COMMAND', { id, detail: `الحالة ${current}` });
     }
-    if (decision.executed) this.#appendEntry(id, 'committed', decision.reason);
-    else {
+    if (decision.executed) {
+      // تحتَ القفلِ وبعدَ التحقّقِ من موتِ الصاحب، كالفرعِ الآخر — والحجزُ يبقى شاهدَ قبر.
+      this.#withClaimLock(id, () => {
+        const claim = this.#readClaimFile(this.#claimPath(id));
+        if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+        if (this.#pidAlive(claim.pid, claim.startTicks)) {
+          throw new CommandLedgerError('COMMAND_IN_FLIGHT', { id, pid: claim.pid });
+        }
+        this.#appendEntry(id, 'committed', decision.reason);
+      });
+      this.#claimTokens.delete(id);
+    } else {
       // `XLOG-002`: فصلُ الغامضِ ليس إلغاءً عابراً بلا رمز؛ لكنّه مشروعٌ لأنّه قرارٌ
       // صريحٌ مُعلَّل، ولأنّه يُعادُ فيه تحتَ القفلِ التحقّقُ من أنّ صاحبَ الحجزِ ميتٌ فعلاً
       // — فلا يُفصَلُ حجزٌ حيٌّ بقرارٍ مُتسرِّع.
@@ -604,7 +622,15 @@ export class CommandLedger {
     if (!existsSync(this.#claimPath(id))) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
     this.load();
     if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
-    return this.#appendSignedEntry(signer, id, 'committed', reason);
+    // `XC2-001`: نظيرُ التثبيتِ المتزامنِ — الملكيّةُ تُبرهَنُ تحتَ القفلِ قبلَ التوقيع.
+    const entry = await this.#withClaimLockAsync(id, async () => {
+      const claim = this.#readClaimFile(this.#claimPath(id));
+      if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+      this.#assertClaimOwned(id, claim);
+      return this.#appendSignedEntry(signer, id, 'committed', reason);
+    });
+    this.#claimTokens.delete(id);
+    return entry;
   }
 
   /**
@@ -672,10 +698,31 @@ export class CommandLedger {
     if (current !== 'indeterminate') {
       throw new CommandLedgerError('UNKNOWN_COMMAND', { id, detail: `الحالة ${current}` });
     }
-    if (decision.executed) {
-      return this.#appendSignedEntry(signer, id, 'committed', decision.reason);
-    }
-    return this.abortSigned({ id }, decision.reason);
+    // `XC2-007`: فصلُ الغامضِ لا يمرُّ بالملكيّة — الغامضُ حجزٌ مات صاحبُه، فلا يحملُ رمزَه
+    // أحد، وكانَ مرورُه بـ`abortSigned` يُرجِعُ `CLAIM_NOT_OWNED` أبداً فيبقى الأمرُ معلَّقاً.
+    // بدلاً منه يُعادُ تحتَ القفلِ التحقّقُ من موتِ الصاحبِ (‏`startTicks`)، كالمسارِ المتزامن.
+    return this.transactAsync('ledger.resolve', async () => {
+      const path = this.#claimPath(id);
+      const entry = await this.#withClaimLockAsync(id, async () => {
+        const claim = this.#readClaimFile(path);
+        if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
+        if (this.#pidAlive(claim.pid, claim.startTicks)) {
+          throw new CommandLedgerError('COMMAND_IN_FLIGHT', { id, pid: claim.pid });
+        }
+        this.load();
+        if (this.ids.has(id)) throw new CommandLedgerError('REPLAYED_COMMAND', { id });
+        if (decision.executed) {
+          return this.#appendSignedEntry(signer, id, 'committed', decision.reason);
+        }
+        const written = await this.#appendSignedEntry(signer, id, 'aborted', decision.reason);
+        beforeDurableWrite(path, 'replace');
+        rmSync(path, { force: true });
+        return written;
+      });
+      this.#claimTokens.delete(id);
+      if (!decision.executed) this.#fsyncDir();
+      return entry;
+    });
   }
 
   /**
