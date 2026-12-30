@@ -60,6 +60,22 @@ import { beforeDurableWrite, fsyncDirectoryOrFail } from './commit-barrier.mjs';
 /** لاحقة مجلد الحجوزات: مفتاحٌ لكل أمر، وإنشاؤه الحصري هو الذرّية نفسها. */
 export const LEDGER_CLAIMS_SUFFIX = '.claims';
 
+/**
+ * `XLOG-002-L`: أقصى زمنٍ (بالمللي ثانية) ينتظرُه طالبُ قفلِ المعرّفِ إن وجدَه بيدِ **عمليةٍ
+ * أخرى حيّة**، قبلَ أن يُرمى `LEDGER_CLAIMS_LOCKED`. كانَ الرميُ فوريّاً، فيُرفَضُ تثبيتُ
+ * المالكِ تحتَ تنافسٍ مشروعٍ على قفلٍ يُحرَّرُ بعدَ أجزاءٍ من الثانية. والانتظارُ محدودٌ
+ * بهذه المهلةِ الثابتةِ المعلَنة، فلا يصيرُ تعليقاً غيرَ محدود.
+ */
+export const CLAIM_LOCK_WAIT_MS = 1000;
+
+/** `XLOG-002-L`: الفاصلُ بينَ محاولتين على قفلٍ حيٍّ — قصيرٌ، والمهلةُ الإجماليّةُ هي الحدّ. */
+export const CLAIM_LOCK_POLL_MS = 5;
+
+/** نومٌ متزامنٌ محدودٌ للمسارِ المتزامنِ وحدَه (‏المسارُ غيرُ المتزامنِ لا يحجبُ الحلقة). */
+const sleepSync = (ms: number): void => {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+};
+
 /** أخطاء الدفتر، مثبَّتة نصاً كي تُختبر ولا تُخمَّن من رسالة. */
 export const CommandLedgerErrorCodes = [
   'REPLAYED_COMMAND',
@@ -1086,7 +1102,11 @@ export class CommandLedger {
           startTicks: typeof parsed.startTicks === 'number' ? parsed.startTicks : null,
         };
       }
-    } catch {
+    } catch (error) {
+      // `XLOG-002-L`: القفلُ قد يُحرَّرُ بينَ `existsSync` والقراءة. ذاك قفلٌ **زال** لا قفلٌ
+      // مجهولُ الصاحب — كانَ يُسمّى مجهولاً فيُرفَضُ الطالبُ فوراً (قيسَ 6 من 150). وما عدا
+      // الغيابَ (تلفٌ، صلاحيّات، مجلد…) يبقى مجهولاً يُغلِقُ البابَ كما كان.
+      if ((error as { code?: string }).code === 'ENOENT') return null;
       return 'unknown';
     }
     return 'unknown';
@@ -1095,10 +1115,19 @@ export class CommandLedger {
   /**
    * يقفلُ معرّفاً واحداً عبرَ العمليات، ويُعيدُ مُحرِّرَه. القفلُ يُبنى بمؤقّتٍ ثمّ يُنشَرُ
    * بوصلةٍ صلبة، فلا يُرى فارغاً قطُّ فيُسرَقَ من صاحبٍ حيٍّ، ولا يُستعادُ إلّا من ميت.
+   *
+   * `XLOG-002-L`: خطواتُ القفلِ مولِّدٌ يُعطي مُدَدَ الانتظار، ويقودُه مُشغِّلان: متزامنٌ ينامُ
+   * و`async` ينتظرُ بلا حجبِ الحلقة. القواعد:
+   *   • صاحبٌ حيٌّ من **عمليةٍ أخرى** ⇒ إعادةُ المحاولةِ كلَّ `CLAIM_LOCK_POLL_MS` حتى
+   *     `CLAIM_LOCK_WAIT_MS` إجمالاً، ثمّ `LEDGER_CLAIMS_LOCKED` كما كان.
+   *   • صاحبٌ حيٌّ هو **هذه العمليةُ** ⇒ رفضٌ فوريٌّ كما كان: المسارُ المتزامنُ لو انتظرَ
+   *     لحجبَ الحلقةَ التي يحتاجُها الصاحبُ ليُحرِّر، فيصيرُ الانتظارُ تعليقاً بلا فائدة.
+   *   • صاحبٌ لا يُقرأ ⇒ رفضٌ فوريٌّ كما كان. وصاحبٌ ميت أو قفلٌ زال ⇒ استعادةٌ ثمّ إعادة،
+   *     بالحدِّ نفسِه (ثلاثُ وصلات) كما كان.
    * @param id - معرّف الأمر
-   * @returns دالّةُ التحرير
+   * @returns مولِّداً يُعطي مُدَدَ الانتظار ويُرجِعُ دالّةَ التحرير
    */
-  #acquireClaimLock(id: string): () => void {
+  *#claimLockSteps(id: string): Generator<number, () => void, void> {
     this.#assertClaimsDir();
     const lockPath = this.#claimLockPath(id);
     const holder = {
@@ -1116,22 +1145,32 @@ export class CommandLedger {
       closeSync(fd);
     }
     let acquired = false;
+    let recoveries = 0;
+    const deadline = Date.now() + CLAIM_LOCK_WAIT_MS;
     try {
-      for (let attempt = 0; attempt < 3 && !acquired; attempt += 1) {
+      while (!acquired && recoveries < 3) {
         try {
           linkSync(temporary, lockPath);
           acquired = true;
         } catch (error) {
           if ((error as { code?: string }).code !== 'EEXIST') throw error;
           const current = this.#readLockHolder(lockPath);
-          if (current === null) continue; // زالَ بينَ المحاولتين، فأعِد
+          if (current === null) {
+            recoveries += 1; // زالَ بينَ المحاولتين، فأعِد
+            continue;
+          }
           // قفلٌ لا يُقرَأُ صاحبُه يُعامَلُ حيّاً: الشكُّ يُغلِقُ البابَ لا يفتحُه.
-          if (current === 'unknown' || this.#pidAlive(current.pid, current.startTicks)) {
-            const extra: { id: string; pid?: number } = { id };
-            if (current !== 'unknown') extra.pid = current.pid;
-            throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', extra);
+          if (current === 'unknown') throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', { id });
+          if (this.#pidAlive(current.pid, current.startTicks)) {
+            const remaining = deadline - Date.now();
+            if (current.pid === process.pid || remaining <= 0) {
+              throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', { id, pid: current.pid });
+            }
+            yield Math.min(CLAIM_LOCK_POLL_MS, remaining);
+            continue;
           }
           rmSync(lockPath, { force: true });
+          recoveries += 1;
         }
       }
       if (!acquired) throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', { id });
@@ -1140,6 +1179,33 @@ export class CommandLedger {
       };
     } finally {
       rmSync(temporary, { force: true });
+    }
+  }
+
+  /**
+   * يقفلُ معرّفاً متزامناً: ينامُ بينَ المحاولاتِ على صاحبٍ حيٍّ من عمليةٍ أخرى، بحدٍّ.
+   * @param id - معرّف الأمر
+   * @returns دالّةُ التحرير
+   */
+  #acquireClaimLock(id: string): () => void {
+    const steps = this.#claimLockSteps(id);
+    for (let step = steps.next(); ; step = steps.next()) {
+      if (step.done === true) return step.value;
+      sleepSync(step.value);
+    }
+  }
+
+  /**
+   * يقفلُ معرّفاً دونَ حجبِ الحلقة: ينتظرُ بالمؤقِّتِ بينَ المحاولات، بالحدِّ نفسِه.
+   * @param id - معرّف الأمر
+   * @returns دالّةُ التحرير
+   */
+  async #acquireClaimLockAsync(id: string): Promise<() => void> {
+    const steps = this.#claimLockSteps(id);
+    for (let step = steps.next(); ; step = steps.next()) {
+      if (step.done === true) return step.value;
+      const ms = step.value;
+      await new Promise((resolve) => setTimeout(resolve, ms));
     }
   }
 
@@ -1165,7 +1231,7 @@ export class CommandLedger {
    * @returns نتيجتُه
    */
   async #withClaimLockAsync<T>(id: string, fn: () => Promise<T>): Promise<T> {
-    const release = this.#acquireClaimLock(id);
+    const release = await this.#acquireClaimLockAsync(id);
     try {
       return await fn();
     } finally {
