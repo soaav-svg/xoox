@@ -116,13 +116,16 @@ test('TI-5: خطوةُ CI تستدعي المقياسَ بلقطتَين ولا 
 test('TI-6 (‏XVR-004): المقايسةُ مشروطةٌ بنجاحِ الجردِ قبلَها — لا `ENOENT` يحجبُ سقوطاً سابقاً', async () => {
   const { parse } = await import('yaml');
   const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+  /** @type {Array<{ steps?: Array<Record<string, any>> }>} */
   const jobs = Object.values(parse(wf).jobs);
   const job = jobs.find((j) =>
-    (j.steps ?? []).some((s) => String(s.name ?? '').startsWith('مقايسة /tmp بعد الاختبارات')),
+    (j.steps ?? []).some((/** @type {Record<string, any>} */ s) =>
+      String(s.name ?? '').startsWith('مقايسة /tmp بعد الاختبارات'),
+    ),
   );
   assert.ok(job, 'وظيفةُ المقايسةِ باقية');
   /** @type {Array<Record<string, any>>} */
-  const steps = job.steps;
+  const steps = job.steps ?? [];
   const iBefore = steps.findIndex((s) =>
     String(s.run ?? '').includes('> /tmp/.xuux-tmp-before.txt'),
   );
@@ -130,12 +133,15 @@ test('TI-6 (‏XVR-004): المقايسةُ مشروطةٌ بنجاحِ الجر
     String(s.name ?? '').startsWith('مقايسة /tmp بعد الاختبارات'),
   );
   assert.ok(iBefore >= 0 && iBefore < iAfter, 'الجردُ قبلَ المقايسةِ في الوظيفةِ نفسِها');
-  const id = steps[iBefore].id;
+  const before = steps[iBefore];
+  const after = steps[iAfter];
+  assert.ok(before && after);
+  const id = before.id;
   assert.ok(
     typeof id === 'string' && id.length > 0,
     'خطوةُ الجردِ بلا `id` — فلا تُقرَأُ نتيجتُها',
   );
-  const cond = String(steps[iAfter].if ?? '').replace(/\s+/gu, ' ');
+  const cond = String(after.if ?? '').replace(/\s+/gu, ' ');
   assert.match(cond, /always\(\)/u, 'المقايسةُ تُشغَّلُ ولو سقطَت الاختبارات');
   assert.ok(
     cond.includes(`steps.${id}.outcome == 'success'`),
