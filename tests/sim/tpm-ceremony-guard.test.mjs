@@ -445,6 +445,19 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
   const WL702_OWNER_AUTHORIZED = new Map(Object.entries({
     'version.json': '9afe6183f480fc078b830d175f00d5cab809a2f2',
   }));
+  // قرارُ المالكِ (‏2026-12-30، توجيهُ الدورةِ الثالثةِ بعدَ المراجعةِ المستقلّةِ على `edd54cb6`،
+  // `soaav-svg/xoox#35#pullrequestreview-6556359607`): «أمنح استثناء WL-429 المحدد للملفين التاليين، وبالبصمتين
+  // التاليتين فقط» — `src/transport/static.mjs` ‏SHA-256 `e5c23734ec82235d2fb2780337c23711f26c1b9ae2f5552cd73db2148a520d19`
+  // و`src/transport/server.mjs` ‏SHA-256 `b883915340ccc2788cad2d9ecf58a13c69e72d808f7af857cd67dd5321b895df` (‏مدخلةُ `WL-781`).
+  // الخريطةُ بـblob ‏git للمحتوى نفسِه (‏تحقّقَ المنفِّذُ أنّ SHA-256 لكلٍّ منهما على `edd54cb6` يطابقُ نصَّ المالك).
+  // وحدودُ القرارِ بنصِّه: «الاستثناء لا يشمل أي بصمة مستقبلية مختلفة. لا يسمح بتعديل server.mjs أو static.mjs مرة
+  // أخرى دون قرار جديد. لا يعني قبول الطلب للدمج.» **ولا يُضعِفُ شيئًا آخرَ:** بقيةُ النطاقِ المحميِّ ومدخلةُ `R3-A-01`
+  // و`SUPPORTED_FRESHNESS_BACKENDS` كما كانتْ. **والاستثناءُ مربوطٌ بالبصمةِ لا بالمسارِ:** أيُّ تعديلٍ لاحقٍ — ولو
+  // سطرًا — يُعيدُ الملفَّ محميًّا.
+  const WL781_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/transport/static.mjs': 'e8be6882011f1043712ad5417a436efc64db412b',
+    'src/transport/server.mjs': '98f16dd3f1a402f0c9035bad6915d9c9b4e2907a',
+  }));
   const currentBlob = (f) => spawnSync('git', ['hash-object', '--', f], { cwd: root, encoding: 'utf8' }).stdout.trim();
   const PROTECTED_DIRS = ['src/production/', 'src/root-of-trust/'];
   const isProtected = (f) => NAMED_PROTECTED.includes(f) || PROTECTED_DIRS.some((d) => f.startsWith(d)) || closure.has(f);
@@ -485,11 +498,12 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
     assert.equal(after, before, `مدخلةُ ${CONTRACT_ENTRY} في ${CONTRACT_PATH} عُدِّلَتْ في هذه الدفعةِ — هذا خارجَ نطاقِ الدفعةِ (يجوزُ تحديثُ غيرِها من المدخلاتِ)`);
   }
 
-  // القبولُ بالبصمةِ من **أحدثِ إذنٍ مسمّى لكلِّ مسارٍ** (WL-688 ثمّ WL-684 ثمّ WL-702 ثمّ WL-665 ثمّ WL-663 ثمّ WL-534 ثمّ WL-516 ثمّ WL-515 ثمّ WL-493 ثمّ WL-492 ثمّ WL-491 ثمّ WL-488 ثمّ WL-478 ثمّ WL-465 ثمّ WL-461 ثمّ WL-434): الإذنُ
+  // القبولُ بالبصمةِ من **أحدثِ إذنٍ مسمّى لكلِّ مسارٍ** (WL-781 ثمّ WL-688 ثمّ WL-684 ثمّ WL-702 ثمّ WL-665 ثمّ WL-663 ثمّ WL-534 ثمّ WL-516 ثمّ WL-515 ثمّ WL-493 ثمّ WL-492 ثمّ WL-491 ثمّ WL-488 ثمّ WL-478 ثمّ WL-465 ثمّ WL-461 ثمّ WL-434): الإذنُ
   // اللاحقُ يُثبّتُ بصمةً جديدةً فيُلغي حُكمَ البصمةِ الأقدمِ على المسارِ نفسِهِ (إرجاعُ الملفِ
   // إلى بصمةٍ سابقةٍ رفضٌ لا قبولٌ)، والملفاتُ التي لأحدها وحدَه إذنٌ تبقى على بصمتِه.
   const ownerAuthorizedBlob = (f) => {
     const expected =
+      WL781_OWNER_AUTHORIZED.get(f) ??
       WL688_OWNER_AUTHORIZED.get(f) ??
       WL684_OWNER_AUTHORIZED.get(f) ??
       WL702_OWNER_AUTHORIZED.get(f) ??

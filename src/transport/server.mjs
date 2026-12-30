@@ -34,7 +34,6 @@
  */
 
 import http from 'node:http';
-import fs from 'node:fs';
 
 import { TRANSPORT_ERRORS, codeOf, problemFor } from './problem.mjs';
 import {
@@ -358,7 +357,8 @@ async function handle(request, response, deps) {
     if (deps.webDir !== null && (method === 'GET' || method === 'HEAD')) {
       const file = resolveStaticFile(deps.webDir, url.pathname);
       if (file !== null) {
-        const content = fs.readFileSync(file.file);
+        // `XVR-002`: البايتاتُ من الواصفِ الذي تُحقِّقَ منه، لا إعادةُ فتحٍ للمسار.
+        const content = file.body;
         response.writeHead(200, {
           ...headersFor(request),
           'content-type': file.type,
