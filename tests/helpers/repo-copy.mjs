@@ -5,10 +5,15 @@
  * `finally`؛ فاختبارٌ متزامنٌ يقرأُ الملفَّ مطفَّراً، **وقطعُ العمليّةِ قبلَ `finally` يتركُه مطفَّراً** — وقعَ فعلاً في
  * `WL-775`: إيقافُ تشغيلةٍ في منتصفِها تركَ `docs/audit/template-allowlist.txt` بسطرِ المِجَسِّ فأسقطَ التشغيلةَ التالية.
  *
- * **الطريقة:** كلُّ ملفٍّ متعقَّبٍ (‏`git ls-files -z` على الأصل) يُربَطُ ربطاً صلباً في مجلدٍ مؤقّت (‏أو يُنسَخُ إن تعذّرَ
- * الربطُ بينَ نظامَي ملفّات)، و`node_modules` رابطٌ رمزيّ، و`.git` في النسخةِ **ملفُّ `gitdir:`** يشيرُ إلى مستودعِ
- * الأصل — فـ`git ls-files` في النسخةِ يقرأُ فهرسَ الأصلِ (‏ما هو متعقَّب) وشجرةُ العملِ هي النسخة. والكتابةُ في النسخةِ
- * **بـ`writeInCopy` وحدَها:** تفكُّ الرابطَ الصلبَ أوّلاً، فلا تمرُّ الكتابةُ إلى الأصلِ عبرَ الـinode المشترك.
+ * **الطريقة:** كلُّ ملفٍّ متعقَّبٍ (‏`git ls-files -z` على الأصل) **يُنسَخُ** إلى مجلدٍ مؤقّت (‏`COPYFILE_FICLONE`: نسخةٌ
+ * عندَ الكتابةِ حيثُ يدعمُها نظامُ الملفّات، وإلّا نسخٌ كامل)، و`node_modules` رابطٌ رمزيّ، و`.git` في النسخةِ **ملفُّ
+ * `gitdir:`** يشيرُ إلى مستودعِ الأصل — فـ`git ls-files` في النسخةِ يقرأُ فهرسَ الأصلِ (‏ما هو متعقَّب) وشجرةُ العملِ هي
+ * النسخة.
+ *
+ * **لماذا النسخُ لا الربطُ الصلب (‏`XVR-003`، مراجعةُ الدورة 0):** الربطُ الصلبُ يُشارِكُ الـinode، فـ`writeInCopy` كانت
+ * تفكُّه، لكنّ `run(script)` يشغّلُ سكربتاً حرّاً يكتبُ ملفّاً متعقَّباً **فيكتبُ الأصل**. ولا يُصلَحُ ذلك بـ`chmod 0444`
+ * على الرابط: الصلاحيةُ صفةُ الـinode فتُطبَّقُ على ملفِّ الأصلِ نفسِه (‏مقيس). فالعزلُ بالنسخِ وحدَه، وكلفتُه مقيسةٌ
+ * على هذا المستودع: نحو 0.4 ثانيةٍ لـ70 ميغابايت مقابلَ 0.1 للربط.
  *
  * **حدٌّ مُعلَن:** النسخةُ تحملُ الملفّاتِ المتعقَّبةَ وحدَها؛ وحاجزٌ يكتبُ في فهرسِ Git (‏`git add`/`status` مُحدِّثاً)
  * يكتبُ في فهرسِ الأصل — والحواجزُ المستعمَلةُ هنا تقرأُ بـ`ls-files` فقط.
@@ -76,7 +81,6 @@ export function makeRepoCopy(prefix = 'xuux-repo-copy-', options = {}) {
   const source = path.resolve(options.source ?? REPO_ROOT);
   sweepStaleCopies(prefix);
   const root = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
-  let linkable = true;
   for (const rel of listTrackedFiles({ cwd: source })) {
     const src = path.join(source, rel);
     const dst = path.join(root, rel);
@@ -93,16 +97,9 @@ export function makeRepoCopy(prefix = 'xuux-repo-copy-', options = {}) {
       continue;
     }
     if (!st.isFile()) continue;
-    if (linkable) {
-      try {
-        fs.linkSync(src, dst);
-        continue;
-      } catch (error) {
-        if (/** @type {NodeJS.ErrnoException} */ (error).code !== 'EXDEV') throw error;
-        linkable = false;
-      }
-    }
-    fs.copyFileSync(src, dst);
+    // ‏`XVR-003`: نسخٌ لا ربطٌ صلب — فلا inode مشتركاً تبلغُ عبرَه كتابةُ `run()` الأصل.
+    fs.copyFileSync(src, dst, fs.constants.COPYFILE_FICLONE);
+    fs.chmodSync(dst, st.mode & 0o777);
   }
   if (fs.existsSync(path.join(source, 'node_modules'))) {
     fs.symlinkSync(path.join(source, 'node_modules'), path.join(root, 'node_modules'), 'dir');
@@ -133,7 +130,7 @@ export function makeRepoCopy(prefix = 'xuux-repo-copy-', options = {}) {
     root,
     writeInCopy(rel, content) {
       const abs = inside(rel);
-      fs.rmSync(abs, { force: true }); // فكُّ الرابطِ الصلبِ قبلَ الكتابة — وإلّا كُتِبَ الأصل.
+      fs.rmSync(abs, { force: true }); // ورقةٌ رابطٌ رمزيٌّ تُمحى هي لا هدفُها قبلَ الكتابة (‏`XR-012`).
       fs.mkdirSync(path.dirname(abs), { recursive: true });
       fs.writeFileSync(abs, content);
     },

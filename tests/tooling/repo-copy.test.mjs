@@ -26,16 +26,18 @@ function scratchRepo() {
   return dir;
 }
 
-test('WL776-1: الكتابةُ في النسخةِ لا تبلغُ الأصلَ مع الربطِ الصلب، والنسخةُ ترى الكتابة', () => {
+test('WL776-1: الكتابةُ في النسخةِ لا تبلغُ الأصل، والنسخةُ ترى الكتابة، ولا inode مشتركاً (‏XVR-003)', () => {
   const source = scratchRepo();
   try {
     const copy = makeRepoCopy('xuux-wl776-unit-', { source });
     try {
-      // ضابط: الربطُ صلبٌ فعلاً (‏inode واحد) — وإلّا فالاختبارُ لا يقيسُ فكَّ الرابط.
-      assert.equal(
+      // ‏`XVR-003`: الملفُّ في النسخةِ inode مستقلٌّ عن الأصل — الربطُ الصلبُ يُسقِطُ هذا.
+      assert.notEqual(
         fs.statSync(path.join(copy.root, REL)).ino,
         fs.statSync(path.join(source, REL)).ino,
+        'النسخةُ تشارِكُ الأصلَ inode — ربطٌ صلبٌ لا نسخ',
       );
+      assert.equal(fs.readFileSync(path.join(copy.root, REL), 'utf8'), ORIGINAL);
       copy.writeInCopy(REL, `${ORIGINAL}probe-wl776\n`);
       assert.ok(fs.readFileSync(path.join(copy.root, REL), 'utf8').endsWith('probe-wl776\n'));
     } finally {
@@ -181,5 +183,35 @@ test('WL776-6 (‏XR-013): النسخُ من `git worktree` — `.git` في ال
   } finally {
     fs.rmSync(path.dirname(wt), { recursive: true, force: true });
     fs.rmSync(main, { recursive: true, force: true });
+  }
+});
+
+test('WL776-7 (‏XVR-003): سكربتٌ يُشغَّلُ بـ`run()` ويكتبُ ملفّاً متعقَّباً في النسخةِ لا يكتبُ الأصل', () => {
+  const source = scratchRepo();
+  try {
+    fs.writeFileSync(
+      path.join(source, 'writer.mjs'),
+      "import fs from 'node:fs';\nfs.writeFileSync(process.argv[2], 'WRITTEN-BY-SCRIPT-IN-COPY\\n');\n",
+    );
+    execFileSync('git', ['add', 'writer.mjs'], { cwd: source });
+    const copy = makeRepoCopy('xuux-wl776-unit-', { source });
+    try {
+      const r = copy.run('writer.mjs', [REL]);
+      assert.equal(r.status, 0, r.out);
+      // ضابط: الكتابةُ وقعَت فعلاً في النسخة — وإلّا فالاختبارُ لا يقيسُ شيئاً.
+      assert.equal(
+        fs.readFileSync(path.join(copy.root, REL), 'utf8'),
+        'WRITTEN-BY-SCRIPT-IN-COPY\n',
+      );
+    } finally {
+      copy.dispose();
+    }
+    assert.equal(
+      fs.readFileSync(path.join(source, REL), 'utf8'),
+      ORIGINAL,
+      'كتابةُ run() بلغَت الأصلَ عبرَ inode مشترك',
+    );
+  } finally {
+    fs.rmSync(source, { recursive: true, force: true });
   }
 });
