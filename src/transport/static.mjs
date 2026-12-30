@@ -8,6 +8,9 @@
  *
  * وثانياً: **لا يُخدَمُ إلا ما امتدادُه مُعلَنٌ** بنوعِه. فامتدادٌ مجهولٌ يُخدَمُ
  * بنوعٍ مخمَّنٍ باب رفعِ محتوىً يُنفَّذُ في المتصفِّحِ، ولا حاجةَ إليه أصلاً.
+ *
+ * **حدٌّ مُعلَنٌ (‏`XVR-002`):** التحقُّقُ ممّا فُتِحَ يقرأُ `/proc/self/fd`، فالخدمةُ الثابتةُ تتطلّبُ Linux
+ * (‏أو نظاماً يوفّرُ `/proc`). ودونَه يفشلُ كلُّ طلبٍ مغلقاً (‏`null`) ولا يُخدَمُ ملفٌّ بلا برهان.
  */
 
 import fs from 'node:fs';
@@ -77,7 +80,13 @@ export function resolveStaticFile(root, pathname) {
   /** @type {number} */
   let fd;
   try {
-    fd = fs.openSync(realCandidate, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    // `XVR-006`: و`O_NONBLOCK` لأنّ الفتحَ يسبقُ `fstat`، وفتحُ أنبوبٍ مسمّى (‏FIFO) للقراءةِ بلا كاتبٍ
+    // يحجبُ إلى أن يظهرَ كاتب — والنداءُ متزامنٌ فتتوقّفُ حلقةُ الأحداثِ كلُّها. ومع العَلَمِ يعودُ الفتحُ
+    // فوراً ثمّ يُردُّ بـ`isFile()`. وقراءةُ ملفٍّ عاديٍّ لا يُغيّرُها العَلَم.
+    fd = fs.openSync(
+      realCandidate,
+      fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK,
+    );
   } catch {
     return null;
   }

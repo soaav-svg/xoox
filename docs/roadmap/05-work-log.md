@@ -1,6 +1,6 @@
-### [2026-12-30] — WL-779 — **إصلاحُ `XVR-002` على `#35`: الخدمةُ الثابتةُ تفتحُ المسارَ المحلولَ مرّةً بـ`O_NOFOLLOW` وتتحقّقُ من الواصفِ عبرَ `/proc/self/fd` وتقرأُ منه، والخادمُ لا يُعيدُ فتحَ المسار؛ ومزامنةُ الفرعِ مع `main@5242bd70` بكوميتِ دمج**
+### [2026-12-30] — WL-779 — **إصلاحُ `XVR-002` ثمّ `XVR-006` على `#35`: الخدمةُ الثابتةُ تفتحُ المسارَ المحلولَ مرّةً بـ`O_NOFOLLOW` وتتحقّقُ من الواصفِ عبرَ `/proc/self/fd` وتقرأُ منه، والخادمُ لا يُعيدُ فتحَ المسار؛ ومزامنةُ الفرعِ مع `main@5242bd70` بكوميتِ دمج**
 
-- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتوجيهِ المراجعِ المستقلِّ للدورة 1 (‏ت2)، وبتكليفِ المالك. لا مراجعةَ مستقلّةَ على هذا الرأسِ بعد.
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتوجيهِ المراجعِ المستقلِّ للدورة 1 (‏ت2)، وبتكليفِ المالك. راجعَ المراجعُ المستقلُّ `e2f3410d` (‏CHANGES_REQUESTED بـ`XVR-006`)، وهذا الرأسُ يعالجُه ولم يُراجَع بعد.
 - **المسار والخطوة:** فرعُ `wl-769-xr004-static-realpath` (‏`#35`) بعدَ `1daebe7a`؛ مُزامَنٌ مع `main@5242bd70` بكوميتِ الدمجِ `070e8890` (‏لا rebase)، وتعارضاتُ السجلّاتِ الثلاثةِ حُلَّت بإبقاءِ الطرفَين.
 - **الحالةُ بعدَ العمل:** 🟨 مصلحٌ ومقيسٌ محلّيّاً، غيرُ مدموج، لم يُراجَع. **ويمسُّ `src/transport/static.mjs` المحميَّ بقرارِ `WL-429`** على فرعٍ غيرِ مدموجٍ فقط؛ لا استثناءَ مطلوباً بعدُ ولا ممنوحاً، وبصمةُ الحراسةِ لم تُعدَّل.
 - **ما تمَّ فعلاً:**
@@ -9,10 +9,12 @@
   3. **الطفرات:** `tests/transport/static-fd-mutations.test.mjs` **٤/٤** — القراءةُ بالمسار، وحذفُ فحصِ الواصف، وحذفُ `O_NOFOLLOW` مع فحصِ الواصف؛ كلٌّ يُسقِطُ اختبارَه باسمِه. و`tests/transport/static-mutations.test.mjs` (‏`XR-004`) صارت طفرتاه الأولى والثالثةُ تُعطِّلانِ طبقةَ الواصفِ معهما، لأنّها تلتقطُ ما تُعيدانِه فكانتا تنجوان؛ وذلك قياسٌ للطبقةِ الأولى وحدَها لا إضعاف، والطبقةُ الثانيةُ لها طفراتُها. ⇒ **٤/٤**.
   4. **`XR-004`:** `static-symlink` ٧/٧ و`static-mutations` ٤/٤ = **١١/١١**؛ و`server.test.mjs` أخضر.
   5. **المسبار:** مسبارُ المراجعِ يُحاكي سطرَ الخادمِ القديمَ (‏يُعيدُ فتحَ `file.file` بنفسِه) فيبقى يُسرِّبُ بالبناء؛ ونسخةٌ تُحاكي الخادمَ بعدَ الإصلاح (‏`file.body`) ⇒ **leaked=0** في ٣/٣ (‏٢٠٠٬٠٠٠ محاولةٍ لكلٍّ). وقبلَ الإصلاحِ: ٢٢٠٧٢ و١٧٦٦١ و١٨٠٩٩.
+  6. **`XVR-006` (‏مراجعةُ الدورة 2):** الفتحُ يسبقُ `fstat`، وفتحُ أنبوبٍ مسمّى (‏FIFO) للقراءةِ بلا كاتبٍ يحجبُ حلقةَ الأحداثِ كلَّها. أُضيفَ `O_NONBLOCK` إلى أعلامِ الفتح، فيعودُ فوراً ويُردُّ بـ`isFile()`. `tests/transport/static-fifo.test.mjs` (‏٢، في عمليّةٍ فرعيّةٍ بمهلةٍ ٥ ثوانٍ): قبلَ الإصلاحِ **XVR006-1 راسب** (‏قُتلت الفرعيّةُ بالمهلة)، وبعدَه **٢/٢** في ٣ تشغيلات. و`tests/transport/static-fifo-mutations.test.mjs`: حذفُ `O_NONBLOCK` ⇒ يرسبُ `XVR006-1` (‏٢/٢). مسبارُ المراجعِ `xvr-006-static-fifo-block.mjs` ⇒ `null` خلالَ ≤1ms في ٣/٣. ومسبارُ `XVR-002` v2 بعدَه ⇒ leaked=0 في ٣/٣. و`tests/transport/*` **٦٧/٦٧**.
+  7. **حدٌّ مُعلَنٌ في رأسِ `src/transport/static.mjs`:** الخدمةُ الثابتةُ تتطلّبُ `/proc` (‏Linux)، ودونَه تفشلُ مغلقة.
 - **ما لم يتم ولماذا:** لم يُطلَبِ الاستثناءُ بعد؛ يُطلَبُ بعدَ المراجعةِ بالمسارِ وSHA-256. وأنظمةٌ بلا `/proc` تفشلُ مغلقةً (‏لا خدمة) — وهو قرارُ تصميمٍ معلَنٌ للمراجع.
 - **الديون:** لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
-- **الملفات المتأثرة:** `src/transport/static.mjs`، `src/transport/server.mjs`، `tests/transport/static-fd-toctou.test.mjs`، `tests/transport/static-fd-mutations.test.mjs`، `tests/transport/static-mutations.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`.
+- **الملفات المتأثرة:** `src/transport/static.mjs`، `src/transport/server.mjs`، `tests/transport/static-fd-toctou.test.mjs`، `tests/transport/static-fd-mutations.test.mjs`، `tests/transport/static-mutations.test.mjs`، `tests/transport/static-fifo.test.mjs`، `tests/transport/static-fifo-mutations.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`.
 - **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
 - **الأثر على المسارات الأخرى:** مستهلكُ `resolveStaticFile` الوحيدُ في الإنتاجِ هو `src/transport/server.mjs`، ووحدةُ تصديرِ النقلِ تُعيدُ تصديرَه دونَ تعديل. وحجوزاتُ `WL-771`…`WL-778` أُضيفت، وأُزيلَ استثناءُ `WL-768` لأنّه صارَ له عنوانٌ في `main`.
 
