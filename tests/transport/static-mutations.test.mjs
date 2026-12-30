@@ -28,6 +28,11 @@ const MUTANTS = [
     expect: ['XR004-1'],
     edits: [
       ['realCandidate = fs.realpathSync(candidate);', 'realCandidate = path.resolve(candidate);'],
+      // و`O_NOFOLLOW` يرفضُ الرابطَ الأخيرَ الذي لم يُحَلّ، فيُعطَّلُ كذلك.
+      [' | fs.constants.O_NOFOLLOW', ''],
+      // `XVR-002`: فحصُ الواصفِ طبقةٌ ثانيةٌ تلتقطُ ما تُعيدُه هذه الطفرةُ، فتُعطَّلُ معها
+      // كي تُقاسَ طبقةُ الحلِّ وحدَها؛ وطبقةُ الواصفِ تُقاسُ في `static-fd-mutations.test.mjs`.
+      ['if (opened !== rootReal && !opened.startsWith(rootReal + path.sep)) return null;', ''],
     ],
   },
   {
@@ -40,6 +45,9 @@ const MUTANTS = [
     expect: ['XR004-7'],
     edits: [
       ['!realCandidate.startsWith(rootReal + path.sep)', '!realCandidate.startsWith(rootReal)'],
+      // `XVR-002`: فحصُ الواصفِ طبقةٌ ثانيةٌ تلتقطُ ما تُعيدُه هذه الطفرةُ، فتُعطَّلُ معها
+      // كي تُقاسَ طبقةُ الحلِّ وحدَها؛ وطبقةُ الواصفِ تُقاسُ في `static-fd-mutations.test.mjs`.
+      ['if (opened !== rootReal && !opened.startsWith(rootReal + path.sep)) return null;', ''],
     ],
   },
 ];

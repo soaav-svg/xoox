@@ -30,7 +30,7 @@ const TYPE_BY_EXTENSION = Object.freeze({
  * يحلُّ عنواناً وارداً إلى ملفٍّ تحتَ الجذرِ، أو `null` إن لم يجزْ.
  * @param {string} root الجذرُ المُعلَنُ (مسارٌ مُطلَقٌ).
  * @param {string} pathname
- * @returns {{ file: string, type: string } | null}
+ * @returns {{ file: string, type: string, body: Buffer } | null}
  */
 export function resolveStaticFile(root, pathname) {
   // `realpath` للجذرِ لا `resolve` وحدَه: `resolve` يُطبّعُ النصَّ ولا يحلُّ
@@ -69,12 +69,32 @@ export function resolveStaticFile(root, pathname) {
   const types = /** @type {Readonly<Record<string, string>>} */ (TYPE_BY_EXTENSION);
   const type = types[path.extname(realCandidate).toLowerCase()];
   if (type === undefined) return null;
-  let stat;
+  // `XVR-002`: لا يُعادُ فتحُ **المسارِ** بعدَ التحقُّق — رابطٌ يُبدَّلُ بينَ التحقُّقِ والقراءةِ
+  // كانَ يُتبَعُ إلى خارجِ الجذر. فيُفتَحُ المسارُ المحلولُ مرّةً واحدةً بـ`O_NOFOLLOW` (‏مكوِّنُه
+  // الأخيرُ لا يكونُ رابطاً بعدَ الحلّ، فإن صارَ رابطاً رُفِض)، ثمّ يُتحقَّقُ من **الواصفِ نفسِه**:
+  // ملفٌّ عاديٌّ، ومسارُه الفعليُّ عبرَ `/proc/self/fd` تحتَ الجذر — فمجلدٌ وسيطٌ بُدِّلَ يُرى هنا —
+  // ثمّ تُقرأُ البايتاتُ **من الواصف**. فما يُخدَمُ هو ما تُحقِّقَ منه لا ما صارَ في المسارِ بعدَه.
+  /** @type {number} */
+  let fd;
   try {
-    stat = fs.statSync(realCandidate);
+    fd = fs.openSync(realCandidate, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
   } catch {
     return null;
   }
-  if (!stat.isFile()) return null;
-  return { file: realCandidate, type };
+  try {
+    if (!fs.fstatSync(fd).isFile()) return null;
+    /** @type {string} */
+    let opened;
+    try {
+      opened = fs.readlinkSync(`/proc/self/fd/${fd}`);
+    } catch {
+      // بلا `/proc` لا برهانَ على ما فُتِح، فالفشلُ مغلق.
+      return null;
+    }
+    if (opened !== rootReal && !opened.startsWith(rootReal + path.sep)) return null;
+    const body = fs.readFileSync(fd);
+    return { file: opened, type, body };
+  } finally {
+    fs.closeSync(fd);
+  }
 }
