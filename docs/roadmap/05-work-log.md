@@ -14,7 +14,7 @@
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
 - **الملفات المتأثرة:** `src/transport/static.mjs`، `src/transport/server.mjs`، `tests/transport/static-fd-toctou.test.mjs`، `tests/transport/static-fd-mutations.test.mjs`، `tests/transport/static-mutations.test.mjs`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/ROOT_OF_TRUST.md`.
 - **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
-- **الأثر على المسارات الأخرى:** مستهلكُ `resolveStaticFile` الوحيدُ في الإنتاجِ `server.mjs`؛ و`index.mjs` يُعيدُ تصديرَه. وحجوزاتُ `WL-771`…`WL-778` أُضيفت، وأُزيلَ استثناءُ `WL-768` لأنّه صارَ له عنوانٌ في `main`.
+- **الأثر على المسارات الأخرى:** مستهلكُ `resolveStaticFile` الوحيدُ في الإنتاجِ هو `src/transport/server.mjs`، ووحدةُ تصديرِ النقلِ تُعيدُ تصديرَه دونَ تعديل. وحجوزاتُ `WL-771`…`WL-778` أُضيفت، وأُزيلَ استثناءُ `WL-768` لأنّه صارَ له عنوانٌ في `main`.
 
 ### [2026-12-28] — WL-770 — **استجابةٌ لمراجعةِ #35: تنسيقُ `config/work-log-ids.yaml`، وحالةُ المجلدِ الشقيقِ التي تُسقِطُ الطفرةَ الناجية**
 
