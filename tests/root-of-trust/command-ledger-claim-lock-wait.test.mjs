@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
 
 import * as ledgerModule from '../../src/root-of-trust/command-ledger.mjs';
@@ -54,7 +55,10 @@ function signer() {
 function fresh(o = {}) {
   const dir = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'xlog002l-')));
   const file = path.join(dir, 'ledger.jsonl');
-  const ledger = new CommandLedger(file, { fsync: false, ...(o.signed ? { signer: signer() } : {}) });
+  const ledger = new CommandLedger(file, {
+    fsync: false,
+    ...(o.signed ? { signer: signer() } : {}),
+  });
   return { dir, file, ledger };
 }
 
@@ -188,7 +192,12 @@ test('XLOG002L-6: قفلٌ بيدِ العمليةِ نفسِها ⇒ رفضٌ �
   const lock = lockPathOf(ledger, id);
   fs.writeFileSync(
     lock,
-    JSON.stringify({ id: `lock:${id}`, pid: process.pid, at: new Date().toISOString(), startTicks: ticks }) + '\n',
+    JSON.stringify({
+      id: `lock:${id}`,
+      pid: process.pid,
+      at: new Date().toISOString(),
+      startTicks: ticks,
+    }) + '\n',
   );
   const r = timed(() => ledger.commit({ id }));
   fs.rmSync(lock, { force: true });
@@ -251,7 +260,12 @@ test('XLOG002L-9: قفلٌ يُحرَّرُ بينَ رؤيتِه وقراءتِ
   const lock = lockPathOf(ledger, id);
   fs.writeFileSync(
     lock,
-    JSON.stringify({ id: `lock:${id}`, pid: 999999999, at: new Date().toISOString(), startTicks: null }) + '\n',
+    JSON.stringify({
+      id: `lock:${id}`,
+      pid: 999999999,
+      at: new Date().toISOString(),
+      startTicks: null,
+    }) + '\n',
   );
   // حتميّاً: أوّلُ قراءةٍ لملفِّ القفلِ تجدُه قد زالَ بعدَ أن رآه `existsSync` — كما يقعُ حينَ
   // يُحرِّرُ صاحبٌ حيٌّ قفلَه في تلك اللحظة.
