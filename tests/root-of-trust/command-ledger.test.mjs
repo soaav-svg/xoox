@@ -471,6 +471,10 @@ test('الرموز والحالات مثبَّتة نصاً ومصدَّرة', (
       'LEDGER_BEHIND_WITNESS',
       'LEDGER_AHEAD_OF_WITNESS',
       'LEDGER_STATE_ROOT_MISSING',
+      // رموزُ ملكيّةِ الحجزِ وقفلِه — `XLOG-002`: الإلغاءُ يُبرهِنُ على الملكيّةِ برمزٍ
+      // في ملفِّ الحجز، ويقعُ التحقّقُ والحذفُ في مقطعٍ محروسٍ بقفلِ المعرّفِ نفسِه.
+      'CLAIM_NOT_OWNED',
+      'LEDGER_CLAIMS_LOCKED',
     ],
   );
   assert.deepEqual(
@@ -565,4 +569,146 @@ test('crown gateway rejects bad signature and stops safely', () => {
   assert.deepEqual(crown.command(c, king.sign(c)).action, 'inspect');
   crown.stop('test');
   assert.throws(() => crown.command(c, king.sign(c)), /CROWN_STOPPED/);
+});
+
+// ——— `XLOG-002`: ملكيّةُ الحجزِ تُبرهَنُ ولا تُدَّعى ———
+// العيبُ المقيسُ قبلَ الإصلاح: دفترٌ ثانٍ يُلغي حجزاً جارياً فينجح، فيُفشَل تثبيتُ المنفّذِ
+// الأصليِّ بعدَ وقوعِ الأثر، ويعودُ الأمرُ قابلاً لإعادةِ التنفيذ.
+
+test('XLOG-002: إلغاءُ حجزِ الغيرِ يُرفَضُ فيبقى شاهدُ القبرِ وتثبيتُ المالكِ ينجح', () => {
+  const { dir, file } = workDir();
+  const owner = new CommandLedger(file);
+  const other = new CommandLedger(file);
+  owner.begin({ id: 'royal-owned' });
+
+  const refused = capture(() => other.abort({ id: 'royal-owned' }, 'ليس لي'));
+  assert.equal(refused.code, 'CLAIM_NOT_OWNED');
+  // الحجزُ قائمٌ كما كان، ولا سطرَ إلغاءٍ كُتب.
+  assert.equal(owner.state('royal-owned'), 'in-flight');
+  assert.equal(existsSync(file), false);
+  assert.equal(
+    readdirSync(file + LEDGER_CLAIMS_SUFFIX).filter((name) => !name.startsWith('.')).length,
+    1,
+  );
+
+  // والمنفّذُ الأصليُّ يُثبِّتُ أثرَه، ويبقى المنعُ قائماً بعده.
+  owner.commit({ id: 'royal-owned' });
+  assert.equal(owner.state('royal-owned'), 'committed');
+  assert.equal(
+    capture(() => new CommandLedger(file).begin({ id: 'royal-owned' })).code,
+    'REPLAYED_COMMAND',
+  );
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('XLOG-002: لا يُلغى ما لم يُحجَز — فلا سطرُ تدقيقٍ لمعرّفٍ لم يوجد', () => {
+  const { dir, file } = workDir();
+  const ledger = new CommandLedger(file);
+  const error = capture(() => ledger.abort({ id: 'ghost-command' }, 'وهمٌ لا حجزَ له'));
+  assert.equal(error.code, 'UNCLAIMED_COMMAND');
+  assert.equal(existsSync(file), false);
+  assert.equal(ledger.state('ghost-command'), 'unknown');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('XLOG-002: حجزٌ بصيغةٍ أقدمَ بلا رمزٍ لا يُلغى إلغاءً عابراً بل يُفصَلُ بقرارٍ صريح', () => {
+  const { dir, file } = workDir();
+  const ledger = new CommandLedger(file);
+  ledger.begin({ id: 'legacy-claim' });
+  const claimsDir = file + LEDGER_CLAIMS_SUFFIX;
+  const name = readdirSync(claimsDir).find((entry) => !entry.startsWith('.')) ?? '';
+  assert.notEqual(name, '');
+  const path = join(claimsDir, name);
+  // حجزٌ كُتبَ قبلَ وجودِ الرمز: يُمحى رمزُه وبصمةُ بدئِه كما كانت في الصيغةِ القديمة.
+  const claim = JSON.parse(readFileSync(path, 'utf8'));
+  delete claim.token;
+  claim.pid = 999_999; // صاحبٌ ميتٌ قطعاً
+  delete claim.startTicks;
+  writeFileSync(path, JSON.stringify(claim) + '\n');
+
+  const refused = capture(() => ledger.abort({ id: 'legacy-claim' }, 'بلا رمز'));
+  assert.equal(refused.code, 'CLAIM_NOT_OWNED');
+  assert.equal(existsSync(path), true);
+  // لكنّ الفصلَ المشروعَ يبقى متاحاً: قرارٌ صريحٌ مُعلَّلٌ على حجزٍ صاحبُه ميت.
+  ledger.resolveIndeterminate('legacy-claim', { executed: false, reason: 'لم يقع أثر' });
+  assert.equal(ledger.state('legacy-claim'), 'aborted');
+  assert.equal(existsSync(path), false);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+// ——— `XLOG-003`: الهويّةُ بصمةُ بدءٍ لا رقمَ عمليةٍ وحده ———
+
+test('XLOG-003: حجزٌ برقمِ عمليةٍ أُعيدَ استعمالُه يُقرأُ غامضاً لا قيدَ تنفيذٍ أبديّ', () => {
+  const { dir, file } = workDir();
+  const ledger = new CommandLedger(file);
+  ledger.begin({ id: 'recycled-pid' });
+  const claimsDir = file + LEDGER_CLAIMS_SUFFIX;
+  const name = readdirSync(claimsDir).find((entry) => !entry.startsWith('.')) ?? '';
+  assert.notEqual(name, '');
+  const path = join(claimsDir, name);
+  const claim = JSON.parse(readFileSync(path, 'utf8'));
+  // رقمٌ حيٌّ الآن (عمليةُ الاختبار)، لكن بصمةَ بدءٍ مخالفة: أي أنّه رقمٌ أُعيدَ استعمالُه.
+  assert.equal(typeof claim.startTicks, 'number');
+  claim.pid = process.pid;
+  claim.startTicks += 1;
+  writeFileSync(path, JSON.stringify(claim) + '\n');
+
+  const other = new CommandLedger(file);
+  assert.equal(other.state('recycled-pid'), 'indeterminate');
+  assert.equal(capture(() => other.begin({ id: 'recycled-pid' })).code, 'INDETERMINATE_COMMAND');
+  // والفصلُ الصحيحُ متاحٌ بقرارٍ صريح، فيعودُ المعرّفُ قابلاً لإعادةِ الإرسال.
+  other.resolveIndeterminate('recycled-pid', { executed: false, reason: 'صاحبُ الحجزِ ميت' });
+  assert.equal(other.state('recycled-pid'), 'aborted');
+  assert.equal(existsSync(path), false);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('XLOG-003: حجزٌ حيٌّ حقيقةً يبقى قيدَ التنفيذِ ولا يُفصَلُ بقرارٍ مُتسرِّع', () => {
+  const { dir, file } = workDir();
+  const ledger = new CommandLedger(file);
+  ledger.begin({ id: 'live-claim' });
+  const other = new CommandLedger(file);
+  assert.equal(other.state('live-claim'), 'in-flight');
+  assert.equal(capture(() => other.begin({ id: 'live-claim' })).code, 'COMMAND_IN_FLIGHT');
+  // `XLOG-002`: الفصلُ لا يمحو حجزاً حيّاً ولو طُلب صراحةً.
+  const refused = capture(() =>
+    other.resolveIndeterminate('live-claim', { executed: false, reason: 'محاولةُ محوِ حجزٍ حيّ' }),
+  );
+  assert.equal(refused.code, 'UNKNOWN_COMMAND');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+// ——— سباقٌ حقيقيٌّ بين عمليتين: إلغاءٌ غريبٌ متزامنٌ مع تثبيتِ المالك ———
+
+test('XLOG-002: إلغاءٌ متزامنٌ مع التثبيتِ لا يمحو الحجزَ ولا يُسقِطُ التثبيت', async () => {
+  const { dir, file } = workDir();
+  const owner = new CommandLedger(file);
+  owner.begin({ id: 'race-commit-abort' });
+  const script = `
+    const { CommandLedger } = await import(${JSON.stringify(MODULE_URL)});
+    const ledger = new CommandLedger(${JSON.stringify(file)});
+    const codes = new Set();
+    const until = Date.now() + 600;
+    while (Date.now() < until) {
+      try { ledger.abort({ id: 'race-commit-abort' }, 'غريب'); codes.add('OK'); }
+      catch (error) { codes.add(error.code); }
+    }
+    console.log(JSON.stringify([...codes]));
+  `;
+  const child = spawn(process.execPath, ['--input-type=module', '-e', script], {
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  let out = '';
+  child.stdout.on('data', (chunk) => {
+    out += String(chunk);
+  });
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  owner.commit({ id: 'race-commit-abort' });
+  const exitCode = await new Promise((resolve) => child.on('exit', resolve));
+
+  assert.equal(exitCode, 0);
+  // لم ينجح إلغاءٌ غريبٌ ولا مرّة، والتثبيتُ وقع.
+  assert.equal(out.includes('"OK"'), false);
+  assert.equal(owner.state('race-commit-abort'), 'committed');
+  rmSync(dir, { recursive: true, force: true });
 });
