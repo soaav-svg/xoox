@@ -113,6 +113,36 @@ test('TI-5: خطوةُ CI تستدعي المقياسَ بلقطتَين ولا 
   assert.doesNotMatch(step, /runc|grep -v/u, 'لا استثناءَ باسمٍ في الخطوة');
 });
 
+test('TI-6 (‏XVR-004): المقايسةُ مشروطةٌ بنجاحِ الجردِ قبلَها — لا `ENOENT` يحجبُ سقوطاً سابقاً', async () => {
+  const { parse } = await import('yaml');
+  const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
+  const jobs = Object.values(parse(wf).jobs);
+  const job = jobs.find((j) =>
+    (j.steps ?? []).some((s) => String(s.name ?? '').startsWith('مقايسة /tmp بعد الاختبارات')),
+  );
+  assert.ok(job, 'وظيفةُ المقايسةِ باقية');
+  /** @type {Array<Record<string, any>>} */
+  const steps = job.steps;
+  const iBefore = steps.findIndex((s) =>
+    String(s.run ?? '').includes('> /tmp/.xuux-tmp-before.txt'),
+  );
+  const iAfter = steps.findIndex((s) =>
+    String(s.name ?? '').startsWith('مقايسة /tmp بعد الاختبارات'),
+  );
+  assert.ok(iBefore >= 0 && iBefore < iAfter, 'الجردُ قبلَ المقايسةِ في الوظيفةِ نفسِها');
+  const id = steps[iBefore].id;
+  assert.ok(
+    typeof id === 'string' && id.length > 0,
+    'خطوةُ الجردِ بلا `id` — فلا تُقرَأُ نتيجتُها',
+  );
+  const cond = String(steps[iAfter].if ?? '').replace(/\s+/gu, ' ');
+  assert.match(cond, /always\(\)/u, 'المقايسةُ تُشغَّلُ ولو سقطَت الاختبارات');
+  assert.ok(
+    cond.includes(`steps.${id}.outcome == 'success'`),
+    `المقايسةُ غيرُ مشروطةٍ بنجاحِ الجرد: «${cond}»`,
+  );
+});
+
 // ‏— الطفرات: كلٌّ منها تُعيدُ عيباً بعينِه في نسخةٍ من المقياس، ويجبُ أن يرسبَ عليها اختبارُها المسمّى وينجحَ غيرُه.
 /** @type {Array<{ name: string, expect: string[], edits: Array<[string | RegExp, string]> }>} */
 const MUTANTS = [
