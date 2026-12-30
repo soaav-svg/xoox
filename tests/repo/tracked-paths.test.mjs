@@ -23,6 +23,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
+import { makeRepoCopy } from '../helpers/repo-copy.mjs';
 
 import { listTrackedFiles, listTrackedFilesQuoted } from '../../scripts/lib/git-files.mjs';
 
@@ -107,49 +108,50 @@ test('كلُّ مسارٍ في قائمةِ إذنِ القوالبِ موجود
 });
 
 test('حاجزُ القوالبِ يسقُطُ على إذنٍ نائمٍ — مُطفَرةً، والأصلُ يُردُّ', () => {
+  // ‏`WL-776` (‏`TEST-INPLACE-MUTATION`): الطفرةُ والمِجَسُّ في نسخةٍ مؤقّتةٍ لكلِّ مِجَسّ، لا في الشجرةِ الحقيقيّة —
+  // فقطعُ العمليّةِ لا يتركُ `docs/audit/template-allowlist.txt` مطفَّراً ولا مِجَساً غيرَ متعقَّب (‏وقعَ في `WL-775`).
   const original = fs.readFileSync(ALLOWLIST);
+  const rel = 'docs/audit/template-allowlist.txt';
   const probes = [
-    { line: 'civilization/001-domain/لا-وجودَ-له.md', needle: 'لا وجودَ له على القرصِ' },
-    { line: null, needle: 'موجودٌ وغيرُ متعقَّبٍ في Git' },
+    {
+      line: 'civilization/001-domain/لا-وجودَ-له.md',
+      needle: 'لا وجودَ له على القرصِ',
+      file: false,
+    },
+    {
+      line: 'civilization/001-domain/probe-doc11-untracked.md',
+      needle: 'موجودٌ وغيرُ متعقَّبٍ في Git',
+      file: true,
+    },
   ];
   const untracked = path.join(ROOT, 'civilization/001-domain/probe-doc11-untracked.md');
 
-  try {
-    for (const probe of probes) {
-      let rel = probe.line;
-      if (rel === null) {
-        fs.writeFileSync(untracked, 'مِجَسٌّ مؤقّتٌ.\n');
-        rel = 'civilization/001-domain/probe-doc11-untracked.md';
-      }
-      fs.writeFileSync(ALLOWLIST, `${original.toString('utf8')}${rel}\n`);
-      let code = 0;
-      let out = '';
-      try {
-        out = execFileSync('node', ['scripts/guard-templates.mjs'], {
-          cwd: ROOT,
-          encoding: 'utf8',
-          stdio: ['ignore', 'pipe', 'pipe'],
-        });
-      } catch (error) {
-        const failure = /** @type {{ status?: number, stdout?: string, stderr?: string }} */ (
-          error
-        );
-        code = failure.status ?? -1;
-        out = `${failure.stdout ?? ''}${failure.stderr ?? ''}`;
-      }
-      assert.notEqual(code, 0, `الحاجزُ لم يسقُطْ على: ${rel}`);
+  for (const probe of probes) {
+    const copy = makeRepoCopy('xuux-wl776-allowlist-');
+    try {
+      // ضابط: النسخةُ غيرُ المطفَّرةِ تمرُّ — فالرسوبُ بعدَها من الطفرةِ لا من النسخ.
+      assert.equal(
+        copy.run('scripts/guard-templates.mjs').status,
+        0,
+        'النسخةُ غيرُ المطفَّرةِ رُفِضَت',
+      );
+      if (probe.file) copy.writeInCopy(probe.line, 'مِجَسٌّ مؤقّتٌ.\n');
+      copy.writeInCopy(rel, `${original.toString('utf8')}${probe.line}\n`);
+      const { status, out } = copy.run('scripts/guard-templates.mjs');
+      assert.notEqual(status, 0, `الحاجزُ لم يسقُطْ على: ${probe.line}`);
       assert.match(out, /قائمة الإذن أوسع من واقعها/);
       assert.ok(out.includes(probe.needle), `سببُ الرفضِ لم يُطبَعْ: ${probe.needle}`);
-      fs.writeFileSync(ALLOWLIST, original);
-      fs.rmSync(untracked, { force: true });
+    } finally {
+      copy.dispose();
     }
-  } finally {
-    fs.writeFileSync(ALLOWLIST, original);
-    fs.rmSync(untracked, { force: true });
   }
 
-  assert.deepEqual(fs.readFileSync(ALLOWLIST), original, 'لم يُردَّ الأصلُ بايتاً ببايتٍ.');
-  assert.equal(fs.existsSync(untracked), false, 'بقيَ المِجَسُّ على القرصِ.');
+  assert.deepEqual(
+    fs.readFileSync(ALLOWLIST),
+    original,
+    'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه.',
+  );
+  assert.equal(fs.existsSync(untracked), false, 'المِجَسُّ ظهرَ في الشجرةِ الحقيقيّة.');
   const after = execFileSync('node', ['scripts/guard-templates.mjs'], {
     cwd: ROOT,
     encoding: 'utf8',

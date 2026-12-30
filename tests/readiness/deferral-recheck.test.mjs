@@ -16,6 +16,7 @@ import path from 'node:path';
 import process from 'node:process';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { makeRepoCopy } from '../helpers/repo-copy.mjs';
 
 import { loadDeferralRegistry, loadReadinessContract } from '../../src/readiness/contract.mjs';
 import {
@@ -176,6 +177,8 @@ test('مُطفَرةٌ في السجلِّ: حذفُ موعدِ تأجيلٍ ي�
   const original = fs.readFileSync(DEFERRALS, 'utf8');
   const clean = spawnSync(process.execPath, [GUARD], { cwd: ROOT, encoding: 'utf8' });
   assert.equal(clean.status, 0, `الحاجزُ رفضَ السجلَّ الأصلَ:\n${clean.stderr}`);
+  // ‏`WL-776` (‏`TEST-INPLACE-MUTATION`): الطفرةُ في نسخةٍ مؤقّتةٍ لا في `config/` الحقيقيّ.
+  const copy = makeRepoCopy('xuux-wl776-deferrals-');
   try {
     // وتيرةٌ تُطال بيدٍ خارجَ سياسةِ سلطتِها — أخطرُ من حذفٍ ظاهرٍ.
     // يُطابَقُ التاريخُ بنمطٍ لا بقيمةٍ: كلُّ مراجعةٍ فعليّةٍ تغيّرُه (‏WL-709).
@@ -184,12 +187,16 @@ test('مُطفَرةٌ في السجلِّ: حذفُ موعدِ تأجيلٍ ي�
       "    recheck:\n      cadence: P3M\n      lastReviewedOn: '$1'",
     );
     assert.notEqual(mutated, original, 'المُطفَرةُ لم تُطبَّق — فالاختبارُ لا يقيسُ شيئاً');
-    fs.writeFileSync(DEFERRALS, mutated);
-    const guarded = spawnSync(process.execPath, [GUARD], { cwd: ROOT, encoding: 'utf8' });
+    copy.writeInCopy('config/readiness-deferrals.yaml', mutated);
+    const guarded = copy.run('scripts/guard-readiness.mjs');
     assert.notEqual(guarded.status, 0, 'الحاجزُ مرَّ على وتيرةٍ خارجَ سياستِها');
-    assert.match(guarded.stderr, /R12/u);
+    assert.match(guarded.out, /R12/u);
   } finally {
-    fs.writeFileSync(DEFERRALS, original);
-    assert.equal(fs.readFileSync(DEFERRALS, 'utf8'), original, 'لم يُردَّ الأصلُ بايتاً ببايتٍ');
+    copy.dispose();
+    assert.equal(
+      fs.readFileSync(DEFERRALS, 'utf8'),
+      original,
+      'الأصلُ تغيّرَ — الطفرةُ يجبُ ألّا تلمسَه',
+    );
   }
 });
