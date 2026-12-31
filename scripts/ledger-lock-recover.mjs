@@ -6,9 +6,13 @@
  * المعرّفُ مقفلاً (‏`LEDGER_CLAIMS_LOCKED`) — فشلٌ مغلق. هذه الأداةُ **لا تحذفُ بمرورِ الزمن**:
  * تُزيلُ العلامةَ وحدَها (لا القفلَ ولا الحجز) بعدَ أن يثبتَ كلُّ ما يلي، وإلّا رفضت:
  *
- * 1. **موتُ حاملِ العلامة:** `pid` المسجَّلُ فيها غيرُ موجود، أو موجودٌ لكنّه بدأ **بعدَ** وقتِ
- *    العلامةِ (‏`at`)، فهو عمليةٌ أخرى أُعيدَ إليها الرقم. العلامةُ لا تحملُ `startTicks`، فيُقارَنُ
- *    زمنُ بدءِ العمليةِ المطلقُ (‏`btime` + `starttime/CLK_TCK`) بوقتِها.
+ * 1. **موتُ حاملِ العلامة:** `pid` المسجَّلُ فيها غيرُ موجودٍ بمعيارِ الدفتر (‏`kill(pid, 0)` يردُّ
+ *    `ESRCH`)، أو موجودٌ لكنّه بدأ **بعدَ** وقتِ العلامةِ (‏`at`)، فهو عمليةٌ أخرى أُعيدَ إليها الرقم.
+ *    العلامةُ لا تحملُ `startTicks`، فيُقارَنُ زمنُ بدءِ العمليةِ المطلقُ (‏`btime` + `starttime/CLK_TCK`)
+ *    بوقتِها. **وإن كانت موجودةً وتعذّرت قراءةُ زمنِ بدئِها** (‏لا `/proc`، أو `hidepid`، أو حاويةٌ
+ *    مقيّدة) فلا يُحكَمُ بموتِها، والرفضُ هو الحكم (‏`R13-02`، مراجعةُ الدورة 13: كانَ تعذّرُ القراءةِ
+ *    يُقرأُ «غيرَ موجودة» فتُزالُ علامةُ حاملٍ حيّ). **وحدُّه المعلن:** تعملُ الأداةُ في فضاءِ الـpid
+ *    نفسِه الذي تعملُ فيه عملياتُ الدفتر؛ عمليةٌ في فضاءٍ آخرَ يردُّ لها `kill` ‏`ESRCH`.
  * 2. **ملكيّةُ الحالة:** اسمُ العلامةِ بصمةُ محتوى القفلِ الميتِ الذي كانَ يُستعاد. إن كانَ القفلُ
  *    ما زالَ في المسارِ فيجبُ أن تطابقَ بصمتُه اسمَ العلامة، وأن يكونَ صاحبُه ميتاً.
  * 3. **سلامةُ القفل:** لا تمسُّ الأداةُ القفلَ. بعدَ إزالةِ العلامةِ يستعيدُ أوّلُ طالبٍ القفلَ
@@ -27,7 +31,13 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { holderAlive, scanProcesses, startTicksOf } from './ledger-upgrade-preflight.mjs';
+import {
+  holderAlive,
+  pidPresence,
+  procfs,
+  scanProcesses,
+  startTicksOf,
+} from './ledger-upgrade-preflight.mjs';
 
 /** @returns {number} */
 function clockTicks() {
@@ -39,7 +49,7 @@ function clockTicks() {
 /** @returns {number | null} ثواني بدءِ النظامِ منذ epoch */
 function bootTime() {
   try {
-    const m = /^btime (\d+)$/m.exec(fs.readFileSync('/proc/stat', 'utf8'));
+    const m = /^btime (\d+)$/m.exec(fs.readFileSync(`${procfs.root}/stat`, 'utf8'));
     return m ? Number(m[1]) : null;
   } catch {
     return null;
@@ -70,8 +80,20 @@ export function markerHolderDead(marker) {
   }
   const at = Date.parse(marker.at);
   if (!Number.isFinite(at)) return { dead: false, why: 'وقتُ العلامةِ لا يُقرأ' };
+  const presence = pidPresence(marker.pid);
+  if (presence === 'absent') {
+    return { dead: true, why: `العمليةُ ${marker.pid} غيرُ موجودة (kill 0: ESRCH)` };
+  }
+  if (presence === 'unknown') {
+    return { dead: false, why: `وجودُ العمليةِ ${marker.pid} لا يُحكَمُ به — رفض` };
+  }
   const started = processStartMs(marker.pid);
-  if (started === null) return { dead: true, why: `العمليةُ ${marker.pid} غيرُ موجودة` };
+  if (started === null) {
+    return {
+      dead: false,
+      why: `العمليةُ ${marker.pid} موجودةٌ (kill 0) وزمنُ بدئِها لا يُقرأ (/proc) — لا يُحكَمُ بموتِها`,
+    };
+  }
   if (started > at + START_SLACK_MS) {
     return { dead: true, why: `العمليةُ ${marker.pid} بدأت بعدَ العلامة — رقمٌ أُعيدَ استعمالُه` };
   }
@@ -116,8 +138,9 @@ export function recover(file, options = {}) {
       // ماتَ حاملُها بينَ إنشائِها والكتابةِ فيها، فلا pid. البديلُ القابلُ للتحقّق: لا عمليةَ
       // تُشيرُ إلى مجلَّدِ الدفترِ الآن (بوابةُ الفحصِ المسبق). لا حكمَ بالزمن.
       const procs = scanProcesses(file, [process.pid, process.ppid]);
-      holder =
-        procs.length === 0
+      holder = procs.some((f) => f.code === 'PROCESS_SCAN_UNAVAILABLE')
+        ? { dead: false, why: 'علامةٌ فارغةٌ و/proc لا يُقرأ — لا يُحكَمُ بغيابِ العمليات' }
+        : procs.length === 0
           ? { dead: true, why: 'علامةٌ فارغةٌ ولا عمليةَ تُشيرُ إلى مجلَّدِ الدفتر' }
           : {
               dead: false,

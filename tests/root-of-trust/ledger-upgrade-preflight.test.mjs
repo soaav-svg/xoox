@@ -14,7 +14,12 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { CommandLedger } from '../../src/root-of-trust/command-ledger.mjs';
-import { preflight } from '../../scripts/ledger-upgrade-preflight.mjs';
+import {
+  holderAlive,
+  pidPresence,
+  preflight,
+  procfs,
+} from '../../scripts/ledger-upgrade-preflight.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
 
 const TOOL = path.resolve('scripts/ledger-upgrade-preflight.mjs');
@@ -241,4 +246,163 @@ test('WL-785 ⑥ بوابةُ التشغيلِ المختلط: عمليةٌ تح
     idle.kill('SIGKILL');
     await new Promise((r) => idle.on('exit', r));
   }
+});
+
+/**
+ * `R13-02`: يُخفي `/proc` عن الأداةِ (جذرٌ غيرُ موجود) — محاكاةُ منصّةٍ بلا `/proc` أو بـ`hidepid`.
+ * @template T
+ * @param {() => Promise<T> | T} fn
+ * @returns {Promise<T>}
+ */
+async function withoutProc(fn) {
+  const saved = procfs.root;
+  procfs.root = path.join(os.tmpdir(), `no-proc-${process.pid}-${Date.now()}`);
+  try {
+    return await fn();
+  } finally {
+    // الاستعادةُ إلى القيمةِ المحفوظةِ قبلَ الانتظار عمداً — الاختباراتُ في الملفِّ متتابعة.
+    Object.assign(procfs, { root: saved });
+  }
+}
+
+test('R13-02 ⑦ /proc لا يُقرأ: القفلُ والحجزُ الحيّانِ حيّانِ بمعيارِ الدفتر (kill 0)، لا ميّتانِ ولا غامضان', async () => {
+  const env = fresh();
+  const ledger = new CommandLedger(env.file, { fsync: false });
+  ledger.begin({ id: 'x' });
+  ledger.commit({ id: 'x' });
+  const claims = env.file + '.claims';
+  // حاملٌ حيٌّ (هذه العملية) بـstartTicks لا تُقرأُ حينَ يُخفى /proc.
+  fs.writeFileSync(
+    path.join(claims, `.lock-${sha('y')}`),
+    JSON.stringify({
+      id: 'lock:y',
+      pid: process.pid,
+      at: new Date().toISOString(),
+      nonce: 'n',
+      startTicks: 1,
+    }) + '\n',
+  );
+  fs.writeFileSync(
+    path.join(claims, sha('live')),
+    JSON.stringify({
+      id: 'live',
+      pid: process.pid,
+      at: new Date().toISOString(),
+      token: 't',
+      startTicks: 1,
+    }) + '\n',
+  );
+  const hidden = codes(await withoutProc(() => preflight(env.file)));
+  assert.ok(hidden.includes('blocker:LIVE_LOCK'), hidden.join(', '));
+  assert.ok(!hidden.includes('warning:DEAD_LOCK'), 'لا يُقرأُ تعذّرُ /proc موتاً');
+  assert.ok(hidden.includes('blocker:CLAIM_LIVE'), hidden.join(', '));
+  assert.ok(!hidden.includes('warning:CLAIM_INDETERMINATE'));
+  assert.ok(hidden.includes('blocker:PROCESS_SCAN_UNAVAILABLE'));
+  // ومع /proc: startTicks المخالفةُ تُقرأُ فتُحكَمُ إعادةَ استعمالٍ للرقم — المعيارُ نفسُه.
+  const visible = codes(await preflight(env.file));
+  assert.ok(visible.includes('warning:DEAD_LOCK'), visible.join(', '));
+  assert.ok(visible.includes('warning:CLAIM_INDETERMINATE'), visible.join(', '));
+  // والميتُ ميتٌ بلا /proc أيضاً: kill(pid, 0) يردُّ ESRCH.
+  fs.writeFileSync(
+    path.join(claims, `.lock-${sha('y')}`),
+    JSON.stringify({ id: 'lock:y', pid: deadPid(), at: new Date().toISOString(), nonce: 'n' }) +
+      '\n',
+  );
+  assert.ok(codes(await withoutProc(() => preflight(env.file))).includes('warning:DEAD_LOCK'));
+});
+
+/**
+ * عمليةٌ تُمثّلُ إصداراً قديماً خاملاً: تفتحُ الدفترَ وتُحمّلُه ثمّ تنتظر، ولا تُبقي واصفاً ولا حجزاً.
+ * تكتبُ `begin(later)` حينَ يصلُها سطرٌ على stdin.
+ * @param {string} ledgerArg مسارُ الدفترِ كما تعرفُه العملية
+ * @param {{ cwd: string, readFrom?: string }} options
+ */
+function idleOldProcess(ledgerArg, options) {
+  const mod = path.resolve('src/root-of-trust/command-ledger.mjs');
+  const code = `
+    import fs from 'node:fs';
+    import { CommandLedger } from ${JSON.stringify(mod)};
+    const file = ${options.readFrom ? `JSON.parse(fs.readFileSync(${JSON.stringify(options.readFrom)}, 'utf8')).ledger` : JSON.stringify(ledgerArg)};
+    const ledger = new CommandLedger(file, { fsync: false });
+    ledger.load();
+    process.stdout.write('ready\\n');
+    process.stdin.once('data', () => { ledger.begin({ id: 'later' }); process.stdout.write('wrote\\n'); });
+  `;
+  const p = spawn(process.execPath, ['--input-type=module', '-e', code], {
+    cwd: options.cwd,
+    env: { PATH: process.env.PATH ?? '' },
+    stdio: ['pipe', 'pipe', 'inherit'],
+  });
+  /** @param {string} word */
+  const said = (word) =>
+    new Promise((resolve, reject) => {
+      let out = '';
+      p.stdout.on('data', (d) => {
+        out += d;
+        if (out.includes(word)) resolve(undefined);
+      });
+      p.once('exit', () => reject(new Error(`exited before ${word}: ${out}`)));
+    });
+  return { p, said };
+}
+
+for (const [name, setup] of /** @type {const} */ ([
+  [
+    'A1 مسارٌ من ملفِّ إعدادٍ ومجلَّدُ العمل /',
+    (/** @type {ReturnType<typeof fresh>} */ env) => {
+      const cfgDir = registerTmpRoot(fs.mkdtempSync(path.join(os.tmpdir(), 'wl785-cfg-')));
+      const cfg = path.join(cfgDir, 'config.json');
+      fs.writeFileSync(cfg, JSON.stringify({ ledger: env.file }));
+      return idleOldProcess('', { cwd: '/', readFrom: cfg });
+    },
+  ],
+  [
+    'A2 مسارٌ نسبيٌّ ومجلَّدُ العملِ المجلَّدُ الأعلى',
+    (/** @type {ReturnType<typeof fresh>} */ env) =>
+      idleOldProcess(path.join(path.basename(path.dirname(env.file)), path.basename(env.file)), {
+        cwd: path.dirname(path.dirname(env.file)),
+      }),
+  ],
+])) {
+  test(`R13-01 ⑧ حدٌّ معلن — ${name}: عمليةٌ خاملةٌ لا تُرى، فـNO_BLOCKER_FOUND ليسَ إثباتَ إيقاف`, async () => {
+    const base = fresh();
+    const dir = path.join(base.dir, 'ledger-dir');
+    fs.mkdirSync(dir);
+    const env = { dir, file: path.join(dir, 'ledger.jsonl') };
+    const ledger = new CommandLedger(env.file, { fsync: false });
+    ledger.begin({ id: 'x' });
+    ledger.commit({ id: 'x' });
+    const { p, said } = setup(env);
+    try {
+      await said('ready');
+      const r = await preflight(env.file);
+      // الحدُّ نفسُه: لا إشارةَ (لا fd ولا cwd ولا cmdline ولا environ) — والتقريرُ يقولُ ذلك.
+      assert.equal(r.findings.filter((f) => f.code === 'LEDGER_PROCESS').length, 0);
+      assert.equal(r.verdict, 'NO_BLOCKER_FOUND', JSON.stringify(r.findings));
+      assert.equal(r.processGate.method, 'heuristic');
+      assert.equal(r.processGate.provesStopped, false);
+      assert.match(r.processGate.stopProofRequired, /service-manager/);
+      assert.equal(r.processGate.knownMisses.length, 3);
+      assert.ok(r.limits.some((l) => l.includes('R13-01') && l.includes('NO_BLOCKER_FOUND')));
+      // والأثر: العمليةُ «غيرُ المرئية» تكتبُ بعدَ الفحص.
+      const wrote = said('wrote');
+      p.stdin.write('go\n');
+      await wrote;
+      assert.equal(new CommandLedger(env.file, { fsync: false }).state('later'), 'in-flight');
+    } finally {
+      p.kill('SIGKILL');
+      await new Promise((r) =>
+        p.exitCode === null && p.signalCode === null ? p.on('exit', r) : r(undefined),
+      );
+    }
+  });
+}
+
+test('R13-02 ⑨ الوجودُ بمعيارِ الدفتر: EPERM وجود، وESRCH غياب', async () => {
+  // pid 1 قائمٌ في كلِّ فضاء؛ ولغيرِ الجذرِ يردُّ kill(1, 0) ‏EPERM — فهو موجود، لا ميت.
+  assert.equal(pidPresence(1), 'present');
+  assert.equal(holderAlive(1, undefined), true);
+  assert.equal(await withoutProc(() => holderAlive(1, 1)), true, 'بصمةٌ لا تُقرأُ لا تُقارَن');
+  assert.equal(pidPresence(deadPid()), 'absent');
+  assert.equal(pidPresence(0), 'absent');
 });

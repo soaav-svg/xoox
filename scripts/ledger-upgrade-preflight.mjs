@@ -12,10 +12,16 @@
  *    والذيلُ المبتور، والحالةُ المجهولة. ثمّ تحميلُ نسخةٍ بالإصدارِ الجديد.
  * 2. **مجلَّدُ الحجوزات:** حجزٌ حيٌّ (أمرٌ قيدَ التنفيذ)، وحجزٌ ميتٌ بلا قرار (غامض)، وقفلٌ حيّ،
  *    وقفلٌ بصيغةِ الإصدارِ القديمِ (بلا `nonce`)، وعلامةُ استعادةٍ عالقة (‏`.breaking-*`).
- * 3. **بوابةُ التشغيلِ المختلط:** أيُّ عمليةٍ أخرى تُشيرُ إلى مجلَّدِ الدفترِ بواصفٍ مفتوحٍ أو
- *    مجلَّدِ عملٍ أو سطرِ أوامرَ أو بيئة. الإصدارُ القديمُ يحذفُ قفلَ الجديدِ الحيَّ (حدُّ `L12-1`
- *    المثبَتُ في الدورة 12)، ولا يستطيعُ الجديدُ منعَه؛ فالشرطُ إيقافُ **كلِّ** عملياتِ الدفترِ قبلَ
- *    الترقية، وهذه البوابةُ تتحقّقُ منه ولا تدّعي ترقيةً متدرّجة.
+ * 3. **بوابةُ التشغيلِ المختلط — كشفٌ تقريبيٌّ لا إثباتُ إيقاف:** أيُّ عمليةٍ أخرى تُشيرُ إلى
+ *    مجلَّدِ الدفترِ بواصفٍ مفتوحٍ أو مجلَّدِ عملٍ أو سطرِ أوامرَ أو بيئة. الإصدارُ القديمُ يحذفُ قفلَ
+ *    الجديدِ الحيَّ (حدُّ `L12-1` المثبَتُ في الدورة 12)، ولا يستطيعُ الجديدُ منعَه؛ فالشرطُ إيقافُ
+ *    **كلِّ** عملياتِ الدفترِ قبلَ الترقية. **وهذه البوابةُ لا تُثبِتُ ذلك** (‏`R13-01`، مراجعةُ الدورة
+ *    13): الدفترُ لا يُبقي واصفاً مفتوحاً بينَ العمليات، فعمليةٌ قديمةٌ خاملةٌ بلا حجزٍ حيٍّ قرأت
+ *    المسارَ من ملفِّ إعدادٍ أو أخذته نسبيّاً من مجلَّدٍ أعلى لا تظهرُ بأيِّ إشارة. فإثباتُ الإيقافِ
+ *    من مديرِ الخدمةِ أوّلاً (‏`docs/ROOT_OF_TRUST.md` §6)، والبوابةُ بعدَه شبكةٌ ثانيةٌ لا بديل.
+ *
+ * **والحكمُ بالحياةِ بمعيارِ الدفترِ نفسِه** (‏`R13-02`): الوجودُ بـ`process.kill(pid, 0)` و`EPERM`
+ * حياة، ولا تُقارَنُ `startTicks` إلّا إن قُرِئت. فتعذّرُ قراءةِ `/proc` لا يُقرأُ موتاً.
  *
  * المخرَج: تقريرُ JSON على stdout (أو `--out <ملف>`). رمزُ الخروج: 0 لا مانع، و2 مانعٌ واحدٌ على
  * الأقلّ، و1 خطأُ استعمال. حدودُه معلنةٌ في التقريرِ نفسِه (`limits`).
@@ -35,17 +41,24 @@ const CLAIMS_SUFFIX = '.claims';
  * @typedef {{ code: string, severity: 'blocker' | 'warning' | 'info', detail: string, id?: string, line?: number, path?: string, pid?: number }} Finding
  */
 
+/**
+ * جذرُ `/proc` الذي تقرأُ منه الأداتان. **للاختبارِ فقط** (‏`R13-02`): يُوجَّهُ إلى مجلَّدٍ غيرِ موجودٍ
+ * ليُحاكى منصّةٌ بلا `/proc` أو بـ`hidepid`، دونَ فضاءاتِ أسماءٍ قد لا تُتاحُ في CI. لا يقرأُه سطرُ الأوامر.
+ */
+export const procfs = { root: '/proc' };
+
 /** @param {string} text */
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 /**
- * بدءُ العمليةِ بنبضاتِ الساعةِ من `/proc/<pid>/stat` (الحقل 22)، أو `null` إن لم توجد.
+ * بدءُ العمليةِ بنبضاتِ الساعةِ من `/proc/<pid>/stat` (الحقل 22)، أو `null` إن تعذّرت القراءة.
+ * و`null` **ليسَ** «غيرُ موجودة» (‏`R13-02`): الوجودُ بـ`pidPresence`.
  * @param {number} pid
  * @returns {number | null}
  */
 export function startTicksOf(pid) {
   try {
-    const stat = fs.readFileSync(`/proc/${pid}/stat`, 'utf8');
+    const stat = fs.readFileSync(`${procfs.root}/${pid}/stat`, 'utf8');
     const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
     const ticks = Number(fields[19]);
     return Number.isFinite(ticks) ? ticks : null;
@@ -55,15 +68,37 @@ export function startTicksOf(pid) {
 }
 
 /**
- * حيٌّ بالمعيارِ نفسِه الذي يستعملُه الدفتر: وجودُ العمليةِ، ومطابقةُ `startTicks` إن سُجّلت.
+ * وجودُ العمليةِ بمعيارِ الدفترِ (‏`CommandLedger.#pidAlive`): `kill(pid, 0)`؛ و`EPERM` وجود.
+ * `R13-02`: لا يُقرأُ وجودُها من `/proc`، فتعذّرُ قراءتِها لا يُحكَمُ به موتاً.
+ * @param {number} pid
+ * @returns {'present' | 'absent' | 'unknown'}
+ */
+export function pidPresence(pid) {
+  if (!Number.isInteger(pid) || pid <= 0) return 'absent';
+  try {
+    process.kill(pid, 0);
+    return 'present';
+  } catch (error) {
+    const code = /** @type {{ code?: string }} */ (error).code;
+    if (code === 'EPERM') return 'present';
+    if (code === 'ESRCH') return 'absent';
+    return 'unknown'; // الشكُّ يُغلق: لا يُعَدُّ موتاً.
+  }
+}
+
+/**
+ * حيٌّ بالمعيارِ نفسِه الذي يستعملُه الدفتر (‏`#pidAlive`): الوجودُ بـ`kill(pid, 0)`، ثمّ مخالفةُ
+ * `startTicks` المسجَّلةِ موتٌ **إن قُرِئت** البصمةُ الحاليّة؛ وإن لم تُقرأ فحيّ.
  * @param {number} pid
  * @param {number | null | undefined} startTicks
  */
 export function holderAlive(pid, startTicks) {
-  const now = startTicksOf(pid);
-  if (now === null) return false;
-  if (typeof startTicks === 'number') return now === startTicks;
-  return true; // بلا `startTicks` (صيغةٌ قديمة — R10-02): الوجودُ وحدَه، والشكُّ يُغلق.
+  if (pidPresence(pid) === 'absent') return false;
+  if (typeof startTicks === 'number') {
+    const now = startTicksOf(pid);
+    if (now !== null && now !== startTicks) return false;
+  }
+  return true; // بلا `startTicks` (صيغةٌ قديمة — R10-02) أو بلا /proc: الوجودُ وحدَه، والشكُّ يُغلق.
 }
 
 /**
@@ -314,7 +349,7 @@ export function scanProcesses(file, ignore) {
   const mentions = (/** @type {string} */ s) => targets.some((t) => s.includes(t));
   let entries;
   try {
-    entries = fs.readdirSync('/proc');
+    entries = fs.readdirSync(procfs.root);
   } catch {
     findings.push({
       code: 'PROCESS_SCAN_UNAVAILABLE',
@@ -330,14 +365,14 @@ export function scanProcesses(file, ignore) {
     /** @type {string[]} */
     const why = [];
     try {
-      if (inside(fs.readlinkSync(`/proc/${pid}/cwd`))) why.push('cwd');
+      if (inside(fs.readlinkSync(`${procfs.root}/${pid}/cwd`))) why.push('cwd');
     } catch {
       /* لا صلاحيةَ أو انتهت */
     }
     try {
-      for (const fd of fs.readdirSync(`/proc/${pid}/fd`)) {
+      for (const fd of fs.readdirSync(`${procfs.root}/${pid}/fd`)) {
         try {
-          if (inside(fs.readlinkSync(`/proc/${pid}/fd/${fd}`))) {
+          if (inside(fs.readlinkSync(`${procfs.root}/${pid}/fd/${fd}`))) {
             why.push('fd');
             break;
           }
@@ -350,7 +385,9 @@ export function scanProcesses(file, ignore) {
     }
     for (const part of ['cmdline', 'environ']) {
       try {
-        if (mentions(fs.readFileSync(`/proc/${pid}/${part}`, 'latin1').replaceAll('\0', ' ')))
+        if (
+          mentions(fs.readFileSync(`${procfs.root}/${pid}/${part}`, 'latin1').replaceAll('\0', ' '))
+        )
           why.push(part);
       } catch {
         /* لا صلاحية */
@@ -431,9 +468,21 @@ export async function preflight(file, options = {}) {
       'قراءةٌ فقط: لا يُصلحُ ولا يحذفُ ولا يُعيدُ ترتيباً.',
       'التواقيعُ لا تُتحقَّقُ (لا مفتاحَ هنا)؛ تحميلُ النسخةِ بنيويٌّ فقط.',
       'الشاهدُ والبيانُ (LedgerWitness/StateManifest) لا يُقابَلان.',
-      'بوابةُ العملياتِ ترى ما تسمحُ به صلاحياتُ /proc للمستخدمِ الحاليّ، ولا تمنعُ تشغيلَ عمليةٍ بعدَها.',
-      'الحكمُ بالحياةِ بـ pid و startTicks؛ القفلُ أو الحجزُ بلا startTicks يُحكَمُ بالوجودِ وحدَه (R10-02).',
+      'بوابةُ العملياتِ كشفٌ تقريبيٌّ لا إثباتُ إيقاف (R13-01): عمليةٌ خاملةٌ بلا حجزٍ حيٍّ أخذت مسارَ الدفترِ من ملفِّ إعدادٍ أو نسبيّاً من مجلَّدٍ أعلى لا تُرى. فـ NO_BLOCKER_FOUND لا يعني أنّ العملياتِ متوقّفة؛ إثباتُ الإيقافِ من مديرِ الخدمةِ قبلَ هذه الأداة.',
+      'بوابةُ العملياتِ ترى ما تسمحُ به صلاحياتُ /proc للمستخدمِ الحاليّ وفي فضاءِ الـpid نفسِه، ولا تمنعُ تشغيلَ عمليةٍ بعدَها.',
+      'الحكمُ بالحياةِ بمعيارِ الدفتر: kill(pid, 0) و EPERM حياة، و startTicks تُقارَنُ إن قُرِئت؛ القفلُ أو الحجزُ بلا startTicks يُحكَمُ بالوجودِ وحدَه (R10-02). وتعذّرُ /proc لا يُقرأُ موتاً (R13-02).',
     ],
+    processGate: {
+      method: 'heuristic',
+      provesStopped: false,
+      stopProofRequired: 'service-manager (docs/ROOT_OF_TRUST.md §6)',
+      signals: ['fd', 'cwd', 'cmdline', 'environ'],
+      knownMisses: [
+        'عمليةٌ خاملةٌ بلا حجزٍ حيٍّ قرأت المسارَ من ملفِّ إعداد',
+        'عمليةٌ خاملةٌ بلا حجزٍ حيٍّ أخذت المسارَ نسبيّاً من مجلَّدٍ أعلى',
+        'عمليةٌ في فضاءِ pid أو مضيفٍ آخر، أو مجلَّدٌ مركَّبٌ شبكيّاً',
+      ],
+    },
   };
 }
 

@@ -16,6 +16,7 @@ import path from 'node:path';
 
 import { CommandLedger } from '../../src/root-of-trust/command-ledger.mjs';
 import { markerHolderDead, recover } from '../../scripts/ledger-lock-recover.mjs';
+import { procfs } from '../../scripts/ledger-upgrade-preflight.mjs';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
 
 const CHILD = path.resolve('tests/helpers/r11-ledger-child.mjs');
@@ -222,4 +223,53 @@ test('L12-2 ⑥ علامةٌ فارغةٌ (ماتَ قبلَ الكتابة): ت
     await new Promise((r) => idle.on('exit', r));
   }
   assert.equal(recover(env.file, { apply: true }).results[0]?.action, 'removed');
+});
+
+/**
+ * `R13-02`: يُخفي `/proc` عن الأداةِ (جذرٌ غيرُ موجود) — محاكاةُ منصّةٍ بلا `/proc` أو بـ`hidepid`.
+ * @template T
+ * @param {() => T} fn
+ * @returns {T}
+ */
+function withoutProc(fn) {
+  const saved = procfs.root;
+  procfs.root = path.join(os.tmpdir(), `no-proc-${process.pid}-${Date.now()}`);
+  try {
+    return fn();
+  } finally {
+    procfs.root = saved;
+  }
+}
+
+test('R13-02 ⑦ /proc لا يُقرأ وحاملُ العلامةِ حيّ: لا يُحكَمُ بموتِه، والأداةُ ترفضُ ولا تُزيل', async () => {
+  // الحكمُ نفسُه: رقمٌ حيٌّ بوقتٍ قديم يُحكَمُ إعادةَ استعمالٍ مع /proc (‏④)، ولا يُحكَمُ به بدونه.
+  const old = { pid: process.pid, at: '1970-01-01T00:00:00.000Z' };
+  assert.equal(markerHolderDead(old).dead, true);
+  const hidden = withoutProc(() => markerHolderDead(old));
+  assert.equal(hidden.dead, false, hidden.why);
+  assert.match(hidden.why, /kill 0/);
+  // والميتُ ميتٌ بلا /proc: kill(pid, 0) يردُّ ESRCH.
+  assert.equal(withoutProc(() => markerHolderDead({ pid: deadPid(), at: old.at })).dead, true);
+
+  // حاملٌ حيٌّ حقيقيّ: A متوقّفةٌ بينَ المقارنةِ والحذف وتحملُ العلامة.
+  const env = fresh();
+  const a = await recovererAtVerified(env);
+  const before = markersOf(env.file);
+  const report = withoutProc(() => recover(env.file, { apply: true }));
+  assert.equal(report.refused, 1, JSON.stringify(report));
+  assert.equal(report.results[0]?.action, 'refused');
+  assert.deepEqual(markersOf(env.file), before, 'علامةُ الحاملِ الحيِّ لم تُزَل');
+  assert.ok(fs.existsSync(lockOf(env.file)), 'القفلُ لم يُمسّ');
+  go(env.gate, 'A', 'lock-break-verified');
+  const ad = await a.done;
+  assert.deepEqual(ad.results, [{ op: 'resolve-false', ok: true }]);
+  assert.deepEqual(markersOf(env.file), [], 'حاملُها الحيُّ أزالها بنفسِه');
+
+  // والعلامةُ الفارغةُ بلا /proc: لا يُحكَمُ بغيابِ العمليات.
+  const empty = `${lockOf(env.file)}.breaking-${'2'.repeat(32)}`;
+  fs.writeFileSync(empty, '');
+  const emptyReport = withoutProc(() => recover(env.file, { apply: true }));
+  assert.equal(emptyReport.results[0]?.action, 'refused');
+  assert.match(emptyReport.results[0]?.why[0] ?? '', /لا يُقرأ — لا يُحكَمُ بغيابِ العمليات/);
+  assert.ok(fs.existsSync(empty));
 });
