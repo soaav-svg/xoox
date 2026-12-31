@@ -458,6 +458,19 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
     'src/transport/static.mjs': 'e8be6882011f1043712ad5417a436efc64db412b',
     'src/transport/server.mjs': '98f16dd3f1a402f0c9035bad6915d9c9b4e2907a',
   }));
+  // توجيهُ المالكِ (‏2026-12-31، «توجيه المالك — قرارات #44 والتاج (د) وEX-C2-02»، البندُ أولاً): «السماح بالملفات المحمية
+  // الثلاثة وبالبصمات المحددة في تقرير المراجع حصراً، لتمكين إصلاح #43 و#44 من التقدم» — مدخلةُ `WL-783`. البصماتُ بنصِّ
+  // التوجيه (‏Git blob ثمّ SHA-256): `crown.mts` ‏`1f8b2cd1…` / `5d455957…135d`، و`command-ledger.mts` ‏`25d9edd8…` /
+  // `19f501a3…b91a`، و`persistent-log.mts` ‏`7e2a8f58…` / `d7a1a4df…518f`؛ تحقّقَ المنفِّذُ أنّها بصماتُ رأسِ `#44`
+  // (‏`a2fb6662`) نفسِه وأنّ `main` لم يمسَّ الملفّاتِ الثلاثةَ منذ نقطةِ التفرّعِ `5242bd70`. وحدودُ التوجيهِ بنصِّه: «لا يجوز
+  // توسيع الاستثناء إلى ملفات أخرى أو بصمات جديدة» و«لا يُعتبر هذا الإذن موافقة على الدمج أو تجاوزاً لمراجعة المراجع أو CI».
+  // **ولا يُضعِفُ شيئًا آخرَ:** بقيةُ النطاقِ المحميِّ (‏ومنها `halt-switch.mts`) ومدخلةُ `R3-A-01` و`SUPPORTED_FRESHNESS_BACKENDS`
+  // كما كانتْ. **والاستثناءُ مربوطٌ بالبصمةِ لا بالمسارِ:** أيُّ تعديلٍ لاحقٍ — ولو سطرًا — يُعيدُ الملفَّ محميًّا.
+  const WL783_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/root-of-trust/crown.mts': '1f8b2cd18a5c27dbd247003a91aadd1b90ffaf96',
+    'src/root-of-trust/command-ledger.mts': '25d9edd8b987f2838e4d65e13e174a048243f654',
+    'src/root-of-trust/persistent-log.mts': '7e2a8f58fd85581a5f3c3334a19583455cdf6046',
+  }));
   const currentBlob = (f) => spawnSync('git', ['hash-object', '--', f], { cwd: root, encoding: 'utf8' }).stdout.trim();
   const PROTECTED_DIRS = ['src/production/', 'src/root-of-trust/'];
   const isProtected = (f) => NAMED_PROTECTED.includes(f) || PROTECTED_DIRS.some((d) => f.startsWith(d)) || closure.has(f);
@@ -503,6 +516,7 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
   // إلى بصمةٍ سابقةٍ رفضٌ لا قبولٌ)، والملفاتُ التي لأحدها وحدَه إذنٌ تبقى على بصمتِه.
   const ownerAuthorizedBlob = (f) => {
     const expected =
+      WL783_OWNER_AUTHORIZED.get(f) ??
       WL781_OWNER_AUTHORIZED.get(f) ??
       WL688_OWNER_AUTHORIZED.get(f) ??
       WL684_OWNER_AUTHORIZED.get(f) ??
