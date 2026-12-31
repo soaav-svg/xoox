@@ -205,7 +205,21 @@ export interface CommandLedgerOptions {
   provisioning?: boolean;
   /** بيئةُ التشغيلِ — تُقرأُ لمعرفةِ هل يُنشأُ مجلَّدُ الحجوزاتِ ضمناً أم لا. */
   env?: NodeJS.ProcessEnv;
+  /**
+   * نقاطُ تداخلٍ **للاختبارِ الحتميِّ وحدَه** (‏`R11-01`، والبند 4 من مراجعة #41): تُنادى
+   * متزامنةً عندَ نقاطٍ مُسمّاةٍ بينَ الفحصِ والكتابة، فيوقفُ الاختبارُ عمليّةً هناك ويُطلقُ
+   * أخرى. **تُهمَلُ في الإنتاج** (‏`isProductionRuntime`)، فلا يُعلَّقُ بها مسارٌ حقيقيّ.
+   */
+  interleave?: ((point: LedgerInterleavePoint, id: string) => void) | null;
 }
+
+/** نقاطُ التداخلِ المُسمّاةُ للاختبار. */
+export type LedgerInterleavePoint =
+  | 'resolve-checked'
+  | 'lock-stale-judged'
+  | 'lock-break-verified'
+  | 'lock-acquired'
+  | 'lock-release';
 
 /**
  * شاهدٌ دائمٌ لعدَّ المُثبَّتاتِ يسكنُ **خارجَ الدفترِ ومجلَّدِ حجوزاتِه**.
@@ -296,6 +310,7 @@ export class CommandLedger {
   readonly #witness: LedgerWitness | null;
   readonly #sealWitness: (() => Promise<void>) | null;
   readonly #onCommitSink: ((entry: SignedLedgerEntryRecord) => Promise<void>) | null;
+  readonly #interleaveHook: ((point: LedgerInterleavePoint, id: string) => void) | null;
   #barrier: LedgerCommitBarrier | null = null;
 
   /**
@@ -313,6 +328,9 @@ export class CommandLedger {
     this.#witness = options.witness ?? null;
     this.#sealWitness = options.sealWitness ?? null;
     this.#onCommitSink = options.onCommitSink ?? null;
+    this.#interleaveHook = isProductionRuntime(options.env ?? process.env)
+      ? null
+      : (options.interleave ?? null);
     // خارجَ الإنتاجِ يُنشأُ المجلَّدانِ ضمناً كما كان؛ أمّا في الإنتاجِ فلا:
     // مجلَّدُ حجوزاتٍ مفقودٌ قد يكونُ محواً، وإنشاءُه صامتاً يمحو أثرَ المحو
     // (‏`UF-13`).
@@ -351,6 +369,9 @@ export class CommandLedger {
     const tail = parts.pop() ?? '';
     if (tail.length > 0) this.recovery.droppedTailBytes = Buffer.byteLength(tail, 'utf8');
     const lines = parts.filter((line) => line.length > 0);
+    // `R11-01`: `committed` نهائيٌّ للمعرِّف. سطرُ `aborted` بعدَه تناقضٌ لا يُنتجُه مسارٌ
+    // مشروع، وكانَ يُقرأُ «ملغى» فيقبلُ `begin` إعادةَ الإرسال. الفشلُ مغلق.
+    const committedEver = new Set<string>();
     for (const [index, line] of lines.entries()) {
       let parsed: unknown;
       try {
@@ -370,9 +391,16 @@ export class CommandLedger {
       // الصيغة القديمة (M2.01) كانت `{id, recordedAt}` بلا حالة، ومعناها
       // «نُفّذ» — فتُقرأ تثبيتاً، إذ لم يكن هناك إلغاء أصلاً.
       if (entry.state === 'aborted') {
+        if (committedEver.has(entry.id)) {
+          throw new CommandLedgerError('CORRUPT_COMMAND_LEDGER', {
+            id: entry.id,
+            detail: `السطر ${index + 1}: aborted بعدَ committed للمعرِّفِ نفسِه (R11-01)`,
+          });
+        }
         this.#aborted.add(entry.id);
         this.ids.delete(entry.id);
       } else {
+        committedEver.add(entry.id);
         this.ids.add(entry.id);
         this.#aborted.delete(entry.id);
       }
@@ -549,9 +577,12 @@ export class CommandLedger {
     if (current !== 'indeterminate') {
       throw new CommandLedgerError('UNKNOWN_COMMAND', { id, detail: `الحالة ${current}` });
     }
+    this.#interleave('resolve-checked', id);
     if (decision.executed) {
       // تحتَ القفلِ وبعدَ التحقّقِ من موتِ الصاحب، كالفرعِ الآخر — والحجزُ يبقى شاهدَ قبر.
       this.#withClaimLock(id, () => {
+        // `R11-01`: الحالةُ تُعادُ قراءتُها تحتَ القفل؛ فحصُها خارجَه لا يمنعُ قرارَينِ متزامنَين.
+        this.#assertStillIndeterminate(id);
         const claim = this.#readClaimFile(this.#claimPath(id));
         if (claim === null) throw new CommandLedgerError('UNCLAIMED_COMMAND', { id });
         if (this.#pidAlive(claim.pid, claim.startTicks)) {
@@ -564,10 +595,34 @@ export class CommandLedger {
       // `XLOG-002`: فصلُ الغامضِ ليس إلغاءً عابراً بلا رمز؛ لكنّه مشروعٌ لأنّه قرارٌ
       // صريحٌ مُعلَّل، ولأنّه يُعادُ فيه تحتَ القفلِ التحقّقُ من أنّ صاحبَ الحجزِ ميتٌ فعلاً
       // — فلا يُفصَلُ حجزٌ حيٌّ بقرارٍ مُتسرِّع.
-      this.#mutateClaim(id, 'resolve', () => this.#appendEntry(id, 'aborted', decision.reason));
+      this.#mutateClaim(id, 'resolve', () => {
+        // `R11-01`: تحتَ القفلِ وقبلَ الكتابة — فلا يُكتبُ `aborted` بعدَ `committed`.
+        this.#assertStillIndeterminate(id);
+        this.#appendEntry(id, 'aborted', decision.reason);
+      });
       this.#claimTokens.delete(id);
       this.#fsyncDir();
     }
+  }
+
+  /**
+   * يعيدُ فحصَ أنّ الأمرَ ما زالَ غامضاً. يُنادى تحتَ قفلِ المعرِّفِ وحدَه (‏`R11-01`).
+   * @param id - معرّف الأمر
+   */
+  #assertStillIndeterminate(id: string): void {
+    const now = this.state(id);
+    if (now !== 'indeterminate') {
+      throw new CommandLedgerError('UNKNOWN_COMMAND', { id, detail: `الحالة ${now} تحت القفل` });
+    }
+  }
+
+  /**
+   * ينادي نقطةَ تداخلٍ للاختبار إن وُصِلت (‏لا شيءَ في الإنتاج).
+   * @param point - اسمُ النقطة
+   * @param id - معرّف الأمر
+   */
+  #interleave(point: LedgerInterleavePoint, id: string): void {
+    if (this.#interleaveHook !== null) this.#interleaveHook(point, id);
   }
 
   /** أسماء الأوامر المحجوزة التي لم تُفصل بعد — للتدقيق التشغيلي. */
@@ -1089,10 +1144,13 @@ export class CommandLedger {
    * @param path - مسارُ ملفِّ القفل
    * @returns صاحبَه، أو `null` إن لم يوجد، أو `'unknown'` إن وُجد ولا يُقرأ
    */
-  #readLockHolder(path: string): { pid: number; startTicks: number | null } | 'unknown' | null {
+  #readLockHolder(
+    path: string,
+  ): { pid: number; startTicks: number | null; raw: string } | 'unknown' | null {
     if (!existsSync(path)) return null;
     try {
-      const parsed = JSON.parse(readFileSync(path, 'utf8')) as {
+      const raw = readFileSync(path, 'utf8');
+      const parsed = JSON.parse(raw) as {
         pid?: unknown;
         startTicks?: unknown;
       };
@@ -1100,6 +1158,7 @@ export class CommandLedger {
         return {
           pid: parsed.pid,
           startTicks: typeof parsed.startTicks === 'number' ? parsed.startTicks : null,
+          raw,
         };
       }
     } catch (error) {
@@ -1135,11 +1194,15 @@ export class CommandLedger {
       pid: process.pid,
       at: new Date().toISOString(),
       startTicks: this.#processStartTicks(process.pid),
+      // البند 4 من مراجعة #41: هويّةُ **هذه النسخةِ** من القفل، فلا يُحرِّرُ أحدٌ ولا
+      // يستعيدُ قفلاً غيرَ الذي رآه.
+      nonce: randomUUID(),
     };
+    const own = JSON.stringify(holder) + '\n';
     const temporary = join(this.claimsDir, `.locking-${process.pid}-${randomUUID()}`);
     const fd = openSync(temporary, 'wx', 0o600);
     try {
-      this.#writeAll(fd, JSON.stringify(holder) + '\n');
+      this.#writeAll(fd, own);
       if (this.#fsync) fsyncSync(fd);
     } finally {
       closeSync(fd);
@@ -1169,17 +1232,96 @@ export class CommandLedger {
             yield Math.min(CLAIM_LOCK_POLL_MS, remaining);
             continue;
           }
-          rmSync(lockPath, { force: true });
+          // البند 4 من مراجعة #41: كانَ يُحذَفُ **ما في المسارِ الآن** لا القفلُ الميتُ الذي
+          // قُرئ، فيُحذفُ قفلُ حيٍّ استعادَه غيرُنا قبلَنا فيدخلُ اثنان. الآنَ يُستعادُ القفلُ
+          // الميتُ بعينِه، بمحتواه، ولا يستعيدُه إلّا واحد.
+          this.#interleave('lock-stale-judged', id);
+          const broke = this.#breakStaleLock(id, lockPath, current.raw);
           recoveries += 1;
+          if (broke === 'busy') {
+            const remaining = deadline - Date.now();
+            if (remaining <= 0) throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', { id });
+            yield Math.min(CLAIM_LOCK_POLL_MS, remaining);
+          }
         }
       }
       if (!acquired) throw new CommandLedgerError('LEDGER_CLAIMS_LOCKED', { id });
+      this.#interleave('lock-acquired', id);
       return () => {
-        rmSync(lockPath, { force: true });
+        this.#interleave('lock-release', id);
+        this.#releaseOwnLock(lockPath, own);
       };
     } finally {
       rmSync(temporary, { force: true });
     }
+  }
+
+  /**
+   * يستعيدُ قفلاً ميتاً **بعينِه** (البند 4 من مراجعة #41). الاستعادةُ مُسلسَلةٌ بعلامةٍ
+   * حصريّةٍ لكلِّ نسخةٍ من القفل (باسمِ بصمةِ محتواه)، فلا يستعيدُ النسخةَ الواحدةَ إلّا
+   * واحد؛ ويُقارَنُ ما في المسارِ بما قُرئَ **تحتَ العلامة** قبلَ الحذف.
+   *
+   * لماذا يكفي: نسخةُ القفلِ لا يُزيلُها إلّا صاحبُها (‏وهو ميتٌ هنا) أو حاملُ علامتِها
+   * (‏ونحنُ هو)، فما بينَ المقارنةِ والحذفِ لا يتغيّرُ المسار. والحدُّ المعلَن: مستعيدٌ يموتُ
+   * وعلامتُه قائمةٌ يُبقي القفلَ مغلقاً (‏`LEDGER_CLAIMS_LOCKED`) حتى تُزالَ العلامةُ يدوياً —
+   * فشلٌ مغلقٌ لا دخولُ اثنين.
+   * @param id - معرّف الأمر
+   * @param lockPath - مسارُ القفل
+   * @param staleRaw - محتوى القفلِ الميتِ كما قُرئ
+   * @returns `broken` إن حُذفَ هو، و`changed` إن لم يعد في المسار، و`busy` إن كانَ غيرُنا يستعيدُه
+   */
+  #breakStaleLock(id: string, lockPath: string, staleRaw: string): 'broken' | 'changed' | 'busy' {
+    const digest = createHash('sha256').update(staleRaw).digest('hex').slice(0, 32);
+    const marker = `${lockPath}.breaking-${digest}`;
+    let fd: number;
+    try {
+      fd = openSync(marker, 'wx', 0o600);
+    } catch (error) {
+      if ((error as { code?: string }).code === 'EEXIST') return 'busy';
+      throw error;
+    }
+    try {
+      try {
+        this.#writeAll(
+          fd,
+          JSON.stringify({ pid: process.pid, at: new Date().toISOString() }) + '\n',
+        );
+      } finally {
+        closeSync(fd);
+      }
+      let now: string;
+      try {
+        now = readFileSync(lockPath, 'utf8');
+      } catch (error) {
+        if ((error as { code?: string }).code === 'ENOENT') return 'changed';
+        throw error;
+      }
+      if (now !== staleRaw) return 'changed';
+      // بينَ المقارنةِ والحذف: هذه النافذةُ تحرسُها العلامةُ الحصريّة.
+      this.#interleave('lock-break-verified', id);
+      rmSync(lockPath, { force: true });
+      return 'broken';
+    } finally {
+      rmSync(marker, { force: true });
+    }
+  }
+
+  /**
+   * يُحرِّرُ القفلَ **إن كانَ ما يزالُ نسختَنا** (البند 4 من مراجعة #41). كانَ التحريرُ يحذفُ
+   * ما في المسارِ أيّاً كان، فيحذفُ قفلَ غيرِنا. نسختُنا لا يُزيلُها غيرُنا ونحنُ أحياء، فما
+   * بينَ المقارنةِ والحذفِ لا يتغيّرُ المسار.
+   * @param lockPath - مسارُ القفل
+   * @param own - محتوى نسختِنا
+   */
+  #releaseOwnLock(lockPath: string, own: string): void {
+    let now: string;
+    try {
+      now = readFileSync(lockPath, 'utf8');
+    } catch (error) {
+      if ((error as { code?: string }).code === 'ENOENT') return;
+      throw error;
+    }
+    if (now === own) rmSync(lockPath, { force: true });
   }
 
   /**
