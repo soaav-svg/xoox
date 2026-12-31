@@ -471,6 +471,17 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
     'src/root-of-trust/command-ledger.mts': '25d9edd8b987f2838e4d65e13e174a048243f654',
     'src/root-of-trust/persistent-log.mts': '7e2a8f58fd85581a5f3c3334a19583455cdf6046',
   }));
+  // توجيهُ المالكِ التنفيذيّ (‏2026-12-31 ‏12:51، «استكمال المسارات الخمسة»، قراراتُ المالك): «الإذن بإدخال إصلاح
+  // command-ledger.mts بالبصمة f289c106 ضمن النطاق المحدد، بعد استكمال متطلبات الترقية والفحص التشغيلي والاختبارات» —
+  // مدخلةُ `WL-785`. النطاقُ بنصِّ التوجيه: `src/root-of-trust/command-ledger.mts` وحدَه، Git blob
+  // `f289c10615c4d3f8f2c028515fde19b45d5c1a54` و SHA-256 `f68199232c2d9ebf524a611ae5d233681e16867bf36c1c5130b730ee3ff61e60`
+  // (‏تحقّقَ المنفِّذُ من الاثنين على الشجرةِ العاملةِ قبلَ الإدخال). يحلُّ محلَّ بصمةِ `WL-783` للمسارِ نفسِه (‏`25d9edd8`)،
+  // وتبقى بصمتا `crown.mts` و`persistent-log.mts` من `WL-783` كما هما. وحدودُ التوجيهِ بنصِّه: «لا توسيع للإذن الملفي إلى
+  // بصمات أو ملفات أخرى» و«لا دمج تلقائي». **ولا يُضعِفُ شيئًا آخرَ، ومربوطٌ بالبصمةِ لا بالمسار:** أيُّ تعديلٍ لاحقٍ — ولو
+  // حرفاً — يُعيدُ الملفَّ محميًّا.
+  const WL785_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/root-of-trust/command-ledger.mts': 'f289c10615c4d3f8f2c028515fde19b45d5c1a54',
+  }));
   const currentBlob = (f) => spawnSync('git', ['hash-object', '--', f], { cwd: root, encoding: 'utf8' }).stdout.trim();
   const PROTECTED_DIRS = ['src/production/', 'src/root-of-trust/'];
   const isProtected = (f) => NAMED_PROTECTED.includes(f) || PROTECTED_DIRS.some((d) => f.startsWith(d)) || closure.has(f);
@@ -516,6 +527,7 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
   // إلى بصمةٍ سابقةٍ رفضٌ لا قبولٌ)، والملفاتُ التي لأحدها وحدَه إذنٌ تبقى على بصمتِه.
   const ownerAuthorizedBlob = (f) => {
     const expected =
+      WL785_OWNER_AUTHORIZED.get(f) ??
       WL783_OWNER_AUTHORIZED.get(f) ??
       WL781_OWNER_AUTHORIZED.get(f) ??
       WL688_OWNER_AUTHORIZED.get(f) ??

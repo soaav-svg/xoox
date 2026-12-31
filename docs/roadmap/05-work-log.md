@@ -1,3 +1,22 @@
+### [2026-12-31] — WL-785 — **إدخالُ إصلاحِ `R11-01` وسباقِ القفلِ في `command-ledger.mts` بالبصمةِ المأذونةِ `f289c106` وحدَها (‏`WL785_OWNER_AUTHORIZED`)، مع فحصِ ما قبلَ الترقيةِ وبوابةِ التشغيلِ المختلطِ وأداةِ العلامةِ العالقة**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتوجيهِ المالكِ التنفيذيِّ المؤرَّخِ 2026-12-31 ‏12:51 («استكمال المسارات الخمسة»): «الإذن بإدخال إصلاح command-ledger.mts بالبصمة f289c106 ضمن النطاق المحدد، بعد استكمال متطلبات الترقية والفحص التشغيلي والاختبارات».
+- **المسار والخطوة:** فرعٌ جديدٌ `wl-785-r11-01-lock-fix` من رأسِ `#48` ‏`0ab84f75` (‏فرعُ `wl-783-integrate-43-44-main`)، والتزامٌ عاديٌّ فوقه. لا rebase ولا force-push ولا squash.
+- **الحالةُ بعدَ العمل:** 🟨 مطبَّقٌ ومقيسٌ محلّيّاً، غيرُ مدموج. ويحتاجُ مراجعةً مستقلّةً على الرأسِ نفسِه وCI كاملاً عليه. لا دمجَ تلقائيّ.
+- **ما تمَّ فعلاً:**
+  1. **التحقّقُ قبلَ الإدخال:** blob ‏git لـ`src/root-of-trust/command-ledger.mts` في الشجرةِ العاملةِ `f289c10615c4d3f8f2c028515fde19b45d5c1a54`، وSHA-256 ‏`f68199232c2d9ebf524a611ae5d233681e16867bf36c1c5130b730ee3ff61e60`، مطابقان لنصِّ التوجيه. وبعدَ كلِّ الأعمالِ لم يتغيّرا.
+  2. **الإصلاح** (‏حزمةُ الدورة 12 كما راجعَها المراجع): يُعادُ فحصُ «غامض» تحتَ القفلِ في فرعَي `resolveIndeterminate`، ويرفضُ `load()` حدثَ `aborted` بعدَ `committed`، ويُستعادُ القفلُ الميتُ بعينِه بعلامةٍ حصريّةٍ ومقارنة، ولا تحرّرُ العمليةُ إلّا نسختَها.
+  3. **بوابةُ التشغيلِ المختلط وفحصُ ما قبلَ الترقية:** `scripts/ledger-upgrade-preflight.mjs` قراءةٌ فقط. يكشفُ `aborted` بعدَ `committed`، و`committed` المكرَّر (‏تدقيقٌ لا مانع)، والسطرَ التالف، والذيلَ المبتور، وفشلَ التحميلِ على نسخة، والحجزَ الحيَّ والغامض، والقفلَ الحيَّ وصيغتَه القديمة، والعلامةَ العالقة، وكلَّ عمليةٍ تُشيرُ إلى مجلَّدِ الدفتر. وهو لا يدّعي ترقيةً متدرّجة (§5 البند 13).
+  4. **العلامةُ العالقة:** `scripts/ledger-lock-recover.mjs`، بلا حذفٍ بمرورِ الزمن (§5 البند 14).
+  5. **الاستثناء:** خريطةٌ `WL785_OWNER_AUTHORIZED` بملفٍّ واحدٍ وبصمةٍ واحدة، أوّلَ سلسلةِ `ownerAuthorizedBlob`. وخرائطُ `WL-783` وما قبلَها باقيةٌ كما هي. الطفرة: سطرٌ مُلحَقٌ بالملفِّ يُرسبُ الحارسَ مسمّياً إيّاه.
+  6. **الاختبارات:** `tests/root-of-trust/command-ledger-r11-lock.test.mjs`، و`tests/root-of-trust/command-ledger-r11-lock-mutations.test.mjs`، و`tests/helpers/r11-ledger-child.mjs`، و`tests/root-of-trust/ledger-upgrade-preflight.test.mjs` (‏6)، و`tests/root-of-trust/ledger-lock-recover.test.mjs` (‏6، منها `SIGKILL` حقيقيّ).
+- **ما لم يتم ولماذا:** لا دمج، فالقرارُ للمالكِ بعدَ المراجعةِ المستقلّة. ولا تعديلَ لأيِّ ملفٍّ محميٍّ آخر. ولا فحصَ لدفترٍ إنتاجيّ، إذ لا دفترَ إنتاجيٌّ قائم.
+- **الديون:** لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** `src/root-of-trust/command-ledger.mts`، `tests/sim/tpm-ceremony-guard.test.mjs`، `scripts/ledger-upgrade-preflight.mjs`، `scripts/ledger-lock-recover.mjs`، `tests/root-of-trust/command-ledger-r11-lock.test.mjs`، `tests/root-of-trust/command-ledger-r11-lock-mutations.test.mjs`، `tests/helpers/r11-ledger-child.mjs`، `tests/root-of-trust/ledger-upgrade-preflight.test.mjs`، `tests/root-of-trust/ledger-lock-recover.test.mjs`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
+- **الأثر على المسارات الأخرى:** أيُّ تعديلٍ لاحقٍ على `command-ledger.mts` يُعيدُه محميّاً ويحتاجُ قراراً جديداً. وتُوقَفُ عملياتُ الدفترِ كلُّها قبلَ أيِّ ترقية.
+
 ### [2026-12-31] — WL-783 — **تكاملُ `#43` وَ`#44` مع `main` بدمجٍ عاديٍّ وتطبيقُ استثناءِ المالكِ لـ`WL-429` بالملفّاتِ المحميّةِ الثلاثةِ وبصماتِها وحدَها (‏`WL783_OWNER_AUTHORIZED`)**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتوجيهِ المالكِ المؤرَّخِ 2026-12-31 («توجيه المالك — قرارات #44 والتاج (د) وEX-C2-02»، البندُ أولاً): «السماح بالملفات المحمية الثلاثة وبالبصمات المحددة في تقرير المراجع حصراً، لتمكين إصلاح #43 و#44 من التقدم».
