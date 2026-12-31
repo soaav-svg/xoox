@@ -15,7 +15,7 @@
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
 - **الملفات المتأثرة:** `src/root-of-trust/command-ledger.mts`، `tests/sim/tpm-ceremony-guard.test.mjs`، `scripts/ledger-upgrade-preflight.mjs`، `scripts/ledger-lock-recover.mjs`، `tests/root-of-trust/command-ledger-r11-lock.test.mjs`، `tests/root-of-trust/command-ledger-r11-lock-mutations.test.mjs`، `tests/helpers/r11-ledger-child.mjs`، `tests/root-of-trust/ledger-upgrade-preflight.test.mjs`، `tests/root-of-trust/ledger-lock-recover.test.mjs`، `docs/ROOT_OF_TRUST.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
 - **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
-- **الأثر على المسارات الأخرى:** أيُّ تعديلٍ لاحقٍ على `command-ledger.mts` يُعيدُه محميّاً ويحتاجُ قراراً جديداً. وتُوقَفُ عملياتُ الدفترِ كلُّها قبلَ أيِّ ترقية.
+- **الأثر على المسارات الأخرى:** أيُّ تعديلٍ لاحقٍ على `src/root-of-trust/command-ledger.mts` يُعيدُه محميّاً ويحتاجُ قراراً جديداً. وتُوقَفُ عملياتُ الدفترِ كلُّها قبلَ أيِّ ترقية.
 
 ### [2026-12-31] — WL-783 — **تكاملُ `#43` وَ`#44` مع `main` بدمجٍ عاديٍّ وتطبيقُ استثناءِ المالكِ لـ`WL-429` بالملفّاتِ المحميّةِ الثلاثةِ وبصماتِها وحدَها (‏`WL783_OWNER_AUTHORIZED`)**
 
