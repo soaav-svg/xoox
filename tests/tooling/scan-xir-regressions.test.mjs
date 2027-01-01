@@ -393,6 +393,7 @@ test('XIR-011: الاستثناء في config/pinned-evidence.json يسري با
   const { sha256Hex } = await import('../../scripts/lib/scan-evidence.mjs');
   const v = syntheticValue();
   const body = Buffer.from(`# تقرير\nsmtp_password = "${v}"\n`);
+  /** @param {string} sha */
   const config = (sha) =>
     JSON.stringify({
       files: [

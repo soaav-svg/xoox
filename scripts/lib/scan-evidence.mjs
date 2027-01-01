@@ -13,12 +13,17 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
+ * @param {string} s
+ * @returns {number[]}
+ */
+const ascii = (s) => [...s].map((c) => c.charCodeAt(0));
+
+/**
  * تواقيع البداية (magic bytes) لامتدادات الوسائط. `null` بايتٌ حرّ.
  * كل امتداد يقبل توقيعاً واحداً على الأقل؛ وما لا يطابق توقيعَ امتداده يُفحص نصاً
  * كاملاً كأيّ ملف (XIR-012).
  * @type {Readonly<Record<string, ReadonlyArray<{ at: number, bytes: ReadonlyArray<number | null> }>>>}
  */
-const ascii = (s) => [...s].map((c) => c.charCodeAt(0));
 export const MEDIA_MAGIC = Object.freeze({
   '.png': [{ at: 0, bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] }],
   '.jpg': [{ at: 0, bytes: [0xff, 0xd8, 0xff] }],
