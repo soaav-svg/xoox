@@ -13,7 +13,7 @@
 |---|---|---|---|
 | P0-1 — XIR-003..008 (الماسحان) + عيب ملحق (الجذر الملف) | `wl-786-xir-scanner-fixes` | [#51](https://github.com/soaav-svg/xoox/pull/51) | مدفوع، ينتظر CI ومراجعة xuuux-voox |
 | P0-6 — XIR-009 (`resetAt`) + مزامنة مع `main` | `wl-782-xva004-rate-limiter-tests` | [#46](https://github.com/soaav-svg/xoox/pull/46) | مدفوع على `c3e04401`، MERGEABLE، ينتظر مراجعة جديدة |
-| P0-3 — XIR-002 (حراس الأمن بـ `!cancelled()`) + P0-5 — XIR-010 (`CURRENT_STATE` §9.4 ورأسه) + ملفات `audit/` | `wl-788-xir002-xir010` (مكدَّس على `wl-786`) | انظر قائمة الطلبات | مدفوع، ينتظر دمج #51 ثم مراجعة |
+| P0-3 — XIR-002 (حراس الأمن بـ `!cancelled()`) + P0-5 — XIR-010 (`CURRENT_STATE` §9.4 ورأسه) + ملفات `audit/` | `wl-788-xir002-xir010` (مكدَّس على `wl-786`) | [#52](https://github.com/soaav-svg/xoox/pull/52) على `429a80eb` | مدفوع، أساسه `wl-786`؛ ينتظر CI ودمج #51 ثم مراجعة |
 
 ### المحجوب وسببه
 
