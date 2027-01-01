@@ -16,11 +16,13 @@
 | `FOUNDATION.md` | تقرير التأسيس (الدورة XIR-1) |
 | `FORENSIC-REVIEW.md` | المراجعة الجنائية للمشروع |
 | `EXECUTOR-DIRECTIVE.md` | التوجيه الشامل للوكيل المنفّذ الجديد |
+| `REVIEW-XIR-3.md` | المراجعة المُرفقة للدورة XIR-3 (نسخة) |
 | `pr-reviews/` | نصوص المراجعات الرسمية المنشورة، مسمّاة بالطلب والرأس والحكم |
 
-## الحالة عند آخر تحديث
-- `main` = `d9cd840b`. العيوب الفريدة المثبتة: **13**، ولم يُصلَح أيٌّ منها على `main` بعد.
-- #51 `b46db777`: CHANGES_REQUESTED · #46 `c3e04401`: APPROVED · #52 `24a4afa3`: INCOMPLETE.
+## الحالة عند آخر تحديث (الدورة XIR-3)
+- `main` = `d9cd840b`. العيوب الفريدة المثبتة **13**، والمُصلَح منها على `main` **0**.
+- #51 `0319c006`: APPROVED · #46 `c3e04401`: APPROVED · #52 `304085d6`: INCOMPLETE (مكدَّس).
+- أرشيف `ovvvog/xuux` في `soaav-svg/xuux-evidence@707ee02c`: تحقّقتُ من بصماته (3587/3587).
 - `RISK-0054 = NO-GO`.
 
 <sub>Created with Perplexity</sub>
