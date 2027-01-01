@@ -1,3 +1,27 @@
+### [2027-01-01] — WL-789 — **ردٌّ على مراجعةِ `#51` (‏XIR-2): `XIR-011` الدليلُ المثبَّتُ مُعادٌ بايتاً ببايتٍ ومحروسٌ ببصمتِه، و`XIR-012` الوسائطُ تُعرَفُ بتوقيعِها لا بامتدادِها، و`XIR-014` السجلُّ الموحَّدُ مُعادُ التوليد**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، ردّاً على [مراجعةِ xuuux-voox لـ`#51`](https://github.com/soaav-svg/xoox/pull/51#pullrequestreview-6580838680) على `b46db777` (‏CHANGES_REQUESTED).
+- **المسار والخطوة:** فرعُ `wl-786-xir-scanner-fixes` (‏`#51`)؛ `M0.08` (‏الماسحان) وسلامةُ الأدلّةِ الخارجيّة.
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً على رأسٍ جديدٍ غيرِ مدموج؛ يحتاجُ CI أخضرَ على الرأسِ ثمّ إعادةَ المراجعة. لا إغلاقَ بحكمِ المنفِّذ.
+- **ما تمَّ فعلاً:**
+  1. **`XIR-011`:** `docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md` مُعادٌ من `main` فبصمتُه `b1d8ff66bb71c1b2d9c8a4ed867b839145fa017087328b22bb6ab675b8a1ab9f` (‏146346 بايت) كما ثبّتَه `WL-430`. الإعداداتُ الجديدةُ `config/pinned-evidence.json` تثبّتُ تقريرَي الجولةِ السابعةِ ببصمتَيهما وحجمَيهما، ويقعُ فيها استثناءُ الماسحِ للسطرِ 2374 (‏قيمةٌ وهميّةٌ صريحة) **بالمسارِ والسطرِ والمعرِّف، ولا يسري إلا إن طابقت البصمة**. و`tests/tooling/pinned-evidence.test.mjs` يقارنُ البصمةَ والحجمَ لكلِّ ملفٍّ ويتحقّقُ أنّ كلَّ استثناءٍ يقعُ على مخالفةٍ قائمةٍ فلا يبقى ميّتاً.
+  2. **`XIR-012`:** `scripts/lib/scan-evidence.mjs` الجديدُ فيه `MEDIA_MAGIC` و`isGenuineMedia`. في الماسحَين: امتدادُ الوسائطِ لا يُعفي؛ ما لا يطابقُ توقيعَ امتدادِه يُفحَصُ كاملاً، وما يطابقُه يُفحَصُ بالكواشفِ البنيويّة (‏رأسُ كتلةِ المفتاح) تجنّباً لضجيجِ البايتات. **قيدٌ معلَن:** المضغوطُ لا يُفكّ.
+  3. **`XIR-014`:** `node scripts/gen-unified-register.mjs --write` ⇒ `docs/roadmap/UNIFIED_DEBT_REGISTER.md` مطابقٌ لسجلِّ الديون.
+  4. **`XIR-013`** (‏اكتشفتُه في `WL-786` وتحقّقَ منه المراجع) إصلاحُه في `WL-786` نفسِه، بلا تغييرٍ هنا.
+- **الدليل:**
+  1. `node --test tests/tooling/scan-xir-regressions.test.mjs tests/tooling/pinned-evidence.test.mjs` ⇒ **30/30** (‏أُضيفت ستُّ حالاتٍ لـ`XIR-011`/`XIR-012` وملفُّ التثبيت).
+  2. طفراتُ `docs/reviews/WL-789/mutate.sh` ⇒ **10/10 مقتولة**: `M21`/`M22` الثقةُ بالامتداد، و`M23` توقيعٌ دائمُ الصدق، و`M24` إسقاطُ فحصِ البصمة، و`M25` الاستثناءُ بالملفِّ كلِّه، و`M26` تعديلُ بايتٍ في التقرير، و`M27` إسقاطُ الاستثناءِ المثبَّت، و`M28`/`M29` إفراغُ الكواشفِ البنيويّة، و`M16b` تخطّي ملفّاتِ NUL (‏بديلُ `M16` من `WL-786` الذي لم يعدْ يُطبَّقُ بعدَ تغيُّرِ السطر؛ طفراتُ `WL-786` الأخرى تسعَ عشرةَ مقتولةٌ على الشجرةِ الجديدة).
+  3. `scan:secrets` و`scan:keys` ⇒ 0 على المستودعِ والتقريرُ بصمتُه الأصليّة.
+  4. `node --test tests/tooling/` كاملةً قبلَ الدفع ⇒ 693 اختباراً، 690 ناجحاً و3 راسبة: اثنانِ في `tests/tooling/guard-doc-counts.test.mjs` يثبّتانِ عددَ صفوفِ §8 على 84 فحُدِّثا إلى 88 بتاريخِهما؛ والثالثُ `R13-M19` بيئيٌّ (‏`pkcs11js` بلا بناءٍ أصليٍّ لأنّ التثبيتَ كانَ بـ`--ignore-scripts`)، وبعدَ `npm rebuild pkcs11js` ⇒ الملفّانِ **99/99**. أُصلِحَت البيئةُ لا الاختبار.
+  5. **[‏تصحيحٌ مؤرَّخٌ، 2027-01-01:]** CI على الرأسِ `1b01d0f5` ([`53090055184`](https://github.com/soaav-svg/xoox/actions/runs/53090055184)) سقطَ في «فحص التنسيق (Prettier)» على `tests/tooling/pinned-evidence.test.mjs` و`tests/tooling/scan-xir-regressions.test.mjs` (‏لم أشغّلْ `format:check` قبلَ الدفع)، وسقطت خطوةُ مقايسةِ `/tmp` تبعاً. أُصلِحَ بـ`prettier --write` للملفَّين وحدَهما، و`prettier --check .` ⇒ نظيف؛ ويُضافُ `npm run format:check` إلى ما يُشغَّلُ قبلَ كلِّ دفع.
+  6. **[‏تصحيحٌ مؤرَّخٌ ثانٍ، 2027-01-01:]** CI على `faa4b2cf` ([`53091672248`](https://github.com/soaav-svg/xoox/actions/runs/53091672248)) سقطَ في «فحص الأنواع (TypeScript)»: نوعُ JSDoc لـ`MEDIA_MAGIC` في `scripts/lib/scan-evidence.mjs` كانَ على الدالّةِ `ascii` لا على الثابت، ومُعامِلٌ بلا نوعٍ في `tests/tooling/scan-xir-regressions.test.mjs`. أُصلِحا؛ و`typecheck` ⇒ 0 أخطاء، و`lint` نظيف؛ وتُشغَّلُ خطواتُ `validate` كلُّها محلّيّاً قبلَ الدفع.
+- **ما لم يتم ولماذا:** جردُ بقيّةِ الأدلّةِ المعلَنةِ «مثبَّتةً» لم يُنجَز (‏دَينُ `PINNED-EVIDENCE-INVENTORY`). وفكُّ المضغوطِ خارجَ النطاق.
+- **الديون:** صفوفُ `XIR-011` و`XIR-012` و`XIR-014` و`PINNED-EVIDENCE-INVENTORY` في §4.6 و§8. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** (‏تقريرُ الجولةِ السابعةِ مُعادٌ إلى نصِّ `main` فلا فرقَ له عنه في الحزمة)، `config/pinned-evidence.json`، `scripts/lib/scan-evidence.mjs`، `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/tooling/pinned-evidence.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/reviews/WL-789/mutate.sh`، `docs/reviews/WL-789/mutations.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** `#52` المكدَّسُ يُعادُ توجيهُه إلى `main` بعدَ حسمِ هذا، وتُعادُ ترقيمُ مُدخلتِه.
+
 ### [2027-01-01] — WL-787 — **`XIR-009` على `#46`: `resetAt` يُؤكَّدُ في نداءٍ ثانٍ وثالثٍ داخلَ النافذةِ فتُقتَلُ طفرةُ M10 الناجية، ومزامنةُ الفرعِ مع `main@d9cd840b` بكوميتِ دمج**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندُ `P0-6`)، استجابةً لمراجعةِ `xuuux-voox` على `e06d8dbf` (‏CHANGES_REQUESTED، `XIR-009`).
@@ -9,12 +33,37 @@
 - **الدليل:**
   1. `node --test tests/api/rate-limiter.test.mjs` ⇒ **7/7**.
   2. طفرةُ المراجعِ حرفيّاً (‏`sed -i '118s/window.windowStartMs + windowMs/nowMs + windowMs/'`) على نسخةٍ مؤقّتةٍ لا على الشجرة ⇒ **6/7**، والراسبُ هو اختبارُ `XIR-009` وحدَه.
+  3. **[‏تصحيحٌ مؤرَّخٌ، 2027-01-01 — مراجعةُ XIR-4:]** بعدَ دمجِ `#51` في `main@7e55a0f6` تعارضَ الفرعُ في ستّةِ ملفّاتِ ذاكرة، فزُومِنَ بكوميتِ دمجٍ ثانٍ لا rebase. حُلَّت تعارضاتُ `05-work-log.md` و`PROJECT_STATUS.md` و`docs/HANDOFF.md` بحفظِ الطرفَين مرتَّبَين تنازليّاً (‏`WL-789` فوقَ `WL-787` فوقَ `WL-786`). وحُذِفَ من `config/work-log-ids.yaml` وخريطتِه استثناءا `WL-786` (‏له عنوانٌ في `main`) و`WL-787` (‏له عنوانٌ هنا)، وبقيَ `WL-785` و`WL-788`. وعدّادُ ملفّاتِ الاختبارِ في `docs/ROOT_OF_TRUST.md` أُعيدَ قياسُه. والموافقةُ على `c3e04401` لا تنتقلُ إلى هذا الرأس.
 - **ما لم يتم ولماذا:** لا دمج؛ والموافقةُ السابقةُ إن وُجدت لا تنتقلُ إلى هذا الرأس.
 - **الديون:** لا دَينَ جديداً؛ `XVA-004` و`XIR-009` يُغلقُهما المراجع؛ `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
-- **الملفات المتأثرة:** `tests/api/rate-limiter.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الملفات المتأثرة:** `tests/api/rate-limiter.test.mjs`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/ROOT_OF_TRUST.md` (‏بالمزامنةِ الثانية).
 - **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
 - **الأثر على المسارات الأخرى:** لا شيء؛ اختبارٌ فقط.
+### [2027-01-01] — WL-786 — **إصلاحُ `XIR-003`..`XIR-008` في الماسحَين: التخطّي بمسارٍ من الجذرِ لا باسمٍ في أيِّ عمق، والفشلُ مغلقٌ لما لا يُفحَص، وDER الثنائيُّ وPGP والأسماءُ ذاتُ البادئة تُكتشَف (‏`XIR-003..008`)**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندُ `P0-1`)، استجابةً لسجلِّ عيوبِ المراجعِ المستقلِّ `xuuux-voox` للدورةِ XIR-1 على `main@d9cd840b`.
+- **المسار والخطوة:** فرعُ `wl-786-xir-scanner-fixes` من `main@d9cd840b7d493372b76227da19ef2a85dec9b4f8`؛ `M2.03`/`M0.08` (‏الماسحان)، ولا ملفَّ منتَجٍ في `src/` ولا محميّ.
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً، غيرُ مدموج؛ يحتاجُ مراجعةً مستقلّةً على الرأسِ وCI. **لا إغلاقَ لأيِّ `XIR` بحكمِ المنفِّذ.**
+- **ما تمَّ فعلاً:**
+  1. **`XIR-003`:** `collectEntries` في `scripts/scan-secrets.mjs` يتخطّى `REPO_SKIP_DIRS` **بمسارٍ نسبيٍّ من الجذر** (‏`./dist` لا `*/dist`). و`scan-private-keys` يفحصُ مساراتِ التشغيلِ (‏`RUNTIME_PATHS` ومتغيّراتُ البيئة) **بلا أيِّ تخطٍّ** عبرَ `resolveScanPlan` و`{ repo: false }`.
+  2. **`XIR-004`:** الاستثناءُ بمساراتٍ نسبيّةٍ محدّدةٍ (‏`REPO_SKIP_FILES`)، فلا يُستثنى `src/lib/scan-secrets.mjs` ولا `keys/package-lock.json`.
+  3. **`XIR-005`:** فئةُ `UNSCANNED` تُفشِلُ الفحص: مجلدٌ أو ملفٌّ غيرُ مقروء، وما زادَ على `MAX_SCAN_BYTES` (‏64 MiB، وكان 2/4 MiB يُسقِطُ `05-work-log.md` نفسَه من `scan:secrets`)، والرابطُ الرمزيُّ المكسورُ أو إلى مجلد. وما فيه NUL يُفحَصُ ولا يُتخطّى. والرابطُ إلى ملفٍّ يُفحَصُ هدفُه.
+  4. **عيبٌ مُلحَقٌ اكتشفتُه (‏سببُه سببُ `XIR-005`):** `scanPathForKeys(<ملف>)` كان يعودُ `[]` دائماً لأنّ `readdirSync` يفشلُ على الملفِّ بصمت؛ فتوكيداتُ `anchor-log-cli` و`halt-switch-cli` على ملفّاتِ الإخراجِ كانت لا تفحصُ شيئاً. الجذرُ الملفُّ يُفحَصُ الآن، والاختباراتُ الأربعةُ المعتمدةُ خضراءُ بفحصٍ فعليّ (‏57/57).
+  5. **`XIR-006`:** `.der` في الامتداداتِ الممنوعة، و`findDerPrivateKey` يبحثُ في البايتاتِ عن رؤوسِ PKCS8 (‏OKP/RSA/EC) وPKCS1 وSEC1 (‏P-256/384/521) في كلِّ ملفٍّ مهما كان امتدادُه. والمفتاحُ العامُّ DER والبايتاتُ العشوائيّةُ لا تُنذِر.
+  6. **`XIR-007`:** `(?<![A-Za-z0-9])…(?![A-Za-z0-9])` بدلَ `\b`، وغيرُ حسّاسٍ للحالةِ في فاحصِ المفاتيح، وأُضيفَ `signing_key`/`key_seed` لفاحصِ الأسرار. ولا إنذارَ على `passwordHash` و`apiKeyEnv` و`privateKeyPath`.
+  7. **`XIR-008`:** `PRIVATE KEY BLOCK` في النمطَين (‏`PGP_PRIVATE_KEY_BLOCK` كاشفٌ مستقلٌّ في فاحصِ المفاتيح).
+  8. **أثرُ التصحيحِ على المستودع:** النمطُ المصحَّحُ التقطَ قيمتَين وهميّتَين صريحتَين (‏`SMTP_PASSWORD: 'R7_DUMMY_NOT_A_CREDENTIAL'` في تقريرِ مجلسِ `M11.05` الجولةِ 7، و`PROBE_API_KEY: 'sk-probe-…'` في `tests/egress/egress-gate-hardening.test.mjs`)؛ عُلِّمتا بـ`secret-scan:allow` بإضافةٍ في آخرِ السطرِ لا بحذفٍ ولا تعديلٍ لنصّ.
+- **الدليل:**
+  1. `node --test tests/tooling/scan-xir-regressions.test.mjs` ⇒ **21/21** (‏كلُّ حالاتِ المراجعِ بمادّةٍ مولَّدةٍ لحظيّاً؛ وحالةُ الصلاحيةِ 000 تُتخطّى للمستخدمِ الجذريِّ وحدَه بسببٍ مكتوب).
+  2. الطفراتُ **20/20 مقتولةٌ** على نسخةٍ مؤقّتةٍ لا على الشجرة: `docs/reviews/WL-786/mutations.md` ومشغِّلُها `docs/reviews/WL-786/mutate.sh`.
+  3. `npm run scan:secrets` ⇒ 0، و`npm run scan:keys` ⇒ 0 على المستودع؛ وlint وprettier وtypecheck سليمة.
+- **ما لم يتم ولماذا:** مسابرُ المراجعِ (‏`audit/probes/*.mjs`) ليست في المستودع، فكُتبَت حالاتُها اختباراتٍ من نصِّ سجلِّ العيوب؛ ويُعيدُ المراجعُ تشغيلَ مسابرِه على الرأس. ولم يُقرَّر استثناءٌ صريحٌ لما لا يُفحَص: لا حاجةَ إليه اليوم (‏المستودعُ نظيف).
+- **الديون:** صفُّ `XIR-003..008` في §4.6 مُضافٌ 🟨؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/egress/egress-gate-hardening.test.mjs`، تقريرُ الجولةِ السابعةِ (‏**تصحيحٌ مؤرَّخٌ `WL-789`:** تعديلُه سُحِبَ وأُعيدَ إلى بصمتِه، `XIR-011`)، `docs/reviews/WL-786/mutations.md`، `docs/reviews/WL-786/mutate.sh`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 363 ← 364).
+- **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
+- **الأثر على المسارات الأخرى:** `scanPathForKeys` يقبلُ `{ repo }` ويبقى افتراضُه وضعَ المستودع؛ و`collectFiles` و`resolveScanRoots` باقيتانِ للتوافق. كلُّ مستدعٍ يمرّرُ ملفّاً صارَ يفحصُه فعلاً.
 
 ### [2026-12-31] — WL-784 — **توثيقُ الإجراءِ التشغيليِّ (د) للأمرِ العالقِ في `docs/ROYAL_CONSOLE.md` بحدودِ قرارِ المالك: ليسَ إصلاحاً للنجاحِ الوهميّ، و`committed` ليسَ دليلَ أثر**
 
