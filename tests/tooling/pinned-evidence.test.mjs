@@ -21,10 +21,14 @@ const pinned = loadPinnedEvidence(repoRoot);
 test('XIR-011: الإعداداتُ موجودةٌ وفيها تقريرا الجولةِ السابعةِ المثبَّتانِ في WL-430', () => {
   const paths = pinned.map((p) => p.path);
   assert.ok(
-    paths.includes('docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md'),
+    paths.includes(
+      'docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md',
+    ),
   );
   assert.ok(
-    paths.includes('docs/external-review/reports/M11.05-round-7-model-council-report-claude-opus-5-5.md'),
+    paths.includes(
+      'docs/external-review/reports/M11.05-round-7-model-council-report-claude-opus-5-5.md',
+    ),
   );
   for (const p of pinned) {
     assert.match(p.sha256, /^[0-9a-f]{64}$/, p.path);
@@ -44,7 +48,8 @@ for (const p of pinned) {
     test(`XIR-011: استثناءُ ${a.scanner} على ${p.path}:${a.line} (${a.id}) حيٌّ ومبرَّر`, () => {
       assert.ok(a.reason && a.reason.length > 10, 'الاستثناءُ بلا مبرِّر');
       const text = readFileSync(join(repoRoot, p.path), 'utf8');
-      const found = a.scanner === 'secrets' ? scanText(text, p.path) : scanTextForKeys(text, p.path);
+      const found =
+        a.scanner === 'secrets' ? scanText(text, p.path) : scanTextForKeys(text, p.path);
       assert.ok(
         found.some((f) => f.line === a.line && f.id === a.id),
         'الاستثناءُ لا يقعُ على مخالفةٍ قائمة — ميّتٌ فيُحذَف',

@@ -401,27 +401,38 @@ test('XIR-011: الاستثناء في config/pinned-evidence.json يسري با
           sha256: sha,
           bytes: body.length,
           pinnedBy: 'WL-TEST',
-          scanAllow: [{ scanner: 'secrets', line: 2, id: 'GENERIC_SECRET_ASSIGNMENT', reason: 'اختبار' }],
+          scanAllow: [
+            { scanner: 'secrets', line: 2, id: 'GENERIC_SECRET_ASSIGNMENT', reason: 'اختبار' },
+          ],
         },
       ],
     });
-  withTree(makeTree({ 'docs/r.md': body, 'config/pinned-evidence.json': config(sha256Hex(body)) }), (root) => {
-    assert.deepEqual(scanRepository(root), [], 'البصمة مطابقة ⇒ الاستثناء يسري');
-  });
+  withTree(
+    makeTree({ 'docs/r.md': body, 'config/pinned-evidence.json': config(sha256Hex(body)) }),
+    (root) => {
+      assert.deepEqual(scanRepository(root), [], 'البصمة مطابقة ⇒ الاستثناء يسري');
+    },
+  );
   const edited = Buffer.concat([body, Buffer.from(' ')]);
-  withTree(makeTree({ 'docs/r.md': edited, 'config/pinned-evidence.json': config(sha256Hex(body)) }), (root) => {
-    assert.deepEqual(
-      scanRepository(root).map((f) => f.id),
-      ['GENERIC_SECRET_ASSIGNMENT'],
-      'بايتٌ زائد ⇒ الاستثناء باطل',
-    );
-  });
+  withTree(
+    makeTree({ 'docs/r.md': edited, 'config/pinned-evidence.json': config(sha256Hex(body)) }),
+    (root) => {
+      assert.deepEqual(
+        scanRepository(root).map((f) => f.id),
+        ['GENERIC_SECRET_ASSIGNMENT'],
+        'بايتٌ زائد ⇒ الاستثناء باطل',
+      );
+    },
+  );
   // الاستثناء بالسطر والمعرّف لا بالملف: سرٌّ في سطرٍ آخر يُكتشف مع البصمة المطابقة.
   const two = Buffer.from(`# تقرير\nsmtp_password = "${v}"\ndb_password = "${syntheticValue()}"\n`);
-  withTree(makeTree({ 'docs/r.md': two, 'config/pinned-evidence.json': config(sha256Hex(two)) }), (root) => {
-    assert.deepEqual(
-      scanRepository(root).map((f) => `${f.line}:${f.id}`),
-      ['3:GENERIC_SECRET_ASSIGNMENT'],
-    );
-  });
+  withTree(
+    makeTree({ 'docs/r.md': two, 'config/pinned-evidence.json': config(sha256Hex(two)) }),
+    (root) => {
+      assert.deepEqual(
+        scanRepository(root).map((f) => `${f.line}:${f.id}`),
+        ['3:GENERIC_SECRET_ASSIGNMENT'],
+      );
+    },
+  );
 });
