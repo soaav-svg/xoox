@@ -1,3 +1,28 @@
+### [2027-01-01] — WL-786 — **إصلاحُ `XIR-003`..`XIR-008` في الماسحَين: التخطّي بمسارٍ من الجذرِ لا باسمٍ في أيِّ عمق، والفشلُ مغلقٌ لما لا يُفحَص، وDER الثنائيُّ وPGP والأسماءُ ذاتُ البادئة تُكتشَف (‏`XIR-003..008`)**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندُ `P0-1`)، استجابةً لسجلِّ عيوبِ المراجعِ المستقلِّ `xuuux-voox` للدورةِ XIR-1 على `main@d9cd840b`.
+- **المسار والخطوة:** فرعُ `wl-786-xir-scanner-fixes` من `main@d9cd840b7d493372b76227da19ef2a85dec9b4f8`؛ `M2.03`/`M0.08` (‏الماسحان)، ولا ملفَّ منتَجٍ في `src/` ولا محميّ.
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً، غيرُ مدموج؛ يحتاجُ مراجعةً مستقلّةً على الرأسِ وCI. **لا إغلاقَ لأيِّ `XIR` بحكمِ المنفِّذ.**
+- **ما تمَّ فعلاً:**
+  1. **`XIR-003`:** `collectEntries` في `scripts/scan-secrets.mjs` يتخطّى `REPO_SKIP_DIRS` **بمسارٍ نسبيٍّ من الجذر** (‏`./dist` لا `*/dist`). و`scan-private-keys` يفحصُ مساراتِ التشغيلِ (‏`RUNTIME_PATHS` ومتغيّراتُ البيئة) **بلا أيِّ تخطٍّ** عبرَ `resolveScanPlan` و`{ repo: false }`.
+  2. **`XIR-004`:** الاستثناءُ بمساراتٍ نسبيّةٍ محدّدةٍ (‏`REPO_SKIP_FILES`)، فلا يُستثنى `src/lib/scan-secrets.mjs` ولا `keys/package-lock.json`.
+  3. **`XIR-005`:** فئةُ `UNSCANNED` تُفشِلُ الفحص: مجلدٌ أو ملفٌّ غيرُ مقروء، وما زادَ على `MAX_SCAN_BYTES` (‏64 MiB، وكان 2/4 MiB يُسقِطُ `05-work-log.md` نفسَه من `scan:secrets`)، والرابطُ الرمزيُّ المكسورُ أو إلى مجلد. وما فيه NUL يُفحَصُ ولا يُتخطّى. والرابطُ إلى ملفٍّ يُفحَصُ هدفُه.
+  4. **عيبٌ مُلحَقٌ اكتشفتُه (‏سببُه سببُ `XIR-005`):** `scanPathForKeys(<ملف>)` كان يعودُ `[]` دائماً لأنّ `readdirSync` يفشلُ على الملفِّ بصمت؛ فتوكيداتُ `anchor-log-cli` و`halt-switch-cli` على ملفّاتِ الإخراجِ كانت لا تفحصُ شيئاً. الجذرُ الملفُّ يُفحَصُ الآن، والاختباراتُ الأربعةُ المعتمدةُ خضراءُ بفحصٍ فعليّ (‏57/57).
+  5. **`XIR-006`:** `.der` في الامتداداتِ الممنوعة، و`findDerPrivateKey` يبحثُ في البايتاتِ عن رؤوسِ PKCS8 (‏OKP/RSA/EC) وPKCS1 وSEC1 (‏P-256/384/521) في كلِّ ملفٍّ مهما كان امتدادُه. والمفتاحُ العامُّ DER والبايتاتُ العشوائيّةُ لا تُنذِر.
+  6. **`XIR-007`:** `(?<![A-Za-z0-9])…(?![A-Za-z0-9])` بدلَ `\b`، وغيرُ حسّاسٍ للحالةِ في فاحصِ المفاتيح، وأُضيفَ `signing_key`/`key_seed` لفاحصِ الأسرار. ولا إنذارَ على `passwordHash` و`apiKeyEnv` و`privateKeyPath`.
+  7. **`XIR-008`:** `PRIVATE KEY BLOCK` في النمطَين (‏`PGP_PRIVATE_KEY_BLOCK` كاشفٌ مستقلٌّ في فاحصِ المفاتيح).
+  8. **أثرُ التصحيحِ على المستودع:** النمطُ المصحَّحُ التقطَ قيمتَين وهميّتَين صريحتَين (‏`SMTP_PASSWORD: 'R7_DUMMY_NOT_A_CREDENTIAL'` في تقريرِ مجلسِ `M11.05` الجولةِ 7، و`PROBE_API_KEY: 'sk-probe-…'` في `tests/egress/egress-gate-hardening.test.mjs`)؛ عُلِّمتا بـ`secret-scan:allow` بإضافةٍ في آخرِ السطرِ لا بحذفٍ ولا تعديلٍ لنصّ.
+- **الدليل:**
+  1. `node --test tests/tooling/scan-xir-regressions.test.mjs` ⇒ **21/21** (‏كلُّ حالاتِ المراجعِ بمادّةٍ مولَّدةٍ لحظيّاً؛ وحالةُ الصلاحيةِ 000 تُتخطّى للمستخدمِ الجذريِّ وحدَه بسببٍ مكتوب).
+  2. الطفراتُ **20/20 مقتولةٌ** على نسخةٍ مؤقّتةٍ لا على الشجرة: `docs/reviews/WL-786/mutations.md` ومشغِّلُها `docs/reviews/WL-786/mutate.sh`.
+  3. `npm run scan:secrets` ⇒ 0، و`npm run scan:keys` ⇒ 0 على المستودع؛ وlint وprettier وtypecheck سليمة.
+- **ما لم يتم ولماذا:** مسابرُ المراجعِ (‏`audit/probes/*.mjs`) ليست في المستودع، فكُتبَت حالاتُها اختباراتٍ من نصِّ سجلِّ العيوب؛ ويُعيدُ المراجعُ تشغيلَ مسابرِه على الرأس. ولم يُقرَّر استثناءٌ صريحٌ لما لا يُفحَص: لا حاجةَ إليه اليوم (‏المستودعُ نظيف).
+- **الديون:** صفُّ `XIR-003..008` في §4.6 مُضافٌ 🟨؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/egress/egress-gate-hardening.test.mjs`، `docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md`، `docs/reviews/WL-786/mutations.md`، `docs/reviews/WL-786/mutate.sh`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 363 ← 364).
+- **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
+- **الأثر على المسارات الأخرى:** `scanPathForKeys` يقبلُ `{ repo }` ويبقى افتراضُه وضعَ المستودع؛ و`collectFiles` و`resolveScanRoots` باقيتانِ للتوافق. كلُّ مستدعٍ يمرّرُ ملفّاً صارَ يفحصُه فعلاً.
+
 ### [2026-12-31] — WL-784 — **توثيقُ الإجراءِ التشغيليِّ (د) للأمرِ العالقِ في `docs/ROYAL_CONSOLE.md` بحدودِ قرارِ المالك: ليسَ إصلاحاً للنجاحِ الوهميّ، و`committed` ليسَ دليلَ أثر**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتوجيهِ المالكِ المؤرَّخِ 2026-12-31 («توجيه المالك — قرارات #44 والتاج (د) وEX-C2-02»، البندُ ثانياً، القرارُ أ): «يعتمد الإجراء التشغيلي (د) لمعالجة الأوامر التي تبقى في حالة in-flight أو indeterminate».
