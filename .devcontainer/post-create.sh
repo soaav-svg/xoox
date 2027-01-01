@@ -34,6 +34,11 @@ rm -f "${limits}"
 sudo -n bash -c '[ "$(ulimit -Sn)" -ge 65536 ]'
 echo "::endgroup::"
 
+# ‏WL-794: مرايا الحزمِ تردُّ أحياناً 429/5xx على عناوينِ عدّاءاتِ Actions المشتركة (‏`53189708777`:
+# ‏packages.microsoft.com ‏429). إعادةُ المحاولةِ بمهلةٍ مُتزايدةٍ لا تُخفي فشلاً دائماً: بعدَ نفادِها يسقطُ النصّ.
+fetch() { curl -fsSL --connect-timeout 15 --max-time 60 --retry 6 --retry-delay 10 --retry-max-time 300 "$@"; }
+printf 'Acquire::Retries "5";\n' | sudo tee /etc/apt/apt.conf.d/80-xuux-retries >/dev/null
+
 echo "::group::apt — swtpm وtpm2-tools وpython3"
 sudo apt-get update -q
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends \
@@ -50,7 +55,7 @@ else
   # المفتاحُ يُتحقَّقُ من بصمتِه المنشورةِ قبلَ أن يُوثَقَ به (‏لا `packages-microsoft-prod.deb` بلا تحقّق).
   ms_fpr=BC528686B50D79E339D3721CEB3E94ADBE1229CF
   asc="$(mktemp)"
-  curl -fsSL --connect-timeout 15 --max-time 60 -o "${asc}" https://packages.microsoft.com/keys/microsoft.asc
+  fetch -o "${asc}" https://packages.microsoft.com/keys/microsoft.asc
   got="$(gpg --show-keys --with-colons "${asc}" | awk -F: '/^fpr:/ {print $10; exit}')"
   if [ "${got}" != "${ms_fpr}" ]; then
     echo "::error::بصمةُ مفتاحِ Microsoft غيرُ المتوقَّعة (${got})" >&2
@@ -78,7 +83,7 @@ else
   sudo install -d /usr/share/postgresql-common/pgdg
   # التنزيلُ بلا sudo (‏لا أداةُ شبكةٍ بصلاحيةِ الجذر)، ثمّ التثبيتُ وحدَه بـ sudo.
   key="$(mktemp)"
-  curl -fsSL --connect-timeout 15 --max-time 60 -o "${key}" \
+  fetch -o "${key}" \
     https://www.postgresql.org/media/keys/ACCC4CF8.asc
   sudo install -m 0644 "${key}" /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc
   rm -f "${key}"
