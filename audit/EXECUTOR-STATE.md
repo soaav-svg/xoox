@@ -16,15 +16,16 @@
 
 1. ✅ نسخ مرآوي إلى `soaav-svg/xuux` (خاص)، مراجع مطابقة. النقل الأصلي مرفوض 422.
 2. ✅ تصدير API في `/home/user/workspace/xuux-move/export/` (مساحة عمل المنفّذ، لا تُرفع إلى xoox).
-3. ⏳ سحب سجلات التشغيل الباقية (`retry.sh`، ينتهي بـ`RETRYDONE` في `retry.log`).
-4. ⏳ إيداع الحزمة مع `SHA256SUMS` في فرع يتيم `archive/ovvvog-xuux-2027-01-01` في `soaav-svg/xuux-evidence` (كل ملف < 100MB).
-5. ⏳ أرشفة `soaav-svg/xuux` (يبقى خاصاً) ⇐ تحقق نهائي ⇐ `gh api -X DELETE orgs/ovvvog`.
+3. ✅ سجلات التشغيل: 2353 محفوظاً، و1038 غير متاح (953 بـ410 انتهت صلاحيتها، 85 بـ404) — الجرد في `run-logs-manifest.tsv`.
+4. ✅ الأرشيف في `soaav-svg/xuux-evidence` فرع `archive/ovvvog-xuux-2027-01-01` (`707ee02c`)، 3587 ملفاً، `sha256sum -c` مطابق على استنساخ جديد.
+5. ✅ `soaav-svg/xuux` مؤرشف وخاص؛ المراجع 762/762 بلا اختلاف.
+6. ⛔ حذف `ovvvog` محجوب: الرمز بلا `admin:org` (`DELETE orgs/ovvvog` ⇒ 404). يحتاج المالك من إعدادات المنظمة.
 
 ### الخطوة التالية بالضبط
 
 1. `gh pr checks 51`؛ إن اخضرّ: طلب إعادة مراجعة xuuux-voox.
 2. قبل كل دفع: `format:check` و`guard:project-state` و`guard:doc-counts` و`node --test tests/tooling/` (بعد `npm run build`).
-3. إكمال مراحل قرار xuux 3–5.
+3. بعد حذف المالك لـ`ovvvog`: التحقق (`gh api orgs/ovvvog` ⇒ 404) وتحديث صف `EVIDENCE-XUUX-PRIVATE`.
 4. P0-4 (حلقة R7)، ثم P1-1.
 
 ## الدورة 1 — 2027-01-01
