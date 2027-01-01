@@ -80,6 +80,23 @@ test('XVA-004/M2: النافذةُ تنتهي عند windowSeconds بالضبط 
   assert.equal(rl.consume(r).remaining, 0, 'بعدَ windowSeconds بالضبط تبدأُ نافذةٌ جديدة');
 });
 
+test('XIR-009: resetAt ثابتٌ على بدايةِ النافذةِ في كلِّ نداءٍ داخلَها لا على لحظةِ النداء', () => {
+  const { rl, c } = limiter({ windowSeconds: 60, maxCalls: 3 });
+  const r = { routeId: 'state.agents.list', actorId: 'agent:a' };
+  const expected = new Date(T0 + 60_000).toISOString();
+  assert.equal(rl.consume(r).resetAt, expected);
+  c.advance(25_000);
+  assert.equal(rl.consume(r).resetAt, expected, 'النداءُ الثاني داخلَ النافذةِ لا يُزيحُ resetAt');
+  c.advance(34_999);
+  assert.equal(rl.consume(r).resetAt, expected, 'والثالثُ قبيلَ نهايتِها كذلك');
+  c.advance(1);
+  assert.equal(
+    rl.consume(r).resetAt,
+    new Date(T0 + 120_000).toISOString(),
+    'النافذةُ الجديدةُ تبدأُ عند T0+60s فينتهي resetAt عند T0+120s',
+  );
+});
+
 test('XVA-004/M3: المفتاحُ يشملُ الفاعل — استنفادُ فاعلٍ لا يحجبُ غيرَه على المسارِ نفسِه', () => {
   const { rl } = limiter({ maxCalls: 2 });
   const a = { routeId: 'state.agents.list', actorId: 'agent:a' };
