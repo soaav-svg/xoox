@@ -4,7 +4,7 @@
 # فالرسوبُ في هذه البيئةِ مانعٌ للدمجِ كالرسوبِ في `validate`.
 #
 # ما يُشغَّلُ، بترتيبِ `validate` و`tpm-sim` في `ci.yml`:
-#   1. جلبُ `origin/main` وكوميتاتِ المراجعةِ (‏OPS-1 وR6-A-10 يقرآنِها) — قبلَ الاختباراتِ قصداً.
+#   1. جلبُ `origin/main` وكوميتاتِ المراجعةِ (‏OPS-1 وR6-A-10 يقرآنِها) — قبلَ الاختباراتِ قصداً، ثمّ `npm run build`.
 #   2. جردُ /tmp ثمّ `npm test` بـ`XUUX_ED_SODIUM=required` ثمّ مقايسةُ /tmp (‏WL-219).
 #   3. ‏`scripts/tpm-sim-ci.sh` — محاكي TPM على swtpm، ويسقطُ إن تُخطِّيَ اختبارٌ لغيابِ المحاكي.
 #
@@ -70,6 +70,13 @@ mkdir -p "${out}"
 echo "::group::جلب origin/main وكوميتات المراجعة"
 git fetch --no-tags origin main:refs/remotes/origin/main
 npm run fetch:reviewed-commits
+echo "::endgroup::"
+
+# ‏`validate` يُشغِّلُ `npm run build` قبلَ الحزمة: `src/root-of-trust/*.mjs` مولَّدةٌ من `.mts` ومُستثناةٌ في
+# ‏`.gitignore`، فبدونِها تسقطُ الاختباراتُ المستورِدةُ لها بـERR_MODULE_NOT_FOUND (‏CI ‏`53190325928`). يُبنى في كلِّ
+# ‏تشغيلٍ لا في الإنشاءِ وحدَه، فلا تُختبَرُ في Codespaces مُخرَجاتٌ قديمةٌ بعدَ تعديلِ المصدر. فشلُ البناءِ يُسقِطُ النصّ.
+echo "::group::npm run build (‏كما في validate)"
+npm run build
 echo "::endgroup::"
 
 suite=0
