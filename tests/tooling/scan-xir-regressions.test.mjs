@@ -344,3 +344,84 @@ test('XIR-006: امتداد .der ممنوع بذاته ولو لم يكن محت
     );
   });
 });
+
+// ── XIR-012: الامتداد لا يُعفي من الفحص (WL-789) ──
+
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+for (const name of ['x.png', 'x.woff2']) {
+  test(`XIR-012: مفتاح PEM نصّيّ باسم ${name} يُكتشف في الماسحين`, () => {
+    withTree(makeTree({ [`assets/${name}`]: syntheticPem() }), (root) => {
+      assert.ok(
+        scanRepository(root).some((f) => f.id === 'PRIVATE_KEY_BLOCK'),
+        `scan-secrets فوّت ${name}`,
+      );
+      assert.ok(
+        scanPathForKeys(root).some((f) => f.id === 'PEM_PRIVATE_KEY'),
+        `scan-private-keys فوّت ${name}`,
+      );
+    });
+  });
+}
+
+test('XIR-012: PNG حقيقيّ التوقيع يحمل رأس PEM لا يُعفى', () => {
+  const buf = Buffer.concat([PNG_MAGIC, randomBytes(64), Buffer.from(`\n${syntheticPem()}`)]);
+  withTree(makeTree({ 'a/real.png': buf }), (root) => {
+    assert.ok(scanRepository(root).some((f) => f.id === 'PRIVATE_KEY_BLOCK'));
+    assert.ok(scanPathForKeys(root).some((f) => f.id === 'PEM_PRIVATE_KEY'));
+  });
+});
+
+test('XIR-012: PNG حقيقيّ لا يُفحص بالكواشف العامّة (لا ضجيج)، والمموَّه يُفحص بها', () => {
+  const v = syntheticValue();
+  const assignment = Buffer.from(`\napi_key = "${v}"\n`);
+  withTree(
+    makeTree({
+      'a/real.png': Buffer.concat([PNG_MAGIC, assignment]),
+      'a/fake.png': assignment,
+    }),
+    (root) => {
+      const ids = scanRepository(root).map((f) => `${f.file}:${f.id}`);
+      assert.deepEqual(ids, ['a/fake.png:GENERIC_SECRET_ASSIGNMENT']);
+    },
+  );
+});
+
+// ── XIR-011: استثناء الدليل المثبَّت بالإعدادات وبصمته (WL-789) ──
+
+test('XIR-011: الاستثناء في config/pinned-evidence.json يسري بالبصمة ويسقط بتغيّر بايت', async () => {
+  const { sha256Hex } = await import('../../scripts/lib/scan-evidence.mjs');
+  const v = syntheticValue();
+  const body = Buffer.from(`# تقرير\nsmtp_password = "${v}"\n`);
+  const config = (sha) =>
+    JSON.stringify({
+      files: [
+        {
+          path: 'docs/r.md',
+          sha256: sha,
+          bytes: body.length,
+          pinnedBy: 'WL-TEST',
+          scanAllow: [{ scanner: 'secrets', line: 2, id: 'GENERIC_SECRET_ASSIGNMENT', reason: 'اختبار' }],
+        },
+      ],
+    });
+  withTree(makeTree({ 'docs/r.md': body, 'config/pinned-evidence.json': config(sha256Hex(body)) }), (root) => {
+    assert.deepEqual(scanRepository(root), [], 'البصمة مطابقة ⇒ الاستثناء يسري');
+  });
+  const edited = Buffer.concat([body, Buffer.from(' ')]);
+  withTree(makeTree({ 'docs/r.md': edited, 'config/pinned-evidence.json': config(sha256Hex(body)) }), (root) => {
+    assert.deepEqual(
+      scanRepository(root).map((f) => f.id),
+      ['GENERIC_SECRET_ASSIGNMENT'],
+      'بايتٌ زائد ⇒ الاستثناء باطل',
+    );
+  });
+  // الاستثناء بالسطر والمعرّف لا بالملف: سرٌّ في سطرٍ آخر يُكتشف مع البصمة المطابقة.
+  const two = Buffer.from(`# تقرير\nsmtp_password = "${v}"\ndb_password = "${syntheticValue()}"\n`);
+  withTree(makeTree({ 'docs/r.md': two, 'config/pinned-evidence.json': config(sha256Hex(two)) }), (root) => {
+    assert.deepEqual(
+      scanRepository(root).map((f) => `${f.line}:${f.id}`),
+      ['3:GENERIC_SECRET_ASSIGNMENT'],
+    );
+  });
+});

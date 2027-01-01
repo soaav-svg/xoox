@@ -26,6 +26,7 @@ import {
   toPosix,
   unscannedFindings,
 } from './scan-secrets.mjs';
+import { applyPinnedAllowances, isGenuineMedia, loadPinnedEvidence } from './lib/scan-evidence.mjs';
 
 // الأنماط تُركَّب من قِطع لأن كتابة رأس PEM كاملاً في ملف الفاحص يجعله يُبلّغ
 // عن نفسه. والتركيب هنا ليس تحايلاً على الفاحص: هذا الملف مستثنى صراحةً أدناه،
@@ -214,6 +215,9 @@ const SKIP_EXT = new Set([
 /** علامة تجاوز سطرٍ صُرّح أنه توثيق لا مادة. */
 const ALLOW_MARKER = 'private-key-scan:allow';
 
+/** كواشف بنيويّة تُطبَّق حتى على الوسائط الحقيقيّة (XIR-012). */
+const STRUCTURAL_IDS = new Set(['PEM_PRIVATE_KEY', 'PGP_PRIVATE_KEY_BLOCK', 'OPENSSH_PRIVATE_KEY']);
+
 /**
  * مسارات التشغيل التي قد تسكن فيها مادة مفتاح على قرص الخدمة. تُفحص إن وُجدت.
  * الغرض أن الفحص لا يقتصر على ما يدخل Git: قرص الخدمة لا يدخله أصلاً، وهو
@@ -278,6 +282,8 @@ export function scanPathForKeys(root, options = {}) {
   if (!existsSync(root)) return findings;
   const { files, unscanned } = collectEntries(root, { skipDirs: repo ? REPO_SKIP_DIRS : [] });
   const skipFiles = new Set(repo ? REPO_SKIP_FILES : []);
+  // مسارات التشغيل لا استثناء فيها: الإعدادات تُقرأ لجذر المستودع وحده.
+  const pinned = repo ? loadPinnedEvidence(root) : [];
   for (const file of files) {
     const rel = toPosix(relative(root, file)) || basename(file);
     const ext = extname(file).toLowerCase();
@@ -311,9 +317,14 @@ export function scanPathForKeys(root, options = {}) {
         severity: 'error',
       });
     }
-    // امتدادات الوسائط لا تُفحص نصاً (ضجيج)، لكنها فُحصت بايتاتٍ أعلاه.
-    if (SKIP_EXT.has(ext)) continue;
-    findings.push(...scanTextForKeys(read.buffer.toString('utf8'), rel));
+    // XIR-012: الوسائط الحقيقيّة (بتوقيعها لا بامتدادها) تُفحص بالكواشف البنيويّة
+    // وحدها تجنّباً للضجيج؛ وما لا يطابق توقيعَ امتداده يُفحص كاملاً.
+    let fileFindings = scanTextForKeys(read.buffer.toString('utf8'), rel);
+    if (SKIP_EXT.has(ext) && isGenuineMedia(ext, read.buffer)) {
+      fileFindings = fileFindings.filter((f) => STRUCTURAL_IDS.has(f.id));
+    }
+    // XIR-011: استثناءُ الدليل المثبَّت بمساره وبصمته في الإعدادات.
+    findings.push(...applyPinnedAllowances(fileFindings, rel, read.buffer, pinned, 'keys'));
   }
   for (const f of unscannedFindings(unscanned)) findings.push({ ...f, severity: 'error' });
   return findings;

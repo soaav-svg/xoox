@@ -1,3 +1,25 @@
+### [2027-01-01] — WL-789 — **ردٌّ على مراجعةِ `#51` (‏XIR-2): `XIR-011` الدليلُ المثبَّتُ مُعادٌ بايتاً ببايتٍ ومحروسٌ ببصمتِه، و`XIR-012` الوسائطُ تُعرَفُ بتوقيعِها لا بامتدادِها، و`XIR-014` السجلُّ الموحَّدُ مُعادُ التوليد**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، ردّاً على [مراجعةِ xuuux-voox لـ`#51`](https://github.com/soaav-svg/xoox/pull/51#pullrequestreview-6580838680) على `b46db777` (‏CHANGES_REQUESTED).
+- **المسار والخطوة:** فرعُ `wl-786-xir-scanner-fixes` (‏`#51`)؛ `M0.08` (‏الماسحان) وسلامةُ الأدلّةِ الخارجيّة.
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً على رأسٍ جديدٍ غيرِ مدموج؛ يحتاجُ CI أخضرَ على الرأسِ ثمّ إعادةَ المراجعة. لا إغلاقَ بحكمِ المنفِّذ.
+- **ما تمَّ فعلاً:**
+  1. **`XIR-011`:** `docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md` مُعادٌ من `main` فبصمتُه `b1d8ff66bb71c1b2d9c8a4ed867b839145fa017087328b22bb6ab675b8a1ab9f` (‏146346 بايت) كما ثبّتَه `WL-430`. الإعداداتُ الجديدةُ `config/pinned-evidence.json` تثبّتُ تقريرَي الجولةِ السابعةِ ببصمتَيهما وحجمَيهما، ويقعُ فيها استثناءُ الماسحِ للسطرِ 2374 (‏قيمةٌ وهميّةٌ صريحة) **بالمسارِ والسطرِ والمعرِّف، ولا يسري إلا إن طابقت البصمة**. و`tests/tooling/pinned-evidence.test.mjs` يقارنُ البصمةَ والحجمَ لكلِّ ملفٍّ ويتحقّقُ أنّ كلَّ استثناءٍ يقعُ على مخالفةٍ قائمةٍ فلا يبقى ميّتاً.
+  2. **`XIR-012`:** `scripts/lib/scan-evidence.mjs` الجديدُ فيه `MEDIA_MAGIC` و`isGenuineMedia`. في الماسحَين: امتدادُ الوسائطِ لا يُعفي؛ ما لا يطابقُ توقيعَ امتدادِه يُفحَصُ كاملاً، وما يطابقُه يُفحَصُ بالكواشفِ البنيويّة (‏رأسُ كتلةِ المفتاح) تجنّباً لضجيجِ البايتات. **قيدٌ معلَن:** المضغوطُ لا يُفكّ.
+  3. **`XIR-014`:** `node scripts/gen-unified-register.mjs --write` ⇒ `docs/roadmap/UNIFIED_DEBT_REGISTER.md` مطابقٌ لسجلِّ الديون.
+  4. **`XIR-013`** (‏اكتشفتُه في `WL-786` وتحقّقَ منه المراجع) إصلاحُه في `WL-786` نفسِه، بلا تغييرٍ هنا.
+- **الدليل:**
+  1. `node --test tests/tooling/scan-xir-regressions.test.mjs tests/tooling/pinned-evidence.test.mjs` ⇒ **30/30** (‏أُضيفت ستُّ حالاتٍ لـ`XIR-011`/`XIR-012` وملفُّ التثبيت).
+  2. طفراتُ `docs/reviews/WL-789/mutate.sh` ⇒ **10/10 مقتولة**: `M21`/`M22` الثقةُ بالامتداد، و`M23` توقيعٌ دائمُ الصدق، و`M24` إسقاطُ فحصِ البصمة، و`M25` الاستثناءُ بالملفِّ كلِّه، و`M26` تعديلُ بايتٍ في التقرير، و`M27` إسقاطُ الاستثناءِ المثبَّت، و`M28`/`M29` إفراغُ الكواشفِ البنيويّة، و`M16b` تخطّي ملفّاتِ NUL (‏بديلُ `M16` من `WL-786` الذي لم يعدْ يُطبَّقُ بعدَ تغيُّرِ السطر؛ طفراتُ `WL-786` الأخرى تسعَ عشرةَ مقتولةٌ على الشجرةِ الجديدة).
+  3. `scan:secrets` و`scan:keys` ⇒ 0 على المستودعِ والتقريرُ بصمتُه الأصليّة.
+  4. `node --test tests/tooling/` كاملةً قبلَ الدفع ⇒ 693 اختباراً، 690 ناجحاً و3 راسبة: اثنانِ في `tests/tooling/guard-doc-counts.test.mjs` يثبّتانِ عددَ صفوفِ §8 على 84 فحُدِّثا إلى 88 بتاريخِهما؛ والثالثُ `R13-M19` بيئيٌّ (‏`pkcs11js` بلا بناءٍ أصليٍّ لأنّ التثبيتَ كانَ بـ`--ignore-scripts`)، وبعدَ `npm rebuild pkcs11js` ⇒ الملفّانِ **99/99**. أُصلِحَت البيئةُ لا الاختبار.
+- **ما لم يتم ولماذا:** جردُ بقيّةِ الأدلّةِ المعلَنةِ «مثبَّتةً» لم يُنجَز (‏دَينُ `PINNED-EVIDENCE-INVENTORY`). وفكُّ المضغوطِ خارجَ النطاق.
+- **الديون:** صفوفُ `XIR-011` و`XIR-012` و`XIR-014` و`PINNED-EVIDENCE-INVENTORY` في §4.6 و§8. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** (‏تقريرُ الجولةِ السابعةِ مُعادٌ إلى نصِّ `main` فلا فرقَ له عنه في الحزمة)، `config/pinned-evidence.json`، `scripts/lib/scan-evidence.mjs`، `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/tooling/pinned-evidence.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/reviews/WL-789/mutate.sh`، `docs/reviews/WL-789/mutations.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** `#52` المكدَّسُ يُعادُ توجيهُه إلى `main` بعدَ حسمِ هذا، وتُعادُ ترقيمُ مُدخلتِه.
+
 ### [2027-01-01] — WL-786 — **إصلاحُ `XIR-003`..`XIR-008` في الماسحَين: التخطّي بمسارٍ من الجذرِ لا باسمٍ في أيِّ عمق، والفشلُ مغلقٌ لما لا يُفحَص، وDER الثنائيُّ وPGP والأسماءُ ذاتُ البادئة تُكتشَف (‏`XIR-003..008`)**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندُ `P0-1`)، استجابةً لسجلِّ عيوبِ المراجعِ المستقلِّ `xuuux-voox` للدورةِ XIR-1 على `main@d9cd840b`.
@@ -19,7 +41,7 @@
 - **ما لم يتم ولماذا:** مسابرُ المراجعِ (‏`audit/probes/*.mjs`) ليست في المستودع، فكُتبَت حالاتُها اختباراتٍ من نصِّ سجلِّ العيوب؛ ويُعيدُ المراجعُ تشغيلَ مسابرِه على الرأس. ولم يُقرَّر استثناءٌ صريحٌ لما لا يُفحَص: لا حاجةَ إليه اليوم (‏المستودعُ نظيف).
 - **الديون:** صفُّ `XIR-003..008` في §4.6 مُضافٌ 🟨؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
-- **الملفات المتأثرة:** `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/egress/egress-gate-hardening.test.mjs`، `docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md`، `docs/reviews/WL-786/mutations.md`، `docs/reviews/WL-786/mutate.sh`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 363 ← 364).
+- **الملفات المتأثرة:** `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/egress/egress-gate-hardening.test.mjs`، تقريرُ الجولةِ السابعةِ (‏**تصحيحٌ مؤرَّخٌ `WL-789`:** تعديلُه سُحِبَ وأُعيدَ إلى بصمتِه، `XIR-011`)، `docs/reviews/WL-786/mutations.md`، `docs/reviews/WL-786/mutate.sh`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 363 ← 364).
 - **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
 - **الأثر على المسارات الأخرى:** `scanPathForKeys` يقبلُ `{ repo }` ويبقى افتراضُه وضعَ المستودع؛ و`collectFiles` و`resolveScanRoots` باقيتانِ للتوافق. كلُّ مستدعٍ يمرّرُ ملفّاً صارَ يفحصُه فعلاً.
 

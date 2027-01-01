@@ -2,7 +2,7 @@
 // فحص الأسرار — المسار M0.08
 //
 // الغرض:      يمنع دفع أي مفتاح أو توكن أو كلمة سر إلى المستودع (المادة 7 من القاعدة الحاكمة).
-// المدخلات:   ملفات المستودع (يتخطى امتدادات الوسائط والمستثنى بمساره النسبي).
+// المدخلات:   ملفات المستودع (الوسائط تُعرف بتوقيعها لا بامتدادها؛ والمستثنى بمساره النسبي).
 // المخرجات:   0 إذا لم يُعثر على شيء، و1 مع تقرير عند العثور على مادة سرية
 //             أو على ما لم يُفحص (الفشل مغلق: XIR-005).
 // التشغيل:    node scripts/scan-secrets.mjs [--path <مسار>]
@@ -12,6 +12,7 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, extname, basename, sep } from 'node:path';
+import { applyPinnedAllowances, isGenuineMedia, loadPinnedEvidence } from './lib/scan-evidence.mjs';
 
 /** أنماط المواد السرية. كل نمط له معرّف وسبب حتى يكون التقرير مفهومًا. */
 export const PATTERNS = [
@@ -127,6 +128,9 @@ const BINARY_EXT = new Set([
   '.wasm',
   '.node',
 ]);
+
+/** كواشف بنيويّة تُطبَّق حتى على الوسائط الحقيقيّة (XIR-012): صيغتها لا تقع صدفةً في بايتات. */
+const STRUCTURAL_IDS = new Set(['PRIVATE_KEY_BLOCK']);
 
 /** امتدادات ملفات المفاتيح: وجودها في المستودع مخالفة بذاتها. */
 const FORBIDDEN_EXT = new Set(['.pem', '.key', '.p12', '.pfx', '.keystore', '.jks']);
@@ -326,6 +330,7 @@ export function scanRepository(root) {
   const findings = [];
   const { files, unscanned } = collectEntries(root);
   const skipFiles = new Set(REPO_SKIP_FILES);
+  const pinned = loadPinnedEvidence(root);
   for (const file of files) {
     const rel = toPosix(relative(root, file)) || basename(file);
     const ext = extname(file).toLowerCase();
@@ -340,14 +345,22 @@ export function scanRepository(root) {
       });
       continue;
     }
-    if (skipFiles.has(rel) || BINARY_EXT.has(ext)) continue;
+    if (skipFiles.has(rel)) continue;
 
     const read = readForScan(file);
     if ('reason' in read) {
       unscanned.push({ path: rel, reason: read.reason });
       continue;
     }
-    findings.push(...scanText(read.buffer.toString('utf8'), rel));
+    // XIR-012: الامتداد لا يُعفي. وسائطُ حقيقيةٌ بتوقيعها تُفحص بالكواشف البنيويّة
+    // وحدها (رأس كتلة المفتاح) تجنّباً لضجيج البايتات، وما لا يطابق توقيعَ امتداده
+    // يُفحص كاملاً كأيّ ملفٍّ نصّي.
+    let fileFindings = scanText(read.buffer.toString('utf8'), rel);
+    if (BINARY_EXT.has(ext) && isGenuineMedia(ext, read.buffer)) {
+      fileFindings = fileFindings.filter((f) => STRUCTURAL_IDS.has(f.id));
+    }
+    // XIR-011: استثناءُ الدليل المثبَّت بمساره وبصمته في الإعدادات، لا بتعليقٍ فيه.
+    findings.push(...applyPinnedAllowances(fileFindings, rel, read.buffer, pinned, 'secrets'));
   }
   findings.push(...unscannedFindings(unscanned));
   return findings;
