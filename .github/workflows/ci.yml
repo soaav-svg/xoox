@@ -779,11 +779,12 @@ jobs:
 
       - name: بناء الحاوية وتهيئتها كما يفعل Codespaces (postCreate وpostStart)
         id: up
-        # ‏WL-794: compose الحديثُ على المشغّل يفوّضُ البناءَ إلى bake، وbake يرفضُ قراءةَ
-        # ‏Dockerfile-with-features الذي تولّدُه واجهةُ devcontainer خارجَ السياق (‏/tmp) بلا
-        # ‏`--allow=fs.read`. البناءُ الكلاسيكيُّ يبني الصورةَ نفسَها بلا منحِ صلاحيّةِ قراءةٍ عامّة.
+        # ‏WL-794: compose على العدّاءِ يبني دائماً عبرَ bake، وbake يرفضُ قراءةَ Dockerfile-with-features
+        # ‏الذي تولّدُه واجهةُ devcontainer في /tmp خارجَ مجلّدِ المشروع. ‏COMPOSE_BAKE=false لم يَعُد له أثر.
+        # ‏المتغيّرُ الموثَّقُ في buildx يرفعُ فحصَ صلاحيّاتِ الملفّاتِ لهذه الخطوةِ وحدَها على عدّاءٍ مؤقّت،
+        # ‏وكلُّ ملفّاتِ compose فيها من المستودعِ أو من الواجهةِ المثبَّتةِ بالبصمة.
         env:
-          COMPOSE_BAKE: 'false'
+          BUILDX_BAKE_ENTITLEMENTS_FS: '0'
         run: |
           out="$(devcontainer up --workspace-folder . --log-format text)"
           echo "$out" | tail -n 1
@@ -868,11 +869,12 @@ jobs:
 
       - name: بناء الحاوية وتهيئتها كما يفعل Codespaces (postCreate وpostStart)
         id: up
-        # ‏WL-794: compose الحديثُ على المشغّل يفوّضُ البناءَ إلى bake، وbake يرفضُ قراءةَ
-        # ‏Dockerfile-with-features الذي تولّدُه واجهةُ devcontainer خارجَ السياق (‏/tmp) بلا
-        # ‏`--allow=fs.read`. البناءُ الكلاسيكيُّ يبني الصورةَ نفسَها بلا منحِ صلاحيّةِ قراءةٍ عامّة.
+        # ‏WL-794: compose على العدّاءِ يبني دائماً عبرَ bake، وbake يرفضُ قراءةَ Dockerfile-with-features
+        # ‏الذي تولّدُه واجهةُ devcontainer في /tmp خارجَ مجلّدِ المشروع. ‏COMPOSE_BAKE=false لم يَعُد له أثر.
+        # ‏المتغيّرُ الموثَّقُ في buildx يرفعُ فحصَ صلاحيّاتِ الملفّاتِ لهذه الخطوةِ وحدَها على عدّاءٍ مؤقّت،
+        # ‏وكلُّ ملفّاتِ compose فيها من المستودعِ أو من الواجهةِ المثبَّتةِ بالبصمة.
         env:
-          COMPOSE_BAKE: 'false'
+          BUILDX_BAKE_ENTITLEMENTS_FS: '0'
         run: |
           out="$(devcontainer up --workspace-folder . --log-format text)"
           echo "$out" | tail -n 1
@@ -957,11 +959,12 @@ jobs:
 
       - name: بناء الحاوية وتهيئتها كما يفعل Codespaces (postCreate وpostStart)
         id: up
-        # ‏WL-794: compose الحديثُ على المشغّل يفوّضُ البناءَ إلى bake، وbake يرفضُ قراءةَ
-        # ‏Dockerfile-with-features الذي تولّدُه واجهةُ devcontainer خارجَ السياق (‏/tmp) بلا
-        # ‏`--allow=fs.read`. البناءُ الكلاسيكيُّ يبني الصورةَ نفسَها بلا منحِ صلاحيّةِ قراءةٍ عامّة.
+        # ‏WL-794: compose على العدّاءِ يبني دائماً عبرَ bake، وbake يرفضُ قراءةَ Dockerfile-with-features
+        # ‏الذي تولّدُه واجهةُ devcontainer في /tmp خارجَ مجلّدِ المشروع. ‏COMPOSE_BAKE=false لم يَعُد له أثر.
+        # ‏المتغيّرُ الموثَّقُ في buildx يرفعُ فحصَ صلاحيّاتِ الملفّاتِ لهذه الخطوةِ وحدَها على عدّاءٍ مؤقّت،
+        # ‏وكلُّ ملفّاتِ compose فيها من المستودعِ أو من الواجهةِ المثبَّتةِ بالبصمة.
         env:
-          COMPOSE_BAKE: 'false'
+          BUILDX_BAKE_ENTITLEMENTS_FS: '0'
         run: |
           out="$(devcontainer up --workspace-folder . --log-format text)"
           echo "$out" | tail -n 1
