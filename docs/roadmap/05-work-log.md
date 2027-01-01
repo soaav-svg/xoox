@@ -1,3 +1,26 @@
+### [2027-01-01] — WL-788 — **`XIR-002`: حراسُ الأمنِ في CI بـ`!cancelled()` فلا يُسقِطُها `R7`؛ و`XIR-010`: تصحيحٌ مؤرَّخٌ لـ`CURRENT_STATE` §9.4 ورأسِه؛ وملفّاتُ المراجعِ والمنفِّذِ في `audit/` (‏`XIR-002`، `XIR-010`)**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندانِ `P0-3` و`P0-5`، و§6.4 و§10).
+- **المسار والخطوة:** فرعُ `wl-788-xir002-xir010` مكدَّسٌ على `wl-786-xir-scanner-fixes` (‏`#51`) تجنّباً لتعارضِ ملفّاتِ الذاكرة؛ `M11.02` (‏خطواتُ سلسلةِ التوريدِ في CI) و`M0.06` (‏توثيقٌ فقط، لا تغييرَ في القاعدة).
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً، غيرُ مدموج؛ يحتاجُ دمجَ `#51` أوّلاً ثمّ مراجعةً مستقلّة. **معيارُ قبولِ `XIR-002` لا يُقاسُ إلا على `main` بعدَ الدمج.**
+- **ما تمَّ فعلاً:**
+  1. **`XIR-002`:** `if: ${{ !cancelled() }}` على خطواتِ `gen:sbom` و`audit:check` و`guard:supply-chain` في `.github/workflows/ci.yml`. الوظيفةُ تبقى فاشلةً إن فشلَ ما قبلَها، فالشرطُ لا يُخفي فشلاً. واختبارٌ في `tests/tooling/ci-gates.test.mjs` يُحلِّلُ YAML ويؤكّدُ الشرطَ وأنّ الخطواتِ تلي `R7`.
+  2. **`XIR-010`:** تصحيحٌ مؤرَّخٌ تحتَ §9 البندِ 4 (‏القاعدةُ `30242509` قائمةُ فحوصِها فارغة، و`branches/main/protection` ⇒ 404، ومنعُ الدفعِ القسريِّ والحذفِ قائم)، وتصحيحٌ مؤرَّخٌ فوقَ سطرِ «آخرُ تحقُّقٍ» في الرأس. لا حذفَ لنصٍّ قديم.
+  3. **تدقيقُ نتيجةِ المراجعةِ الجنائيّةِ §5:** `ovvvog/xuux` 404 للمجهولِ ومفتوحٌ للمُصادَق؛ قُيِّدَ دَيناً `EVIDENCE-XUUX-PRIVATE` لقرارِ المالك، ولا تُغلَقُ نتيجةُ المراجع.
+  4. **`audit/`:** `FORENSIC-REVIEW.md` و`DEFECT-REGISTER.md` (‏وثيقتا المراجعِ xuuux-voox) و`EXECUTOR-DIRECTIVE.md` (‏توجيهُ المالك) منسوخةٌ **حرفيّاً** من مرفقاتِ المالكِ في 2027-01-01، إلا علامةَ تجاوزٍ في آخرِ السطرِ 111 من سجلِّ العيوب: رأسُ كتلةِ PGP التوثيقيُّ الذي يصفُ `XIR-008` التقطَه الماسحانِ المُصلَحان. و`EXECUTOR-STATE.md` (‏نقطةُ الاستئناف) و`EXECUTOR-REPORT-TO-OWNER.md` (‏تقريرُ الدورة 1) جديدان.
+- **الدليل:**
+  1. `node --test tests/tooling/ci-gates.test.mjs` ⇒ **22/22**؛ وطفرةُ حذفِ الشرطِ عن `audit:check` على نسخةٍ مؤقّتة ⇒ **21/22** (‏الراسبُ توكيدُ `XIR-002`).
+  2. اختباراتُ CI المتّصلة (‏`wl733-actions-hardening` و`ci-needs-verdict` و`ci-tmp-inventory` و`tpm-sim-ci-tap` و`scope-drift-check` و`guard-readiness`) ⇒ **88/88**.
+  3. `gh api repos/soaav-svg/xoox/rulesets/30242509` ⇒ `required_status_checks: []`؛ `curl https://github.com/ovvvog/xuux` ⇒ 404؛ `gh api repos/ovvvog/xuux/actions/runs/42739757658` ⇒ `success`/`a5af34f5`.
+  4. `scan:secrets` و`scan:keys` ⇒ 0 على المستودعِ مع `audit/`.
+  5. `npm test` محلّيّاً: قُطِعَ بالمهلةِ (‏1500 ث) قبلَ خلاصتِه، وراسبُه الوحيدُ حتّى القطعِ `R6-A-10` في `tests/docs/external-review-pack.test.mjs` لغيابِ الكوميتِ `d9e094e8` من الاستنساخ — بيئةٌ لا اختبار: بعدَ `git fetch origin d9e094e8…` ⇒ **15/15**. **الحكمُ الكاملُ لـCI على الطلب.**
+  6. `guard:project-state` بأساسِ `wl-786-xir-scanner-fixes` ⇒ الحواجزُ الستّةُ ناجحة.
+- **ما لم يتم ولماذا:** `audit/INDEPENDENT-REVIEW-TO-EXECUTOR.md` لم يصلْني فلم يُضَف. ولا تغييرَ في القاعدة (‏`M0.06` بعدَ اخضرارِ `main` بثبات). ولا إعادةَ قياسٍ لادعاءاتِ `CURRENT_STATE` §5 (‏`P1-5`).
+- **الديون:** صفوفُ `XIR-002` و`XIR-010` و`EVIDENCE-XUUX-PRIVATE` في §4.6 مُضافة؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
+- **الملفات المتأثرة:** `.github/workflows/ci.yml`، `tests/tooling/ci-gates.test.mjs`، `docs/CURRENT_STATE.md`، `audit/FORENSIC-REVIEW.md`، `audit/DEFECT-REGISTER.md`، `audit/EXECUTOR-DIRECTIVE.md`، `audit/EXECUTOR-STATE.md`، `audit/EXECUTOR-REPORT-TO-OWNER.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
+- **الأثر على المسارات الأخرى:** على `main` الأحمرِ بـ`R7` ستظهرُ الخطواتُ الأمنيّةُ بنتيجتِها؛ وإن سقطَ `npm ci` نفسُه ظهرت فاشلةً لا متخطّاةً، وهو المقصود.
+
 ### [2027-01-01] — WL-786 — **إصلاحُ `XIR-003`..`XIR-008` في الماسحَين: التخطّي بمسارٍ من الجذرِ لا باسمٍ في أيِّ عمق، والفشلُ مغلقٌ لما لا يُفحَص، وDER الثنائيُّ وPGP والأسماءُ ذاتُ البادئة تُكتشَف (‏`XIR-003..008`)**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندُ `P0-1`)، استجابةً لسجلِّ عيوبِ المراجعِ المستقلِّ `xuuux-voox` للدورةِ XIR-1 على `main@d9cd840b`.
