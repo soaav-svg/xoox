@@ -17,9 +17,9 @@
   4. `guard:project-state` بأساسِ `wl-786-xir-scanner-fixes`، و`guard:doc-counts`، و`format:check`، و`node --test tests/tooling/` قبلَ الدفع (‏نتائجُها في تعليقِ الطلب).
 - **ما لم يتم ولماذا:** حذفُ منظّمةِ `ovvvog` وأرشفةُ `soaav-svg/xuux` **بعدَ** اكتمالِ سحبِ السجلّاتِ المحدودِ بمعدّلِ الـAPI وإيداعِ الأرشيفِ والتحقّقِ منه (‏شرطُ الترتيبِ في القرار). ولا تغييرَ في القاعدة (‏`M0.06`). ولا إعادةَ قياسٍ لادعاءاتِ §5 (‏`P1-5`). وتقسيمُ المستودعاتِ الذي اقترحَه المراجعُ لم يقرّرْه المالكُ فلم يبدأ.
 - **الديون:** صفوفُ `XIR-002` و`XIR-010` و`EVIDENCE-XUUX-PRIVATE` في §4.6 و§8؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
-- **الملفات المتأثرة:** FILES
+- **الملفات المتأثرة:** `.github/workflows/ci.yml`، `PROJECT_STATUS.md`، `audit/DEFECT-REGISTER.md`، `audit/EXECUTOR-DIRECTIVE.md`، `audit/EXECUTOR-REPORT-TO-OWNER.md`، `audit/EXECUTOR-STATE.md`، `audit/FORENSIC-REVIEW.md`، `audit/INDEPENDENT-REVIEW-TO-EXECUTOR.md`، `audit/INDEPENDENT-REVIEW-TO-OWNER.md`، `config/pinned-evidence.json`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/README.md`، `docs/decisions/WL-790-owner-decision-xuux-relocation.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `tests/tooling/ci-gates.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`.
 - **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
-- **الأثر على المسارات الأخرى:** على `main` الأحمرِ بـ`R7` ستظهرُ الخطواتُ الأمنيّةُ بنتيجتِها؛ والروابطُ التاريخيّةُ إلى `ovvvog/xuux` تُقرَأُ بالتنبيهِ المركزيّ.
+- **الأثر على المسارات الأخرى:** على `main` الأحمرِ بـ`R7` ستظهرُ الخطواتُ الأمنيّةُ بنتيجتِها؛ والروابطُ التاريخيّةُ إلى المستودعِ القديمِ تُقرَأُ بالتنبيهِ المركزيّ.
 
 ### [2027-01-01] — WL-789 — **ردٌّ على مراجعةِ `#51` (‏XIR-2): `XIR-011` الدليلُ المثبَّتُ مُعادٌ بايتاً ببايتٍ ومحروسٌ ببصمتِه، و`XIR-012` الوسائطُ تُعرَفُ بتوقيعِها لا بامتدادِها، و`XIR-014` السجلُّ الموحَّدُ مُعادُ التوليد**
 
