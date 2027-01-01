@@ -22,6 +22,7 @@
 ## الحالة عند آخر تحديث (الدورة XIR-3)
 - `main` = `d9cd840b`. العيوب الفريدة المثبتة **13**، والمُصلَح منها على `main` **0**.
 - #51 `0319c006`: APPROVED · #46 `c3e04401`: APPROVED · #52 `304085d6`: INCOMPLETE (مكدَّس).
+- #54 `437b63d6` (devcontainer، من المالك): CHANGES_REQUESTED.
 - أرشيف `ovvvog/xuux` في `soaav-svg/xuux-evidence@707ee02c`: تحقّقتُ من بصماته (3587/3587).
 - `RISK-0054 = NO-GO`.
 
