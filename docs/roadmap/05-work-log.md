@@ -1,25 +1,47 @@
-### [2027-01-01] — WL-788 — **`XIR-002`: حراسُ الأمنِ في CI بـ`!cancelled()` فلا يُسقِطُها `R7`؛ و`XIR-010`: تصحيحٌ مؤرَّخٌ لـ`CURRENT_STATE` §9.4 ورأسِه؛ وملفّاتُ المراجعِ والمنفِّذِ في `audit/` (‏`XIR-002`، `XIR-010`)**
+### [2027-01-01] — WL-790 — **`XIR-002`: حراسُ الأمنِ في CI بـ`!cancelled()` (‏ومعها فحصا الأسرارِ والمفاتيح)؛ و`XIR-010`: تصحيحٌ مؤرَّخٌ لـ`CURRENT_STATE` §9.4 ورأسِه؛ وقرارُ المالكِ في `ovvvog/xuux` ومستودعِ الأدلّة؛ ووثائقُ المراجعِ في `audit/` (‏`XIR-002`، `XIR-010`، `EVIDENCE-XUUX-PRIVATE`)**
 
-- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندانِ `P0-3` و`P0-5`، و§6.4 و§10).
-- **المسار والخطوة:** فرعُ `wl-788-xir002-xir010` مكدَّسٌ على `wl-786-xir-scanner-fixes` (‏`#51`) تجنّباً لتعارضِ ملفّاتِ الذاكرة؛ `M11.02` (‏خطواتُ سلسلةِ التوريدِ في CI) و`M0.06` (‏توثيقٌ فقط، لا تغييرَ في القاعدة).
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندانِ `P0-3` و`P0-5`، و§6.4 و§10)، وبقرارِ المالكِ المكتوبِ في 2027-01-01 07:19 +03.
+- **المسار والخطوة:** فرعُ `wl-788-xir002-xir010` (‏`#52`) مكدَّسٌ على `wl-786-xir-scanner-fixes` (‏`#51`) ومُزامَنٌ معه بكوميتِ دمجٍ؛ يُعادُ توجيهُه إلى `main` بعدَ حسمِ `#51` (‏توجيهُ المراجعِ في XIR-2). `M11.02` و`M0.06` (‏توثيقٌ فقط، لا تغييرَ في القاعدة).
+- **ترقيمٌ:** كانت هذه المُدخلةُ `WL-788` على الرأسِ `24a4afa3`؛ صارت `WL-790` لأنّ `WL-789` دخلَ `#51` بعدَها، و`WL-788` يبقى فجوةً دائمةً مُعلَنةً في `config/work-log-ids.yaml`.
 - **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً، غيرُ مدموج؛ يحتاجُ دمجَ `#51` أوّلاً ثمّ مراجعةً مستقلّة. **معيارُ قبولِ `XIR-002` لا يُقاسُ إلا على `main` بعدَ الدمج.**
 - **ما تمَّ فعلاً:**
-  1. **`XIR-002`:** `if: ${{ !cancelled() }}` على خطواتِ `gen:sbom` و`audit:check` و`guard:supply-chain` في `.github/workflows/ci.yml`. الوظيفةُ تبقى فاشلةً إن فشلَ ما قبلَها، فالشرطُ لا يُخفي فشلاً. واختبارٌ في `tests/tooling/ci-gates.test.mjs` يُحلِّلُ YAML ويؤكّدُ الشرطَ وأنّ الخطواتِ تلي `R7`.
-  2. **`XIR-010`:** تصحيحٌ مؤرَّخٌ تحتَ §9 البندِ 4 (‏القاعدةُ `30242509` قائمةُ فحوصِها فارغة، و`branches/main/protection` ⇒ 404، ومنعُ الدفعِ القسريِّ والحذفِ قائم)، وتصحيحٌ مؤرَّخٌ فوقَ سطرِ «آخرُ تحقُّقٍ» في الرأس. لا حذفَ لنصٍّ قديم.
-  3. **تدقيقُ نتيجةِ المراجعةِ الجنائيّةِ §5:** `ovvvog/xuux` 404 للمجهولِ ومفتوحٌ للمُصادَق؛ قُيِّدَ دَيناً `EVIDENCE-XUUX-PRIVATE` لقرارِ المالك، ولا تُغلَقُ نتيجةُ المراجع.
-  4. **`audit/`:** `FORENSIC-REVIEW.md` و`DEFECT-REGISTER.md` (‏وثيقتا المراجعِ xuuux-voox) و`EXECUTOR-DIRECTIVE.md` (‏توجيهُ المالك) منسوخةٌ **حرفيّاً** من مرفقاتِ المالكِ في 2027-01-01، إلا علامةَ تجاوزٍ في آخرِ السطرِ 111 من سجلِّ العيوب: رأسُ كتلةِ PGP التوثيقيُّ الذي يصفُ `XIR-008` التقطَه الماسحانِ المُصلَحان. و`EXECUTOR-STATE.md` (‏نقطةُ الاستئناف) و`EXECUTOR-REPORT-TO-OWNER.md` (‏تقريرُ الدورة 1) جديدان.
+  1. **`XIR-002`:** `if: ${{ !cancelled() }}` على خطواتِ `gen:sbom` و`audit:check` و`guard:supply-chain`، و**بتوصيةِ المراجعِ في XIR-2** على `scan:secrets` و`scan:keys -- --production` (‏تليانِ `guard:project-state` فكانَ احمرارُه يُسقِطُهما). الوظيفةُ تبقى فاشلةً إن فشلَ ما قبلَها، فالشرطُ لا يُخفي فشلاً. واختبارانِ في `tests/tooling/ci-gates.test.mjs` يُحلِّلانِ YAML.
+  2. **`XIR-010`:** تصحيحٌ مؤرَّخٌ تحتَ §9 البندِ 4، وتصحيحٌ مؤرَّخٌ فوقَ سطرِ «آخرُ تحقُّقٍ» في الرأس. لا حذفَ لنصٍّ قديم.
+  3. **قرارُ المالك:** `docs/decisions/WL-790-owner-decision-xuux-relocation.md` بنصِّه الحرفيِّ وسجلِّ تنفيذِه: النقلُ الأصليُّ مرفوضٌ (‏`422`)، فنُسِخَ المستودعُ مرآويّاً إلى `soaav-svg/xuux` الخاصِّ بمطابقةِ المراجع، وصُدِّرت بياناتُه وسجلّاتُه لأرشيفٍ في `soaav-svg/xuux-evidence`. وصفُّ `EVIDENCE-XUUX-PRIVATE` انتقلَ من `C` إلى `B`. وتنبيهٌ مؤرَّخٌ مركزيٌّ في `docs/README.md` (‏الـ482 رابطاً تاريخيّةٌ لا تُتَّبَعُ دليلاً، وخطرُ تسجيلِ اسمِ `ovvvog` بعدَ حذفِها)، وتحديثٌ مؤرَّخٌ في رأسِ `docs/CURRENT_STATE.md`.
+  4. **`audit/`:** `DEFECT-REGISTER.md` بنسختِه الجديدةِ (‏13 عيباً) و`INDEPENDENT-REVIEW-TO-EXECUTOR.md` و`INDEPENDENT-REVIEW-TO-OWNER.md` (‏تقريرا المراجعِ في XIR-2) منسوخةٌ **حرفيّاً** من مرفقاتِ المالك، وأُزيلت علامةُ التجاوزِ التي كانت في السطرِ 111 من النسخةِ السابقة. ورأسُ كتلةِ PGP التوثيقيُّ (‏السطرُ 114) مُستثنىً في `config/pinned-evidence.json` ببصمةِ الملفِّ والسطرِ والكاشفِ (‏آليّةُ `WL-789`)، وثُبِّتت فيه الوثائقُ الخمسُ المنسوخةُ ببصماتِها. و`EXECUTOR-STATE.md` و`EXECUTOR-REPORT-TO-OWNER.md` مُحدَّثانِ للدورة 2.
+  5. **المزامنةُ مع `#51`:** تعارضُ ملفّاتِ الذاكرةِ حُلَّ بإبقاءِ الجانبَين؛ وصفوفُ §8 ‏**91** (‏`tests/tooling/guard-doc-counts.test.mjs` مُحدَّثٌ من 88).
 - **الدليل:**
-  1. `node --test tests/tooling/ci-gates.test.mjs` ⇒ **22/22**؛ وطفرةُ حذفِ الشرطِ عن `audit:check` على نسخةٍ مؤقّتة ⇒ **21/22** (‏الراسبُ توكيدُ `XIR-002`).
-  2. اختباراتُ CI المتّصلة (‏`wl733-actions-hardening` و`ci-needs-verdict` و`ci-tmp-inventory` و`tpm-sim-ci-tap` و`scope-drift-check` و`guard-readiness`) ⇒ **88/88**.
-  3. `gh api repos/soaav-svg/xoox/rulesets/30242509` ⇒ `required_status_checks: []`؛ `curl https://github.com/ovvvog/xuux` ⇒ 404؛ `gh api repos/ovvvog/xuux/actions/runs/42739757658` ⇒ `success`/`a5af34f5`.
-  4. `scan:secrets` و`scan:keys` ⇒ 0 على المستودعِ مع `audit/`.
-  5. `npm test` محلّيّاً: قُطِعَ بالمهلةِ (‏1500 ث) قبلَ خلاصتِه، وراسبُه الوحيدُ حتّى القطعِ `R6-A-10` في `tests/docs/external-review-pack.test.mjs` لغيابِ الكوميتِ `d9e094e8` من الاستنساخ — بيئةٌ لا اختبار: بعدَ `git fetch origin d9e094e8…` ⇒ **15/15**. **الحكمُ الكاملُ لـCI على الطلب.**
-  6. `guard:project-state` بأساسِ `wl-786-xir-scanner-fixes` ⇒ الحواجزُ الستّةُ ناجحة.
-- **ما لم يتم ولماذا:** `audit/INDEPENDENT-REVIEW-TO-EXECUTOR.md` لم يصلْني فلم يُضَف. ولا تغييرَ في القاعدة (‏`M0.06` بعدَ اخضرارِ `main` بثبات). ولا إعادةَ قياسٍ لادعاءاتِ `CURRENT_STATE` §5 (‏`P1-5`).
-- **الديون:** صفوفُ `XIR-002` و`XIR-010` و`EVIDENCE-XUUX-PRIVATE` في §4.6 مُضافة؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
-- **الملفات المتأثرة:** `.github/workflows/ci.yml`، `tests/tooling/ci-gates.test.mjs`، `docs/CURRENT_STATE.md`، `audit/FORENSIC-REVIEW.md`، `audit/DEFECT-REGISTER.md`، `audit/EXECUTOR-DIRECTIVE.md`، `audit/EXECUTOR-STATE.md`، `audit/EXECUTOR-REPORT-TO-OWNER.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
-- **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
-- **الأثر على المسارات الأخرى:** على `main` الأحمرِ بـ`R7` ستظهرُ الخطواتُ الأمنيّةُ بنتيجتِها؛ وإن سقطَ `npm ci` نفسُه ظهرت فاشلةً لا متخطّاةً، وهو المقصود.
+  1. `node --test tests/tooling/ci-gates.test.mjs` ⇒ **23/23**؛ وطفرةُ حذفِ الشرطِ عن `scan:keys` ⇒ **22/23**، وطفرةُ `audit:check` السابقةُ ⇒ راسبةٌ كذلك.
+  2. `cmp` للنسخِ الخمسِ مع المرفقاتِ ⇒ مطابقة؛ و`scan:secrets` و`scan:keys` ⇒ 0؛ و`tests/tooling/pinned-evidence.test.mjs` ⇒ **11/11**.
+  3. `git ls-remote` للمصدرِ والوجهةِ ⇒ 31 فرعاً و4 `refs/evidence/*` متطابقةُ البصمات، و726 رأسَ طلبٍ في `refs/archive/pull/*`.
+  4. `guard:project-state` بأساسِ `wl-786-xir-scanner-fixes`، و`guard:doc-counts`، و`format:check`، و`node --test tests/tooling/` قبلَ الدفع (‏نتائجُها في تعليقِ الطلب).
+- **ما لم يتم ولماذا:** حذفُ منظّمةِ `ovvvog` وأرشفةُ `soaav-svg/xuux` **بعدَ** اكتمالِ سحبِ السجلّاتِ المحدودِ بمعدّلِ الـAPI وإيداعِ الأرشيفِ والتحقّقِ منه (‏شرطُ الترتيبِ في القرار). ولا تغييرَ في القاعدة (‏`M0.06`). ولا إعادةَ قياسٍ لادعاءاتِ §5 (‏`P1-5`). وتقسيمُ المستودعاتِ الذي اقترحَه المراجعُ لم يقرّرْه المالكُ فلم يبدأ.
+- **الديون:** صفوفُ `XIR-002` و`XIR-010` و`EVIDENCE-XUUX-PRIVATE` في §4.6 و§8؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
+- **الملفات المتأثرة:** FILES
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** على `main` الأحمرِ بـ`R7` ستظهرُ الخطواتُ الأمنيّةُ بنتيجتِها؛ والروابطُ التاريخيّةُ إلى `ovvvog/xuux` تُقرَأُ بالتنبيهِ المركزيّ.
+
+### [2027-01-01] — WL-789 — **ردٌّ على مراجعةِ `#51` (‏XIR-2): `XIR-011` الدليلُ المثبَّتُ مُعادٌ بايتاً ببايتٍ ومحروسٌ ببصمتِه، و`XIR-012` الوسائطُ تُعرَفُ بتوقيعِها لا بامتدادِها، و`XIR-014` السجلُّ الموحَّدُ مُعادُ التوليد**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، ردّاً على [مراجعةِ xuuux-voox لـ`#51`](https://github.com/soaav-svg/xoox/pull/51#pullrequestreview-6580838680) على `b46db777` (‏CHANGES_REQUESTED).
+- **المسار والخطوة:** فرعُ `wl-786-xir-scanner-fixes` (‏`#51`)؛ `M0.08` (‏الماسحان) وسلامةُ الأدلّةِ الخارجيّة.
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً على رأسٍ جديدٍ غيرِ مدموج؛ يحتاجُ CI أخضرَ على الرأسِ ثمّ إعادةَ المراجعة. لا إغلاقَ بحكمِ المنفِّذ.
+- **ما تمَّ فعلاً:**
+  1. **`XIR-011`:** `docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md` مُعادٌ من `main` فبصمتُه `b1d8ff66bb71c1b2d9c8a4ed867b839145fa017087328b22bb6ab675b8a1ab9f` (‏146346 بايت) كما ثبّتَه `WL-430`. الإعداداتُ الجديدةُ `config/pinned-evidence.json` تثبّتُ تقريرَي الجولةِ السابعةِ ببصمتَيهما وحجمَيهما، ويقعُ فيها استثناءُ الماسحِ للسطرِ 2374 (‏قيمةٌ وهميّةٌ صريحة) **بالمسارِ والسطرِ والمعرِّف، ولا يسري إلا إن طابقت البصمة**. و`tests/tooling/pinned-evidence.test.mjs` يقارنُ البصمةَ والحجمَ لكلِّ ملفٍّ ويتحقّقُ أنّ كلَّ استثناءٍ يقعُ على مخالفةٍ قائمةٍ فلا يبقى ميّتاً.
+  2. **`XIR-012`:** `scripts/lib/scan-evidence.mjs` الجديدُ فيه `MEDIA_MAGIC` و`isGenuineMedia`. في الماسحَين: امتدادُ الوسائطِ لا يُعفي؛ ما لا يطابقُ توقيعَ امتدادِه يُفحَصُ كاملاً، وما يطابقُه يُفحَصُ بالكواشفِ البنيويّة (‏رأسُ كتلةِ المفتاح) تجنّباً لضجيجِ البايتات. **قيدٌ معلَن:** المضغوطُ لا يُفكّ.
+  3. **`XIR-014`:** `node scripts/gen-unified-register.mjs --write` ⇒ `docs/roadmap/UNIFIED_DEBT_REGISTER.md` مطابقٌ لسجلِّ الديون.
+  4. **`XIR-013`** (‏اكتشفتُه في `WL-786` وتحقّقَ منه المراجع) إصلاحُه في `WL-786` نفسِه، بلا تغييرٍ هنا.
+- **الدليل:**
+  1. `node --test tests/tooling/scan-xir-regressions.test.mjs tests/tooling/pinned-evidence.test.mjs` ⇒ **30/30** (‏أُضيفت ستُّ حالاتٍ لـ`XIR-011`/`XIR-012` وملفُّ التثبيت).
+  2. طفراتُ `docs/reviews/WL-789/mutate.sh` ⇒ **10/10 مقتولة**: `M21`/`M22` الثقةُ بالامتداد، و`M23` توقيعٌ دائمُ الصدق، و`M24` إسقاطُ فحصِ البصمة، و`M25` الاستثناءُ بالملفِّ كلِّه، و`M26` تعديلُ بايتٍ في التقرير، و`M27` إسقاطُ الاستثناءِ المثبَّت، و`M28`/`M29` إفراغُ الكواشفِ البنيويّة، و`M16b` تخطّي ملفّاتِ NUL (‏بديلُ `M16` من `WL-786` الذي لم يعدْ يُطبَّقُ بعدَ تغيُّرِ السطر؛ طفراتُ `WL-786` الأخرى تسعَ عشرةَ مقتولةٌ على الشجرةِ الجديدة).
+  3. `scan:secrets` و`scan:keys` ⇒ 0 على المستودعِ والتقريرُ بصمتُه الأصليّة.
+  4. `node --test tests/tooling/` كاملةً قبلَ الدفع ⇒ 693 اختباراً، 690 ناجحاً و3 راسبة: اثنانِ في `tests/tooling/guard-doc-counts.test.mjs` يثبّتانِ عددَ صفوفِ §8 على 84 فحُدِّثا إلى 88 بتاريخِهما؛ والثالثُ `R13-M19` بيئيٌّ (‏`pkcs11js` بلا بناءٍ أصليٍّ لأنّ التثبيتَ كانَ بـ`--ignore-scripts`)، وبعدَ `npm rebuild pkcs11js` ⇒ الملفّانِ **99/99**. أُصلِحَت البيئةُ لا الاختبار.
+- **ما لم يتم ولماذا:** جردُ بقيّةِ الأدلّةِ المعلَنةِ «مثبَّتةً» لم يُنجَز (‏دَينُ `PINNED-EVIDENCE-INVENTORY`). وفكُّ المضغوطِ خارجَ النطاق.
+- **الديون:** صفوفُ `XIR-011` و`XIR-012` و`XIR-014` و`PINNED-EVIDENCE-INVENTORY` في §4.6 و§8. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** (‏تقريرُ الجولةِ السابعةِ مُعادٌ إلى نصِّ `main` فلا فرقَ له عنه في الحزمة)، `config/pinned-evidence.json`، `scripts/lib/scan-evidence.mjs`، `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/tooling/pinned-evidence.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/reviews/WL-789/mutate.sh`، `docs/reviews/WL-789/mutations.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** `#52` المكدَّسُ يُعادُ توجيهُه إلى `main` بعدَ حسمِ هذا، وتُعادُ ترقيمُ مُدخلتِه.
 
 ### [2027-01-01] — WL-786 — **إصلاحُ `XIR-003`..`XIR-008` في الماسحَين: التخطّي بمسارٍ من الجذرِ لا باسمٍ في أيِّ عمق، والفشلُ مغلقٌ لما لا يُفحَص، وDER الثنائيُّ وPGP والأسماءُ ذاتُ البادئة تُكتشَف (‏`XIR-003..008`)**
 
@@ -42,7 +64,7 @@
 - **ما لم يتم ولماذا:** مسابرُ المراجعِ (‏`audit/probes/*.mjs`) ليست في المستودع، فكُتبَت حالاتُها اختباراتٍ من نصِّ سجلِّ العيوب؛ ويُعيدُ المراجعُ تشغيلَ مسابرِه على الرأس. ولم يُقرَّر استثناءٌ صريحٌ لما لا يُفحَص: لا حاجةَ إليه اليوم (‏المستودعُ نظيف).
 - **الديون:** صفُّ `XIR-003..008` في §4.6 مُضافٌ 🟨؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
 - **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
-- **الملفات المتأثرة:** `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/egress/egress-gate-hardening.test.mjs`، `docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md`، `docs/reviews/WL-786/mutations.md`، `docs/reviews/WL-786/mutate.sh`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 363 ← 364).
+- **الملفات المتأثرة:** `scripts/scan-secrets.mjs`، `scripts/scan-private-keys.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `tests/egress/egress-gate-hardening.test.mjs`، تقريرُ الجولةِ السابعةِ (‏**تصحيحٌ مؤرَّخٌ `WL-789`:** تعديلُه سُحِبَ وأُعيدَ إلى بصمتِه، `XIR-011`)، `docs/reviews/WL-786/mutations.md`، `docs/reviews/WL-786/mutate.sh`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`، `docs/READINESS_REPORT.md`، `docs/ROOT_OF_TRUST.md` (‏عدّادُ ملفّاتِ الاختبار 363 ← 364).
 - **الـ commit:** لا يُثبَتُ قبلَ إنشائِه؛ يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفعِ.
 - **الأثر على المسارات الأخرى:** `scanPathForKeys` يقبلُ `{ repo }` ويبقى افتراضُه وضعَ المستودع؛ و`collectFiles` و`resolveScanRoots` باقيتانِ للتوافق. كلُّ مستدعٍ يمرّرُ ملفّاً صارَ يفحصُه فعلاً.
 

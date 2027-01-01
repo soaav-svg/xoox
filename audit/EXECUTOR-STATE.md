@@ -2,6 +2,31 @@
 
 > يُحدَّث في نهاية كل دورة (التوجيه §6.4). من يأتي بعدي يبدأ من هنا. كل سطر هنا لقطة بتاريخها، لا حالة حالية: تحقّق بـ `git fetch && git log -1 origin/main` و`gh pr list`.
 
+## الدورة 2 — 2027-01-01
+
+- **`main`:** `d9cd840b` (لم يتغيّر)، CI أحمر بـR7.
+
+| البند | الفرع | الطلب | الحالة |
+|---|---|---|---|
+| XIR-011/012/014 (ردّ XIR-2) | `wl-786-xir-scanner-fixes` | [#51](https://github.com/soaav-svg/xoox/pull/51) | رأس `faa4b2cf` (إصلاح Prettier)؛ ينتظر CI أخضر ثم طلب إعادة المراجعة — لا قبل ذلك |
+| XIR-009 | `wl-782-xva004-rate-limiter-tests` | [#46](https://github.com/soaav-svg/xoox/pull/46) | APPROVED على `c3e04401`؛ لا يُدفع إليه؛ الدمج للمالك |
+| XIR-002/010 + قرار xuux + audit | `wl-788-xir002-xir010` | [#52](https://github.com/soaav-svg/xoox/pull/52) | WL-790، مُزامَن مع #51؛ يُعاد توجيهه إلى `main` بعد حسم #51 |
+
+### قرار المالك في `ovvvog/xuux` — مراحل التنفيذ
+
+1. ✅ نسخ مرآوي إلى `soaav-svg/xuux` (خاص)، مراجع مطابقة. النقل الأصلي مرفوض 422.
+2. ✅ تصدير API في `/home/user/workspace/xuux-move/export/` (مساحة عمل المنفّذ، لا تُرفع إلى xoox).
+3. ⏳ سحب سجلات التشغيل الباقية (`retry.sh`، ينتهي بـ`RETRYDONE` في `retry.log`).
+4. ⏳ إيداع الحزمة مع `SHA256SUMS` في فرع يتيم `archive/ovvvog-xuux-2027-01-01` في `soaav-svg/xuux-evidence` (كل ملف < 100MB).
+5. ⏳ أرشفة `soaav-svg/xuux` (يبقى خاصاً) ⇐ تحقق نهائي ⇐ `gh api -X DELETE orgs/ovvvog`.
+
+### الخطوة التالية بالضبط
+
+1. `gh pr checks 51`؛ إن اخضرّ: طلب إعادة مراجعة xuuux-voox.
+2. قبل كل دفع: `format:check` و`guard:project-state` و`guard:doc-counts` و`node --test tests/tooling/` (بعد `npm run build`).
+3. إكمال مراحل قرار xuux 3–5.
+4. P0-4 (حلقة R7)، ثم P1-1.
+
 ## الدورة 1 — 2027-01-01
 
 - **آخر رأس `main` رأيته:** `d9cd840b7d493372b76227da19ef2a85dec9b4f8` (دمج #49). CI عليه أحمر: [53044336827](https://github.com/soaav-svg/xoox/actions/runs/53044336827)، سببه R7.
