@@ -1,3 +1,19 @@
+### [2027-01-01] — WL-792 — **ردٌّ على مراجعةِ `#54` (‏حاويةُ التطوير): صورةُ Node 20 مثبَّتةُ الإصدار، وPostgreSQL من `docker-compose.yml` الجذر، وswtpm وpython3 ثمّ `npm ci`، بلا `--privileged`**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، ردّاً على مراجعةِ `xuuux-voox` لـ`#54` على `437b63d6` (‏CHANGES_REQUESTED). الطلبُ فتحَه المالكُ من واجهةِ الويب.
+- **المسار والخطوة:** فرعُ `soaav-svg-patch-2` (‏`#54`) من `main@d9cd840b`؛ أداةُ تطويرٍ لا تمسُّ `src/` ولا CI.
+- **الحالةُ بعدَ العمل:** 🟨 مُعَدٌّ ولم يُبنَ: لا Docker في بيئةِ المنفِّذ، فلم تُشغَّلِ الحاويةُ ولا `postCreateCommand`. **إبقاءُ الطلبِ أو إغلاقُه قرارُ المالك.**
+- **ما تمَّ فعلاً:**
+  1. `.devcontainer/devcontainer.json`: الاسمُ صارَ وصفيّاً، وحلَّ `dockerComposeFile` محلَّ الصورةِ العامّة (‏`base:ubuntu` بلا Node 20) وDocker داخلَ Docker و`--privileged`. و`postCreateCommand` يثبّتُ swtpm وswtpm-tools وpython3 وPyNaCl 1.6.2 (‏كما في CI) ثمّ `npm ci`.
+  2. `.devcontainer/compose.devcontainer.yml`: الخدمةُ `app` بصورةِ `javascript-node:4.0.13-20-bookworm` المثبَّتة، و`DATABASE_URL` إلى خدمةِ `postgres` في `docker-compose.yml` الجذر (‏`postgres:18.6-alpine`) باسمِها داخلَ شبكةِ compose.
+- **الدليل:** JSON صالحٌ و`prettier --check` نظيف؛ والوسمُ `4.0.13-20-bookworm` موجودٌ في سجلِّ MCR (‏قائمةُ الوسومِ في 2027-01-01). **ولا دليلَ تشغيل**: يُبنى في Codespaces أو محلّيّاً قبلَ الحكم.
+- **ما لم يتم ولماذا:** بناءُ الحاويةِ وتشغيلُ الاختباراتِ داخلَها (‏لا Docker هنا). وفجواتُ الترقيمِ `WL-785`..`WL-791` مُعلَنةٌ لأنّ الفرعَ من `main` والمُدخلاتِ على طلباتٍ مفتوحة.
+- **الديون:** لا صفَّ جديد. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** `.devcontainer/devcontainer.json`، `.devcontainer/compose.devcontainer.yml`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** عندَ دمجِ أيٍّ من `#46`/`#50`/`#51`/`#52`/`#55` يُحذَفُ استثناءُ فجوتِه هنا.
+
 ### [2026-12-31] — WL-784 — **توثيقُ الإجراءِ التشغيليِّ (د) للأمرِ العالقِ في `docs/ROYAL_CONSOLE.md` بحدودِ قرارِ المالك: ليسَ إصلاحاً للنجاحِ الوهميّ، و`committed` ليسَ دليلَ أثر**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتوجيهِ المالكِ المؤرَّخِ 2026-12-31 («توجيه المالك — قرارات #44 والتاج (د) وEX-C2-02»، البندُ ثانياً، القرارُ أ): «يعتمد الإجراء التشغيلي (د) لمعالجة الأوامر التي تبقى في حالة in-flight أو indeterminate».
