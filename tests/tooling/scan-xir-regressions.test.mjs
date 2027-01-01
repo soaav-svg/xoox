@@ -387,6 +387,91 @@ test('XIR-012: PNG حقيقيّ لا يُفحص بالكواشف العامّة 
   );
 });
 
+// ── XIR-012 (متابعةُ XIR-3، WL-791): الرموزُ ذاتُ البادئةِ الثابتةِ داخلَ وسائطَ حقيقيّة ──
+
+/** @param {number} n @param {string} alphabet */
+const randomFrom = (n, alphabet) =>
+  [...randomBytes(n)].map((b) => alphabet[b % alphabet.length]).join('');
+const UPPER_DIGITS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+const ALNUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+
+/** رموزٌ اصطناعيّةٌ تُبنى وقتَ التشغيل بالبادئةِ مقطَّعةً، فلا يحملُ المصدرُ رمزاً. */
+const prefixedTokens = () => ({
+  GITHUB_PAT_CLASSIC: syntheticToken(),
+  GITHUB_PAT_FINE_GRAINED: ['github', '_pat_'].join('') + randomFrom(82, ALNUM),
+  GITHUB_OTHER_TOKEN: ['gh', 'o_'].join('') + randomFrom(36, ALNUM),
+  AWS_ACCESS_KEY_ID: ['AK', 'IA'].join('') + randomFrom(16, UPPER_DIGITS),
+  SLACK_TOKEN: ['xo', 'xb-'].join('') + randomFrom(24, ALNUM),
+  OPENAI_KEY: ['s', 'k-'].join('') + randomFrom(40, ALNUM),
+  GOOGLE_API_KEY: ['AI', 'za'].join('') + randomFrom(35, ALNUM),
+  AWS_SECRET_ACCESS_KEY: `${['aws_secret', '_access_key'].join('')} = ${randomFrom(40, ALNUM)}`,
+  JWT:
+    ['ey', 'J'].join('') +
+    randomFrom(20, ALNUM) +
+    '.' +
+    ['ey', 'J'].join('') +
+    randomFrom(20, ALNUM) +
+    '.' +
+    randomFrom(20, ALNUM),
+});
+
+for (const [id, token] of Object.entries(prefixedTokens())) {
+  test(`XIR-012: ${id} بعدَ توقيعِ PNG حقيقيٍّ يُكتشف (‏كاشفٌ بنيويّ)`, () => {
+    const buf = Buffer.concat([PNG_MAGIC, Buffer.from(`\n${token}\n`)]);
+    withTree(makeTree({ 'a/real.png': buf }), (root) => {
+      assert.deepEqual(
+        scanRepository(root).map((f) => `${f.file}:${f.id}`),
+        [`a/real.png:${id}`],
+      );
+    });
+  });
+}
+
+test('XIR-012: isGenuineMedia — ملفٌّ أقصرُ من موضعِ التوقيعِ ليس وسائطَ حقيقيّة (‏.tar عند 257 و.eot عند 34)', async () => {
+  const { isGenuineMedia } = await import('../../scripts/lib/scan-evidence.mjs');
+  assert.equal(isGenuineMedia('.tar', Buffer.alloc(261)), false);
+  assert.equal(isGenuineMedia('.eot', Buffer.alloc(35)), false);
+  const tar = Buffer.alloc(512);
+  tar.write('ustar', 257, 'latin1');
+  assert.equal(isGenuineMedia('.tar', tar), true, 'التوقيعُ في موضعِه ⇒ حقيقيّ');
+});
+
+test('XIR-012: .tar أقصرُ من 262 بايتاً يحملُ إسناداً سرّيّاً يُفحص كاملاً', () => {
+  const body = Buffer.from(`api_key = "${syntheticValue()}"\n`);
+  assert.ok(body.length < 262);
+  withTree(makeTree({ 'a/short.tar': body }), (root) => {
+    assert.deepEqual(
+      scanRepository(root).map((f) => `${f.file}:${f.id}`),
+      ['a/short.tar:GENERIC_SECRET_ASSIGNMENT'],
+    );
+  });
+});
+
+test('XIR-011: الاستثناءُ المثبَّتُ بالمسارِ الكاملِ لا بالاسمِ الأخير', async () => {
+  const { sha256Hex } = await import('../../scripts/lib/scan-evidence.mjs');
+  const body = Buffer.from(`# تقرير\nsmtp_password = "${syntheticValue()}"\n`);
+  const config = JSON.stringify({
+    files: [
+      {
+        path: 'docs/r.md',
+        sha256: sha256Hex(body),
+        bytes: body.length,
+        pinnedBy: 'WL-TEST',
+        scanAllow: [
+          { scanner: 'secrets', line: 2, id: 'GENERIC_SECRET_ASSIGNMENT', reason: 'اختبار' },
+        ],
+      },
+    ],
+  });
+  withTree(makeTree({ 'other/r.md': body, 'config/pinned-evidence.json': config }), (root) => {
+    assert.deepEqual(
+      scanRepository(root).map((f) => `${f.file}:${f.id}`),
+      ['other/r.md:GENERIC_SECRET_ASSIGNMENT'],
+      'البايتاتُ نفسُها في مسارٍ آخرَ بالاسمِ نفسِه لا يشملُها الاستثناء',
+    );
+  });
+});
+
 // ── XIR-011: استثناء الدليل المثبَّت بالإعدادات وبصمته (WL-789) ──
 
 test('XIR-011: الاستثناء في config/pinned-evidence.json يسري بالبصمة ويسقط بتغيّر بايت', async () => {

@@ -129,8 +129,25 @@ const BINARY_EXT = new Set([
   '.node',
 ]);
 
-/** كواشف بنيويّة تُطبَّق حتى على الوسائط الحقيقيّة (XIR-012): صيغتها لا تقع صدفةً في بايتات. */
-const STRUCTURAL_IDS = new Set(['PRIVATE_KEY_BLOCK']);
+/**
+ * كواشف بنيويّة تُطبَّق حتى على الوسائط الحقيقيّة (XIR-012): صيغتها لا تقع صدفةً في بايتات.
+ * رأسُ كتلةِ المفتاح، وكلُّ رمزٍ ذي بادئةٍ ثابتةٍ وطولٍ محدَّد (‏`ghp_` و`github_pat_` و`gh[ousr]_`
+ * و`AKIA`/`ASIA` و`xox?-` و`sk-` و`AIza` وJWT)، واسمُ `aws_secret_access_key` الحرفيّ
+ * (‏WL-791، متابعةُ المراجعِ في XIR-3). وتبقى خارجَها الكواشفُ العامّةُ التي تطابقُ أيَّ
+ * «اسم = قيمة» (‏`GENERIC_SECRET_ASSIGNMENT` و`CONNECTION_STRING_WITH_PASSWORD`) تجنّباً لضجيجِ البايتات.
+ */
+export const STRUCTURAL_IDS = new Set([
+  'PRIVATE_KEY_BLOCK',
+  'GITHUB_PAT_CLASSIC',
+  'GITHUB_PAT_FINE_GRAINED',
+  'GITHUB_OTHER_TOKEN',
+  'AWS_ACCESS_KEY_ID',
+  'AWS_SECRET_ACCESS_KEY',
+  'SLACK_TOKEN',
+  'OPENAI_KEY',
+  'GOOGLE_API_KEY',
+  'JWT',
+]);
 
 /** امتدادات ملفات المفاتيح: وجودها في المستودع مخالفة بذاتها. */
 const FORBIDDEN_EXT = new Set(['.pem', '.key', '.p12', '.pfx', '.keystore', '.jks']);
