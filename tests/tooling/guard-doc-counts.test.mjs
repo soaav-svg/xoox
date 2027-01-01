@@ -1279,7 +1279,7 @@ test('R12 — المصفوفةُ الحاضرةُ تطابقُ الصفوفَ ا
     const text = readFileSync(path.join(tmp, REG), 'utf8');
     const sec = text.slice(text.indexOf('## 8 — '));
     const ids = sec.split('\n').filter((l) => /^\| `[A-Z]/u.test(l));
-    assert.equal(ids.length, 88);
+    assert.equal(ids.length, 89);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1359,10 +1359,11 @@ test('R12/COUNT — الحادثةُ: «73 صفّاً» تبقى على جدول
     // ‏مزامنةُ `#8` مع `main@a965207f`: الجدولُ 80 صفّاً بدخولِ `OPS-2`.
     // ‏`WL-759`: الجدولُ 84 صفّاً بدخولِ `DOC-36` و`OPS-3` و`OPS-4` و`TEST-INPLACE-MUTATION`.
     // ‏`WL-789`: 88 بدخولِ `XIR-011` و`XIR-012` و`XIR-014` و`PINNED-EVIDENCE-INVENTORY`.
-    mutateText(tmp, REG, '**88 صفّاً،', '**89 صفّاً،');
+    // ‏`WL-794`: 89 بدخولِ `CODESPACE-TUNNEL-ACCESS`.
+    mutateText(tmp, REG, '**89 صفّاً،', '**90 صفّاً،');
     const { code, stderr } = runGuardWithOutput(tmp);
     assert.equal(code, 1, stderr);
-    assert.match(stderr, /R12\/COUNT: §8 يقولُ 89 صفّاً والجدولُ 88/u);
+    assert.match(stderr, /R12\/COUNT: §8 يقولُ 90 صفّاً والجدولُ 89/u);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1394,7 +1395,8 @@ test('R12/COUNT — عددُ الصنفِ في سطرِ «العدد:» من ا�
     // ‏مزامنةُ `#1` بعدَ `#18` (‏XV-15): `C` صارَ 18 بالصفَّين معاً.
     // ‏مزامنةُ `#8` مع `main@a965207f`: `C` صارَ 19 بدخولِ `OPS-2`.
     // ‏`WL-759`: `C` صارَ 21 بدخولِ `OPS-3` و`OPS-4`.
-    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 21 والجدولُ 20/u);
+    // ‏`WL-794`: `C` صارَ 22 بدخولِ `CODESPACE-TUNNEL-ACCESS`.
+    assert.match(r2.stderr, /R12\/COUNT: §8 يقولُ C = 22 والجدولُ 21/u);
   } finally {
     rmSync(tmp2, { recursive: true, force: true });
   }
