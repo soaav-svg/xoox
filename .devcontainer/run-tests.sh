@@ -60,6 +60,12 @@ if ! unshare --user --map-root-user true 2>/dev/null; then
   echo "::error::مساحاتُ أسماءِ المستخدمِ ممنوعةٌ في الحاوية — يلزمُ \`security_opt: seccomp=unconfined\` (‏compose.devcontainer.yml) و\`kernel.apparmor_restrict_unprivileged_userns=0\` على المضيف" >&2
   exit 3
 fi
+# ‏والفحصُ الكاملُ نفسُه الذي يُجريه `probeIsolation` (‏src/execution/isolation.mjs): إن رُفضَ هنا تخطّت اختباراتُ
+# ‏العزلِ «تخطّياً معلَناً» ومرّت الحزمةُ خضراءَ بعزلٍ أقلَّ من `validate` (‏CI ‏`53192443176`). فيُسقَطُ الجزءُ قبلَها.
+if ! probe_err="$(unshare --map-root-user --net --mount --pid --fork --mount-proc -- true 2>&1)"; then
+  echo "::error::العزلُ الكاملُ مرفوضٌ في الحاوية (‏${probe_err}) — يلزمُ \`security_opt\` في compose.devcontainer.yml: seccomp وsystempaths وapparmor" >&2
+  exit 3
+fi
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "${root}"

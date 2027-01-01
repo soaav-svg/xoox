@@ -37,6 +37,11 @@ services:
       # اثنا عشرَ اختباراً من العزلِ تُتخطّى هنا وتجري على العدّاء (‏مقيسٌ في WL-794). الحاويةُ بلا قدراتٍ مضافة
       # وبلا `privileged`، والمستخدمُ `node` لا الجذر.
       - systempaths=unconfined
+      # ‏على مضيفٍ بـAppArmor (‏عدّاءُ Ubuntu في Actions، ومضيفُ Codespaces) يمنعُ ملفُّ `docker-default` تغييرَ
+      # ‏انتشارِ التركيبِ داخلَ مساحةِ الأسماء («unshare: cannot change root filesystem propagation: Permission
+      # ‏denied»)، فتُتخطّى ثلاثةَ عشرَ اختباراً من العزلِ هناك (‏CI ‏`53192443176`: ‏212 متخطّى لا 199). ‏بلا AppArmor
+      # ‏على المضيف يُهمَلُ الخيار. ‏`run-tests.sh` يفحصُ الأمرَ نفسَه الذي يفحصُه `probeIsolation` ويسقطُ إن رُفض.
+      - apparmor=unconfined
     volumes:
       - .:/workspaces/xoox:cached
     environment:

@@ -113,7 +113,11 @@ test('WL-794 (ج) — الحاويةُ على عناوينِ ci.yml نفسِها
   assert.equal(app.network_mode, 'service:postgres');
   assert.equal(legacy.network_mode, 'service:postgres');
   assert.ok(!app.privileged && !app.cap_add, 'لا privileged ولا قدراتٌ مضافة');
-  assert.deepEqual(app.security_opt, ['seccomp=unconfined', 'systempaths=unconfined']);
+  assert.deepEqual(app.security_opt, [
+    'seccomp=unconfined',
+    'systempaths=unconfined',
+    'apparmor=unconfined',
+  ]);
   // عمليّةٌ أولى تحصدُ اليتامى كـsystemd على العدّاء، ولا `init: true`: تركيبُ `docker-init` فوقَ `/usr`
   // يُسقِطُ ربطَ `/usr` في مُنفِّذِ العزل.
   assert.ok(!('init' in app), 'لا init: true');
