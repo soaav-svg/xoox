@@ -1007,3 +1007,21 @@ merges:
     branch: wl-786-xir-scanner-fixes
     merge_commit: 7e55a0f656ed699b85c90e28324dc43810981e52
     merged_at: 2027-01-01
+  - wl: WL-782
+    pr: 46
+    repo: soaav-svg/xoox
+    branch: wl-782-xva004-rate-limiter-tests
+    merge_commit: 81b24cfcc50abd9bbfbf8851c080ce58d9d9dff0
+    merged_at: 2027-01-01
+  - wl: WL-787
+    pr: 46
+    repo: soaav-svg/xoox
+    branch: wl-782-xva004-rate-limiter-tests
+    merge_commit: 81b24cfcc50abd9bbfbf8851c080ce58d9d9dff0
+    merged_at: 2027-01-01
+  - wl: WL-795
+    pr: 59
+    repo: soaav-svg/xoox
+    branch: wl-795-xir020-021-scan-private-keys
+    merge_commit: ba6d542a46c2b8567d66f933644ff4ae4d499565
+    merged_at: 2027-01-02
