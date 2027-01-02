@@ -1,0 +1,109 @@
+# حاويةُ التطويرِ فوقَ `docker-compose.yml` في الجذر (‏WL-792، مراجعةُ `#54`؛ أُصلِحَت في WL-794).
+# - صورةٌ مثبَّتةُ الإصدارِ بـNode 20 (‏`engines.node` في `package.json` = ‎>=20 <21).
+# - PostgreSQL خدمةُ الجذرِ نفسُها (‏`postgres:18.6-alpine`). و`app` و`postgres-legacy` يشاركانِها مساحةَ الشبكةِ
+#   (‏`network_mode: service:postgres`، نمطُ قالبِ devcontainers الرسميّ لـNode وPostgres)، فالقاعدةُ على
+#   `127.0.0.1:5432` والقديمةُ على `127.0.0.1:5415` — **العنوانانِ نفساهما في `ci.yml`**. وهذا شرطٌ لا تجميل:
+#   اختباراتُ الانقسامِ والقطعِ (‏`restore-admin-partition` و`restore-atomicity` وسياجُ LIVE-75) تضعُ وسيطَ أعطالٍ
+#   أمامَ `127.0.0.1` حرفيّاً، فكانت باسمِ الخدمةِ تسقطُ كلُّها (‏مقيسٌ في WL-794).
+# - ‏`postgres-legacy` خادمٌ أقدمُ من الأدنى المدعوم (‏15) كما في `ci.yml` (‏WL-662)، بلا بياناتٍ دائمة.
+# - لا `--privileged` ولا Docker داخلَ Docker. ومرشِّحُ seccomp الافتراضيُّ في Docker يمنعُ مساحاتِ أسماءِ المستخدم،
+#   وعليها اختباراتُ العزلِ والعاملِ الحقيقيّ (‏`worker-registry` و`worker-isolation`)؛ و`validate` يفتحُها على العدّاءِ
+#   بـ`scripts/isolation-ci.sh` قبلَ الحزمة. فـ`seccomp=unconfined` على `app` وحدَها (‏لا قدراتٌ مضافةٌ ولا `privileged`)،
+#   و`run-tests.sh` يقيسُها قبلَ الحزمةِ ويسقطُ باسمِها إن بقيت ممنوعة.
+#
+# WL-794: المسارُ `.` لا `..`: يُحَلُّ المسارُ النسبيُّ من مجلّدِ أوّلِ ملفِّ compose (‏جذرِ المستودع)،
+# فكانَ `..` يُركِّبُ المجلّدَ الأبَ فيظهرُ المستودعُ في `/workspaces/xoox/xoox` (‏أُعيدَ إنتاجُه).
+services:
+  app:
+    # الصورةُ المثبَّتةُ وفوقَها `tini` (‏`.devcontainer/Dockerfile`).
+    build:
+      context: .devcontainer
+      dockerfile: Dockerfile
+    # ‏`tini` عمليّةٌ أولى حقيقيّةٌ تحصدُ اليتامى: كانت `sleep infinity` هي PID 1 فلا تحصدُ، فعاملٌ خرجَ بعدَ موتِ مُشرِفِه
+    # يبقى زومبي يُجيبُ `kill(pid, 0)` — وSUP-06 وSUP-11 (‏سياجُ LIVE-75) يقيسانِ خروجَه بذلك. وعلى العدّاءِ systemd يحصدُه.
+    # ولا `init: true`: تركيبُ `docker-init` فوقَ `/usr` يُسقِطُ مُنفِّذَ العزل (‏التفصيلُ في `Dockerfile`؛ مقيسانِ في WL-794).
+    command: ['/usr/bin/tini', '--', 'sleep', 'infinity']
+    # حدُّ الواصفاتِ كعدّاءِ GitHub (‏65536): Docker يبدأُ الحاويةَ بحدٍّ ليّنٍ 1024، وISO-57 في `worker-isolation`
+    # يفتحُ مفتاحَ المُطلِقِ على الواصفِ 5000 (‏`exec 5000<`) فكانَ يسقطُ هنا بـ«Bad file descriptor» (‏مقيسٌ في WL-794).
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    network_mode: service:postgres
+    security_opt:
+      - seccomp=unconfined
+      # ‏`--mount-proc` داخلَ مساحةِ أسماءٍ جديدةٍ يُرفَضُ ما دامت مساراتُ `/proc` مُقنَّعةً (‏`/proc/kcore`…): ‏Docker
+      # يحجبُها بتركيباتٍ فوقَها فلا تُركَّبُ `proc` جديدةٌ («mount /proc failed: Operation not permitted»)، فكانت
+      # اثنا عشرَ اختباراً من العزلِ تُتخطّى هنا وتجري على العدّاء (‏مقيسٌ في WL-794). الحاويةُ بلا قدراتٍ مضافة
+      # وبلا `privileged`، والمستخدمُ `node` لا الجذر.
+      - systempaths=unconfined
+      # ‏على مضيفٍ بـAppArmor (‏عدّاءُ Ubuntu في Actions، ومضيفُ Codespaces) يمنعُ ملفُّ `docker-default` تغييرَ
+      # ‏انتشارِ التركيبِ داخلَ مساحةِ الأسماء («unshare: cannot change root filesystem propagation: Permission
+      # ‏denied»)، فتُتخطّى ثلاثةَ عشرَ اختباراً من العزلِ هناك (‏CI ‏`53192443176`: ‏212 متخطّى لا 199). ‏بلا AppArmor
+      # ‏على المضيف يُهمَلُ الخيار. ‏`run-tests.sh` يفحصُ الأمرَ نفسَه الذي يفحصُه `probeIsolation` ويسقطُ إن رُفض.
+      - apparmor=unconfined
+    volumes:
+      - .:/workspaces/xoox:cached
+    environment:
+      # قاعدةُ الاختبارِ المحلّيّةُ المعزولة باسمٍ لا يطغى عليه سرُّ Codespaces: سرُّ `DATABASE_URL`
+      # (‏قاعدةُ التطويرِ على Neon) يُصدَّرُ في جلسةِ الطرفيّةِ فيطغى على `DATABASE_URL` أدناه، والحزمةُ
+      # تُجري عمليّاتٍ هدّامةً (‏هجراتٌ للخلف، استعادةٌ بـ`--force`) لا تجوزُ على قاعدةٍ مشتركة.
+      # ‏`.devcontainer/run-tests.sh` يقرأُ هذا الاسمَ وحدَه.
+      XUUX_LOCAL_DATABASE_URL: postgresql://state:state@127.0.0.1:5432/state
+      DATABASE_URL: postgresql://state:state@127.0.0.1:5432/state
+      XUUX_LEGACY_PG_URL: postgresql://state:state@127.0.0.1:5415/postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+      postgres-legacy:
+        condition: service_healthy
+
+  # خادمُ الجذرِ بمصادقةِ `validate` نفسِها: كلمةُ مرورٍ `state` بـscram-sha-256 لا `trust` الجذر. اختبارُ سياجِ
+  # القاعدةِ (‏`db-fence` §14، `WL-538`) يقيسُ أنّ كلمةَ مرورٍ يضعُها العاملُ لنفسِه **لا تُدخِلُ** جلسةً عبرَ TCP —
+  # و`trust` يُدخِلُ كلَّ كلمة، فكانَ يسقطُ هنا وحدَه (‏مقيسٌ في WL-794). وحجمٌ خاصٌّ بالحاوية: ‏`pg_hba.conf` يُكتَبُ
+  # عندَ التهيئةِ الأولى، فحجمُ الجذرِ المهيَّأُ بـ`trust` لا يُعادُ استعمالُه هنا.
+  postgres:
+    # اسمٌ غيرُ اسمِ الجذرِ (‏`state-postgres`): حاويةُ التطويرِ وcompose الجذرِ لا يتنازعانِ اسماً على جهازٍ واحد.
+    container_name: xuux-devcontainer-postgres
+    environment:
+      POSTGRES_PASSWORD: state
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      # ‏`initdb` يكتبُ `trust` لـ127.0.0.1 ما لم يُعطَ `--auth-host`؛ وفي `validate` تصلُ الوصلةُ من بوّابةِ شبكةِ Docker
+      # فتقعُ على قاعدةِ scram، وهنا تصلُ من 127.0.0.1 (‏مساحةُ الشبكةِ المشتركة) — فيُلزَمُ scram صراحةً ليتطابقا.
+      POSTGRES_INITDB_ARGS: '--encoding=UTF8 --locale=C --auth-host=scram-sha-256'
+    volumes:
+      - xuux-devcontainer-pgdata:/var/lib/postgresql
+    healthcheck:
+      # عبرَ TCP لا المقبس (‏خادمُ التهيئةِ المؤقّتُ يسمعُ على المقبسِ وحدَه)، وبكلمةِ المرورِ لأنّ TCP صارَ scram.
+      test:
+        [
+          'CMD-SHELL',
+          'PGPASSWORD=state psql -h 127.0.0.1 -U state -d state -c "select 1" >/dev/null 2>&1',
+        ]
+
+  postgres-legacy:
+    image: postgres:15-alpine
+    # المنفذُ 5415 كما في `ci.yml`: مساحةُ الشبكةِ مشتركةٌ مع `postgres` فلا يتزاحمانِ على 5432.
+    command: ['postgres', '-p', '5415']
+    network_mode: service:postgres
+    environment:
+      POSTGRES_USER: state
+      POSTGRES_PASSWORD: state
+      POSTGRES_DB: state
+      POSTGRES_INITDB_ARGS: '--auth-host=scram-sha-256'
+    # لا حجمَ دائماً: خادمٌ يُرفَضُ بالقصدِ ولا بياناتَ فيه، وtmpfs لا يُخلِّفُ حجماً مجهولاً.
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'PGPASSWORD=state psql -h 127.0.0.1 -p 5415 -U state -d state -c "select 1" >/dev/null 2>&1',
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+volumes:
+  xuux-devcontainer-pgdata:

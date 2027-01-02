@@ -37,10 +37,10 @@ services:
     ports:
       - '127.0.0.1:${POSTGRES_PORT:-5432}:5432'
     volumes:
-      - state-pgdata:/var/lib/postgresql/data
+      - state-pgdata:/var/lib/postgresql
     healthcheck:
       # `pg_isready` وحدها تكذب أحياناً في أول ثانية، فيُقاس الجهوز باستعلام فعلي.
-      test: ['CMD-SHELL', 'psql -U state -d state -c "select 1" >/dev/null 2>&1']
+      test: ['CMD-SHELL', 'psql -h 127.0.0.1 -U state -d state -c "select 1" >/dev/null 2>&1']
       interval: 3s
       timeout: 5s
       retries: 20

@@ -2383,10 +2383,19 @@ test('ب٨ — النشرُ لا يَخضرُّ حتّى يقعَ حكمُ CI ا
 test('ب٨-مهلة — نافذةُ حكمِ النشرِ تغطّي سقفَ تشغيلةِ CI التي تنتظرُها، والوظيفةُ فوقَها (‏WL-719)', () => {
   const ci = workflowDoc('ci.yml');
   const minutes = (/** @type {string} */ name) => Number(ci.jobs?.[name]?.['timeout-minutes']);
-  // المطلوبُ `quality-gate` يحتاجُ `validate` و`tpm-sim` المتوازيتَين، فسقفُ التشغيلةِ أطولُهما ثمّ هو.
-  assert.deepEqual(ci.jobs?.['quality-gate']?.needs, ['validate', 'tpm-sim']);
+  // المطلوبُ `quality-gate` يحتاجُ `validate` و`tpm-sim` ووظائفَ `devcontainer-*` الثلاثَ (‏`WL-794`) المتوازية،
+  // فسقفُ التشغيلةِ أطولُها ثمّ هو.
+  const needs = ci.jobs?.['quality-gate']?.needs;
+  assert.deepEqual(needs, [
+    'validate',
+    'tpm-sim',
+    'devcontainer-suite-1',
+    'devcontainer-suite-2',
+    'devcontainer-sim',
+  ]);
   const ceilingSec =
-    (Math.max(minutes('validate'), minutes('tpm-sim')) + minutes('quality-gate')) * 60;
+    (Math.max(...needs.map((/** @type {string} */ j) => minutes(j))) + minutes('quality-gate')) *
+    60;
   assert.ok(Number.isFinite(ceilingSec) && ceilingSec > 0, 'سقوفُ ci.yml مقروءة');
   const verdict = workflowDoc('publish-skip-baseline.yml').jobs['bot-pr-verdict'];
   const run = String(
