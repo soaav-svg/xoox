@@ -66,6 +66,8 @@ const Ajv2020 = /** @type {typeof import('ajv/dist/2020.js').Ajv2020} */ (
 );
 import YAML from 'yaml';
 
+import { parseStrictInstant } from '../root-of-trust/strict-instant.mjs';
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /** مجلَّدُ الإعداداتِ الافتراضيُّ للديوان. */
@@ -814,7 +816,8 @@ export class RoyalConsole {
         `توقيعُ الأمر ${spec.id} لم يُقبل بمفتاحِ الملك؛ ومسارُ التعافي أخطرُ من غيرِه فلا يُتساهل في توقيعِه.`,
       );
     }
-    const issuedAt = typeof royal['issuedAt'] === 'string' ? Date.parse(royal['issuedAt']) : NaN;
+    // القارئُ المشتركُ الصارمُ (‏`XIR-022`): الحكمُ على أمرِ التعافي واحدٌ في كلِّ `TZ`.
+    const issuedAt = parseStrictInstant(royal['issuedAt']);
     if (!Number.isFinite(issuedAt)) {
       throw new ConsoleError(
         CONSOLE_ERRORS.COMMAND_REJECTED,

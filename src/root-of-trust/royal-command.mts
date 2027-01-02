@@ -17,6 +17,7 @@
 //   - `reason` و`at` — السببُ المختومُ ولحظةُ الإصدار.
 
 import { createHash, createPublicKey, verify as cryptoVerify, type KeyObject } from 'node:crypto';
+import { parseStrictInstant } from './strict-instant.mjs';
 
 /** فاصلُ النطاقِ المختومُ في كلِّ أمرٍ ملكيٍّ على مفتاحِ الإيقاف. */
 export const ROYAL_COMMAND_DOMAIN = 'xuux.royal-command.halt.v1';
@@ -34,9 +35,6 @@ const ROYAL_COMMAND_FIELDS: ReadonlySet<string> = new Set([
 
 /** صيغةُ المعرّفِ: 16–128 محرفاً من أبجديّةِ base64url/hex. */
 const COMMAND_ID_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
-
-/** صيغةُ اللحظةِ: ISO-8601 بتوقيتِ UTC كما تُخرجُها `toISOString`. */
-const ISO_INSTANT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 /**
  * يَبني بصمةً مستقرّةً للمفتاحِ العامِّ — نفسُ خوارزميةِ `fingerprint` في identity.mts.
@@ -99,8 +97,9 @@ export function isWellFormedRoyalCommandBody(value: unknown): value is RoyalComm
     v.targetEpoch >= 0 &&
     typeof v.reason === 'string' &&
     typeof v.at === 'string' &&
-    ISO_INSTANT_PATTERN.test(v.at) &&
-    Number.isFinite(Date.parse(v.at))
+    // صيغةُ اللحظةِ: ISO-8601 بتوقيتِ UTC كما تُخرجُها `toISOString`، بالقارئِ المشتركِ الصارمِ
+    // (‏`XIR-022`): كان النمطُ المحلّيُّ هنا يمرّرُ `2027-02-30T00:00:00Z` و`24:00:00Z` إلى `Date.parse` فيُدحرِجُهما.
+    Number.isFinite(parseStrictInstant(v.at, { utcOnly: true }))
   );
 }
 

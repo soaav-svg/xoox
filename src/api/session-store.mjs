@@ -30,6 +30,7 @@ import { createHash, randomBytes, createPublicKey, verify as cryptoVerify } from
 
 import { canonicalOpenPayload, popMessage } from './pop-canonical.mjs';
 import { isProductionRuntime } from '../root-of-trust/production-boot.mjs';
+import { parseStrictInstant } from '../root-of-trust/strict-instant.mjs';
 
 /**
  * **نوعُ مفتاحِ إثباتِ الحيازةِ المقبولُ — اسمٌ واحدٌ يقرأُه المُتحقِّقُ والعقدُ
@@ -472,7 +473,8 @@ export class SessionStore {
    * @param {string} popTimestamp - ISO 8601
    */
   #checkTimestamp(popTimestamp) {
-    const ts = Date.parse(popTimestamp);
+    // القارئُ المشتركُ الصارمُ (‏`XIR-022`): طابعٌ بلا منطقةٍ كان يُقرأُ بتوقيتِ المضيف.
+    const ts = parseStrictInstant(popTimestamp);
     if (!Number.isFinite(ts)) {
       throw new SessionError(
         SESSION_ERRORS.POP_EXPIRED,

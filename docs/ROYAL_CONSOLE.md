@@ -86,7 +86,9 @@
 
 ١. `king.verify(command, signature)` مباشرةً — وإلا `CONSOLE_SIGNATURE_INVALID`،
 وبلا هويةِ ملكٍ مركَّبةٍ `CONSOLE_KING_REQUIRED`.
-٢. عمرُ الأمرِ من `issuedAt`: سقفٌ ‏`300000ms` وتحمُّلُ انزياحٍ ‏`30000ms`.
+٢. عمرُ الأمرِ من `issuedAt`: سقفٌ ‏`300000ms` وتحمُّلُ انزياحٍ ‏`30000ms`. و`issuedAt` يُقرأُ
+بالقارئِ الصارمِ المشتركِ `parseStrictInstant` (‏`WL-796`، `XIR-022`): المنطقةُ إلزاميّة (‏`Z` أو `±HH:MM`)،
+فالطابعُ بلا منطقةٍ أو المُدحرَجُ يُردُّ `CONSOLE_COMMAND_REJECTED` بحكمٍ واحدٍ في كلِّ `TZ`.
 ٣. منعُ الإعادة: `CommandLedger.has/begin/commit/abort` على القرصِ (لا يزول
 بإعادةِ التشغيل) ومجموعةٌ في الذاكرةِ فوقه — وإلا `CONSOLE_REPLAYED_COMMAND`.
 ٤. **قيدٌ في السجلِّ الدائمِ قبل الأثر** بحقلِ `via: 'sovereign-recovery'` كي
