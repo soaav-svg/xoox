@@ -26,7 +26,13 @@ import {
   toPosix,
   unscannedFindings,
 } from './scan-secrets.mjs';
-import { applyPinnedAllowances, isGenuineMedia, loadPinnedEvidence } from './lib/scan-evidence.mjs';
+import {
+  applyPinnedAllowances,
+  dedupeFindings,
+  isGenuineMedia,
+  loadPinnedEvidence,
+  textsForScan,
+} from './lib/scan-evidence.mjs';
 
 // الأنماط تُركَّب من قِطع لأن كتابة رأس PEM كاملاً في ملف الفاحص يجعله يُبلّغ
 // عن نفسه. والتركيب هنا ليس تحايلاً على الفاحص: هذا الملف مستثنى صراحةً أدناه،
@@ -319,8 +325,13 @@ export function scanPathForKeys(root, options = {}) {
     }
     // XIR-012: الوسائط الحقيقيّة (بتوقيعها لا بامتدادها) تُفحص بالكواشف البنيويّة
     // وحدها تجنّباً للضجيج؛ وما لا يطابق توقيعَ امتداده يُفحص كاملاً.
-    let fileFindings = scanTextForKeys(read.buffer.toString('utf8'), rel);
-    if (SKIP_EXT.has(ext) && isGenuineMedia(ext, read.buffer)) {
+    const media = SKIP_EXT.has(ext) && isGenuineMedia(ext, read.buffer);
+    // XIR-023: النصُّ بـUTF-16 (‏BOM أو NUL متناوب) يُفَكُّ وتُشغَّلُ الكواشفُ عليه وعلى الخامّ معاً؛
+    // وما كُشِفَ ترميزُه ولم يُفَكَّ `UNSCANNED` (‏فشلٌ مغلق).
+    const { texts, unscanned: undecodable } = textsForScan(read.buffer, { media });
+    if (undecodable !== undefined) unscanned.push({ path: rel, reason: undecodable });
+    let fileFindings = dedupeFindings(texts.flatMap((text) => scanTextForKeys(text, rel)));
+    if (media) {
       fileFindings = fileFindings.filter((f) => STRUCTURAL_IDS.has(f.id));
     }
     // XIR-011: استثناءُ الدليل المثبَّت بمساره وبصمته في الإعدادات.
