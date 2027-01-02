@@ -16,7 +16,7 @@
 // جذر الثقة — ومنه قرص الخدمة الذي لا يدخل Git أصلاً فلا يراه الأول. وأدوات
 // القراءة والحجب مشتركة بينهما (تُستورد من الأول) فلا تنفيذان للحجب يتفارقان.
 
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { basename, extname, relative, resolve } from 'node:path';
 import {
   REPO_SKIP_DIRS,
@@ -334,46 +334,68 @@ export function scanPathForKeys(root, options = {}) {
  * يجمع الجذور المطلوبة: ما طُلب صراحة (أو المستودع)، ومسارات التشغيل المعلَنة،
  * وما تُشير إليه متغيّرات البيئة. مسارات التشغيل تُفحص بلا أي استثناء.
  * @param {string[]} explicit - مسارات مطلوبة صراحة
- * @returns {Array<{ root: string, repo: boolean }>} جذور موجودة فعلاً بلا تكرار
+ * XIR-020: المسارُ **الصريحُ** الغائبُ لا يُسقَطُ بصمت — يبقى في الخطّةِ بـ`missing: true`، فيصيرُ في
+ * `scanAll` مخالفةَ `UNSCANNED` تُفشِلُ الفحص (‏كما في `scan-secrets`). وكان يُسقَطُ فيُعلَنُ «نظيف» عن خطأٍ
+ * مطبعيٍّ في `--path` أو تركيبٍ لم يُركَّب. أمّا مساراتُ التشغيلِ الافتراضيّةُ فغيابُها لا يعني مادّةً غيرَ مفحوصة.
+ * @returns {Array<{ root: string, repo: boolean, missing?: true }>} الجذورُ بلا تكرار، والصريحُ الغائبُ معلَّم
  */
 export function resolveScanPlan(explicit = []) {
-  /** @type {Array<{ root: string, repo: boolean }>} */
-  const wanted = (explicit.length > 0 ? explicit : ['.']).map((r) => ({ root: r, repo: true }));
-  for (const p of RUNTIME_PATHS) wanted.push({ root: p, repo: false });
+  /** @type {Array<{ root: string, repo: boolean, explicit: boolean }>} */
+  const wanted = (explicit.length > 0 ? explicit : ['.']).map((r) => ({
+    root: r,
+    repo: true,
+    explicit: explicit.length > 0,
+  }));
+  for (const p of RUNTIME_PATHS) wanted.push({ root: p, repo: false, explicit: false });
   for (const v of RUNTIME_ENV_VARS) {
     const value = process.env[v];
-    if (value) wanted.push({ root: value, repo: false });
+    if (value) wanted.push({ root: value, repo: false, explicit: false });
   }
-  /** @type {Array<{ root: string, repo: boolean }>} */
+  /** @type {Array<{ root: string, repo: boolean, missing?: true }>} */
   const out = [];
   for (const w of wanted) {
     const abs = resolve(w.root);
-    if (existsSync(abs) && !out.some((o) => o.root === abs)) out.push({ root: abs, repo: w.repo });
+    if (out.some((o) => o.root === abs)) continue;
+    if (existsSync(abs)) out.push({ root: abs, repo: w.repo });
+    else if (w.explicit) out.push({ root: abs, repo: w.repo, missing: true });
   }
   return out;
 }
 
 /**
- * توافق خلفي: الجذور وحدها.
+ * توافق خلفي: الجذور **الموجودة** وحدها (‏الصريحُ الغائبُ في `resolveScanPlan` بـ`missing`).
  * @param {string[]} explicit - مسارات مطلوبة صراحة
  * @returns {string[]}
  */
 export function resolveScanRoots(explicit = []) {
-  return resolveScanPlan(explicit).map((p) => p.root);
+  return resolveScanPlan(explicit)
+    .filter((p) => !p.missing)
+    .map((p) => p.root);
 }
 
 /**
  * الفحص الكامل عبر عدة جذور. السلاسل النصية تُعامَل جذوراً للمستودع.
- * @param {Array<string | { root: string, repo: boolean }>} roots - الجذور المفحوصة
+ * @param {Array<string | { root: string, repo: boolean, missing?: boolean }>} roots - الجذور المفحوصة
  * @returns {KeyFinding[]}
  */
 export function scanAll(roots) {
   /** @type {KeyFinding[]} */
   const findings = [];
   for (const entry of roots) {
-    const { root, repo } = typeof entry === 'string' ? { root: entry, repo: true } : entry;
+    const { root, repo, missing } =
+      typeof entry === 'string' ? { root: entry, repo: true, missing: undefined } : entry;
+    const shown = relative(process.cwd(), root) || '.';
+    if (missing || !existsSync(root)) {
+      // ‏XIR-020: الجذرُ المطلوبُ غائبٌ ⇒ لم يُفحص، والفشلُ مغلق.
+      for (const f of unscannedFindings([{ path: shown, reason: 'الجذر غير موجود (ENOENT)' }])) {
+        findings.push({ ...f, severity: 'error' });
+      }
+      continue;
+    }
+    // ‏XIR-021: الجذرُ ملفٌّ مفرد ⇒ `f.file` اسمُه، والمسارُ المعروضُ مسارُ الملفِّ نفسِه لا `ملف/ملف`.
+    const single = statSync(root).isFile();
     for (const f of scanPathForKeys(root, { repo })) {
-      findings.push({ ...f, file: `${relative(process.cwd(), root) || '.'}/${f.file}` });
+      findings.push({ ...f, file: single ? shown : `${shown}/${f.file}` });
     }
   }
   return findings;
@@ -410,7 +432,7 @@ if (isMain) {
   }
   const production = process.argv.includes('--production') || process.env.NODE_ENV === 'production';
   const plan = resolveScanPlan(explicit);
-  const roots = plan.map((p) => p.root);
+  const roots = plan.map((p) => (p.missing ? `${p.root} (غائب)` : p.root));
   const { blocking, noted } = partitionBySeverity(scanAll(plan), production);
 
   console.log(`═══ فحص مادة المفاتيح الخاصة (M2.03) ═══`);
