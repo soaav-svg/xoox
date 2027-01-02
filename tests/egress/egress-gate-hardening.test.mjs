@@ -161,7 +161,7 @@ test('R-7: اسمُ ترويسةِ التفويضِ ومخطَّطُه يُفح�
     apiKeyEnv: 'PROBE_API_KEY',
     outputPath: ['output'],
     timeoutMs: 1000,
-    env: { PROBE_API_KEY: 'sk-probe-0123456789abcdef' },
+    env: { PROBE_API_KEY: 'sk-probe-0123456789abcdef' }, // secret-scan:allow — قيمة اختبار اصطناعية (WL-786)
     egress: b.binding,
   };
   for (const authHeader of [

@@ -2,15 +2,17 @@
 // فحص الأسرار — المسار M0.08
 //
 // الغرض:      يمنع دفع أي مفتاح أو توكن أو كلمة سر إلى المستودع (المادة 7 من القاعدة الحاكمة).
-// المدخلات:   ملفات المستودع النصية (يتخطى الثنائي والمستثنى).
-// المخرجات:   0 إذا لم يُعثر على شيء، و1 مع تقرير عند العثور على مادة سرية.
+// المدخلات:   ملفات المستودع (الوسائط تُعرف بتوقيعها لا بامتدادها؛ والمستثنى بمساره النسبي).
+// المخرجات:   0 إذا لم يُعثر على شيء، و1 مع تقرير عند العثور على مادة سرية
+//             أو على ما لم يُفحص (الفشل مغلق: XIR-005).
 // التشغيل:    node scripts/scan-secrets.mjs [--path <مسار>]
 // الاختبار:   node --test tests/tooling/scan-secrets.test.mjs
 // الصلاحيات:  قراءة فقط. لا يمرّ ببوابة التاج.
 // المالك:     مسؤول بنية البناء.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative, extname, basename } from 'node:path';
+import { join, relative, extname, basename, sep } from 'node:path';
+import { applyPinnedAllowances, isGenuineMedia, loadPinnedEvidence } from './lib/scan-evidence.mjs';
 
 /** أنماط المواد السرية. كل نمط له معرّف وسبب حتى يكون التقرير مفهومًا. */
 export const PATTERNS = [
@@ -32,7 +34,8 @@ export const PATTERNS = [
   {
     id: 'PRIVATE_KEY_BLOCK',
     reason: 'كتلة مفتاح خاص — سقوط جذر الثقة',
-    re: /-----BEGIN(?: [A-Z]+)? PRIVATE KEY-----/,
+    // XIR-008: يشمل كتلة PGP (`PRIVATE KEY BLOCK`) وأي بادئة متعددة الكلمات.
+    re: /-----BEGIN(?: [A-Z0-9]+)* PRIVATE KEY(?: BLOCK)?-----/,
   },
   {
     id: 'AWS_ACCESS_KEY_ID',
@@ -67,7 +70,10 @@ export const PATTERNS = [
   {
     id: 'GENERIC_SECRET_ASSIGNMENT',
     reason: 'إسناد سر بقيمة حرفية طويلة',
-    re: /\b(?:secret|password|passwd|api[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key)\b\s*[=:]\s*['"][^'"\s]{20,}['"]/i,
+    // XIR-007: الحدّ قبل الكلمة ليس `\b` لأن `_` حرف كلمة فلا حدّ في `DB_PASSWORD`.
+    // الحدّ الآن: لا حرف أو رقم قبل الكلمة ولا بعدها، فتُلتقط `DB_PASSWORD`
+    // و`OPENAI_API_KEY` و`KING_PRIVATE_KEY`، ولا تُلتقط `passwordHash`.
+    re: /(?<![A-Za-z0-9])(?:secret|password|passwd|api[_-]?key|access[_-]?token|auth[_-]?token|private[_-]?key|signing[_-]?key|key[_-]?seed)(?![A-Za-z0-9])\s*[=:]\s*['"][^'"\s]{20,}['"]/i,
   },
   {
     id: 'CONNECTION_STRING_WITH_PASSWORD',
@@ -76,8 +82,12 @@ export const PATTERNS = [
   },
 ];
 
-/** مسارات لا تُفحص: تبعيات وبناء وثنائيات وهذا الملف نفسه (فيه الأنماط). */
-const SKIP_DIRS = new Set([
+/**
+ * مجلدات تُتخطّى **في جذر المستودع فقط** (مسار نسبي من الجذر، لا اسم في أي عمق).
+ * XIR-003: المطابقة بالاسم في أي عمق كانت تُسقط `keys/tmp/` و`state/build/`
+ * وأمثالهما، وهي مواضع مادة المفاتيح على قرص الخدمة نفسها.
+ */
+export const REPO_SKIP_DIRS = Object.freeze([
   'node_modules',
   '.git',
   'dist',
@@ -88,7 +98,15 @@ const SKIP_DIRS = new Set([
   '.tmp',
 ]);
 
-const SKIP_FILES = new Set(['package-lock.json', 'scan-secrets.mjs', 'scan-secrets.test.mjs']);
+/**
+ * ملفات مستثناة **بمسارها النسبي من الجذر** (XIR-004)، لا باسمها في أي مكان.
+ * هي الفاحص نفسه واختباره (فيهما الأنماط) وقفل الاعتماديات الجذري.
+ */
+export const REPO_SKIP_FILES = Object.freeze([
+  'package-lock.json',
+  'scripts/scan-secrets.mjs',
+  'tests/tooling/scan-secrets.test.mjs',
+]);
 
 const BINARY_EXT = new Set([
   '.png',
@@ -111,10 +129,17 @@ const BINARY_EXT = new Set([
   '.node',
 ]);
 
+/** كواشف بنيويّة تُطبَّق حتى على الوسائط الحقيقيّة (XIR-012): صيغتها لا تقع صدفةً في بايتات. */
+const STRUCTURAL_IDS = new Set(['PRIVATE_KEY_BLOCK']);
+
 /** امتدادات ملفات المفاتيح: وجودها في المستودع مخالفة بذاتها. */
 const FORBIDDEN_EXT = new Set(['.pem', '.key', '.p12', '.pfx', '.keystore', '.jks']);
 
-const MAX_BYTES = 2 * 1024 * 1024; // الوثائق الكبيرة تُفحص حتى هذا الحد
+/**
+ * الحدّ الأعلى لما يُقرأ كاملاً. ما فوقه لا يُتخطّى بصمت (XIR-005): يُسجَّل
+ * «غير مفحوص» ويُفشل الفحص. الحدّ سابقاً 2 MiB وكان يُسقط `05-work-log.md`.
+ */
+export const MAX_SCAN_BYTES = 64 * 1024 * 1024;
 
 /**
  * مخالفة واحدة: الملف والسطر ومعرّف النمط وسببه ومقتطف محجوب.
@@ -122,6 +147,35 @@ const MAX_BYTES = 2 * 1024 * 1024; // الوثائق الكبيرة تُفحص �
  * والاختبارات، فلا يُعاد وصف شكله في كل موضع.
  * @typedef {{ file: string, line: number, id: string, reason: string, excerpt: string }} Finding
  */
+
+/**
+ * مسار لم يُفحص ولماذا. كل عنصر منه يُفشل الفحص (XIR-005): الفشل مغلق لا مفتوح.
+ * @typedef {{ path: string, reason: string }} Unscanned
+ */
+
+/**
+ * يحوّل مساراً نسبياً إلى صيغة `/` الموحّدة للمقارنة مع قوائم الاستثناء.
+ * @param {string} rel - مسار نسبي بفاصل النظام
+ * @returns {string}
+ */
+export function toPosix(rel) {
+  return rel.split(sep).join('/');
+}
+
+/**
+ * يحوّل مسارات لم تُفحص إلى مخالفات تُفشل الفحص.
+ * @param {Unscanned[]} unscanned - ما لم يُفحص
+ * @returns {Finding[]}
+ */
+export function unscannedFindings(unscanned) {
+  return unscanned.map((u) => ({
+    file: u.path,
+    line: 0,
+    id: 'UNSCANNED',
+    reason: `لم يُفحص: ${u.reason} — الفشل مغلق، فما لا يُفحص لا يُعدّ نظيفاً`,
+    excerpt: basename(u.path),
+  }));
+}
 
 /**
  * يفحص نصًا واحدًا ويعيد قائمة المخالفات.
@@ -164,45 +218,121 @@ export function redact(value) {
 }
 
 /**
- * يجمع الملفات القابلة للفحص تحت جذر معيّن.
- * @param {string} root - الجذر المراد فحصه
- * @returns {string[]} مسارات مطلقة لكل ملف قابل للفحص
+ * يجمع الملفات تحت جذر، ويسجّل كل ما تعذّر الوصول إليه بدل ابتلاعه.
+ *
+ * - الجذر قد يكون ملفاً: يُعاد هو نفسه (كان `readdirSync` يفشل عليه فيعود
+ *   الفحص فارغاً بصمت).
+ * - `skipDirs` مسارات نسبية من الجذر بصيغة `/`، لا أسماء في أي عمق (XIR-003).
+ * - الرابط الرمزي إلى ملف يُتبع ويُفحص هدفه باسم الرابط؛ وإلى مجلد لا يُتبع
+ *   (منعاً للحلقات) ويُسجَّل «غير مفحوص».
+ * @param {string} root - الجذر المراد فحصه (مجلد أو ملف)
+ * @param {{ skipDirs?: readonly string[] }} [options]
+ * @returns {{ files: string[], unscanned: Unscanned[] }}
  */
-export function collectFiles(root) {
+export function collectEntries(root, options = {}) {
+  const skip = new Set(options.skipDirs ?? REPO_SKIP_DIRS);
   /** @type {string[]} */
-  const out = [];
+  const files = [];
+  /** @type {Unscanned[]} */
+  const unscanned = [];
+  /** @param {string} full */
+  const label = (full) => toPosix(relative(root, full)) || basename(full);
+
+  let rootStat;
+  try {
+    rootStat = statSync(root);
+  } catch (error) {
+    unscanned.push({ path: root, reason: `الجذر غير قابل للوصول (${codeOf(error)})` });
+    return { files, unscanned };
+  }
+  if (rootStat.isFile()) return { files: [root], unscanned };
+
   /** @param {string} dir */
   const walk = (dir) => {
     let entries;
     try {
       entries = readdirSync(dir, { withFileTypes: true });
-    } catch {
-      return; // مجلد غير مقروء: يُسجَّل بالتجاوز لا بالفشل الصامت للمحتوى
+    } catch (error) {
+      unscanned.push({ path: label(dir), reason: `مجلد غير مقروء (${codeOf(error)})` });
+      return;
     }
     for (const e of entries) {
       const full = join(dir, e.name);
       if (e.isDirectory()) {
-        if (SKIP_DIRS.has(e.name)) continue;
+        if (skip.has(label(full))) continue;
         walk(full);
       } else if (e.isFile()) {
-        out.push(full);
+        files.push(full);
+      } else if (e.isSymbolicLink()) {
+        let target;
+        try {
+          target = statSync(full);
+        } catch (error) {
+          unscanned.push({ path: label(full), reason: `رابط رمزي مكسور (${codeOf(error)})` });
+          continue;
+        }
+        if (target.isFile()) files.push(full);
+        else unscanned.push({ path: label(full), reason: 'رابط رمزي إلى غير ملف لا يُتبع' });
       }
     }
   };
   walk(root);
-  return out;
+  return { files, unscanned };
 }
 
 /**
- * الفحص الكامل لمستودع.
+ * توافق خلفي: الملفات وحدها. من يحتاج «غير المفحوص» يستعمل `collectEntries`.
+ * @param {string} root - الجذر المراد فحصه
+ * @returns {string[]}
+ */
+export function collectFiles(root) {
+  return collectEntries(root).files;
+}
+
+/**
+ * رمز الخطأ المختصر للتقرير.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function codeOf(error) {
+  return error && typeof error === 'object' && 'code' in error ? String(error.code) : 'UNKNOWN';
+}
+
+/**
+ * يقرأ ملفاً للفحص أو يسجّل سبب تعذّره.
+ * @param {string} file - المسار المطلق
+ * @param {number} maxBytes - الحدّ الأعلى للحجم
+ * @returns {{ buffer: Buffer } | { reason: string }}
+ */
+export function readForScan(file, maxBytes = MAX_SCAN_BYTES) {
+  let size;
+  try {
+    size = statSync(file).size;
+  } catch (error) {
+    return { reason: `تعذّرت معرفة الحجم (${codeOf(error)})` };
+  }
+  if (size > maxBytes) return { reason: `أكبر من ${maxBytes} بايت (${size})` };
+  try {
+    return { buffer: readFileSync(file) };
+  } catch (error) {
+    return { reason: `ملف غير مقروء (${codeOf(error)})` };
+  }
+}
+
+/**
+ * الفحص الكامل لمستودع. الملفات التي فيها بايت NUL تُفحص نصياً أيضاً (XIR-005):
+ * السر المزروع لا يختفي لأن بجواره بايتاً صفرياً.
  * @param {string} root - جذر المستودع
- * @returns {Finding[]} كل المطابقات المشتبهة بعد استثناء ما أُعلن تجاوزه
+ * @returns {Finding[]} كل المطابقات، ومعها ما لم يُفحص بمعرّف `UNSCANNED`
  */
 export function scanRepository(root) {
   /** @type {Finding[]} */
   const findings = [];
-  for (const file of collectFiles(root)) {
-    const rel = relative(root, file);
+  const { files, unscanned } = collectEntries(root);
+  const skipFiles = new Set(REPO_SKIP_FILES);
+  const pinned = loadPinnedEvidence(root);
+  for (const file of files) {
+    const rel = toPosix(relative(root, file)) || basename(file);
     const ext = extname(file).toLowerCase();
 
     if (FORBIDDEN_EXT.has(ext)) {
@@ -215,26 +345,24 @@ export function scanRepository(root) {
       });
       continue;
     }
-    if (SKIP_FILES.has(basename(file)) || BINARY_EXT.has(ext)) continue;
+    if (skipFiles.has(rel)) continue;
 
-    let size;
-    try {
-      size = statSync(file).size;
-    } catch {
+    const read = readForScan(file);
+    if ('reason' in read) {
+      unscanned.push({ path: rel, reason: read.reason });
       continue;
     }
-    if (size > MAX_BYTES) continue;
-
-    let text;
-    try {
-      text = readFileSync(file, 'utf8');
-    } catch {
-      continue;
+    // XIR-012: الامتداد لا يُعفي. وسائطُ حقيقيةٌ بتوقيعها تُفحص بالكواشف البنيويّة
+    // وحدها (رأس كتلة المفتاح) تجنّباً لضجيج البايتات، وما لا يطابق توقيعَ امتداده
+    // يُفحص كاملاً كأيّ ملفٍّ نصّي.
+    let fileFindings = scanText(read.buffer.toString('utf8'), rel);
+    if (BINARY_EXT.has(ext) && isGenuineMedia(ext, read.buffer)) {
+      fileFindings = fileFindings.filter((f) => STRUCTURAL_IDS.has(f.id));
     }
-    if (text.includes('\u0000')) continue; // ثنائي
-
-    findings.push(...scanText(text, rel));
+    // XIR-011: استثناءُ الدليل المثبَّت بمساره وبصمته في الإعدادات، لا بتعليقٍ فيه.
+    findings.push(...applyPinnedAllowances(fileFindings, rel, read.buffer, pinned, 'secrets'));
   }
+  findings.push(...unscannedFindings(unscanned));
   return findings;
 }
 

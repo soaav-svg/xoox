@@ -16,15 +16,24 @@
 // جذر الثقة — ومنه قرص الخدمة الذي لا يدخل Git أصلاً فلا يراه الأول. وأدوات
 // القراءة والحجب مشتركة بينهما (تُستورد من الأول) فلا تنفيذان للحجب يتفارقان.
 
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { basename, extname, relative, resolve } from 'node:path';
-import { collectFiles, redact } from './scan-secrets.mjs';
+import {
+  REPO_SKIP_DIRS,
+  collectEntries,
+  readForScan,
+  redact,
+  toPosix,
+  unscannedFindings,
+} from './scan-secrets.mjs';
+import { applyPinnedAllowances, isGenuineMedia, loadPinnedEvidence } from './lib/scan-evidence.mjs';
 
 // الأنماط تُركَّب من قِطع لأن كتابة رأس PEM كاملاً في ملف الفاحص يجعله يُبلّغ
 // عن نفسه. والتركيب هنا ليس تحايلاً على الفاحص: هذا الملف مستثنى صراحةً أدناه،
 // والتركيب يبقي الأنماط مقروءة لمن يراجعها.
 const B = '-----BEGIN';
 const PK = 'PRIVATE KEY-----';
+const PGP_PK = 'PRIVATE KEY BLOCK-----';
 
 /**
  * كاشف واحد: معرّف وسبب وتعبير ودرجة خطورة.
@@ -37,7 +46,14 @@ export const DETECTORS = [
   {
     id: 'PEM_PRIVATE_KEY',
     reason: 'كتلة مفتاح خاص بترميز PEM',
-    re: new RegExp(`${B}(?: [A-Z0-9]+)? ${PK}`),
+    re: new RegExp(`${B}(?: [A-Z0-9]+)* ${PK}`),
+    severity: 'error',
+  },
+  {
+    // XIR-008: `PRIVATE KEY BLOCK` لا يطابق نمط PEM لأن بعد KEY تأتي ` BLOCK`.
+    id: 'PGP_PRIVATE_KEY_BLOCK',
+    reason: 'كتلة مفتاح PGP خاص',
+    re: new RegExp(`${B} PGP ${PGP_PK}`),
     severity: 'error',
   },
   {
@@ -79,7 +95,9 @@ export const DETECTORS = [
   {
     id: 'RAW_PRIVATE_MATERIAL_ASSIGNMENT',
     reason: 'إسناد مادة خاصة خامّة (بذرة أو مفتاح توقيع) بقيمة حرفية',
-    re: /\b(?:private_?key|privateKey|signing_?key|signingKey|key_?seed|keySeed|ed25519_?seed)\b\s*[=:]\s*['"][A-Za-z0-9+/_=-]{40,}['"]/,
+    // XIR-007: لا `\b` قبل الكلمة (لأن `_` حرف كلمة فتفوت `KING_PRIVATE_KEY`)،
+    // وغير حساس لحالة الأحرف لتُلتقط `XUUX_KEY_SEED` و`king_signing_key`.
+    re: /(?<![A-Za-z0-9])(?:private_?key|signing_?key|key_?seed|ed25519_?seed)(?![A-Za-z0-9])\s*[=:]\s*['"][A-Za-z0-9+/_=-]{40,}['"]/i,
     severity: 'error',
   },
   {
@@ -92,16 +110,87 @@ export const DETECTORS = [
 ];
 
 /** امتدادات ملفات مواد المفاتيح: وجود الملف بذاته مخالفة، بلا قراءة محتواه. */
-const FORBIDDEN_EXT = new Set(['.pem', '.key', '.p8', '.p12', '.pfx', '.keystore', '.jks', '.ppk']);
+// XIR-006: `.der` هي الصيغة الأصلية لتصدير المفاتيح في Node وOpenSSL.
+const FORBIDDEN_EXT = new Set([
+  '.pem',
+  '.key',
+  '.der',
+  '.p8',
+  '.p12',
+  '.pfx',
+  '.keystore',
+  '.jks',
+  '.ppk',
+]);
 
-/** ملفات تحمل الأنماط بحكم وظيفتها: الفاحصان واختباراهما. */
-const SKIP_FILES = new Set([
-  'scan-private-keys.mjs',
-  'scan-private-keys.test.mjs',
-  'scan-secrets.mjs',
-  'scan-secrets.test.mjs',
+/**
+ * ملفات تحمل الأنماط بحكم وظيفتها، **بمسارها النسبي من جذر المستودع** (XIR-004):
+ * الفاحصان واختباراهما وقفل الاعتماديات الجذري. تُطبَّق على جذر المستودع فقط،
+ * ولا تُطبَّق على مسارات التشغيل.
+ */
+export const REPO_SKIP_FILES = Object.freeze([
+  'scripts/scan-private-keys.mjs',
+  'tests/tooling/scan-private-keys.test.mjs',
+  'scripts/scan-secrets.mjs',
+  'tests/tooling/scan-secrets.test.mjs',
   'package-lock.json',
 ]);
+
+/**
+ * رؤوس DER ثنائية لمفاتيح خاصة (XIR-006). كل رأس تسلسل بايتات محدد لبنية
+ * مفتاح خاص بعينها، لا تخمين؛ و`null` بايت حرّ (طول متغيّر).
+ * @type {ReadonlyArray<{ id: string, bytes: ReadonlyArray<number | null> }>}
+ */
+export const DER_SIGNATURES = Object.freeze([
+  // PKCS8 OneAsymmetricKey لـ Ed25519/Ed448/X25519/X448: version 0 ثم OID 1.3.101.x
+  { id: 'PKCS8_OKP', bytes: [0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, null, 0x04] },
+  // PKCS8 لـ RSA: version 0 ثم rsaEncryption 1.2.840.113549.1.1.1
+  {
+    id: 'PKCS8_RSA',
+    bytes: [
+      0x02, 0x01, 0x00, 0x30, 0x0d, 0x06, 0x09, 0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x01,
+      0x01,
+    ],
+  },
+  // PKCS8 لـ EC: version 0 ثم id-ecPublicKey 1.2.840.10045.2.1
+  {
+    id: 'PKCS8_EC',
+    bytes: [0x02, 0x01, 0x00, 0x30, 0x13, 0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01],
+  },
+  // PKCS1 RSAPrivateKey: SEQUENCE طويل، version 0، ثم INTEGER المقياس بطول طويل
+  { id: 'PKCS1_RSA', bytes: [0x30, 0x82, null, null, 0x02, 0x01, 0x00, 0x02, 0x82] },
+  // SEC1 ECPrivateKey لـ P-256 (32 بايتاً) وP-384 (48) وP-521 (66)
+  { id: 'SEC1_EC_P256', bytes: [0x30, 0x77, 0x02, 0x01, 0x01, 0x04, 0x20] },
+  { id: 'SEC1_EC_P384', bytes: [0x30, 0x81, 0xa4, 0x02, 0x01, 0x01, 0x04, 0x30] },
+  { id: 'SEC1_EC_P521', bytes: [0x30, 0x81, 0xdc, 0x02, 0x01, 0x01, 0x04, 0x42] },
+]);
+
+/**
+ * يبحث في البايتات عن رأس مفتاح خاص DER.
+ * @param {Buffer} buffer - محتوى الملف
+ * @returns {string | null} معرّف الرأس أو null
+ */
+export function findDerPrivateKey(buffer) {
+  for (const sig of DER_SIGNATURES) {
+    const first = /** @type {number} */ (sig.bytes[0]);
+    let from = 0;
+    for (;;) {
+      const at = buffer.indexOf(first, from);
+      if (at === -1 || at + sig.bytes.length > buffer.length) break;
+      let ok = true;
+      for (let k = 1; k < sig.bytes.length; k += 1) {
+        const want = sig.bytes[k];
+        if (want !== null && buffer[at + k] !== want) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) return sig.id;
+      from = at + 1;
+    }
+  }
+  return null;
+}
 
 const SKIP_EXT = new Set([
   '.png',
@@ -123,10 +212,11 @@ const SKIP_EXT = new Set([
   '.node',
 ]);
 
-const MAX_BYTES = 4 * 1024 * 1024;
-
 /** علامة تجاوز سطرٍ صُرّح أنه توثيق لا مادة. */
 const ALLOW_MARKER = 'private-key-scan:allow';
+
+/** كواشف بنيويّة تُطبَّق حتى على الوسائط الحقيقيّة (XIR-012). */
+const STRUCTURAL_IDS = new Set(['PEM_PRIVATE_KEY', 'PGP_PRIVATE_KEY_BLOCK', 'OPENSSH_PRIVATE_KEY']);
 
 /**
  * مسارات التشغيل التي قد تسكن فيها مادة مفتاح على قرص الخدمة. تُفحص إن وُجدت.
@@ -174,16 +264,28 @@ export function scanTextForKeys(text, label = '<نص>') {
 }
 
 /**
- * يفحص جذراً واحداً: كل ملف تحته، وامتداداته الممنوعة، ومحتواه النصي.
- * @param {string} root - الجذر المفحوص
+ * يفحص جذراً واحداً: كل ملف تحته، وامتداداته الممنوعة، ومحتواه نصاً وبايتات.
+ *
+ * - `repo: true` (الافتراضي) يطبّق استثناءات جذر المستودع بمسارات نسبية من
+ *   الجذر (XIR-003/004). `repo: false` لمسارات التشغيل: لا يُتخطّى فيها شيء.
+ * - ما لم يُفحص (غير مقروء، أكبر من الحد، رابط لا يُتبع) يصير مخالفة `UNSCANNED`
+ *   تُفشل الفحص (XIR-005).
+ * - الملف الثنائي لا يُتخطّى: يُفحص برؤوس DER (XIR-006) وبالأنماط النصية معاً.
+ * @param {string} root - الجذر المفحوص (مجلد أو ملف)
+ * @param {{ repo?: boolean }} [options]
  * @returns {KeyFinding[]}
  */
-export function scanPathForKeys(root) {
+export function scanPathForKeys(root, options = {}) {
+  const repo = options.repo ?? true;
   /** @type {KeyFinding[]} */
   const findings = [];
   if (!existsSync(root)) return findings;
-  for (const file of collectFiles(root)) {
-    const rel = relative(root, file) || basename(file);
+  const { files, unscanned } = collectEntries(root, { skipDirs: repo ? REPO_SKIP_DIRS : [] });
+  const skipFiles = new Set(repo ? REPO_SKIP_FILES : []);
+  // مسارات التشغيل لا استثناء فيها: الإعدادات تُقرأ لجذر المستودع وحده.
+  const pinned = repo ? loadPinnedEvidence(root) : [];
+  for (const file of files) {
+    const rel = toPosix(relative(root, file)) || basename(file);
     const ext = extname(file).toLowerCase();
 
     if (FORBIDDEN_EXT.has(ext)) {
@@ -197,64 +299,103 @@ export function scanPathForKeys(root) {
       });
       continue;
     }
-    if (SKIP_FILES.has(basename(file)) || SKIP_EXT.has(ext)) continue;
+    if (skipFiles.has(rel)) continue;
 
-    let size;
-    try {
-      size = statSync(file).size;
-    } catch {
+    const read = readForScan(file);
+    if ('reason' in read) {
+      unscanned.push({ path: rel, reason: read.reason });
       continue;
     }
-    if (size > MAX_BYTES) continue;
-
-    let text;
-    try {
-      text = readFileSync(file, 'utf8');
-    } catch {
-      continue;
+    const der = findDerPrivateKey(read.buffer);
+    if (der) {
+      findings.push({
+        file: rel,
+        line: 0,
+        id: 'DER_PRIVATE_KEY_BINARY',
+        reason: `مفتاح خاص بترميز DER ثنائي (${der})`,
+        excerpt: basename(file),
+        severity: 'error',
+      });
     }
-    // الثنائي يُتخطى بعد فحص امتداده: المادة الخاصة تُخزَّن نصاً في كل شكل
-    // يعرفه هذا المشروع (PEM أو JSON)، والبحث في الثنائي يولّد ضجيجاً لا حراسة.
-    if (text.includes('\u0000')) continue;
-
-    findings.push(...scanTextForKeys(text, rel));
+    // XIR-012: الوسائط الحقيقيّة (بتوقيعها لا بامتدادها) تُفحص بالكواشف البنيويّة
+    // وحدها تجنّباً للضجيج؛ وما لا يطابق توقيعَ امتداده يُفحص كاملاً.
+    let fileFindings = scanTextForKeys(read.buffer.toString('utf8'), rel);
+    if (SKIP_EXT.has(ext) && isGenuineMedia(ext, read.buffer)) {
+      fileFindings = fileFindings.filter((f) => STRUCTURAL_IDS.has(f.id));
+    }
+    // XIR-011: استثناءُ الدليل المثبَّت بمساره وبصمته في الإعدادات.
+    findings.push(...applyPinnedAllowances(fileFindings, rel, read.buffer, pinned, 'keys'));
   }
+  for (const f of unscannedFindings(unscanned)) findings.push({ ...f, severity: 'error' });
   return findings;
 }
 
 /**
- * يجمع الجذور المطلوبة: ما طُلب صراحة، ومسارات التشغيل المعلَنة، وما تُشير
- * إليه متغيّرات البيئة.
+ * يجمع الجذور المطلوبة: ما طُلب صراحة (أو المستودع)، ومسارات التشغيل المعلَنة،
+ * وما تُشير إليه متغيّرات البيئة. مسارات التشغيل تُفحص بلا أي استثناء.
  * @param {string[]} explicit - مسارات مطلوبة صراحة
- * @returns {string[]} جذور موجودة فعلاً بلا تكرار
+ * XIR-020: المسارُ **الصريحُ** الغائبُ لا يُسقَطُ بصمت — يبقى في الخطّةِ بـ`missing: true`، فيصيرُ في
+ * `scanAll` مخالفةَ `UNSCANNED` تُفشِلُ الفحص (‏كما في `scan-secrets`). وكان يُسقَطُ فيُعلَنُ «نظيف» عن خطأٍ
+ * مطبعيٍّ في `--path` أو تركيبٍ لم يُركَّب. أمّا مساراتُ التشغيلِ الافتراضيّةُ فغيابُها لا يعني مادّةً غيرَ مفحوصة.
+ * @returns {Array<{ root: string, repo: boolean, missing?: true }>} الجذورُ بلا تكرار، والصريحُ الغائبُ معلَّم
  */
-export function resolveScanRoots(explicit = []) {
-  const roots = explicit.length > 0 ? [...explicit] : ['.'];
-  for (const p of RUNTIME_PATHS) roots.push(p);
+export function resolveScanPlan(explicit = []) {
+  /** @type {Array<{ root: string, repo: boolean, explicit: boolean }>} */
+  const wanted = (explicit.length > 0 ? explicit : ['.']).map((r) => ({
+    root: r,
+    repo: true,
+    explicit: explicit.length > 0,
+  }));
+  for (const p of RUNTIME_PATHS) wanted.push({ root: p, repo: false, explicit: false });
   for (const v of RUNTIME_ENV_VARS) {
     const value = process.env[v];
-    if (value) roots.push(value);
+    if (value) wanted.push({ root: value, repo: false, explicit: false });
   }
-  /** @type {string[]} */
+  /** @type {Array<{ root: string, repo: boolean, missing?: true }>} */
   const out = [];
-  for (const r of roots) {
-    const abs = resolve(r);
-    if (existsSync(abs) && !out.includes(abs)) out.push(abs);
+  for (const w of wanted) {
+    const abs = resolve(w.root);
+    if (out.some((o) => o.root === abs)) continue;
+    if (existsSync(abs)) out.push({ root: abs, repo: w.repo });
+    else if (w.explicit) out.push({ root: abs, repo: w.repo, missing: true });
   }
   return out;
 }
 
 /**
- * الفحص الكامل عبر عدة جذور.
- * @param {string[]} roots - الجذور المفحوصة
+ * توافق خلفي: الجذور **الموجودة** وحدها (‏الصريحُ الغائبُ في `resolveScanPlan` بـ`missing`).
+ * @param {string[]} explicit - مسارات مطلوبة صراحة
+ * @returns {string[]}
+ */
+export function resolveScanRoots(explicit = []) {
+  return resolveScanPlan(explicit)
+    .filter((p) => !p.missing)
+    .map((p) => p.root);
+}
+
+/**
+ * الفحص الكامل عبر عدة جذور. السلاسل النصية تُعامَل جذوراً للمستودع.
+ * @param {Array<string | { root: string, repo: boolean, missing?: boolean }>} roots - الجذور المفحوصة
  * @returns {KeyFinding[]}
  */
 export function scanAll(roots) {
   /** @type {KeyFinding[]} */
   const findings = [];
-  for (const root of roots) {
-    for (const f of scanPathForKeys(root)) {
-      findings.push({ ...f, file: `${relative(process.cwd(), root) || '.'}/${f.file}` });
+  for (const entry of roots) {
+    const { root, repo, missing } =
+      typeof entry === 'string' ? { root: entry, repo: true, missing: undefined } : entry;
+    const shown = relative(process.cwd(), root) || '.';
+    if (missing || !existsSync(root)) {
+      // ‏XIR-020: الجذرُ المطلوبُ غائبٌ ⇒ لم يُفحص، والفشلُ مغلق.
+      for (const f of unscannedFindings([{ path: shown, reason: 'الجذر غير موجود (ENOENT)' }])) {
+        findings.push({ ...f, severity: 'error' });
+      }
+      continue;
+    }
+    // ‏XIR-021: الجذرُ ملفٌّ مفرد ⇒ `f.file` اسمُه، والمسارُ المعروضُ مسارُ الملفِّ نفسِه لا `ملف/ملف`.
+    const single = statSync(root).isFile();
+    for (const f of scanPathForKeys(root, { repo })) {
+      findings.push({ ...f, file: single ? shown : `${shown}/${f.file}` });
     }
   }
   return findings;
@@ -290,8 +431,9 @@ if (isMain) {
     }
   }
   const production = process.argv.includes('--production') || process.env.NODE_ENV === 'production';
-  const roots = resolveScanRoots(explicit);
-  const { blocking, noted } = partitionBySeverity(scanAll(roots), production);
+  const plan = resolveScanPlan(explicit);
+  const roots = plan.map((p) => (p.missing ? `${p.root} (غائب)` : p.root));
+  const { blocking, noted } = partitionBySeverity(scanAll(plan), production);
 
   console.log(`═══ فحص مادة المفاتيح الخاصة (M2.03) ═══`);
   console.log(

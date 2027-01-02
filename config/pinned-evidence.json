@@ -1,0 +1,25 @@
+{
+  "$comment": "أدلةٌ مثبَّتةٌ بايتاً ببايت (XIR-011، WL-789). لا يُعدَّل ملفٌّ هنا؛ الاختبار tests/tooling/pinned-evidence.test.mjs يفشل عند تغيّر بايتٍ واحد. scanAllow استثناءٌ للماسح بالمسار والسطر والمعرّف، ولا يسري إلا إن طابقت البصمة.",
+  "files": [
+    {
+      "path": "docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md",
+      "sha256": "b1d8ff66bb71c1b2d9c8a4ed867b839145fa017087328b22bb6ab675b8a1ab9f",
+      "bytes": 146346,
+      "pinnedBy": "WL-430",
+      "scanAllow": [
+        {
+          "scanner": "secrets",
+          "line": 2374,
+          "id": "GENERIC_SECRET_ASSIGNMENT",
+          "reason": "قيمة وهمية صريحة 'R7_DUMMY_NOT_A_CREDENTIAL' في مقتطف شفرة داخل تقرير المجلس؛ لا اعتماد"
+        }
+      ]
+    },
+    {
+      "path": "docs/external-review/reports/M11.05-round-7-model-council-report-claude-opus-5-5.md",
+      "sha256": "2e2a5fbbdd1c03c00deb34b3ae30aa4c98b88091544860cb1bf005a6a84116ee",
+      "bytes": 28284,
+      "pinnedBy": "WL-430"
+    }
+  ]
+}
