@@ -45,13 +45,12 @@ esac
 
 : "${XUUX_LOCAL_DATABASE_URL:?XUUX_LOCAL_DATABASE_URL غيرُ مضبوطة — شغِّلْ داخلَ حاويةِ التطوير (‏.devcontainer)}"
 export DATABASE_URL="${XUUX_LOCAL_DATABASE_URL}"
-case "${DATABASE_URL}" in
-  *@127.0.0.1:5432/*) ;;
-  *)
-    echo "::error::XUUX_LOCAL_DATABASE_URL لا تشيرُ إلى خدمةِ postgres المحلّيّة (‏127.0.0.1:5432) — رفضٌ قبلَ أيِّ عمليّةٍ هدّامة" >&2
-    exit 2
-    ;;
-esac
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "${root}"
+# ‏XIR-017: الحكمُ بالمحلِّلِ الذي يستعملُه pg لا بنمطٍ نصّيّ (‏`assert-local-db.mjs`)، وتُمحى متغيّراتُ libpq التي
+# ‏تغيّرُ الوجهةَ دونَ العنوان (‏`PGHOSTADDR` يغلبُ مضيفَ العنوانِ في libpq، فيصلُ `psql` إلى غيرِه).
+unset PGHOST PGHOSTADDR PGPORT PGSERVICE PGSERVICEFILE PGOPTIONS PGTARGETSESSIONATTRS
+node .devcontainer/assert-local-db.mjs
 export CI=true
 
 # مساحاتُ أسماءِ المستخدم: اختباراتُ العزلِ والعاملِ الحقيقيِّ عليها (‏`validate` يفتحُها بـ`scripts/isolation-ci.sh`).
@@ -67,8 +66,6 @@ if ! probe_err="$(unshare --map-root-user --net --mount --pid --fork --mount-pro
   exit 3
 fi
 
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "${root}"
 out="${XUUX_DEVCONTAINER_OUT:-/tmp/xuux-devcontainer}"
 rm -rf "${out}"
 mkdir -p "${out}"
@@ -88,7 +85,7 @@ echo "::endgroup::"
 suite=0
 hygiene=0
 if [ "${part}" != sim ]; then
-  ls -A /tmp | LC_ALL=C sort >/tmp/.xuux-tmp-before.txt
+  ls -A /tmp | LC_ALL=C sort >"${out}/tmp-before.txt"
   if [ -z "${shard}" ]; then
     XUUX_ED_SODIUM=required npm test | tee "${out}/tests.tap" || suite=$?
   else
@@ -100,6 +97,9 @@ if [ "${part}" != sim ]; then
         exit 65
         ;;
     esac
+    # ‏`set +e` حولَ الأنبوب: بدونِه يُنهي `set -e` مع `pipefail` النصَّ عندَ الأنبوبِ الراسب، فلا يُلتقَطُ الحكمُ
+    # ‏ولا تجري مقايسةُ /tmp (‏XIR-018). الحكمُ من `PIPESTATUS` صراحةً، والخروجُ في آخرِ النصّ.
+    set +e
     {
       XUUX_ED_SODIUM=required bash -c "node --test --test-shard=${shard} ${cmd#node --test }" || suite=$?
       if [ "${shard%/*}" = 1 ]; then
@@ -111,9 +111,10 @@ if [ "${part}" != sim ]; then
     } | tee "${out}/tests.tap"
     # ‏`{ … } | tee` تُجري الكتلةَ في قشرةٍ فرعيّة، فالحكمُ من `PIPESTATUS` لا من المتغيّر.
     suite="${PIPESTATUS[0]}"
+    set -e
   fi
   grep -E '^# (tests|pass|fail|cancelled|skipped|todo)' "${out}/tests.tap" || true
-  node scripts/ci-tmp-inventory.mjs --before /tmp/.xuux-tmp-before.txt --dir /tmp --settle-ms 3000 || hygiene=$?
+  node scripts/ci-tmp-inventory.mjs --before "${out}/tmp-before.txt" --dir /tmp --settle-ms 3000 || hygiene=$?
 fi
 
 sim=0
