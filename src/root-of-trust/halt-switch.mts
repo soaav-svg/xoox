@@ -69,6 +69,7 @@ import { beforeDurableWrite, fsyncDirectoryOrFail } from './commit-barrier.mjs';
 import { fingerprint } from './identity.mjs';
 import { isProductionRuntime } from './production-boot.mjs';
 import { isWellFormedRoyalCommandBody, trustedRoyalVerifierFingerprint } from './royal-command.mjs';
+import { parseStrictInstant } from './strict-instant.mjs';
 
 /** لاحقة مجلد الإقرارات: ملفٌ لكل عقدة في كل عهد، وإنشاؤه الحصري هو ذرّيته. */
 export const HALT_ACKS_SUFFIX = '.acks';
@@ -893,7 +894,14 @@ export class HaltSwitch implements HaltGuard {
     if (!Number.isFinite(nowMs)) {
       return new HaltError('HALT_TRUSTED_CLOCK_REQUIRED', { epoch, detail: 'لحظةٌ غيرُ عدديّة' });
     }
-    const atMs = Date.parse(stamped.at as string);
+    // القارئُ المشتركُ الصارمُ (‏`XIR-022`) — والطابعُ غيرُ المقروءِ رفضٌ لا مقارنةٌ بـ`NaN` تمرُّ صامتة.
+    const atMs = parseStrictInstant(stamped.at, { utcOnly: true });
+    if (!Number.isFinite(atMs)) {
+      return new HaltError('HALT_ROYAL_COMMAND_REQUIRED', {
+        epoch,
+        detail: 'لحظةُ الأمرِ غيرُ مقروءةٍ بالصيغةِ الصارمة',
+      });
+    }
     if (atMs - nowMs > this.#maxCommandSkewMs) {
       return new HaltError('HALT_ROYAL_COMMAND_FROM_FUTURE', {
         epoch,

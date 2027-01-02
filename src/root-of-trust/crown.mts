@@ -5,6 +5,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import type { CommandLedger } from './command-ledger.mjs';
 import { ClockError } from './clock.mjs';
 import { isProductionRuntime } from './production-boot.mjs';
+import { parseStrictInstant } from './strict-instant.mjs';
 import type { TrustedClock } from './clock.mjs';
 import type { HaltGuard } from './halt-switch.mjs';
 import type { EventLog } from './event-log.mjs';
@@ -295,7 +296,8 @@ export class CrownGateway {
       (this.commandLedger && this.commandLedger.has(command.id))
     )
       throw new Error('REPLAYED_COMMAND');
-    const issued = Date.parse(command.issuedAt);
+    // القارئُ الصارمُ لا `Date.parse` (‏`XIR-022`): طابعٌ بلا منطقةٍ كان يُقرأُ بتوقيتِ المضيف.
+    const issued = parseStrictInstant(command.issuedAt);
     if (!Number.isFinite(issued)) throw new Error('INVALID_COMMAND_TIME');
     // الوقت يُقرأ من الساعة الموثوقة قبل أي استهلاك للمعرّف: انزياحها يرفع
     // خطأً هنا، فلا يُقبل أمر بزمنٍ لا يُؤتمن عليه ولا يُحرق معرّفه.

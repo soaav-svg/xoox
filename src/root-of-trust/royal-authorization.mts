@@ -21,6 +21,7 @@
 // وكلُّ قبولٍ ورفضٍ يُسجَّلُ (‏مختوماً في الإنتاج) **بلا توقيعٍ ولا مادّةِ مفتاح**.
 
 import { createHash } from 'node:crypto';
+import { parseStrictInstant } from './strict-instant.mjs';
 
 /** رموزُ رفضِ التفويضِ الملكيّ — مُسمّاةٌ لتُقرأَ في الأثرِ لا لتُخمَّن. */
 export const ROYAL_AUTHORIZATION_CODES = [
@@ -212,7 +213,8 @@ export function createRoyalAuthorization(deps: RoyalAuthorizationDeps): RoyalAut
     } catch {
       return reject(request, 'ROYAL_AUTH_CLOCK_UNAVAILABLE');
     }
-    const issued = Date.parse(c.issuedAt);
+    // القارئُ الصارمُ لا `Date.parse` (‏`XIR-022`): الحكمُ واحدٌ في كلِّ `TZ`.
+    const issued = parseStrictInstant(c.issuedAt);
     if (!Number.isFinite(nowMs) || !Number.isFinite(issued)) {
       return reject(
         request,

@@ -24,6 +24,7 @@ import { dirname } from 'node:path';
 import { beforeDurableWrite } from './commit-barrier.mjs';
 
 import { assertSoftwareKingIdentityAllowed, isProductionRuntime } from './production-boot.mjs';
+import { parseStrictInstant } from './strict-instant.mjs';
 
 /** شهادة صادرة من سلطة التصديق، وتحمل المادة اللازمة للتحقق من تفويض الوكيل. */
 export interface Certificate {
@@ -561,7 +562,8 @@ export class CertificateAuthority {
     if (typeof cert.notAfter !== 'string' || cert.notAfter === '') {
       if (!this.allowLegacy) return false;
     } else {
-      const notAfterMs = Date.parse(cert.notAfter);
+      // القارئُ المشتركُ الصارمُ (‏`XIR-022`): أجلٌ بلا منطقةٍ كان يُقرأُ بتوقيتِ المضيف.
+      const notAfterMs = parseStrictInstant(cert.notAfter);
       if (!Number.isFinite(notAfterMs)) return false;
       if (this.now() >= notAfterMs) return false;
     }

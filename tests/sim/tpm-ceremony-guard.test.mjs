@@ -458,6 +458,26 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
     'src/transport/static.mjs': 'e8be6882011f1043712ad5417a436efc64db412b',
     'src/transport/server.mjs': '98f16dd3f1a402f0c9035bad6915d9c9b4e2907a',
   }));
+  // قرارُ المالكِ (‏2027-01-02، توجيهُ المنفِّذِ «XIR-8» عبرَ المراجعِ المستقلِّ `xuuux-voox`، الجزءُ الثالث) — مدخلةُ `WL-796`
+  // لإصلاحِ `XIR-022` (‏حكمُ الزمنِ الموقَّعِ يتوقّفُ على `TZ` المضيف) وحدَه. نصُّ القرارين كما هو:
+  //   «انا اوافق على تعديل crown.mts لإصلاح XIR-022»
+  //   «لا مشكله في توسيع الاذن الى اي حد يحتاجه الاصلاح»
+  // الغرضُ: استبدالُ `Date.parse` المتساهلِ بالقارئِ المشتركِ الصارمِ `parseStrictInstant` (‏ملفٌّ جديدٌ
+  // `src/root-of-trust/strict-instant.mts`) في مواضعِ الحكمِ على الزمنِ الموقَّعِ أو المسترجَع — وهذه الملفاتُ وحدَها
+  // ما احتاجَه الإصلاحُ فعلاً. **والإذنُ ليسَ موافقةً على الدمج**، و**لا يُضعِفُ شيئاً آخر**: بقيةُ النطاقِ المحميِّ
+  // ومدخلةُ `R3-A-01` و`SUPPORTED_FRESHNESS_BACKENDS` كما كانت. **ومربوطٌ بالبصمةِ لا بالمسار:** أيُّ تعديلٍ لاحقٍ —
+  // ولو حرفاً — يُعيدُ الملفَّ محميّاً (‏ويُعادُ حسابُ البصمةِ في الدفعةِ نفسِها إن تغيّرَ الملفُّ ضمنَ `XIR-022`).
+  const WL796_OWNER_AUTHORIZED = new Map(Object.entries({
+    'src/api/session-store.mjs': '4a511e756c928b0edf0222c96b05afeb87a915d7',
+    'src/console/royal-console.mjs': '687b9f11f97ebf5841063256476c12cf5a1a431b',
+    'src/identity/capability-grants.mjs': '5539d7a78451a3f3b9c2e58c0356b3372a41f8db',
+    'src/root-of-trust/crown.mts': '2f794cc311954d53a3b20245cf5bb3386d5fb9a2',
+    'src/root-of-trust/halt-switch.mts': 'e62f3bf3b7a86058fdeb44d8f7ad417cfd044d3a',
+    'src/root-of-trust/identity.mts': '04338227d9095edc2b0a87652abcdb8ee5721e1a',
+    'src/root-of-trust/royal-authorization.mts': '81935e52382d2b7c80f7eec078af96258880a9b4',
+    'src/root-of-trust/royal-command.mts': '72862ebaf45e618bf2e7e77dea63142f97a3da88',
+    'src/root-of-trust/strict-instant.mts': 'cad04b49e7b50af98482f602925f931aea7a7b65',
+  }));
   const currentBlob = (f) => spawnSync('git', ['hash-object', '--', f], { cwd: root, encoding: 'utf8' }).stdout.trim();
   const PROTECTED_DIRS = ['src/production/', 'src/root-of-trust/'];
   const isProtected = (f) => NAMED_PROTECTED.includes(f) || PROTECTED_DIRS.some((d) => f.startsWith(d)) || closure.has(f);
@@ -498,11 +518,12 @@ test('static: حارسُ نطاقِ الإقلاعِ الإنتاجيِّ (WL-41
     assert.equal(after, before, `مدخلةُ ${CONTRACT_ENTRY} في ${CONTRACT_PATH} عُدِّلَتْ في هذه الدفعةِ — هذا خارجَ نطاقِ الدفعةِ (يجوزُ تحديثُ غيرِها من المدخلاتِ)`);
   }
 
-  // القبولُ بالبصمةِ من **أحدثِ إذنٍ مسمّى لكلِّ مسارٍ** (WL-781 ثمّ WL-688 ثمّ WL-684 ثمّ WL-702 ثمّ WL-665 ثمّ WL-663 ثمّ WL-534 ثمّ WL-516 ثمّ WL-515 ثمّ WL-493 ثمّ WL-492 ثمّ WL-491 ثمّ WL-488 ثمّ WL-478 ثمّ WL-465 ثمّ WL-461 ثمّ WL-434): الإذنُ
+  // القبولُ بالبصمةِ من **أحدثِ إذنٍ مسمّى لكلِّ مسارٍ** (WL-796 ثمّ WL-781 ثمّ WL-688 ثمّ WL-684 ثمّ WL-702 ثمّ WL-665 ثمّ WL-663 ثمّ WL-534 ثمّ WL-516 ثمّ WL-515 ثمّ WL-493 ثمّ WL-492 ثمّ WL-491 ثمّ WL-488 ثمّ WL-478 ثمّ WL-465 ثمّ WL-461 ثمّ WL-434): الإذنُ
   // اللاحقُ يُثبّتُ بصمةً جديدةً فيُلغي حُكمَ البصمةِ الأقدمِ على المسارِ نفسِهِ (إرجاعُ الملفِ
   // إلى بصمةٍ سابقةٍ رفضٌ لا قبولٌ)، والملفاتُ التي لأحدها وحدَه إذنٌ تبقى على بصمتِه.
   const ownerAuthorizedBlob = (f) => {
     const expected =
+      WL796_OWNER_AUTHORIZED.get(f) ??
       WL781_OWNER_AUTHORIZED.get(f) ??
       WL688_OWNER_AUTHORIZED.get(f) ??
       WL684_OWNER_AUTHORIZED.get(f) ??

@@ -46,6 +46,9 @@
 
 import { randomUUID } from 'node:crypto';
 import { IncidentSeverity } from './incident-register.mjs';
+// كلُّ حكمٍ على زمنِ منحةٍ بالقارئِ المشتركِ الصارمِ لا `Date.parse` (‏`XIR-022`): طابعٌ بلا منطقةٍ
+// كان يُقرأُ بتوقيتِ المضيف، فيتوقّفُ سريانُ المنحةِ وصحّةُ اللقطةِ المُسترجَعةِ على `TZ`.
+import { parseStrictInstant } from '../root-of-trust/strict-instant.mjs';
 
 /** @typedef {import('./capability-catalog.mjs').CapabilityCatalog} CapabilityCatalog */
 
@@ -191,7 +194,7 @@ export class CapabilityGrantLedger {
           restored = Object.freeze({
             ...grant,
             revokedAt:
-              typeof r.revokedAt === 'string' && Number.isFinite(Date.parse(r.revokedAt))
+              typeof r.revokedAt === 'string' && Number.isFinite(parseStrictInstant(r.revokedAt))
                 ? r.revokedAt
                 : this.now().toISOString(),
             revokedReason:
@@ -230,7 +233,8 @@ export class CapabilityGrantLedger {
     if (!definition.grantorRoles.has(grant.grantorRole)) {
       throw new Error(`CAPABILITY_GRANTOR_NOT_AUTHORIZED: ${grant.id}`);
     }
-    const ttlSeconds = (Date.parse(grant.expiresAt) - Date.parse(grant.grantedAt)) / 1000;
+    const ttlSeconds =
+      (parseStrictInstant(grant.expiresAt) - parseStrictInstant(grant.grantedAt)) / 1000;
     if (!Number.isInteger(ttlSeconds) || ttlSeconds <= 0) {
       throw new Error(`CAPABILITY_GRANT_TTL_INVALID: ${grant.id}`);
     }
@@ -385,7 +389,7 @@ export class CapabilityGrantLedger {
     }
     for (const field of ['grantedAt', 'expiresAt']) {
       const value = record[field];
-      if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) {
+      if (typeof value !== 'string' || !Number.isFinite(parseStrictInstant(value))) {
         throw new Error('CAPABILITY_GRANT_STORE_INVALID');
       }
     }
@@ -406,7 +410,7 @@ export class CapabilityGrantLedger {
         throw new Error('CAPABILITY_GRANT_STORE_INVALID');
       }
     } else {
-      if (typeof revokedAt !== 'string' || !Number.isFinite(Date.parse(revokedAt))) {
+      if (typeof revokedAt !== 'string' || !Number.isFinite(parseStrictInstant(revokedAt))) {
         throw new Error('CAPABILITY_GRANT_STORE_INVALID');
       }
       if (typeof revokedReason !== 'string' || revokedReason.trim() === '') {
@@ -609,7 +613,7 @@ export class CapabilityGrantLedger {
    */
   static isActive(grant, atMs) {
     if (grant.revokedAt !== null) return false;
-    return Date.parse(grant.expiresAt) > atMs;
+    return parseStrictInstant(grant.expiresAt) > atMs;
   }
 
   /**
@@ -719,7 +723,7 @@ export class CapabilityGrantLedger {
     /** @type {Set<string>} */
     const expired = new Set();
     for (const [id, grant] of this.grants) {
-      if (grant.revokedAt === null && Date.parse(grant.expiresAt) > atMs) continue;
+      if (grant.revokedAt === null && parseStrictInstant(grant.expiresAt) > atMs) continue;
       expired.add(id);
       count += 1;
     }
