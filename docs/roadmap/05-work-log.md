@@ -1,3 +1,26 @@
+### [2027-01-02] — WL-800 — **مزامنةُ `#55` (‏`XIR-012`) مع `main@07883011` بعدَ دمجِ `#59` و`#61`: تعارضاتُ الذاكرةِ محلولةٌ بالطرفين؛ لا تغيّرَ في المضمونِ الذي اعتمدَه المراجع**
+
+- **المنفِّذ:** Perplexity Computer (‏حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، بتوجيهِ «XIR-8» (‏المرحلةُ أ-4).
+- **المسار والخطوة:** فرعُ `wl-791-xir012-structural-prefixes` (‏`#55`)، مُزامَنٌ بكوميتِ دمجٍ مع `main@07883011`. `M2.03`.
+- **الحالةُ بعدَ العمل:** 🟨 غيرُ مدموج؛ الاعتمادُ على `fced55ea` سقطَ بالمزامنة، فيحتاجُ CI أخضرَ واعتماداً جديداً على الرأسِ الجديد.
+- **ما تمَّ فعلاً:**
+  1. **كوميتُ الدمج:** التعارضُ في سبعةِ ملفّاتِ ذاكرةٍ ومولَّدة، وحُلَّ بإبقاءِ الطرفين:
+     - مُدخلةُ `WL-791` في موضعِها التنازليِّ تحتَ `WL-795`، وسطرُها في `PROJECT_STATUS.md` تحتَ سطرِ `WL-795`.
+     - استثناءُ فجوةِ `WL-791` محذوفٌ من `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md` لأنّ مُدخلتَه صارت حاضرة.
+     - `HANDOFF.md` و`READINESS_REPORT.md` و`UNIFIED_DEBT_REGISTER.md` مُعادةُ التوليد.
+  2. `WL-796` و`WL-797` و`WL-798` و`WL-799` محجوزةٌ لأنّ مُدخلاتِها على طلباتٍ غيرِ مدموجة (‏`#60` و`#62` و`#56` و`#52`).
+  3. إشارةُ `WL-800` في صفِّ `XIR-012` في §4.6. ولا تغيّرَ في `scripts/scan-secrets.mjs` ولا اختباراتِه.
+- **الدليل:**
+  1. `node --test tests/tooling/guard-doc-counts.test.mjs` ⇒ **69/69**.
+  2. `guard:project-state` ⇒ 0. و`lint` و`format:check` و`typecheck` نظيفة.
+  3. لا طفرةَ جديدة: لا منطقَ تغيّر، وطفراتُ `WL-791` قائمة.
+- **ما لم يتم ولماذا:** لا دمجَ بحكمِ المنفِّذ؛ ينتظرُ اعتمادَ المراجعِ على الرأسِ الجديد.
+- **الديون:** لا صفَّ جديد. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md`، و`version.json` والنسبةُ خارجَ التفويض.
+- **الملفات المتأثرة:** `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** `#52` و`#56` و`#58` و`#60` و`#62` تلمسُ ملفّاتِ الذاكرةِ نفسَها؛ ومَن يُدمَجُ بعدَ الآخرِ يزامِنُ ويعيدُ العدَّ ويُبقي صفّاً واحداً لكلِّ معرّفٍ في الخريطة.
+
 ### [2027-01-02] — WL-795 — **`XIR-020` و`XIR-021` في `scan-private-keys`: المسارُ الصريحُ الغائبُ `UNSCANNED` يُفشِلُ الفحصَ بدلَ «نظيف»، ومسارُ الملفِّ المفردِ يُعرَضُ بنفسِه لا `ملف/ملف`**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، استجابةً لسجلِّ عيوبِ المراجعِ المستقلِّ `xuuux-voox` للدورةِ XIR-6 (‏الفرعُ `independent-review`، `ed5d2042`) على `main@81b24cfc`.
@@ -19,6 +42,25 @@
 - **الملفات المتأثرة:** `scripts/scan-private-keys.mjs`، `tests/tooling/scan-private-keys.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
 - **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
 - **الأثر على المسارات الأخرى:** `#52` و`#55` و`#56` و`#58` تلمسُ `06-debt-register.md` وعدّادَ §8 وملفّاتِ الذاكرة؛ مَن يُدمَجُ بعدَ الآخرِ يزامِنُ بكوميتِ دمجٍ ويعيدُ العدّ.
+
+### [2027-01-01] — WL-791 — **متابعةُ `XIR-012` بعدَ مراجعةِ XIR-3 لـ`#51`: الكواشفُ ذاتُ البادئةِ الثابتةِ بنيويّةٌ على الوسائطِ الحقيقيّة، واختبارُ حدِّ `isGenuineMedia`، واختبارُ التثبيتِ بالمسار**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، استجابةً لتوجيهِ المراجعِ المستقلِّ `xuuux-voox` للدورةِ XIR-3 (‏طلبٌ صغيرٌ مستقلٌّ لا دفعَ إلى `#51` الموافَقِ عليه على `0319c006`).
+- **المسار والخطوة:** فرعُ `wl-791-xir012-structural-prefixes` من `wl-786-xir-scanner-fixes@0319c006`، ويُعادُ توجيهُه إلى `main` بعدَ دمجِ `#51`؛ `M0.08` (‏الماسحان).
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً على رأسٍ غيرِ مدموج؛ يحتاجُ CI ومراجعةً مستقلّة. `XIR-012` يبقى مفتوحاً ويُغلِقُه المراجع.
+- **ما تمَّ فعلاً:**
+  1. `STRUCTURAL_IDS` في `scripts/scan-secrets.mjs` صارت عشرةَ كواشف: رأسُ المفتاح، ورموزُ GitHub الثلاثة، و`AWS_ACCESS_KEY_ID` و`AWS_SECRET_ACCESS_KEY`، وSlack، وOpenAI، وGoogle، وJWT. وبقيَ الإسنادُ العامُّ وسلسلةُ الاتّصالِ خارجَها تجنّباً لضجيجِ البايتات. ولا كاشفَ لمفاتيحِ Stripe في الماسحِ أصلاً، فلم يُضَف (‏خارجَ طلبِ المراجع).
+  2. في `tests/tooling/scan-xir-regressions.test.mjs`: تسعةُ اختباراتٍ (‏رمزٌ لكلِّ كاشفٍ مبنيٌّ وقتَ التشغيلِ بعدَ توقيعِ PNG حقيقيّ)، واختبارُ حدِّ `isGenuineMedia` (‏`.tar` عند 261 بايتاً و`.eot` عند 35 ليسا وسائط)، و`.tar` قصيرٌ بإسنادٍ سرّيٍّ يُفحَصُ كاملاً (‏طفرةُ MB)، والاستثناءُ المثبَّتُ لا يسري على البايتاتِ نفسِها في مسارٍ آخرَ بالاسمِ الأخيرِ نفسِه (‏طفرةُ MC).
+- **الدليل:**
+  1. `node --test tests/tooling/scan-xir-regressions.test.mjs tests/tooling/pinned-evidence.test.mjs` ⇒ **42/42** (‏كانت 30).
+  2. طفراتُ `docs/reviews/WL-791/mutate.sh` ⇒ **6/6 مقتولة** (‏`docs/reviews/WL-791/mutations.md`)، منها ما طلبَه المراجع: العودةُ إلى رأسِ المفتاحِ وحدَه، وMB، وMC. وطفراتُ `WL-789` التسعُ المنطبقةُ مقتولةٌ على هذه الشجرة.
+  3. `scanRepository` بالنسخةِ الجديدةِ على شجرةِ المستودع ⇒ 0 مخالفة (‏لا إنذارَ كاذبَ على الوسائطِ الموجودة).
+- **ما لم يتم ولماذا:** المضغوطُ لا يُفكّ (‏قيدٌ معلَنٌ من `WL-789`). وماسحُ المفاتيحِ لا يتغيّر: كواشفُه كلُّها عن المفاتيحِ الخاصّة.
+- **الديون:** صفُّ `XIR-012` في §4.6 و§8 بإضافةٍ مؤرَّخة، بلا تغيّرِ العددِ ولا الصنف. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` — لا مرحلةَ ولا بوابةَ تتحرّك.
+- **الملفات المتأثرة:** `scripts/scan-secrets.mjs`، `tests/tooling/scan-xir-regressions.test.mjs`، `docs/reviews/WL-791/mutate.sh`، `docs/reviews/WL-791/mutations.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** `#52` يحجزُ `WL-790` (‏فجوةٌ مُعلَنةٌ هنا)؛ وهذا الطلبُ يُعادُ توجيهُه إلى `main` بعدَ دمجِ `#51`.
 
 ### [2027-01-01] — WL-789 — **ردٌّ على مراجعةِ `#51` (‏XIR-2): `XIR-011` الدليلُ المثبَّتُ مُعادٌ بايتاً ببايتٍ ومحروسٌ ببصمتِه، و`XIR-012` الوسائطُ تُعرَفُ بتوقيعِها لا بامتدادِها، و`XIR-014` السجلُّ الموحَّدُ مُعادُ التوليد**
 
