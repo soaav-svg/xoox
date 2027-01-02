@@ -7,7 +7,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import {
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+  existsSync,
+  lstatSync,
+  realpathSync,
+  symlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
@@ -526,4 +536,30 @@ test('لا مادة قفل ولا رأس يُخلَّفان في المستود�
   const left = spawnSync('ls', ['-a', dir], { encoding: 'utf8' }).stdout;
   assert.equal(left.includes('.tmp'), false, 'لا ملف مؤقت متروك بعد كتابة الرأس');
   assert.equal(existsSync(file + LOG_LOCK_SUFFIX), false, 'والقفل أُفلت بالإغلاق');
+});
+
+// ——— `XLOG-001`: مؤقّتُ الرأسِ يُنشَأُ حصرياً فلا يتبع وصلةً رمزيّة ———
+// العيبُ المقيسُ قبلَ الإصلاح: `writeFileSync` على اسمٍ زُرِعَت عليه وصلةٌ رمزيّةٌ يتبعُها،
+// فيُكتَبُ محتوى الرأسِ في ملفٍّ خارجيٍّ، ثمّ تنقلُ `rename` الوصلةَ نفسَها إلى مسارِ الرأس.
+
+test('XLOG-001: مؤقّت الرأس لا يتبع وصلة رمزية فلا يُفرِغ ملفاً خارجياً ولا يُخطَف الرأس', (t) => {
+  const file = logFile(t);
+  const log = new PersistentEventLog(file, { fsync: true });
+  log.append('a', 'test', {});
+  const headPath = realpathSync(file) + LOG_HEAD_SUFFIX;
+  const victim = join(resolve(file, '..'), 'victim.txt');
+  writeFileSync(victim, 'ORIGINAL-SECRET\n');
+
+  // وصلةٌ على اسمِ المؤقّتِ نفسِه: الحالةُ التي كانت تُستغلّ.
+  symlinkSync(victim, `${headPath}.tmp`);
+  log.append('b', 'test', {});
+  log.close();
+
+  // الضحيّةُ لم تتغيّر بايتاً، والرأسُ بقيَ ملفّاً عادياً لا مرآةً لملفِّ المهاجم.
+  assert.equal(readFileSync(victim, 'utf8'), 'ORIGINAL-SECRET\n');
+  assert.equal(lstatSync(headPath).isSymbolicLink(), false);
+  // والسجلُّ ما زال يعملُ ويقرأُ ما كُتب.
+  const reloaded = new PersistentEventLog(file);
+  assert.equal(reloaded.events.length, 2);
+  reloaded.close();
 });
