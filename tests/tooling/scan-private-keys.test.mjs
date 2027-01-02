@@ -10,7 +10,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { createPrivateKey, createPublicKey, generateKeyPairSync, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
@@ -20,7 +20,9 @@ import {
   RUNTIME_ENV_VARS,
   RUNTIME_PATHS,
   partitionBySeverity,
+  resolveScanPlan,
   resolveScanRoots,
+  scanAll,
   scanPathForKeys,
   scanTextForKeys,
 } from '../../scripts/scan-private-keys.mjs';
@@ -267,6 +269,9 @@ test('جذور الفحص تشمل مسارات التشغيل ومتغيّرا�
     );
 
     // المجلد ليس تحت المستودع ولا تحت المسار المطلوب: لا يُفحص إلا بإعلانه.
+    // ‏XIR-020: `empty` يُنشأ فعلاً — كان غائباً فيُسقَط صامتاً ويُعطي 0، وهو العيبُ نفسُه؛
+    // والدعوى هنا عن مجلّدِ المفاتيحِ غيرِ المعلَن لا عن الجذرِ الغائب (‏ذاك اختبارُه أدناه).
+    mkdirSync(join(dir, 'empty'));
     const withoutEnv = spawnSync(process.execPath, [scanner, '--path', join(dir, 'empty')], {
       encoding: 'utf8',
     });
@@ -296,6 +301,67 @@ test('جذور الفحص تشمل مسارات التشغيل ومتغيّرا�
       resolved.every((root) => existsSync(root)),
       'جذرٌ مُعاد لا وجودَ له على القرص',
     );
+  });
+});
+
+test('XIR-020: المسار الصريح الغائب UNSCANNED يُفشل الفحص، ولا يُعلَن نظيفاً', () => {
+  withTempDir((dir) => {
+    const missing = join(dir, 'لا-وجود-له');
+    const run = spawnSync(process.execPath, [scanner, '--path', missing], { encoding: 'utf8' });
+    assert.equal(run.status, 1, 'مسار صريح غائب أُعلن نظيفاً بخروج 0');
+    assert.doesNotMatch(run.stdout, /✅/);
+    assert.match(run.stderr, /\[UNSCANNED\]/);
+    assert.match(run.stderr, /ENOENT/);
+    assert.match(run.stderr, /لا-وجود-له/, 'المخالفة لا تذكر المسار الغائب');
+
+    // الخطّة: الصريحُ الغائبُ باقٍ معلَّماً، لا مُسقَطاً.
+    const plan = resolveScanPlan([missing]);
+    const entry = plan.find((p) => p.root === resolve(missing));
+    assert.ok(entry, 'المسار الصريح الغائب أُسقط من الخطة بصمت');
+    assert.equal(entry.missing, true);
+    const findings = scanAll(plan).filter((f) => f.id === 'UNSCANNED');
+    assert.equal(findings.length, 1);
+    assert.equal(findings[0]?.severity, 'error');
+    assert.equal(partitionBySeverity(findings, false).blocking.length, 1);
+
+    // مساراتُ التشغيلِ الافتراضيّةُ الغائبةُ لا تصير UNSCANNED.
+    for (const p of resolveScanPlan([dir])) {
+      if (p.missing)
+        assert.equal(p.root, resolve(dir), `مسار تشغيل افتراضي غائب صار مخالفة: ${p.root}`);
+    }
+    // صريحٌ موجودٌ وآخرُ غائب ⇒ يبقى الفشل (لا يغطّي الموجودُ الغائب).
+    const mixed = spawnSync(process.execPath, [scanner, '--path', dir, '--path', missing], {
+      encoding: 'utf8',
+    });
+    assert.equal(mixed.status, 1);
+    assert.match(mixed.stderr, /\[UNSCANNED\]/);
+  });
+});
+
+test('XIR-021: مخالفة الملف المفرد تشير إلى مسار موجود لا `ملف/ملف`', () => {
+  withTempDir((dir) => {
+    const file = join(dir, 'one-4Bq.txt');
+    writeFileSync(file, String(ed.privateKey.export({ type: 'pkcs8', format: 'pem' })));
+    const findings = scanAll([{ root: file, repo: false }]).filter(
+      (f) => f.id === 'PEM_PRIVATE_KEY',
+    );
+    assert.equal(findings.length, 1);
+    const shown = /** @type {string} */ (findings[0]?.file);
+    const onDisk = isAbsolute(shown) ? shown : resolve(process.cwd(), shown);
+    assert.equal(onDisk, file, `المسار المعروض ${shown} ليس الملف نفسه`);
+    assert.ok(existsSync(onDisk), `المسار المعروض ${shown} لا وجود له`);
+
+    const run = spawnSync(process.execPath, [scanner, '--path', file], {
+      encoding: 'utf8',
+      cwd: dir,
+    });
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /^ {2}one-4Bq\.txt:1 {2}\[PEM_PRIVATE_KEY\]/m);
+    assert.doesNotMatch(run.stderr, /one-4Bq\.txt\/one-4Bq\.txt/);
+
+    // المجلد يبقى بمساره المركّب (جذر/ملف).
+    const dirRun = scanAll([{ root: dir, repo: false }]).filter((f) => f.id === 'PEM_PRIVATE_KEY');
+    assert.ok(existsSync(resolve(process.cwd(), /** @type {string} */ (dirRun[0]?.file))));
   });
 });
 
