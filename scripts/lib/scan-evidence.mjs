@@ -137,3 +137,121 @@ export function applyPinnedAllowances(findings, rel, buffer, pinned, scanner) {
   const allowed = entry.scanAllow.filter((a) => a.scanner === scanner);
   return findings.filter((f) => !allowed.some((a) => a.line === f.line && a.id === f.id));
 }
+
+// ── XIR-023: النصُّ بترميزِ UTF-16 ──
+//
+// الماسحانِ كانا يقرآنِ البايتاتِ بـUTF-8 وحدَه، فسرٌّ أو مفتاحٌ مكتوبٌ بـUTF-16 (‏PowerShell
+// و«المفكّرة» على Windows تكتبانِه افتراضاً) يصيرُ محارفَ بينَها NUL فلا يطابقُه كاشف. فيُكشَفُ
+// الترميزُ بعلامةِ BOM أو بنمطِ NUL المتناوب، ويُفَكُّ إلى نصٍّ تُشغَّلُ عليه الكواشفُ **إلى جانبِ**
+// الخامّ لا بدلاً منه (‏فلا يضيعُ ما كانَ يُكتشَفُ قبلاً، ومنه إصلاحُ XIR-005 لملفّاتِ NUL). وما
+// كُشِفَ ترميزُه ولم يُفَكّ (‏طولٌ فرديٌّ أو نصفُ زوجٍ بديلٍ يتيم) فشلٌ مغلقٌ `UNSCANNED`.
+
+/** نسبةُ NUL في إحدى الخانتين (‏الزوجيّة أو الفرديّة) التي يُعَدُّ بعدَها الملفُّ UTF-16 بلا BOM. */
+export const UTF16_NUL_RATIO = 0.3;
+
+/**
+ * يكشفُ ترميزَ UTF-16: BOM أوّلاً (‏`FF FE` صغيرُ الطرف، `FE FF` كبيرُه)، ثمّ نمطُ NUL **المتناوب**:
+ * أكثرُ من `UTF16_NUL_RATIO` من بايتاتِ خانةٍ واحدةٍ NUL، وهي **أكثرُ من ضعفِ** نسبةِ الخانةِ الأخرى —
+ * فـASCII بـUTF-16LE صفرُه في الخانةِ الفرديّة، وبـBE في الزوجيّة. والثنائيُّ المملوءُ أصفاراً في
+ * الخانتين معاً (‏ELF، حالةُ TPM) ليس متناوباً فلا يُعَدُّ نصّاً، ويُغطّيه الفكُّ المتساهلُ في `textsForScan`.
+ * @param {Buffer} buffer - بايتاتُ الملف
+ * @returns {{ encoding: 'utf-16le' | 'utf-16be', bom: boolean } | null}
+ */
+export function detectUtf16(buffer) {
+  if (buffer.length >= 2) {
+    if (buffer[0] === 0xff && buffer[1] === 0xfe) return { encoding: 'utf-16le', bom: true };
+    if (buffer[0] === 0xfe && buffer[1] === 0xff) return { encoding: 'utf-16be', bom: true };
+  }
+  if (buffer.length < 4) return null;
+  let evenNul = 0;
+  let oddNul = 0;
+  for (let i = 0; i < buffer.length; i++) {
+    if (buffer[i] !== 0) continue;
+    if (i % 2 === 0) evenNul += 1;
+    else oddNul += 1;
+  }
+  const evenRatio = evenNul / Math.ceil(buffer.length / 2);
+  const oddRatio = oddNul / Math.floor(buffer.length / 2);
+  if (oddRatio > UTF16_NUL_RATIO && oddRatio > 2 * evenRatio) {
+    return { encoding: 'utf-16le', bom: false };
+  }
+  if (evenRatio > UTF16_NUL_RATIO && evenRatio > 2 * oddRatio) {
+    return { encoding: 'utf-16be', bom: false };
+  }
+  return null;
+}
+
+/**
+ * يفكُّ UTF-16 إلى نصٍّ بفكٍّ صارمٍ (‏`fatal`)، أو يُعيدُ سببَ التعذّر.
+ * @param {Buffer} buffer - بايتاتُ الملف
+ * @returns {{ encoding: string, text: string } | { encoding: string, error: string } | null}
+ *   `null` إن لم يكن الملفُّ UTF-16
+ */
+export function decodeUtf16ForScan(buffer) {
+  const detected = detectUtf16(buffer);
+  if (detected === null) return null;
+  const { encoding, bom } = detected;
+  const body = bom ? buffer.subarray(2) : buffer;
+  if (body.length % 2 !== 0) {
+    return { encoding, error: `طولٌ فرديٌّ (${body.length} بايت) لا يُفَكُّ بـ${encoding}` };
+  }
+  // ‏`TextDecoder` يعرفُ `utf-16le` وحدَه في كلِّ بناءاتِ Node؛ فالكبيرُ الطرفِ يُقلَبُ زوجاً زوجاً.
+  const le = encoding === 'utf-16be' ? Buffer.from(body).swap16() : body;
+  try {
+    const text = new TextDecoder('utf-16le', { fatal: true, ignoreBOM: true }).decode(le);
+    return { encoding, text };
+  } catch {
+    return { encoding, error: `تسلسلٌ غيرُ صالحٍ بـ${encoding} (‏نصفُ زوجٍ بديلٍ يتيم)` };
+  }
+}
+
+/**
+ * فكٌّ متساهلٌ بالطرفين (‏بلا `fatal`، والبايتُ الفرديُّ الأخيرُ مُسقَط) لكلِّ ملفٍّ فيه NUL لم يُكشَفْ
+ * UTF-16 صريحاً: سرٌّ بـUTF-16 محشوٌّ بأصفارٍ تُفسِدُ نمطَ التناوبِ لا يختفي بذلك.
+ * @param {Buffer} buffer
+ * @returns {string[]}
+ */
+function lenientUtf16(buffer) {
+  const even = buffer.subarray(0, buffer.length - (buffer.length % 2));
+  const decoder = new TextDecoder('utf-16le', { ignoreBOM: true });
+  return [decoder.decode(even), decoder.decode(Buffer.from(even).swap16())];
+}
+
+/**
+ * النصوصُ التي تُشغَّلُ عليها الكواشف: الخامُّ بـUTF-8 دائماً؛ والمفكوكُ صارماً إن كُشِفَ UTF-16
+ * (‏وتعذُّرُه `unscanned`)؛ وإلا فالمفكوكُ متساهلاً بالطرفين إن كانَ في الملفِّ NUL.
+ * والوسائطُ الحقيقيّةُ بتوقيعِها (‏XIR-012) بالمتساهلِ وحدَه، وتبقى على الكواشفِ البنيويّة.
+ * @param {Buffer} buffer - بايتاتُ الملف
+ * @param {{ media?: boolean }} [options]
+ * @returns {{ texts: string[], unscanned?: string }}
+ */
+export function textsForScan(buffer, options = {}) {
+  const texts = [buffer.toString('utf8')];
+  // الوسائطُ الحقيقيّةُ بايتاتُها ليست نصّاً: لا فكَّ صارماً ولا `unscanned`، والمتساهلُ وحدَه
+  // — فرأسُ PEM بـUTF-16 مدسوسٌ في PNG حقيقيٍّ تلتقطُه الكواشفُ البنيويّة.
+  if (options.media === true) return { texts: [...texts, ...lenientUtf16(buffer)] };
+  const decoded = decodeUtf16ForScan(buffer);
+  if (decoded !== null) {
+    if ('error' in decoded) return { texts, unscanned: decoded.error };
+    texts.push(decoded.text);
+    return { texts };
+  }
+  if (buffer.includes(0)) texts.push(...lenientUtf16(buffer));
+  return { texts };
+}
+
+/**
+ * يُسقِطُ تكرارَ المطابقةِ نفسِها من الخامِّ والمفكوك (‏المعرّفُ والسطرُ والمقتطف).
+ * @template {{ id: string, line: number, excerpt: string }} T
+ * @param {T[]} findings
+ * @returns {T[]}
+ */
+export function dedupeFindings(findings) {
+  const seen = new Set();
+  return findings.filter((f) => {
+    const key = `${f.id}\u0000${f.line}\u0000${f.excerpt}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
