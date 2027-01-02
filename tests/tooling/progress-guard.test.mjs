@@ -47,7 +47,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { registerTmpRoot } from '../helpers/tmp-roots.mjs';
 import { readProgressFacts } from '../../scripts/progress-facts.mjs';
-import { auditWorkLogIds, collectHeadings } from '../../scripts/guard-work-log-ids.mjs';
+import {
+  auditMapDuplicates,
+  auditWorkLogIds,
+  collectHeadings,
+  HISTORICAL_MAP_DUPLICATES,
+} from '../../scripts/guard-work-log-ids.mjs';
 
 const repoRoot = process.cwd();
 const guard = path.join(repoRoot, 'scripts', 'guard-progress.mjs');
@@ -334,6 +339,68 @@ test('انحرافُ §2.1 «النسبة المعتمدة الآن» يُغلق
       'allowed_gaps:\n  - id: WL-003\n    reason: استُهلِكَ في رسالةِ كوميتٍ ووُثِّقَ جماعةً\nallowed_duplicates: []\n';
     const { failures } = auditWorkLogIds({ logText, configText });
     assert.deepEqual(failures, []);
+  });
+
+  // ‏R7 (‏`WL-798`، `XIR-015`): الصفوفُ المكرَّرةُ في الخريطةِ المقروءةِ للبشر.
+  /**
+   * @param {string} id المعرِّف.
+   * @param {string} text نصُّ الصفّ.
+   * @returns {string} صفُّ خريطة.
+   */
+  const MAP_ROW = (id, text) => `| \`${id}\` | ${text} | محجوزٌ مؤقّتٌ |`;
+  const NO_BASELINE = new Map();
+
+  test('R7: صفٌّ مكرَّرٌ حرفيّاً في الخريطةِ يُرفَضُ — وهو عيبُ XIR-015 على #56', () => {
+    const row = MAP_ROW('WL-790', 'محجوزٌ لمُدخلةٍ على فرعٍ مفتوح');
+    const mapText = ['| المعرِّف | السبب | الحال |', '| --- | --- | --- |', row, row].join('\n');
+    const failures = auditMapDuplicates(mapText, NO_BASELINE);
+    assert.ok(failures.some((m) => m.startsWith('R7: صفٌّ مكرَّرٌ حرفيّاً 2')));
+    assert.ok(failures.some((m) => m.includes('WL-790 له 2 صفوفٍ') && m.includes('بلا تجميدٍ')));
+    // ‏وعبرَ الواجهةِ الكاملة: الحاجزُ يرسبُ بها.
+    const { failures: all } = auditWorkLogIds({
+      logText: logOf([3, 2, 1]),
+      configText: EMPTY_CONFIG,
+      mapText,
+      mapDuplicateBaseline: NO_BASELINE,
+    });
+    assert.ok(all.some((m) => m.startsWith('R7:')));
+  });
+
+  test('R7: معرِّفٌ مكرَّرٌ بنصَّين مختلفين يُرفَضُ ما لم يُجمَّدْ بعددِه', () => {
+    const mapText = [MAP_ROW('WL-800', 'حجزٌ أوّل'), MAP_ROW('WL-800', 'حجزٌ ثانٍ')].join('\n');
+    assert.ok(
+      auditMapDuplicates(mapText, NO_BASELINE).some((m) => m.includes('WL-800 له 2 صفوفٍ')),
+    );
+    assert.deepEqual(auditMapDuplicates(mapText, new Map([['WL-800', 2]])), []);
+    // ‏المُجمَّدُ بعددٍ آخرَ لا يُسكِتُ صفّاً ثالثاً.
+    const three = [mapText, MAP_ROW('WL-800', 'حجزٌ ثالث')].join('\n');
+    assert.ok(
+      auditMapDuplicates(three, new Map([['WL-800', 2]])).some((m) => m.includes('والمُجمَّدُ 2')),
+    );
+    // ‏والتجميدُ لا يُسكِتُ التكرارَ الحرفيّ.
+    const literal = [MAP_ROW('WL-800', 'حجزٌ أوّل'), MAP_ROW('WL-800', 'حجزٌ أوّل')].join('\n');
+    assert.ok(
+      auditMapDuplicates(literal, new Map([['WL-800', 2]])).some((m) => m.includes('حرفيّاً')),
+    );
+  });
+
+  test('R7: تجميدٌ زالَ تكرارُه يُرفَضُ — لا مقبرةَ أعذار', () => {
+    const mapText = MAP_ROW('WL-800', 'حجزٌ واحد');
+    assert.ok(
+      auditMapDuplicates(mapText, new Map([['WL-800', 2]])).some((m) =>
+        m.includes('تجميدٌ بلا محلٍّ'),
+      ),
+    );
+  });
+
+  test('R7: الخريطةُ الحاضرةُ نظيفةٌ، والتجميدُ التاريخيُّ عشرونَ معرِّفاً لا يكبر', () => {
+    const mapText = readFileSync(path.join(repoRoot, 'docs/audit/work-log-id-map.md'), 'utf8');
+    assert.deepEqual(auditMapDuplicates(mapText), []);
+    assert.equal(HISTORICAL_MAP_DUPLICATES.size, 20);
+    for (const id of HISTORICAL_MAP_DUPLICATES.keys()) {
+      const n = Number(id.slice(3));
+      assert.ok(n >= 729 && n <= 753, `${id} خارجَ المدى التاريخيّ`);
+    }
   });
 
   test('R4: استثناءُ فجوةٍ صارَ له عنوانٌ يُرفَضُ — لا مقبرةَ أعذارٍ', () => {

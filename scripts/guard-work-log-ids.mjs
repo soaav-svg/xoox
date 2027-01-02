@@ -26,6 +26,10 @@
 //   R6: الترتيبُ تنازليٌّ — كلُّ مُدخلةٍ يَلِيها ما هو أقدمُ منها (أو مُكرَّرٌ مُعلَنٌ)،
 //       لأنّ المُدخلةَ الأحدثَ في الأعلىِ مباشرةً بعدَ الفاصلِ. مُدخلةٌ يَسبِقُها
 //       أصغرُ منها في الرقمِ هو خرقٌ للترتيبِ. والتكرارُ المُعلَنُ وحده يُقبَل.
+//   R7 (‏`WL-798`، `XIR-015`): في الخريطةِ المقروءةِ للبشرِ لا صفَّ مكرَّراً حرفيّاً أبداً، ولا معرِّفَ
+//       يتكرّرُ صفُّه إلا ما جُمِّدَ في `HISTORICAL_MAP_DUPLICATES` بعددِه بالضبط — حجوزاتٌ قديمةٌ
+//       أُعلِنت على فروعٍ متعدّدةٍ فأُلحِقَ كلٌّ بصفٍّ، وحذفُها تعديلٌ لدليلٍ تاريخيٍّ. والقائمةُ لا تكبرُ:
+//       معرِّفٌ جديدٌ مكرَّرٌ يرسب، ومُجمَّدٌ تغيّرَ عددُه يرسبُ حتّى تُحدَّثَ القائمةُ عن قصد.
 //
 // **حدٌّ معلَنٌ لا يُتجاوَزُ:** هذا حاجزُ **اتّصالِ ترقيمٍ** لا حاجزُ **صدقِ
 // مضمونٍ**: يقيسُ أنّ المعرِّفاتِ متّصلةٌ مُفرَدةٌ، **ولا يقيسُ أنّ المُدخلةَ
@@ -51,6 +55,84 @@ const CONFIG_PATH = 'config/work-log-ids.yaml';
 const MAP_PATH = 'docs/audit/work-log-id-map.md';
 
 const ID_PATTERN = /WL-(\d{3})/gu;
+
+/**
+ * ‏R7: معرِّفاتُ الخريطةِ التي تكرّرَ صفُّها قبلَ `WL-798` (‏قياسُ `main@ba6d542a`)، بعددِ صفوفِها.
+ * مُجمَّدةٌ: لا يُضافُ إليها لإسكاتِ تكرارٍ جديد.
+ * @type {ReadonlyMap<string, number>}
+ */
+export const HISTORICAL_MAP_DUPLICATES = new Map([
+  ['WL-729', 2],
+  ['WL-730', 2],
+  ['WL-731', 4],
+  ['WL-732', 3],
+  ['WL-733', 2],
+  ['WL-734', 2],
+  ['WL-735', 2],
+  ['WL-741', 2],
+  ['WL-742', 2],
+  ['WL-743', 2],
+  ['WL-744', 2],
+  ['WL-745', 2],
+  ['WL-746', 2],
+  ['WL-747', 4],
+  ['WL-748', 4],
+  ['WL-749', 4],
+  ['WL-750', 3],
+  ['WL-751', 3],
+  ['WL-752', 2],
+  ['WL-753', 2],
+]);
+
+const MAP_ROW_PATTERN = /^\| `(WL-\d{3})` \|/u;
+
+/**
+ * ‏R7: صفوفُ الخريطةِ المكرَّرة.
+ * @param {string} mapText نصُّ الخريطة.
+ * @param {ReadonlyMap<string, number>} baseline المُجمَّدُ بعددِه.
+ * @returns {string[]} الإخفاقات.
+ */
+export function auditMapDuplicates(mapText, baseline = HISTORICAL_MAP_DUPLICATES) {
+  /** @type {string[]} */
+  const failures = [];
+  /** @type {Map<string, number>} */
+  const rowCounts = new Map();
+  /** @type {Map<string, number>} */
+  const idCounts = new Map();
+  for (const line of mapText.split('\n')) {
+    const match = MAP_ROW_PATTERN.exec(line);
+    if (!match?.[1]) continue;
+    const row = line.trimEnd();
+    rowCounts.set(row, (rowCounts.get(row) ?? 0) + 1);
+    idCounts.set(match[1], (idCounts.get(match[1]) ?? 0) + 1);
+  }
+  for (const [row, count] of rowCounts) {
+    if (count > 1) {
+      failures.push(`R7: صفٌّ مكرَّرٌ حرفيّاً ${count} مرّاتٍ في ${MAP_PATH}: ${row.slice(0, 80)}`);
+    }
+  }
+  for (const [id, count] of idCounts) {
+    if (count === 1) continue;
+    const frozen = baseline.get(id);
+    if (frozen !== count) {
+      failures.push(
+        `R7: المعرِّفُ ${id} له ${count} صفوفٍ في ${MAP_PATH}${
+          frozen === undefined ? ' بلا تجميدٍ تاريخيّ' : ` والمُجمَّدُ ${frozen}`
+        }`,
+      );
+    }
+  }
+  for (const [id, frozen] of baseline) {
+    const count = idCounts.get(id) ?? 0;
+    // ‏صفٌّ واحدٌ بقيَ من مُجمَّدٍ = أُزيلَ التكرارُ فتُحدَّثُ القائمة؛ وغيابُه كلّيّاً نصٌّ لا يخصُّه.
+    if (count === 1) {
+      failures.push(
+        `R7: تجميدٌ بلا محلٍّ — ${id} مُجمَّدٌ ${frozen} والمقيسُ ${count}؛ يُحدَّثُ HISTORICAL_MAP_DUPLICATES`,
+      );
+    }
+  }
+  return failures;
+}
 
 /**
  * @param {string} relative مسارٌ نسبيٌّ من جذرِ المستودعِ.
@@ -86,10 +168,15 @@ export function collectHeadings(logText) {
 }
 
 /**
- * @param {{ logText: string, configText: string, mapText?: string }} input النصوصُ المقيسةُ.
+ * @param {{ logText: string, configText: string, mapText?: string, mapDuplicateBaseline?: ReadonlyMap<string, number> }} input النصوصُ المقيسةُ.
  * @returns {{ failures: string[], total: number, unique: number, max: number, gaps: number[] }} حكمُ القياسِ.
  */
-export function auditWorkLogIds({ logText, configText, mapText = '' }) {
+export function auditWorkLogIds({
+  logText,
+  configText,
+  mapText = '',
+  mapDuplicateBaseline = HISTORICAL_MAP_DUPLICATES,
+}) {
   /** @type {string[]} */
   const failures = [];
   const headings = collectHeadings(logText);
@@ -204,6 +291,9 @@ export function auditWorkLogIds({ logText, configText, mapText = '' }) {
       failures.push(`R5: استثناءٌ غيرُ مشروحٍ في ${MAP_PATH}: ${label}`);
     }
   }
+
+  // R7
+  if (mapText.length > 0) failures.push(...auditMapDuplicates(mapText, mapDuplicateBaseline));
 
   return { failures, total: headings.length, unique: counts.size, max, gaps };
 }
