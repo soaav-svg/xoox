@@ -1,3 +1,30 @@
+### [2027-01-02] — WL-799 — **مزامنةُ `#52` (‏`XIR-002`/`XIR-010`) مع `main@ba6d542a` بعدَ دمجِ `#51`: تعارضاتُ الذاكرةِ محلولةٌ بالطرفين، والمصفوفةُ 93 صفّاً؛ لا تغيّرَ في المضمونِ الذي تحقّقَ منه المراجع**
+
+- **المنفِّذ:** Perplexity Computer (‏حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، بتوجيهِ «XIR-8» (‏المرحلةُ ب-6)، ومراجعةِ `xuuux-voox` على `739e84ce` (‏INCOMPLETE: «يلزم إعادة تأسيسه على `main` بعد دمج #51»).
+- **المسار والخطوة:** فرعُ `wl-788-xir002-xir010` (‏`#52`)، وأساسُه الآنَ `main`، مُزامَنٌ بكوميتِ دمجٍ مع `main@ba6d542a`. `M11.02` و`M0.06`.
+- **الحالةُ بعدَ العمل:** 🟨 غيرُ مدموج؛ يحتاجُ CI أخضرَ واعتماداً على الرأسِ الجديد. **معيارُ قبولِ `XIR-002` لا يُقاسُ إلا على `main` بعدَ الدمج.**
+- **ما تمَّ فعلاً:**
+  1. **كوميتُ الدمج:** التعارضُ في ستّةِ ملفّاتِ ذاكرةٍ ومولَّدة، وحُلَّ بإبقاءِ الطرفين:
+     - مُدخلةُ `WL-790` في موضعِها التنازليِّ تحتَ `WL-795`، وسطرُها في `PROJECT_STATUS.md` تحتَ سطرِ `WL-795`.
+     - صفوفُ `XIR-002` و`XIR-010` و`EVIDENCE-XUUX-PRIVATE` أُعيدَ وضعُها على سجلِّ `main` في §4.6 و§8 بنصِّها. فصارت المصفوفةُ 93 صفّاً و`B = 14`، وعدّادُها في `tests/tooling/guard-doc-counts.test.mjs` على نسخةِ `main`.
+     - استثناءُ فجوةِ `WL-790` محذوفٌ لأنّ مُدخلتَه صارت حاضرة.
+     - `HANDOFF.md` و`UNIFIED_DEBT_REGISTER.md` مُعادا التوليد.
+  2. `WL-796` و`WL-797` و`WL-798` محجوزةٌ في `config/work-log-ids.yaml` و`docs/audit/work-log-id-map.md`، لأنّ مُدخلاتِها على طلباتٍ غيرِ مدموجة (‏`#60`، وطلبُ `WL-797`، و`#56`).
+  3. **لا تغيّرَ في المضمون** الذي تحقّقَ منه المراجعُ على `739e84ce`: `ci.yml` و`tests/tooling/ci-gates.test.mjs` و`docs/CURRENT_STATE.md` وملفّاتُ `audit/` ووثيقةُ القرارِ كما هي.
+- **الدليل:**
+  1. `node --test tests/tooling/guard-doc-counts.test.mjs tests/tooling/ci-gates.test.mjs` ⇒ **92/92**.
+  2. `node scripts/guard-work-log-ids.mjs` ⇒ 0. و`typecheck` و`lint` و`format:check` ⇒ نظيفة، و`guard:project-state` ⇒ 0.
+  3. لا طفرةَ جديدة: لا منطقَ تغيّر. وطفرتا `XIR-002` في `WL-790` قائمتانِ في `ci-gates`.
+- **ما لم يتم ولماذا:**
+  - `BLOCKED` عندَ المراجع: نسخةُ التاريخِ في `soaav-svg/xuux` تعطيه 404. الوصولُ إليها إعدادٌ للمالك، ولم أغيّره.
+  - تغييرُ قاعدةِ الحمايةِ في `XIR-010` قرارُ المالك.
+  - ولا دمجَ بحكمِ المنفِّذ.
+- **الديون:** لا صفَّ جديد. `RISK-0054 = NO-GO`.
+- **غيرُ متأثِّرٍ:** `docs/CURRENT_STATE.md` في هذه المُدخلة، إذ تصحيحُه في `WL-790` بلا تغيير. و`version.json` والنسبةُ خارجَ التفويض.
+- **الملفات المتأثرة:** `PROJECT_STATUS.md`، `config/work-log-ids.yaml`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/audit/work-log-id-map.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** `#56` وطلبُ `WL-797` يضيفُ كلٌّ منهما صفّاً ويجعلانِ المصفوفةَ 91، وهذا يجعلُها 93. ومَن يُدمَجُ بعدَ الآخرِ يزامِنُ ويعيدُ العدّ. وكذلك `#55` و`#58` و`#60`.
+
 ### [2027-01-02] — WL-795 — **`XIR-020` و`XIR-021` في `scan-private-keys`: المسارُ الصريحُ الغائبُ `UNSCANNED` يُفشِلُ الفحصَ بدلَ «نظيف»، ومسارُ الملفِّ المفردِ يُعرَضُ بنفسِه لا `ملف/ملف`**
 
 - **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائم، استجابةً لسجلِّ عيوبِ المراجعِ المستقلِّ `xuuux-voox` للدورةِ XIR-6 (‏الفرعُ `independent-review`، `ed5d2042`) على `main@81b24cfc`.
@@ -19,6 +46,30 @@
 - **الملفات المتأثرة:** `scripts/scan-private-keys.mjs`، `tests/tooling/scan-private-keys.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `docs/roadmap/05-work-log.md`، `PROJECT_STATUS.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `config/work-log-ids.yaml`، `docs/audit/work-log-id-map.md`.
 - **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
 - **الأثر على المسارات الأخرى:** `#52` و`#55` و`#56` و`#58` تلمسُ `06-debt-register.md` وعدّادَ §8 وملفّاتِ الذاكرة؛ مَن يُدمَجُ بعدَ الآخرِ يزامِنُ بكوميتِ دمجٍ ويعيدُ العدّ.
+
+### [2027-01-01] — WL-790 — **`XIR-002`: حراسُ الأمنِ في CI بـ`!cancelled()` (‏ومعها فحصا الأسرارِ والمفاتيح)؛ و`XIR-010`: تصحيحٌ مؤرَّخٌ لـ`CURRENT_STATE` §9.4 ورأسِه؛ وقرارُ المالكِ في `ovvvog/xuux` ومستودعِ الأدلّة؛ ووثائقُ المراجعِ في `audit/` (‏`XIR-002`، `XIR-010`، `EVIDENCE-XUUX-PRIVATE`)**
+
+- **المنفِّذ:** Perplexity Computer (حسابُ `soaav-svg`) بتكليفِ المالكِ الدائمِ «التوجيه الشامل للوكيل المنفّذ الجديد» (‏2027-01-01، البندانِ `P0-3` و`P0-5`، و§6.4 و§10)، وبقرارِ المالكِ المكتوبِ في 2027-01-01 07:19 +03.
+- **المسار والخطوة:** فرعُ `wl-788-xir002-xir010` (‏`#52`) مكدَّسٌ على `wl-786-xir-scanner-fixes` (‏`#51`) ومُزامَنٌ معه بكوميتِ دمجٍ؛ يُعادُ توجيهُه إلى `main` بعدَ حسمِ `#51` (‏توجيهُ المراجعِ في XIR-2). `M11.02` و`M0.06` (‏توثيقٌ فقط، لا تغييرَ في القاعدة).
+- **ترقيمٌ:** كانت هذه المُدخلةُ `WL-788` على الرأسِ `24a4afa3`؛ صارت `WL-790` لأنّ `WL-789` دخلَ `#51` بعدَها، و`WL-788` يبقى فجوةً دائمةً مُعلَنةً في `config/work-log-ids.yaml`.
+- **الحالةُ بعدَ العمل:** 🟨 مُصلَحٌ ومقيسٌ محلّيّاً، غيرُ مدموج؛ يحتاجُ دمجَ `#51` أوّلاً ثمّ مراجعةً مستقلّة. **معيارُ قبولِ `XIR-002` لا يُقاسُ إلا على `main` بعدَ الدمج.**
+- **ما تمَّ فعلاً:**
+  1. **`XIR-002`:** `if: ${{ !cancelled() }}` على خطواتِ `gen:sbom` و`audit:check` و`guard:supply-chain`، و**بتوصيةِ المراجعِ في XIR-2** على `scan:secrets` و`scan:keys -- --production` (‏تليانِ `guard:project-state` فكانَ احمرارُه يُسقِطُهما). الوظيفةُ تبقى فاشلةً إن فشلَ ما قبلَها، فالشرطُ لا يُخفي فشلاً. واختبارانِ في `tests/tooling/ci-gates.test.mjs` يُحلِّلانِ YAML.
+  2. **`XIR-010`:** تصحيحٌ مؤرَّخٌ تحتَ §9 البندِ 4، وتصحيحٌ مؤرَّخٌ فوقَ سطرِ «آخرُ تحقُّقٍ» في الرأس. لا حذفَ لنصٍّ قديم.
+  3. **قرارُ المالك:** `docs/decisions/WL-790-owner-decision-xuux-relocation.md` بنصِّه الحرفيِّ وسجلِّ تنفيذِه: النقلُ الأصليُّ مرفوضٌ (‏`422`)، فنُسِخَ المستودعُ مرآويّاً إلى `soaav-svg/xuux` الخاصِّ بمطابقةِ المراجع، وصُدِّرت بياناتُه وسجلّاتُه لأرشيفٍ في `soaav-svg/xuux-evidence`. وصفُّ `EVIDENCE-XUUX-PRIVATE` انتقلَ من `C` إلى `B`. وتنبيهٌ مؤرَّخٌ مركزيٌّ في `docs/README.md` (‏الـ482 رابطاً تاريخيّةٌ لا تُتَّبَعُ دليلاً، وخطرُ تسجيلِ اسمِ `ovvvog` بعدَ حذفِها)، وتحديثٌ مؤرَّخٌ في رأسِ `docs/CURRENT_STATE.md`.
+  4. **`audit/`:** `DEFECT-REGISTER.md` بنسختِه الجديدةِ (‏13 عيباً) و`INDEPENDENT-REVIEW-TO-EXECUTOR.md` و`INDEPENDENT-REVIEW-TO-OWNER.md` (‏تقريرا المراجعِ في XIR-2) منسوخةٌ **حرفيّاً** من مرفقاتِ المالك، وأُزيلت علامةُ التجاوزِ التي كانت في السطرِ 111 من النسخةِ السابقة. ورأسُ كتلةِ PGP التوثيقيُّ (‏السطرُ 114) مُستثنىً في `config/pinned-evidence.json` ببصمةِ الملفِّ والسطرِ والكاشفِ (‏آليّةُ `WL-789`)، وثُبِّتت فيه الوثائقُ الخمسُ المنسوخةُ ببصماتِها. و`EXECUTOR-STATE.md` و`EXECUTOR-REPORT-TO-OWNER.md` مُحدَّثانِ للدورة 2.
+  5. **المزامنةُ مع `#51`:** تعارضُ ملفّاتِ الذاكرةِ حُلَّ بإبقاءِ الجانبَين؛ وصفوفُ §8 ‏**91** (‏`tests/tooling/guard-doc-counts.test.mjs` مُحدَّثٌ من 88).
+  6. **[‏بعدَ مراجعةِ XIR-3، 2027-01-01:]** تصحيحاتُ المراجعِ الوثائقيّةُ الثلاثة: في `docs/decisions/WL-790-owner-decision-xuux-relocation.md` §3 المراجعاتُ «726 ملفّاً، 411 غيرُ فارغ، 555 مراجعة»، والآثارُ **6** (‏«7» السابقُ بلا سند)، والمستشهَدُ بها **201** لا 199 (‏قياسي: فاتت `34693987135` و`34694897574`، سجلّاهما `410`). والأرشيفُ مُصحَّحٌ بملحقَين مؤرَّخَين (‏223 سجلّاً فارغاً لا 5؛ وبياناتُ التشغيلتَين) حتّى `c324ca6c` دونَ تعديلِ `README.md`. و`audit/README.md` يُعلِنُ النسخَ **لقطةً مؤرَّخةً** مصدرُها فرعُ `independent-review` (‏`7279bb78`، والرأسُ `f8169e1b`).
+- **الدليل:**
+  1. `node --test tests/tooling/ci-gates.test.mjs` ⇒ **23/23**؛ وطفرةُ حذفِ الشرطِ عن `scan:keys` ⇒ **22/23**، وطفرةُ `audit:check` السابقةُ ⇒ راسبةٌ كذلك.
+  2. `cmp` للنسخِ الخمسِ مع المرفقاتِ ⇒ مطابقة؛ و`scan:secrets` و`scan:keys` ⇒ 0؛ و`tests/tooling/pinned-evidence.test.mjs` ⇒ **11/11**.
+  3. `git ls-remote` للمصدرِ والوجهةِ ⇒ 762 مرجعاً و762، **0 اختلاف** (‏31 فرعاً و4 `refs/evidence/*` و726 رأسَ طلبٍ في `refs/archive/pull/*` وHEAD)؛ واستنساخُ فرعِ الأرشيفِ و`sha256sum -c SHA256SUMS` ⇒ مطابق (‏3587 ملفّاً).
+  4. `guard:project-state` بأساسِ `wl-786-xir-scanner-fixes`، و`guard:doc-counts`، و`format:check`، و`node --test tests/tooling/` قبلَ الدفع (‏نتائجُها في تعليقِ الطلب).
+- **ما لم يتم ولماذا:** **حذفُ منظّمةِ `ovvvog` محجوب:** `DELETE orgs/ovvvog` ⇒ 404 ويطلبُ صلاحيّةَ `admin:org` غيرَ الممنوحةِ لرمزِ المنفِّذ؛ فيحتاجُ المالكَ من إعداداتِ المنظّمة. أمّا الأرشيفُ (‏`soaav-svg/xuux-evidence@707ee02c`، مُتحقَّقٌ باستنساخٍ جديد) وأرشفةُ `soaav-svg/xuux` فتمّا. و1038 سجلَّ تشغيلةٍ منتهيَ الصلاحيةِ أو غيرَ موجودٍ لا يُستعاد. ولا تغييرَ في القاعدة (‏`M0.06`). ولا إعادةَ قياسٍ لادعاءاتِ §5 (‏`P1-5`). وتقسيمُ المستودعاتِ الذي اقترحَه المراجعُ لم يقرّرْه المالكُ فلم يبدأ.
+- **الديون:** صفوفُ `XIR-002` و`XIR-010` و`EVIDENCE-XUUX-PRIVATE` في §4.6 و§8؛ لا إغلاقَ بحكمِ المنفِّذ؛ `RISK-0054 = NO-GO`.
+- **الملفات المتأثرة:** `.github/workflows/ci.yml`، `PROJECT_STATUS.md`، `audit/DEFECT-REGISTER.md`، `audit/EXECUTOR-DIRECTIVE.md`، `audit/EXECUTOR-REPORT-TO-OWNER.md`، `audit/EXECUTOR-STATE.md`، `audit/FORENSIC-REVIEW.md`، `audit/INDEPENDENT-REVIEW-TO-EXECUTOR.md`، `audit/INDEPENDENT-REVIEW-TO-OWNER.md`، `audit/README.md`، `config/pinned-evidence.json`، `docs/CURRENT_STATE.md`، `docs/HANDOFF.md`، `docs/READINESS_REPORT.md`، `docs/README.md`، `docs/decisions/WL-790-owner-decision-xuux-relocation.md`، `docs/roadmap/05-work-log.md`، `docs/roadmap/06-debt-register.md`، `docs/roadmap/UNIFIED_DEBT_REGISTER.md`، `tests/tooling/ci-gates.test.mjs`، `tests/tooling/guard-doc-counts.test.mjs`.
+- **الـ commit:** يُقرَأُ بـ`git rev-parse HEAD` عندَ الدفع.
+- **الأثر على المسارات الأخرى:** على `main` الأحمرِ بـ`R7` ستظهرُ الخطواتُ الأمنيّةُ بنتيجتِها؛ والروابطُ التاريخيّةُ إلى المستودعِ القديمِ تُقرَأُ بالتنبيهِ المركزيّ.
 
 ### [2027-01-01] — WL-789 — **ردٌّ على مراجعةِ `#51` (‏XIR-2): `XIR-011` الدليلُ المثبَّتُ مُعادٌ بايتاً ببايتٍ ومحروسٌ ببصمتِه، و`XIR-012` الوسائطُ تُعرَفُ بتوقيعِها لا بامتدادِها، و`XIR-014` السجلُّ الموحَّدُ مُعادُ التوليد**
 

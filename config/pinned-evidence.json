@@ -1,5 +1,5 @@
 {
-  "$comment": "أدلةٌ مثبَّتةٌ بايتاً ببايت (XIR-011، WL-789). لا يُعدَّل ملفٌّ هنا؛ الاختبار tests/tooling/pinned-evidence.test.mjs يفشل عند تغيّر بايتٍ واحد. scanAllow استثناءٌ للماسح بالمسار والسطر والمعرّف، ولا يسري إلا إن طابقت البصمة.",
+  "$comment": "أدلةٌ مثبَّتةٌ بايتاً ببايت (XIR-011، WL-789). لا يُعدَّل ملفٌّ هنا؛ الاختبار tests/tooling/pinned-evidence.test.mjs يفشل عند تغيّر بايتٍ واحد. scanAllow استثناءٌ للماسح بالمسار والسطر والمعرّف، ولا يسري إلا إن طابقت البصمة. ووثائقُ audit/ المنسوخةُ حرفيّاً من مرفقاتِ المالك (WL-790): تحديثُ المراجعِ لها يُحدِّثُ بصمتَها هنا في مُدخلةٍ جديدةٍ لا بتعديلِ النص.",
   "files": [
     {
       "path": "docs/external-review/reports/M11.05-round-7-model-council-report-gpt-6-1-sol.md",
@@ -20,6 +20,50 @@
       "sha256": "2e2a5fbbdd1c03c00deb34b3ae30aa4c98b88091544860cb1bf005a6a84116ee",
       "bytes": 28284,
       "pinnedBy": "WL-430"
+    },
+    {
+      "path": "audit/DEFECT-REGISTER.md",
+      "sha256": "a746db5292088c382052513205280d58d56dcf9f21c3afa91d7b0abd892a3998",
+      "bytes": 19658,
+      "pinnedBy": "WL-790",
+      "scanAllow": [
+        {
+          "scanner": "secrets",
+          "line": 114,
+          "id": "PRIVATE_KEY_BLOCK",
+          "reason": "رأسُ كتلةِ PGP نصّاً داخلَ وصفِ المراجعِ للعيبِ XIR-008 (‏مادّةٌ توثيقيّةٌ لا مفتاح)؛ الوثيقةُ منسوخةٌ حرفيّاً من مرفقِ المالك"
+        },
+        {
+          "scanner": "keys",
+          "line": 114,
+          "id": "PGP_PRIVATE_KEY_BLOCK",
+          "reason": "رأسُ كتلةِ PGP نصّاً داخلَ وصفِ المراجعِ للعيبِ XIR-008 (‏مادّةٌ توثيقيّةٌ لا مفتاح)؛ الوثيقةُ منسوخةٌ حرفيّاً من مرفقِ المالك"
+        }
+      ]
+    },
+    {
+      "path": "audit/INDEPENDENT-REVIEW-TO-EXECUTOR.md",
+      "sha256": "12172a8a4253bd51d39e3351bdae251ebadb4a41ef9c637fbeb35e0bf1418a4a",
+      "bytes": 8343,
+      "pinnedBy": "WL-790"
+    },
+    {
+      "path": "audit/INDEPENDENT-REVIEW-TO-OWNER.md",
+      "sha256": "95c725048c1635c9691d2d6e5675dba9e54e0993f71f139b34c32a4c525222c0",
+      "bytes": 11973,
+      "pinnedBy": "WL-790"
+    },
+    {
+      "path": "audit/FORENSIC-REVIEW.md",
+      "sha256": "5d9251988a4a11a1c5ca22e02aa769feae813d6f03b2d1b52f73ba6cd57f214d",
+      "bytes": 11727,
+      "pinnedBy": "WL-790"
+    },
+    {
+      "path": "audit/EXECUTOR-DIRECTIVE.md",
+      "sha256": "73cb45a164fbaf30acfbfc49d322cd229cb617e61d7b44888b66322481dee87c",
+      "bytes": 26891,
+      "pinnedBy": "WL-790"
     }
   ]
 }

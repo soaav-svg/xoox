@@ -578,3 +578,64 @@ test('WL-672 — الاستثناءُ لا يعودُ إلى النموّ: ال�
     'الاستثناءُ ملفٌّ واحدٌ كما أذنَ المالكُ في WL-601',
   );
 });
+
+// WL-790 (‏XIR-002): حراسُ الأمنِ وسلسلةِ التوريدِ لا تُتخطّى لأنّ حاجزاً قبلَها سقط.
+// كانت الخطواتُ متسلسلةً fail-fast، فحاجزُ مسكِ الدفاترِ `R7` (‏`guard:skip-baseline`) إذا احمرَّ
+// على `main` بعدَ دمجٍ يمسُّ النطاقِ أسقطَ `gen:sbom` و`audit:check` و`guard:supply-chain`
+// تخطّياً (‏التشغيلةُ `53044336827` على `d9cd840b`). والشرطُ `!cancelled()` يُظهرُ نتيجتَها دائماً
+// إلا عندَ الإلغاء، ولا يُخفي فشلَ ما قبلَها لأنّ الوظيفةَ تبقى فاشلة.
+test('XIR-002: خطواتُ gen:sbom وaudit:check وguard:supply-chain مشروطةٌ بـ!cancelled() وتلي حاجزَ R7', async () => {
+  const { parse } = await import('yaml');
+  const doc = parse(workflow);
+  const security = ['gen:sbom', 'audit:check', 'guard:supply-chain'];
+  let seen = 0;
+  for (const [jobId, job] of Object.entries(doc.jobs ?? {})) {
+    /** @type {Array<{ run?: string, if?: string }>} */
+    const steps = job.steps ?? [];
+    const r7 = steps.findIndex((s) => /npm run guard:skip-baseline\b/u.test(s.run ?? ''));
+    for (const [index, step] of steps.entries()) {
+      const script = security.find((name) =>
+        new RegExp(`npm run ${name}(?![\\w:-])`, 'u').test(step.run ?? ''),
+      );
+      if (!script) continue;
+      seen += 1;
+      const condition = String(step.if ?? '').replace(/\s+/gu, '');
+      assert.ok(
+        condition === '${{!cancelled()}}' ||
+          condition === '!cancelled()' ||
+          /always\(\)/u.test(condition),
+        `${jobId}: خطوةُ ${script} بلا شرطٍ يمنعُ تخطّيَها بعدَ فشلٍ سابق (‏XIR-002)`,
+      );
+      if (r7 !== -1)
+        assert.ok(index > r7, `${jobId}: ${script} يجبُ أن تليَ R7 ليُقاسَ الشرطُ فعلاً`);
+    }
+  }
+  assert.equal(seen, security.length, 'كلُّ خطوةٍ أمنيّةٍ موجودةٌ في ci.yml مرّةً واحدة');
+});
+
+// WL-790 (‏توصيةُ المراجعِ في XIR-2): فحصا الأسرارِ والمفاتيحِ يليانِ `guard:project-state` بلا شرط،
+// فاحمرارُه كانَ يُسقِطُهما تخطّياً. الآن `!cancelled()` عليهما، ويليانِ حاجزَ ذاكرةِ المشروع.
+test('XIR-002: scan:secrets وscan:keys مشروطانِ بـ!cancelled() ويليانِ guard:project-state', async () => {
+  const { parse } = await import('yaml');
+  const doc = parse(workflow);
+  let seen = 0;
+  for (const [jobId, job] of Object.entries(doc.jobs ?? {})) {
+    /** @type {Array<{ run?: string, if?: string }>} */
+    const steps = job.steps ?? [];
+    const ps = steps.findIndex((s) => /npm run guard:project-state\b/u.test(s.run ?? ''));
+    for (const [index, step] of steps.entries()) {
+      const script = ['scan:secrets', 'scan:keys'].find((name) =>
+        new RegExp(`npm run ${name}(?![\\w:-])`, 'u').test(step.run ?? ''),
+      );
+      if (!script) continue;
+      seen += 1;
+      const condition = String(step.if ?? '').replace(/\s+/gu, '');
+      assert.ok(
+        condition === '${{!cancelled()}}' || condition === '!cancelled()',
+        `${jobId}: خطوةُ ${script} بلا شرطِ !cancelled()`,
+      );
+      if (ps !== -1) assert.ok(index > ps, `${jobId}: ${script} يجبُ أن يليَ guard:project-state`);
+    }
+  }
+  assert.equal(seen, 2, 'خطوتا الفحصِ موجودتانِ مرّةً واحدة');
+});
