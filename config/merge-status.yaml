@@ -983,3 +983,27 @@ merges:
     branch: wl-732-live90-channel-named-text
     merge_commit: 2eac5339b70543f48de9ce4cb9e3d7388f581c91
     merged_at: 2026-12-27
+  - wl: WL-768
+    pr: 34
+    repo: soaav-svg/xoox
+    branch: wl-768-ps15-subject-ms8-clear
+    merge_commit: 5242bd70b1192fddf1db449b03417b29fd00dd6b
+    merged_at: 2026-12-29
+  - wl: WL-784
+    pr: 49
+    repo: soaav-svg/xoox
+    branch: wl-784-crown-d-procedure
+    merge_commit: d9cd840b7d493372b76227da19ef2a85dec9b4f8
+    merged_at: 2026-12-31
+  - wl: WL-786
+    pr: 51
+    repo: soaav-svg/xoox
+    branch: wl-786-xir-scanner-fixes
+    merge_commit: 7e55a0f656ed699b85c90e28324dc43810981e52
+    merged_at: 2027-01-01
+  - wl: WL-789
+    pr: 51
+    repo: soaav-svg/xoox
+    branch: wl-786-xir-scanner-fixes
+    merge_commit: 7e55a0f656ed699b85c90e28324dc43810981e52
+    merged_at: 2027-01-01
