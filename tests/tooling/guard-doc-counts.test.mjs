@@ -1271,7 +1271,7 @@ function matrixRow(tmp, rowRe) {
   return line;
 }
 
-test('R12 — المصفوفةُ الحاضرةُ تطابقُ الصفوفَ المفتوحةَ (‏68: بعدَ إغلاقِ DOC-23 وDOC-24 وLIVE-62 وLIVE-63، ودخولِ LIVE-77 في WL-585، وخروجِ LIVE-45 في WL-586، وخروجِ LIVE-77 في WL-587، ودخولِ LIVE-78 في WL-597، ثمّ 72: دخولِ LIVE-78/CONTENT-INTEGRITY في WL-603 وLIVE-39/PHYSICAL في WL-605 وLIVE-78/DIGEST-COVERAGE في WL-606، ثمّ 74: دخولِ LIVE-78/ARCHIVE-TOCTOU وLIVE-78/VERIFY-ORDER في WL-614، ثمّ 76: دخولِ LIVE-78/VERIFY-CLI-TOCTOU وLIVE-78/LEDGER-COMMIT-UNKNOWN من مراجعتِه، ثمّ 74: خروجِ LIVE-78/ARCHIVE-TOCTOU وLIVE-78/VERIFY-ORDER بحكمِ المراجعةِ المستقلّةِ في WL-615، ثمّ 72: خروجِ LIVE-78/VERIFY-CLI-TOCTOU وLIVE-78/LEDGER-COMMIT-UNKNOWN بحكمِ المراجعةِ المستقلّةِ في WL-616، ثمّ 73: دخولِ LIVE-75/C1-RACE في WL-617، ثمّ 75: دخولِ LIVE-75/RLS-INITPLAN وDOC-32 في WL-618، ثمّ 76: دخولِ LIVE-75/RLS-SILENT-SKIP في WL-620، وفي WL-621 خروجِ LIVE-75/C1-RACE ودخولِ DOC-33، ثمّ 75: خروجِ DOC-26 بإغلاقِه في WL-647، ثمّ 72: خروجِ DOC-21 وLIVE-54 وOPS-1/R7-COST بإغلاقِها في WL-657، ثمّ 66: خروجِ LIVE-67/69/70/71/72/74 بإغلاقِها في WL-663، ثمّ 65: خروجِ LIVE-26 في WL-665، ثمّ 68: دخولِ LIVE-79/80/81 في WL-666، ثمّ 69: دخولِ LIVE-82 في WL-671، ثمّ 68: خروجِ LIVE-82 في WL-680، ثمّ 71: دخولِ EGRESS-R5/R8/R9 في WL-686، ثمّ 73: دخولِ LIVE-83 وLIVE-84 في WL-692، ثمّ 73: خروجِ DRILL-O3 وDRILL-O6 بإغلاقِهما في WL-696، ثمّ 76: دخولِ DRILL-REVIEW/N2–N4 من مراجعتِه، ثمّ 77: دخولِ `DRILL-O2` في `WL-693`، ثمّ 78: دخولِ `DRILL-O4` في `WL-695`، ثمّ 79: دخولِ `LIVE-89` في `WL-699`، ثمّ 80: دخولِ `LIVE-90` في `WL-699`، ثمّ 82: دخولِ `DOC-34` و`DOC-35` في `WL-698`، ثمّ 87: دخولِ LIVE-85 وLIVE-86 وLIVE-92 وLIVE-91 وLIVE-93 في WL-701، ثمّ 81: خروجِ `DRILL-REVIEW/N2`–`N4` و`EGRESS-R5` و`EGRESS-R9` و`LIVE-84` بإغلاقِها في `WL-706`، ثمّ 77: خروجِ `LIVE-85` و`LIVE-86` و`LIVE-92` و`LIVE-91` بإغلاقِها في `WL-721`، ثمّ 78: دخولِ `HALT-ACK-WINDOW` في `WL-750`، ثمّ 79: دخولِ `EGRESS-PRELOAD-POISON` في `WL-754` بمزامنةِ `#1` بعدَ `#18`، ثمّ 80: دخولِ `OPS-2` في `WL-733` بمزامنةِ `#8` مع `main@a965207f`، ثمّ 84: دخولِ `DOC-36` و`OPS-3` و`OPS-4` و`TEST-INPLACE-MUTATION` في `WL-759`، ثمّ 88: دخولِ `XIR-011` و`XIR-012` و`XIR-014` و`PINNED-EVIDENCE-INVENTORY` في `WL-789`، ثمّ 90: دخولِ `XIR-020` و`XIR-021` في `WL-795`) ويمرُّ الحاجز', () => {
+test('R12 — المصفوفةُ الحاضرةُ تطابقُ الصفوفَ المفتوحةَ (‏68: بعدَ إغلاقِ DOC-23 وDOC-24 وLIVE-62 وLIVE-63، ودخولِ LIVE-77 في WL-585، وخروجِ LIVE-45 في WL-586، وخروجِ LIVE-77 في WL-587، ودخولِ LIVE-78 في WL-597، ثمّ 72: دخولِ LIVE-78/CONTENT-INTEGRITY في WL-603 وLIVE-39/PHYSICAL في WL-605 وLIVE-78/DIGEST-COVERAGE في WL-606، ثمّ 74: دخولِ LIVE-78/ARCHIVE-TOCTOU وLIVE-78/VERIFY-ORDER في WL-614، ثمّ 76: دخولِ LIVE-78/VERIFY-CLI-TOCTOU وLIVE-78/LEDGER-COMMIT-UNKNOWN من مراجعتِه، ثمّ 74: خروجِ LIVE-78/ARCHIVE-TOCTOU وLIVE-78/VERIFY-ORDER بحكمِ المراجعةِ المستقلّةِ في WL-615، ثمّ 72: خروجِ LIVE-78/VERIFY-CLI-TOCTOU وLIVE-78/LEDGER-COMMIT-UNKNOWN بحكمِ المراجعةِ المستقلّةِ في WL-616، ثمّ 73: دخولِ LIVE-75/C1-RACE في WL-617، ثمّ 75: دخولِ LIVE-75/RLS-INITPLAN وDOC-32 في WL-618، ثمّ 76: دخولِ LIVE-75/RLS-SILENT-SKIP في WL-620، وفي WL-621 خروجِ LIVE-75/C1-RACE ودخولِ DOC-33، ثمّ 75: خروجِ DOC-26 بإغلاقِه في WL-647، ثمّ 72: خروجِ DOC-21 وLIVE-54 وOPS-1/R7-COST بإغلاقِها في WL-657، ثمّ 66: خروجِ LIVE-67/69/70/71/72/74 بإغلاقِها في WL-663، ثمّ 65: خروجِ LIVE-26 في WL-665، ثمّ 68: دخولِ LIVE-79/80/81 في WL-666، ثمّ 69: دخولِ LIVE-82 في WL-671، ثمّ 68: خروجِ LIVE-82 في WL-680، ثمّ 71: دخولِ EGRESS-R5/R8/R9 في WL-686، ثمّ 73: دخولِ LIVE-83 وLIVE-84 في WL-692، ثمّ 73: خروجِ DRILL-O3 وDRILL-O6 بإغلاقِهما في WL-696، ثمّ 76: دخولِ DRILL-REVIEW/N2–N4 من مراجعتِه، ثمّ 77: دخولِ `DRILL-O2` في `WL-693`، ثمّ 78: دخولِ `DRILL-O4` في `WL-695`، ثمّ 79: دخولِ `LIVE-89` في `WL-699`، ثمّ 80: دخولِ `LIVE-90` في `WL-699`، ثمّ 82: دخولِ `DOC-34` و`DOC-35` في `WL-698`، ثمّ 87: دخولِ LIVE-85 وLIVE-86 وLIVE-92 وLIVE-91 وLIVE-93 في WL-701، ثمّ 81: خروجِ `DRILL-REVIEW/N2`–`N4` و`EGRESS-R5` و`EGRESS-R9` و`LIVE-84` بإغلاقِها في `WL-706`، ثمّ 77: خروجِ `LIVE-85` و`LIVE-86` و`LIVE-92` و`LIVE-91` بإغلاقِها في `WL-721`، ثمّ 78: دخولِ `HALT-ACK-WINDOW` في `WL-750`، ثمّ 79: دخولِ `EGRESS-PRELOAD-POISON` في `WL-754` بمزامنةِ `#1` بعدَ `#18`، ثمّ 80: دخولِ `OPS-2` في `WL-733` بمزامنةِ `#8` مع `main@a965207f`، ثمّ 84: دخولِ `DOC-36` و`OPS-3` و`OPS-4` و`TEST-INPLACE-MUTATION` في `WL-759`، ثمّ 88: دخولِ `XIR-011` و`XIR-012` و`XIR-014` و`PINNED-EVIDENCE-INVENTORY` في `WL-789`، ثمّ 90: دخولِ `XIR-020` و`XIR-021` في `WL-795`، ثمّ 91: دخولِ `XIR-015` في `WL-798`) ويمرُّ الحاجز', () => {
   const tmp = cloneRepo();
   try {
     const { code, stderr } = runGuardWithOutput(tmp);
@@ -1279,7 +1279,7 @@ test('R12 — المصفوفةُ الحاضرةُ تطابقُ الصفوفَ ا
     const text = readFileSync(path.join(tmp, REG), 'utf8');
     const sec = text.slice(text.indexOf('## 8 — '));
     const ids = sec.split('\n').filter((l) => /^\| `[A-Z]/u.test(l));
-    assert.equal(ids.length, 90);
+    assert.equal(ids.length, 91);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -1349,7 +1349,7 @@ test('R12 — صنفٌ خارجَ A…F يُسقِطُ الحاجز', () => {
   }
 });
 
-test('R12/COUNT — الحادثةُ: «73 صفّاً» تبقى على جدولٍ تغيّرَ (‏72، و66 منذُ WL-663، و65 منذُ WL-665، و68 منذُ WL-666، و69 منذُ WL-671، و68 منذُ WL-680، و71 منذُ WL-686، و73 منذُ WL-692، و74 منذُ WL-693، و80 منذُ WL-699 بدخولِ LIVE-90، و82 منذُ WL-698، و87 منذُ WL-701، و81 منذُ WL-706، و77 منذُ WL-721، و78 منذُ WL-733، و84 منذُ WL-759، و88 منذُ WL-789، و90 منذُ WL-795) فيُسقِطُ الحاجز، وكانَ يمرّ', () => {
+test('R12/COUNT — الحادثةُ: «73 صفّاً» تبقى على جدولٍ تغيّرَ (‏72، و66 منذُ WL-663، و65 منذُ WL-665، و68 منذُ WL-666، و69 منذُ WL-671، و68 منذُ WL-680، و71 منذُ WL-686، و73 منذُ WL-692، و74 منذُ WL-693، و80 منذُ WL-699 بدخولِ LIVE-90، و82 منذُ WL-698، و87 منذُ WL-701، و81 منذُ WL-706، و77 منذُ WL-721، و78 منذُ WL-733، و84 منذُ WL-759، و88 منذُ WL-789، و90 منذُ WL-795، و91 منذُ WL-798) فيُسقِطُ الحاجز، وكانَ يمرّ', () => {
   const tmp = cloneRepo();
   try {
     // ‏`WL-696` ثمّ `WL-693` ثمّ `WL-695` ثمّ `WL-699` ثمّ `WL-698` ثمّ `WL-701` ثمّ `WL-706` ثمّ `WL-721` ثمّ `WL-733`: الجدولُ 77 صفّاً (‏بدخولِ `LIVE-90` ثمّ `DOC-34`/`DOC-35` ثمّ صفوفِ `WL-701`، ثمّ خروجِ ستّةٍ بإغلاقِها)، فالحادثةُ نفسُها بفرقِها الأصليّ (‏صفٌّ زائدٌ في النثر)؛ و76 منذُ `WL-620`، و75 منذُ `WL-647` (‏خروجُ `DOC-26`)، و72 منذُ `WL-657` (‏خروجُ `DOC-21` و`LIVE-54` و`OPS-1/R7-COST`)، و66 منذُ `WL-663` (‏خروجُ ستّةِ صفوفِ الإيقاف)، و65 منذُ `WL-665` (‏خروجُ `LIVE-26`).
@@ -1360,10 +1360,11 @@ test('R12/COUNT — الحادثةُ: «73 صفّاً» تبقى على جدول
     // ‏`WL-759`: الجدولُ 84 صفّاً بدخولِ `DOC-36` و`OPS-3` و`OPS-4` و`TEST-INPLACE-MUTATION`.
     // ‏`WL-789`: 88 بدخولِ `XIR-011` و`XIR-012` و`XIR-014` و`PINNED-EVIDENCE-INVENTORY`.
     // ‏`WL-795`: 90 بدخولِ `XIR-020` و`XIR-021`.
-    mutateText(tmp, REG, '**90 صفّاً،', '**91 صفّاً،');
+    // ‏`WL-798`: 91 بدخولِ `XIR-015`.
+    mutateText(tmp, REG, '**91 صفّاً،', '**92 صفّاً،');
     const { code, stderr } = runGuardWithOutput(tmp);
     assert.equal(code, 1, stderr);
-    assert.match(stderr, /R12\/COUNT: §8 يقولُ 91 صفّاً والجدولُ 90/u);
+    assert.match(stderr, /R12\/COUNT: §8 يقولُ 92 صفّاً والجدولُ 91/u);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
